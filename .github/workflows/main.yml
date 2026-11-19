@@ -121,8 +121,11 @@ jobs:
           # Tycho 5 needs JDK 21, and Java 21 is also Debrief's runtime.
           java-version: '21'
 
+      # The build uses the Maven wrapper's pinned version (.mvn/wrapper), not
+      # the runner image's Maven, which changes without notice: 3.10.1 could not
+      # resolve tycho-maven-plugin or EMF's version range from Central.
       - name: Show Maven version
-        run: mvn --version
+        run: ./mvnw --version
 
       # Tycho otherwise re-resolves the whole Eclipse target platform from
       # remote P2 sites on every run. Restore only: Actions caches are
@@ -188,7 +191,7 @@ jobs:
         uses: GabrielBB/xvfb-action@v1
         with:
               working-directory: ./
-              run: mvn clean verify -U -B -fae
+              run: ./mvnw clean verify -U -B -fae
 
       - name: Save Maven / Tycho cache
         # Single writer, so PRs have one warm cache to restore from.
@@ -374,7 +377,7 @@ jobs:
       # the Ant junit run in org.mwc.debrief.lite/build.xml.
       - name: Build Lite and run its UI tests
         run: >-
-          xvfb-run -a mvn -B verify -DliteUiTests=true -pl
+          xvfb-run -a ./mvnw -B verify -DliteUiTests=true -pl
           org.mwc.debrief.targetplatforms,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy,org.mwc.debrief.legacy,org.mwc.cmap.geotools,org.mwc.debrief.lite
       - name: Upload Lite UI test reports
         if: always()
