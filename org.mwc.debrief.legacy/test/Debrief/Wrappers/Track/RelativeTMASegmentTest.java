@@ -40,6 +40,7 @@ import MWC.GUI.FireExtended;
 import MWC.GUI.Layer;
 import MWC.GUI.Layers;
 import MWC.GUI.Layers.NeedsToKnowAboutLayers;
+import MWC.GUI.Canvas.MockCanvasType;
 import MWC.GUI.PlainWrapper;
 import MWC.GUI.ToolParent;
 import MWC.GenericData.HiResDate;
@@ -53,6 +54,7 @@ import MWC.GenericData.WorldVector;
 import MWC.TacticalData.Fix;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -121,9 +123,35 @@ public class RelativeTMASegmentTest {
 				"host repaint");
 		assertEquals(before, locationsOf(leg), "leg left where it was");
 
-		// and dragging the leg
-		assertDoesNotThrow(() -> leg.shift(new WorldVector(0, 0.01, 0)), "drag leg");
+		// and painting the leg itself
+		assertDoesNotThrow(() -> leg.paint(new MockCanvasType()), "leg repaint");
+		assertEquals(before, locationsOf(leg), "leg left where it was");
+
+		// the drag operations that move the leg's start can't work without a host
+		// position, so they leave the leg as it is
+		final double course = leg.getCourse();
+		final double speedKts = leg.getSpeed().getValueIn(WorldSpeed.Kts);
+		final HiResDate legStart = leg.getDTG_Start();
+		final WorldLocation first = before.get(0);
+		final WorldLocation last = before.get(before.size() - 1);
+		final WorldLocation cursor = new WorldLocation(first.getLat() + 0.01, first.getLong(), 0);
+
+		assertDoesNotThrow(() -> leg.shift(new WorldVector(0, 0.01, 0)), "drag");
+		assertDoesNotThrow(() -> leg.rotate(0.1, last), "rotate about the end");
+		assertDoesNotThrow(() -> leg.stretch(0.01, last), "stretch about the end");
+		assertDoesNotThrow(() -> leg.shear(cursor, last), "shear about the end");
+		assertDoesNotThrow(() -> leg.fanStretch(new WorldVector(0, 0.01, 0)), "fan stretch");
+		assertDoesNotThrow(() -> leg.setDTG_Start(new HiResDate(start + 30000L)), "change start time");
+
 		assertEquals(offset, leg.getOffset(), "offset unchanged");
+		assertEquals(course, leg.getCourse(), "course unchanged");
+		assertEquals(speedKts, leg.getSpeed().getValueIn(WorldSpeed.Kts), "speed unchanged");
+		assertEquals(legStart, leg.getDTG_Start(), "start time unchanged");
+		assertEquals(before, locationsOf(leg), "leg left where it was");
+
+		// rotating about the start only changes the course, so that still works
+		assertDoesNotThrow(() -> leg.rotate(0.1, first), "rotate about the start");
+		assertNotEquals(course, leg.getCourse(), "course changed");
 	}
 
 	private static List<WorldLocation> locationsOf(final TrackSegment seg) {

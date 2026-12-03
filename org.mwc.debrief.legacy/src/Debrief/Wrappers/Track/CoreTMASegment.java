@@ -138,6 +138,13 @@ abstract public class CoreTMASegment extends TrackSegment implements CanBePlotte
 
 	@Override
 	public void paint(final CanvasType dest, final ITimeVariableProvider errorProvider) {
+		// we can't place the leg if we don't know where it starts (for a relative
+		// leg, if the host track has no position at our start time)
+		final WorldLocation trackStart = getTrackStart();
+		if (trackStart == null) {
+			return;
+		}
+
 		final Collection<Editable> items = getData();
 
 		// ok - draw that line!
@@ -159,7 +166,7 @@ abstract public class CoreTMASegment extends TrackSegment implements CanBePlotte
 
 			// ok, is this our first location?
 			if (tmaLastLoc == null) {
-				tmaLastLoc = new WorldLocation(getTrackStart());
+				tmaLastLoc = new WorldLocation(trackStart);
 				firstEnd = new WorldLocation(tmaLastLoc);
 			} else {
 				// calculate a new vector

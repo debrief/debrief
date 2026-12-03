@@ -407,6 +407,11 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 	public void fanStretch(final WorldVector vector) {
 		// find our locations
 		final WorldLocation myStart = this.getTrackStart();
+		if (myStart == null) {
+			// we can't stretch relative to a host position we don't have
+			reportMissingHost();
+			return;
+		}
 		final WorldLocation myEnd = ((FixWrapper) this.last()).getLocation();
 		final WorldLocation hisStart = sensorOriginAt(this.startDTG());
 		final WorldLocation hisEnd = sensorOriginAt(this.endDTG());
@@ -832,6 +837,11 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 
 			// start with a recalculated origin
 			final WorldLocation hostReference = getHostLocation();
+			if (hostReference == null) {
+				// we can't move the start without a host position to offset it from
+				reportMissingHost();
+				return;
+			}
 			final WorldLocation startPoint = hostReference.add(_offset);
 
 			// rotate the origin about the far end
@@ -1025,13 +1035,24 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 		// distance
 
 		// so what's the new origin?
-		final WorldLocation currentStart = new WorldLocation(this.getTrackStart());
+		final WorldLocation trackStart = this.getTrackStart();
+		if (trackStart == null) {
+			// we don't know where we start, so we can't work out the new start
+			reportMissingHost();
+			return;
+		}
+		final WorldLocation currentStart = new WorldLocation(trackStart);
 		final WorldLocation newOrigin = currentStart.add(new WorldVector(theDirection, distDegs, 0));
 
 		// and what's the point on the host track
 		@SuppressWarnings("deprecation")
 		final FixWrapper hostFix = this._referenceTrack.getBacktraceTo(theNewStart, _referenceSensor.getSensorOffset(),
 				_referenceSensor.getWormInHole());
+		if (hostFix == null) {
+			// the host track has no position at the new start time
+			reportMissingHost();
+			return;
+		}
 
 		final WorldVector newOffset = newOrigin.subtract(hostFix.getLocation());
 
@@ -1227,7 +1248,13 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 			// and fix the bearing
 
 			// find out the offset from the origin
-			final WorldVector newOffset = cursor.subtract(getHostLocation());
+			final WorldLocation hostLoc = getHostLocation();
+			if (hostLoc == null) {
+				// we can't move the start without a host position to offset it from
+				reportMissingHost();
+				return;
+			}
+			final WorldVector newOffset = cursor.subtract(hostLoc);
 
 			// update the offset to the new start location
 			this.setOffsetBearing(MWC.Algorithms.Conversions.Rads2Degs(newOffset.getBearing()));
@@ -1328,7 +1355,13 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 			// and fix the bearing
 
 			// calculate a new start point
-			final WorldVector thisLeg = getTrackStart().subtract(origin);
+			final WorldLocation trackStart = getTrackStart();
+			if (trackStart == null) {
+				// we can't move the start without a host position to offset it from
+				reportMissingHost();
+				return;
+			}
+			final WorldVector thisLeg = trackStart.subtract(origin);
 
 			// now change the distance
 			final WorldVector newLeg = new WorldVector(thisLeg.getBearing(), theRngDegs, thisLeg.getDepth());
