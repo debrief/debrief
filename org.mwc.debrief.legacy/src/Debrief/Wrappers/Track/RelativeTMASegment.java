@@ -180,6 +180,12 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 	private transient PropertyChangeListener _refTrackMovedListener;
 
 	/**
+	 * whether we have already reported that the host track has no position for
+	 * our start time, so we don't report it on every repaint
+	 */
+	private transient boolean _reportedMissingHost;
+
+	/**
 	 * base constructor - sorts out the obvious
 	 *
 	 * @param courseDegs our course
@@ -727,6 +733,15 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 	}
 
 	private void recalcPositions() {
+		// we can't place our fixes if the host track doesn't cover our start time
+		// (for instance, if its first position has been trimmed or resampled away)
+		final WorldLocation trackStart = getTrackStart();
+		if (trackStart == null) {
+			reportMissingHost();
+			return;
+		}
+		_reportedMissingHost = false;
+
 		final Collection<Editable> items = getData();
 
 		// ok - draw that line!
@@ -740,7 +755,7 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 
 			// ok, is this our first location?
 			if (tmaLastLoc == null) {
-				tmaLastLoc = new WorldLocation(getTrackStart());
+				tmaLastLoc = new WorldLocation(trackStart);
 			} else {
 				// calculate a new vector
 				final long timeDelta = thisTime - tmaLastDTG;
@@ -1255,14 +1270,33 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 		fireAdjusted();
 	}
 
+	/**
+	 * the host track has no position at our start time, so we can't place this
+	 * leg. Report it (once, until the host position is available again)
+	 */
+	private void reportMissingHost() {
+		if (!_reportedMissingHost) {
+			_reportedMissingHost = true;
+			Application.logError2(ErrorLogger.WARNING, "Can't position TMA leg " + getName() + ": host track "
+					+ getHostName() + " has no position at the leg start time", null);
+		}
+	}
+
 	@Override
 	public void shift(final WorldVector vector) {
+		final WorldLocation trackStart = getTrackStart();
+		if (trackStart == null) {
+			// we can't shift relative to a host position we don't have
+			reportMissingHost();
+			return;
+		}
+
 		// really, we just need to add this vector to our orign
-		final WorldLocation tmpOrigin = new WorldLocation(getTrackStart());
+		final WorldLocation tmpOrigin = new WorldLocation(trackStart);
 		tmpOrigin.addToMe(_offset);
 		tmpOrigin.addToMe(vector);
 
-		_offset = tmpOrigin.subtract(getTrackStart());
+		_offset = tmpOrigin.subtract(trackStart);
 
 		// clear the drag message, there's nothing to show message
 		_dragMsg = null;
