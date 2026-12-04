@@ -55,7 +55,7 @@ public abstract class ThreadSafeDialog<T> extends Dialog {
 	 * we need to store the selection locally, so it can be passed into the lock
 	 * object
 	 */
-	private T selection;
+	private volatile T selection;
 
 	protected ThreadSafeDialog(final Shell parentShell) {
 		super(parentShell);
