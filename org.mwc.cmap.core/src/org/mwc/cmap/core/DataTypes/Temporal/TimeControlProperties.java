@@ -25,6 +25,8 @@ import org.eclipse.ui.views.properties.ComboBoxPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertySource2;
 import org.eclipse.ui.views.properties.PropertyDescriptor;
+import org.mwc.cmap.core.CorePlugin;
+import org.mwc.cmap.core.preferences.CMAPPrefsPage;
 import org.mwc.cmap.core.property_support.DurationHelper;
 
 import MWC.GUI.Properties.DateFormatPropertyEditor;
@@ -109,12 +111,41 @@ public class TimeControlProperties extends java.beans.PropertyChangeSupport
 		_smallStep = _defaultSmallStep = new Duration(1, Duration.MINUTES);
 		_largeStep = _defaultLargeStep = new Duration(10, Duration.MINUTES);
 		_autoInterval = _defaultAutoInterval = new Duration(1, Duration.SECONDS);
-		_dtgFormat = _defaultFormat = new Integer(3);
-
 		// see if our tags need declaring
 		if (DTG_FORMAT_STRINGS == null)
 			DTG_FORMAT_STRINGS = DateFormatPropertyEditor.getTagList();
 
+		_dtgFormat = _defaultFormat = Integer.valueOf(defaultFormatIndex(preferredFormat()));
+
+	}
+
+	/**
+	 * the index of the default DTG format, falling back on ddHHmm if the
+	 * preference is missing or not one we offer (#5226)
+	 *
+	 * @param preferred the format from the preferences, may be null
+	 * @return index into the list of formats
+	 */
+	static int defaultFormatIndex(final String preferred) {
+		// note: DateFormatPropertyEditor.getIndexOf can't tell us about a missing
+		// format, since its INVALID_INDEX is a real index
+		final java.util.List<String> formats = java.util.Arrays.asList(DateFormatPropertyEditor.getTagList());
+		final int res = formats.indexOf(preferred);
+		return res >= 0 ? res : formats.indexOf(DateFormatPropertyEditor.DATE_FORMAT);
+	}
+
+	/**
+	 * the user's preferred DTG format for new plots
+	 *
+	 * @return the format, or null if we're not running inside Debrief
+	 */
+	private static String preferredFormat() {
+		final CorePlugin plugin = CorePlugin.getDefault();
+		if (plugin == null) {
+			return null;
+		}
+		final String res = plugin.getPreferenceStore().getString(CMAPPrefsPage.PreferenceConstants.DTG_FORMAT);
+		return res == null || res.isEmpty() ? null : res;
 	}
 
 	private void fireChange(final String name, final Object oldValue, final Object newValue) {
