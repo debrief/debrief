@@ -22,6 +22,9 @@ import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+
+import org.eclipse.core.commands.ParameterizedCommand;
 
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotEditor;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
@@ -30,6 +33,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.commands.ICommandService;
+import org.eclipse.ui.handlers.IHandlerService;
 import org.mwc.cmap.plotViewer.editors.CorePlotEditor;
 
 import Debrief.Wrappers.CompositeTrackWrapper;
@@ -131,12 +138,32 @@ public class DragComponentHandlesTest {
 		return UIThreadRunnable.syncExec(() -> plot.getChart().getDragMode().getClass().getSimpleName());
 	}
 
-	/** choose a tool from the main toolbar, and wait for the chart to take it up */
-	private static void chooseTool(final SWTBotEditor editor, final String tooltip, final String modeClass) {
+	/**
+	 * choose a tool through the command behind the toolbar's tool buttons, and
+	 * wait for the chart to take it up. The command is used rather than the
+	 * button, because once the editor is maximised the button can be out of
+	 * SWTBot's reach.
+	 */
+	private static void chooseTool(final SWTBotEditor editor, final String radioState, final String modeClass) {
 		editor.setFocus();
-		DebriefBot.BOT.toolbarRadioButtonWithTooltip(tooltip).click();
+		final AtomicReference<Exception> failure = new AtomicReference<>();
+		UIThreadRunnable.syncExec(() -> {
+			try {
+				final IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+				final ICommandService commands = window.getService(ICommandService.class);
+				final IHandlerService handlers = window.getService(IHandlerService.class);
+				final ParameterizedCommand command = commands.deserialize(
+						"org.mwc.debrief.core.RadioHandler(org.eclipse.ui.commands.radioStateParameter=" + radioState + ")");
+				handlers.executeCommand(command, null);
+			} catch (final Exception e) {
+				failure.set(e);
+			}
+		});
+		if (failure.get() != null) {
+			throw new IllegalStateException("couldn't choose " + radioState, failure.get());
+		}
 		DebriefBot.waitFor(() -> modeClass.equals(modeOf(editor)),
-				tooltip + " didn't switch the chart's mode, it is " + modeOf(editor));
+				radioState + " didn't switch the chart's mode, it is " + modeOf(editor));
 	}
 
 	/** whether the area around this point looks the same in both images */
@@ -163,7 +190,7 @@ public class DragComponentHandlesTest {
 		chooseTool(editor, "Pan", "PanMode");
 		final BufferedImage before = DebriefBot.captureChart(editor);
 
-		chooseTool(editor, "Drag Component", "DragComponentMode");
+		chooseTool(editor, "DragComponent", "DragComponentMode");
 		final BufferedImage active = DebriefBot.captureChart(editor);
 		final List<Point> ends = legEnds(editor);
 		assertFalse(ends.isEmpty(), "compositeTrack.dpf has planning legs on screen");
