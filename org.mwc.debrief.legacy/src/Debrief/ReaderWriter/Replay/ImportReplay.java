@@ -264,6 +264,7 @@ public class ImportReplay extends PlainImporterBase {
 			_coreImporters.addElement(new ImportTimeText());
 			_coreImporters.addElement(new ImportFixFormatter());
 			_coreImporters.addElement(new ImportNameAtEndFormatter());
+			_coreImporters.addElement(new ImportInterpolateFormatter());
 			_coreImporters.addElement(new ImportHideLayerFormatter());
 			_coreImporters.addElement(new ImportTrackSplitFormatter());
 			_coreImporters.addElement(new ImportLabel());

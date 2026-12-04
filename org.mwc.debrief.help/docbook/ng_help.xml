@@ -5601,6 +5601,7 @@ track name, ellipse orientation (deg from north),  maxima (yds),
 ;FORMAT_FIX: 30_min_lab LABEL NULL NULL TRUE 1800000 
 ;FORMAT_FIX: 15_sec_arr ARROW NELSON NULL TRUE 900000 
 ;FORMAT_TRACK_NAME_AT_END: name_at_end
+;FORMAT_INTERPOLATE: interp_all
 ;FORMAT_LAYER_HIDE: hide_dis_6  DIS_6
               </programlisting> Use of these instructions will save effort re-applying formatting to each new model run. </para>
         </sect2>
@@ -7514,6 +7515,10 @@ and entry type can be multi-word if surrounded by quotes (").
 ;FORMAT_TRACK_NAME_AT_END: format_name track_names
 ;; name for this formatter, list of track names for which the name 
 ;;     should be shown at the end, or empty to apply to all tracks
+
+;FORMAT_INTERPOLATE: format_name track_names
+;; name for this formatter, list of track names for which interpolated
+;;     positions should be shown, or empty to apply to all tracks
 
 ;SPLIT_TRACK: One_Second 1000
 ;SPLIT_TRACK: One_Hour 3600000 TRACK_NAME TRACK_TWO ...

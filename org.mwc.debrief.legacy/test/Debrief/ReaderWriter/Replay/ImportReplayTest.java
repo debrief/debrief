@@ -339,6 +339,29 @@ public final class ImportReplayTest {
 		}
 	}
 
+	/**
+	 * #4679: ;FORMAT_INTERPOLATE: switches on interpolation for the named tracks
+	 */
+	@Test
+	public void testInterpolateFormatter() throws IOException, ParseException {
+		final String text = ";FORMAT_INTERPOLATE: interp NELSON\n"
+				+ "951212 112700.000 NELSON   @C   22  7  0.63 N 21 45 14.91 W 334.9   2.0      0 \n"
+				+ "951212 112800.000 NELSON   @C   22  7  7.00 N 21 45 19.26 W 340.7   2.0      0 \n"
+				+ "951212 112700.000 COLLINGWOOD   @C   22  7  0.63 N 21 45 14.91 W 334.9   2.0      0 \n"
+				+ "951212 112800.000 COLLINGWOOD   @C   22  7  7.00 N 21 45 19.26 W 340.7   2.0      0 ";
+
+		final ImportReplay importReplay = new ImportReplay();
+		final Layers dummyLayers = new Layers();
+		importReplay.setLayers(dummyLayers);
+		for (final String line : text.split("\n")) {
+			importReplay.readLine(line);
+		}
+		final TrackWrapper nelson = (TrackWrapper) dummyLayers.findLayer("NELSON");
+		final TrackWrapper collingwood = (TrackWrapper) dummyLayers.findLayer("COLLINGWOOD");
+		assertTrue(nelson.getInterpolatePoints(), "named track interpolated");
+		assertFalse(collingwood.getInterpolatePoints(), "other track left alone");
+	}
+
 	@Test
 	public void testMalformedLinesReported() {
 		DialogFactory.setRunHeadless(true);
