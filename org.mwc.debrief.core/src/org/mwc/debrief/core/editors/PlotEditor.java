@@ -126,7 +126,6 @@ import org.mwc.cmap.core.interfaces.INamedItem;
 import org.mwc.cmap.core.interfaces.TimeControllerOperation.TimeControllerOperationStore;
 import org.mwc.cmap.core.property_support.EditableWrapper;
 import org.mwc.cmap.core.property_support.RightClickSupport;
-import org.mwc.cmap.media.utility.OpenVideoPlayerUtil;
 import org.mwc.cmap.plotViewer.actions.Pan;
 import org.mwc.cmap.plotViewer.actions.Pan.PanMode;
 import org.mwc.cmap.plotViewer.actions.RangeBearing;
@@ -1242,15 +1241,9 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		super.filesDropped(fileNames);
 
 		// ok, iterate through the files
-		if (fileNames.length == 1 && isVideoFile(fileNames[0])) {
-			// get the current plot start-time
-			final Date startTime = _timeManager.getTime().getDate();
-			OpenVideoPlayerUtil.openVideoPlayer(fileNames[0], startTime);
-		} else {
-			for (int i = 0; i < fileNames.length; i++) {
-				final String thisFilename = fileNames[i];
-				loadThisFile(thisFilename);
-			}
+		for (int i = 0; i < fileNames.length; i++) {
+			final String thisFilename = fileNames[i];
+			loadThisFile(thisFilename);
 		}
 
 		// ok, we're probably done - fire the update
@@ -1401,24 +1394,6 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		return file;
 	}
 
-	/**
-	 * utility function to extract filename extension
-	 *
-	 * @param fileName full file path
-	 * @return extension of file
-	 */
-	private String getFileNameExtension(final String fileName) {
-		if (fileName == null) {
-			throw new IllegalArgumentException("file name == null");
-		}
-		final int pos = fileName.lastIndexOf(".");
-		if (pos > 0 && pos < fileName.length()) {
-			return fileName.substring(pos + 1, fileName.length());
-		}
-		return "";
-
-	}
-
 	private SensorImportHelper getSensorImportHelperFor(final String sensorName, final Color sensorColor,
 			final String introString, final boolean needsRange, final boolean isTowedArray,
 			final boolean hasFrequency) {
@@ -1502,21 +1477,6 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			}
 		}
 		return alreadyLoaded;
-	}
-
-	private boolean isVideoFile(final String fileName) {
-		// NOTE: this is a copy of the formats listed in VideoPlayerView.
-		final String[] supportedVideoFormats = CorePlugin.SUPPORTED_MEDIA_FORMATS;
-		for (final String format : supportedVideoFormats) {
-			// trim the file wildcard
-			final String formatExtension = getFileNameExtension(format);
-
-			final String fileNameExtension = getFileNameExtension(fileName);
-			if (formatExtension.equalsIgnoreCase(fileNameExtension)) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	/**

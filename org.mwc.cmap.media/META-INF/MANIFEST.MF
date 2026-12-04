@@ -1,6 +1,6 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: Media Player
+Bundle-Name: Image Viewer
 Bundle-Vendor: MWC
 Bundle-SymbolicName: org.mwc.cmap.media;singleton:=true
 Bundle-Version: 1.0.16
@@ -15,13 +15,8 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.nebula.widgets.cdatetime;bundle-version="0.14.0"
 Bundle-ActivationPolicy: lazy
 Bundle-RequiredExecutionEnvironment: JavaSE-21
-Bundle-ClassPath: commons-cli.jar,
- slf4j-api-1.7.36.jar,
- slf4j-simple-1.7.36.jar,
- .,
- jai_imageio.jar,
- jni_helper.jar,
- xuggle-xuggler.jar
+Bundle-ClassPath: .,
+ jai_imageio.jar
 Export-Package: org.mwc.cmap.media,
  org.mwc.cmap.media.time,
  org.mwc.cmap.media.utility,
