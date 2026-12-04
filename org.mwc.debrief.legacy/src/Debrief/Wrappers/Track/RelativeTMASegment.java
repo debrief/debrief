@@ -700,6 +700,11 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 			return;
 		}
 
+		// we can't look for it until we know about the layers
+		if (_theLayers == null) {
+			return;
+		}
+
 		final TrackWrapper theTrack = (TrackWrapper) _theLayers.findLayer(_referenceTrackName);
 
 
@@ -733,6 +738,13 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 		WorldLocation tmaLastLoc = null;
 		long tmaLastDTG = 0;
 
+		// we can't position the fixes without a start location (e.g. no host data
+		// available)
+		final WorldLocation trackStart = getTrackStart();
+		if (trackStart == null) {
+			return;
+		}
+
 		for (final Iterator<Editable> iterator = items.iterator(); iterator.hasNext();) {
 			final FixWrapper thisF = (FixWrapper) iterator.next();
 
@@ -740,7 +752,7 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 
 			// ok, is this our first location?
 			if (tmaLastLoc == null) {
-				tmaLastLoc = new WorldLocation(getTrackStart());
+				tmaLastLoc = new WorldLocation(trackStart);
 			} else {
 				// calculate a new vector
 				final long timeDelta = thisTime - tmaLastDTG;

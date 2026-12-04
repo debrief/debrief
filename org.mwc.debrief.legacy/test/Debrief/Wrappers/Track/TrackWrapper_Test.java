@@ -2434,6 +2434,82 @@ public class TrackWrapper_Test {
 	}
 
 	/**
+	 * issue 5357 - TMA generated from sensor cuts, then the ownship track loses the
+	 * fix at the time of the first cut (e.g. trimmed, or an older resample).
+	 * The first leg should still find its start location
+	 */
+	@Test
+	public void testTMAFromCutsBeforeStartOfOwnshipTrack() throws FileNotFoundException {
+		final String turnFile = "../org.mwc.cmap.combined.feature/root_installs/sample_data/S2R/turn2.rep";
+		final Layers tLayers = new Layers();
+		final File file = new File(turnFile);
+		assertTrue(file.exists(), "found turn2.rep");
+		final ImportReplay importer = new ImportReplay();
+		ImportReplay.initialise(new Debrief.ReaderWriter.Replay.ImportReplayTest.TestParent(ImportReplay.IMPORT_AS_OTG, 0L));
+		importer.importThis(turnFile, new FileInputStream(file), tLayers);
+		importer.storePendingSensors();
+
+		final TrackWrapper ownship = (TrackWrapper) tLayers.findLayer("MAYO");
+		assertNotNull(ownship, "found ownship");
+		final SensorWrapper sensor = (SensorWrapper) ownship.getSensors().elements().nextElement();
+
+		// check our test data: first cut at same time as first ownship fix
+		final SensorContactWrapper firstCut = (SensorContactWrapper) sensor.elements().nextElement();
+		assertEquals(ownship.getStartDTG(), firstCut.getDTG(), "first cut at track start");
+
+		// generate TMA from all of the cuts
+		final ArrayList<SensorContactWrapper> cutList = new ArrayList<SensorContactWrapper>();
+		final Enumeration<Editable> cIter = sensor.elements();
+		while (cIter.hasMoreElements()) {
+			cutList.add((SensorContactWrapper) cIter.nextElement());
+		}
+		final SensorContactWrapper[] cuts = cutList.toArray(new SensorContactWrapper[] {});
+		final RelativeTMASegment seg = new RelativeTMASegment(cuts, new WorldVector(Math.PI, 0.002, 0),
+				new WorldSpeed(3, WorldSpeed.Kts), 0, tLayers, null);
+		final TrackWrapper tma = new TrackWrapper();
+		tma.setName("TMA");
+		tma.add(seg);
+		tLayers.addThisLayer(tma);
+
+		// slice into 3 legs
+		final FixWrapper[] fixes = seg.getData().toArray(new FixWrapper[] {});
+		tma.splitTrack(fixes[fixes.length / 3], true);
+		tma.splitTrack(fixes[2 * fixes.length / 3], true);
+		assertEquals(3, tma.getSegments().size(), "3 legs");
+
+		// ownship loses its first fix, so now starts after the first cut
+		ownship.removeElement(ownship.getPositionIterator().nextElement());
+		assertTrue(ownship.getStartDTG().greaterThan(firstCut.getDTG()), "ownship now starts after first cut");
+
+		final RelativeTMASegment firstLeg = (RelativeTMASegment) tma.getSegments().first();
+		assertNotNull(firstLeg.getHostLocation(), "first leg has host location");
+		assertNotNull(firstLeg.getTrackStart(), "first leg has start location");
+
+		// and the tracks paint without error
+		ownship.paint(new MockCanvasType());
+		tma.paint(new MockCanvasType());
+	}
+
+	/**
+	 * issue 5357 - a TMA leg whose host can't be found shouldn't throw when
+	 * painted
+	 */
+	@Test
+	public void testTMASegmentWithoutHostPaints() {
+		final RelativeTMASegment seg = new RelativeTMASegment(270, new WorldSpeed(12, WorldSpeed.Kts),
+				new WorldVector(0, 1, 0), null, "missing track", "missing sensor");
+		seg.addFix(createFix2(100000, 1, 1, 270, 12));
+		seg.addFix(createFix2(200000, 1, 0, 270, 12));
+		final TrackWrapper tma = new TrackWrapper();
+		tma.setName("TMA");
+		tma.add(seg);
+
+		assertNull(seg.getTrackStart(), "no host location");
+		seg.paint(new MockCanvasType());
+		tma.paint(new MockCanvasType());
+	}
+
+	/**
 	 * .
 	 */
 

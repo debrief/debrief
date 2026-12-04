@@ -152,6 +152,12 @@ abstract public class CoreTMASegment extends TrackSegment implements CanBePlotte
 		WorldLocation firstEnd = null;
 		// WorldLocation lastEnd = null;
 
+		// we can't plot without a start location (e.g. no host data available)
+		final WorldLocation trackStart = getTrackStart();
+		if (trackStart == null) {
+			return;
+		}
+
 		for (final Iterator<Editable> iterator = items.iterator(); iterator.hasNext();) {
 			final FixWrapper thisF = (FixWrapper) iterator.next();
 
@@ -159,7 +165,7 @@ abstract public class CoreTMASegment extends TrackSegment implements CanBePlotte
 
 			// ok, is this our first location?
 			if (tmaLastLoc == null) {
-				tmaLastLoc = new WorldLocation(getTrackStart());
+				tmaLastLoc = new WorldLocation(trackStart);
 				firstEnd = new WorldLocation(tmaLastLoc);
 			} else {
 				// calculate a new vector
