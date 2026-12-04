@@ -83,11 +83,11 @@ public class DragComponentHandlesTest {
 	/**
 	 * the handle is a white square with a dark outline. Whether or not the cursor
 	 * happens to be over it (when it's bigger, with a dark dot in the middle), the
-	 * pixel 3 to the right of the centre is white, and the outline is dark
-	 * somewhere 4 to 8 pixels to the left.
+	 * pixel 2 to the right of the centre is white (the outline starts at 3 on the
+	 * small handle), and the outline is dark somewhere 4 to 8 pixels to the left.
 	 */
 	private static boolean hasHandle(final BufferedImage image, final Point p) {
-		if (!isWhite(image.getRGB(p.x + 3, p.y))) {
+		if (!isWhite(image.getRGB(p.x + 2, p.y))) {
 			return false;
 		}
 		for (int dx = 4; dx <= 8; dx++) {
