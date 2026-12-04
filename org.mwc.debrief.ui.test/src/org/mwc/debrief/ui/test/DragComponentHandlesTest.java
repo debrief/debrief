@@ -116,6 +116,29 @@ public class DragComponentHandlesTest {
 		});
 	}
 
+	/** the pixels on the row through this point, for a failure message */
+	private static String describeRow(final BufferedImage image, final Point p) {
+		final StringBuilder res = new StringBuilder();
+		for (int dx = -9; dx <= 9; dx++) {
+			res.append(String.format("%06x ", image.getRGB(p.x + dx, p.y) & 0xFFFFFF));
+		}
+		return res.toString();
+	}
+
+	/** the class of the chart's current drag mode */
+	private static String modeOf(final SWTBotEditor editor) {
+		final CorePlotEditor plot = DebriefBot.plotEditor(editor);
+		return UIThreadRunnable.syncExec(() -> plot.getChart().getDragMode().getClass().getSimpleName());
+	}
+
+	/** choose a tool from the main toolbar, and wait for the chart to take it up */
+	private static void chooseTool(final SWTBotEditor editor, final String tooltip, final String modeClass) {
+		editor.setFocus();
+		DebriefBot.BOT.toolbarRadioButtonWithTooltip(tooltip).click();
+		DebriefBot.waitFor(() -> modeClass.equals(modeOf(editor)),
+				tooltip + " didn't switch the chart's mode, it is " + modeOf(editor));
+	}
+
 	/** whether the area around this point looks the same in both images */
 	private static boolean unchanged(final BufferedImage a, final BufferedImage b, final Point p) {
 		for (int dx = -8; dx <= 8; dx++) {
@@ -137,18 +160,19 @@ public class DragComponentHandlesTest {
 	void handlesOnlyInDragComponentMode() throws Exception {
 		final SWTBotEditor editor = DebriefBot.openSample("compositeTrack.dpf");
 
-		DebriefBot.BOT.toolbarRadioButtonWithTooltip("Pan").click();
+		chooseTool(editor, "Pan", "PanMode");
 		final BufferedImage before = DebriefBot.captureChart(editor);
 
-		DebriefBot.BOT.toolbarRadioButtonWithTooltip("Drag Component").click();
+		chooseTool(editor, "Drag Component", "DragComponentMode");
 		final BufferedImage active = DebriefBot.captureChart(editor);
 		final List<Point> ends = legEnds(editor);
 		assertFalse(ends.isEmpty(), "compositeTrack.dpf has planning legs on screen");
 		for (final Point p : ends) {
-			assertTrue(hasHandle(active, p), "handle on the leg end at " + p);
+			assertTrue(hasHandle(active, p), "handle on the leg end at " + p + ", mode " + modeOf(editor)
+					+ ", row with handle: " + describeRow(active, p) + ", row before: " + describeRow(before, p));
 		}
 
-		DebriefBot.BOT.toolbarRadioButtonWithTooltip("Pan").click();
+		chooseTool(editor, "Pan", "PanMode");
 		final BufferedImage after = DebriefBot.captureChart(editor);
 		for (final Point p : legEnds(editor)) {
 			assertTrue(unchanged(before, after, p), "handle gone after leaving Drag Component, at " + p);
