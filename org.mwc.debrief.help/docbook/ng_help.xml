@@ -7466,6 +7466,12 @@ and entry type can be multi-word if surrounded by quotes (").
 ;SENSORARC: 951212 053000 951212 054000 NELSON @A 0 360 500 1000 CZ_Ring
 ;SENSORARC: 951212 054000 951212 055000 NELSON @B 0 360 600 1100 CZ_Ring
 ;SENSORARC: 951212 055000 951212 060000 NELSON @C 0 360 700 1200 CZ_Ring
+;; range rings that move with the track: full circles from zero range, unfilled
+;;   (the fifth symbology character is the fill: 0 none, 1 solid, 2 semi-transparent)
+;SENSORARC: NULL NULL NELSON @H@10 0 360 0 1000 0 360 0 2000 0 360 0 3000 range_rings
+;; probability of detection bands: semi-transparent arcs from zero range overlap,
+;;   so the inner (higher probability) bands show darker
+;SENSORARC: NULL NULL NELSON @A@12 -60 60 0 1000 -60 60 0 2000 -60 60 0 3000 Pd_bands
             </markup>
             </screen>
             <note>

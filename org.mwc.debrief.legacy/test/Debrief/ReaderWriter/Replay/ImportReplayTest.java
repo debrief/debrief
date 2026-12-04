@@ -606,6 +606,46 @@ public final class ImportReplayTest {
 		assertNull(tmpLayers.findLayer(NARRATIVE_LAYER));
 	}
 
+	/**
+	 * the sample file for the AEUK 2026 maintenance release loads as described
+	 */
+	@Test
+	public void testAeukSampleFile() throws InterruptedException, IOException {
+		final String fileName = "../org.mwc.cmap.combined.feature/root_installs/sample_data/aeuk_features.rep";
+		final Layers tLayers = new Layers();
+		final ImportReplay trackImporter = new ImportReplay();
+		ImportReplay.initialise(new ImportReplayTest.TestParent(ImportReplay.IMPORT_AS_OTG, 0L));
+		try (InputStream bs = new FileInputStream(new File(fileName))) {
+			trackImporter.importThis(fileName, bs, tLayers);
+		}
+
+		final TrackWrapper nelson = (TrackWrapper) tLayers.findLayer("NELSON");
+		final TrackWrapper collingwood = (TrackWrapper) tLayers.findLayer("COLLINGWOOD");
+		assertTrue(nelson.getInterpolatePoints(), "NELSON interpolated");
+		assertFalse(collingwood.getInterpolatePoints(), "COLLINGWOOD not interpolated");
+
+		int styled = 0;
+		final Enumeration<Editable> fixes = nelson.getPositionIterator();
+		while (fixes.hasMoreElements()) {
+			if (((FixWrapper) fixes.nextElement()).getLineStyle() != null) {
+				styled++;
+			}
+		}
+		assertEquals(80, styled, "two later phases have their own line style");
+
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper rings = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper) nelson
+				.getDynamicShapes().first();
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper ring = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper) rings
+				.elements().nextElement();
+		assertFalse(ring.getFilled(), "range rings are outlines");
+
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper bands = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper) collingwood
+				.getDynamicShapes().first();
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper band = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper) bands
+				.elements().nextElement();
+		assertTrue(band.getFilled() && band.getSemiTransparent(), "probability bands are semi-transparent");
+	}
+
 	@Test
 	public void testReadShapes() throws InterruptedException, IOException {
 		final Layers tLayers = new Layers();
