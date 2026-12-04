@@ -799,6 +799,12 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 	 */
 	private boolean _lineShowing = true;
 
+	/**
+	 * the style of the line from this fix to the next one, or null to use the
+	 * track's style (#4463)
+	 */
+	private Integer _lineStyle;
+
 	// //////////////////////////////////////
 	// member functions
 	// //////////////////////////////////////
@@ -1060,6 +1066,15 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 
 	public boolean getLineShowing() {
 		return _lineShowing;
+	}
+
+	/**
+	 * the style of the line from this fix to the next one
+	 *
+	 * @return the style (see CanvasType), or null to use the track's style
+	 */
+	public Integer getLineStyle() {
+		return _lineStyle;
 	}
 
 	// ////////////////////////////////////////////////////
@@ -1517,6 +1532,15 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 		_lineShowing = val;
 	}
 
+	/**
+	 * set the style of the line from this fix to the next one
+	 *
+	 * @param val the style (see CanvasType), or null to use the track's style
+	 */
+	public void setLineStyle(final Integer val) {
+		_lineStyle = val;
+	}
+
 	public void setLocation(final WorldLocation val) {
 		_theFix.setLocation(val);
 	}
@@ -1592,6 +1616,7 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 		final FixWrapper result = new FixWrapper(template.getFix().makeCopy());
 		result.setLabelShowing(template.getLabelShowing());
 		result.setLineShowing(template.getLineShowing());
+		result.setLineStyle(template.getLineStyle());
 		result.setSymbolShowing(template.getSymbolShowing());
 		result.setArrowShowing(template.getArrowShowing());
 		result.setLabelLocation(template.getLabelLocation());

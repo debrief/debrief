@@ -234,6 +234,9 @@ final class SnailDrawSWTTrack {
 				// set the line style
 				dest.setLineStyle(format.getLineStyle());
 
+				// the style of the line leaving the previous fix (#4463)
+				int lastStyle = format.getLineStyle();
+
 				final Iterator<Editable> iter = dotPoints.iterator();
 				while (iter.hasNext()) {
 
@@ -319,6 +322,7 @@ final class SnailDrawSWTTrack {
 					} else {
 						// see if we are joining the points
 						if (_joinPoints) {
+							dest.setLineStyle(lastStyle);
 							dest.drawLine(lastLoc.x, lastLoc.y, screenP.x, screenP.y);
 						}
 
@@ -329,6 +333,9 @@ final class SnailDrawSWTTrack {
 						lastLoc = screenP;
 
 					}
+
+					// remember the style of the line leaving this fix
+					lastStyle = gw.getLineStyle() == null ? format.getLineStyle() : gw.getLineStyle().intValue();
 				}
 
 				// and restore the line style

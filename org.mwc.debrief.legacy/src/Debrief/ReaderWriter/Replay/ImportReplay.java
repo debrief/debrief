@@ -1331,6 +1331,9 @@ public class ImportReplay extends PlainImporterBase {
 			// is there a layer for this track?
 			TrackWrapper trkWrapper = (TrackWrapper) getLayerFor(theTrack);
 
+			// is this the first fix of a new track?
+			boolean isNewTrack = false;
+
 			// have we found the layer?
 			if (trkWrapper != null) {
 				// ok, remember that we've changed this track
@@ -1414,6 +1417,7 @@ public class ImportReplay extends PlainImporterBase {
 
 				// now create the wrapper
 				trkWrapper = new TrackWrapper();
+				isNewTrack = true;
 
 				// give it the data container
 				trkWrapper.add(initialLayer);
@@ -1458,10 +1462,16 @@ public class ImportReplay extends PlainImporterBase {
 				}
 			}
 
-			// Note: line style & thickness only (currently) apply to whole tracks,
-			// so we will effectively just use the last value read in.
+			// The first fix sets the track's line style. Later fixes with a different
+			// style keep their own, so phases can be drawn differently (#4463).
+			// Line thickness applies to the whole track, so the last value wins.
 			if (regSymbology != null && regSymbology.length() > 2) {
-				trkWrapper.setLineStyle(ImportReplay.replayLineStyleFor(regSymbology.substring(2)));
+				final int lineStyle = ImportReplay.replayLineStyleFor(regSymbology.substring(2));
+				if (isNewTrack) {
+					trkWrapper.setLineStyle(lineStyle);
+				} else if (lineStyle != trkWrapper.getLineStyle()) {
+					thisFix.setLineStyle(lineStyle);
+				}
 				if (regSymbology.length() > 3) {
 					trkWrapper.setLineThickness(ImportReplay.replayLineThicknesFor(regSymbology.substring(3)));
 				}

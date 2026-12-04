@@ -2715,6 +2715,10 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 				continue;
 			}
 
+			// the style of the polyline we're building. Fixes may have their own
+			// style, to show phases of the track (#4463)
+			Integer lastStyle = null;
+
 			final Enumeration<Editable> fixWrappers = seg.elements();
 			while (fixWrappers.hasMoreElements()) {
 				final FixWrapper fw = (FixWrapper) fixWrappers.nextElement();
@@ -2777,7 +2781,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 					// nope. Don't join it to the last position.
 					// ok, if we've built up a polygon, we need to write it
 					// now
-					paintSetOfPositions(dest, lastCol, thisLineStyle);
+					paintSetOfPositions(dest, lastCol, lastStyle == null ? thisLineStyle : lastStyle);
 				}
 
 				// remember this fix, used for relative tracks
@@ -2808,11 +2812,17 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 						lastCol = thisCol;
 					}
 
+					// and the style of the line from this fix
+					final int thisStyle = fw.getLineStyle() == null ? thisLineStyle : fw.getLineStyle().intValue();
+					if (lastStyle == null) {
+						lastStyle = thisStyle;
+					}
+
 					// is this to be joined to the previous one?
 					if (fw.getLineShowing()) {
 						// so, grow the the polyline, unless we've got a
-						// colour change...
-						if (thisCol != lastCol) {
+						// colour or style change...
+						if (thisCol != lastCol || thisStyle != lastStyle.intValue()) {
 
 							// double check we haven't been modified
 							if (_ptCtr > _myPts.length) {
@@ -2828,7 +2838,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 							// yup, better get rid of the previous
 							// polygon
-							paintSetOfPositions(dest, lastCol, thisLineStyle);
+							paintSetOfPositions(dest, lastCol, lastStyle);
 						}
 
 						// add our position to the list - we'll output
@@ -2844,7 +2854,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 						// nope, output however much line we've got so
 						// far - since this
 						// line won't be joined to future points
-						paintSetOfPositions(dest, thisCol, thisLineStyle);
+						paintSetOfPositions(dest, thisCol, lastStyle);
 
 						// start off the next line
 						_myPts[_ptCtr++] = thisP.x;
@@ -2857,8 +2867,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 					 */
 					dest.setColor(thisFixColor);
 
-					// and remember the last colour
+					// and remember the last colour and style
 					lastCol = thisCol;
+					lastStyle = thisStyle;
 
 				}
 
@@ -2886,7 +2897,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 			}
 
 			// ok, just see if we have any pending polylines to paint
-			paintSetOfPositions(dest, lastCol, thisLineStyle);
+			paintSetOfPositions(dest, lastCol, lastStyle == null ? thisLineStyle : lastStyle);
 		}
 
 		return endPoints;

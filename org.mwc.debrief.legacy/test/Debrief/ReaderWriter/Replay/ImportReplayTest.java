@@ -340,6 +340,36 @@ public final class ImportReplayTest {
 	}
 
 	/**
+	 * #4463: a change of line style part-way through a track is kept on the fixes,
+	 * instead of the last style being applied to the whole track
+	 */
+	@Test
+	public void testLineStylePhases() throws IOException, ParseException {
+		final String text = "951212 112700.000 NELSON   @C@   22  7  0.63 N 21 45 14.91 W 334.9   2.0      0 \n"
+				+ "951212 112800.000 NELSON   @C@   22  7  7.00 N 21 45 19.26 W 340.7   2.0      0 \n"
+				+ "951212 112900.000 NELSON   @CA   22  7 14.33 N 21 45 23.01 W 346.1   2.0      0 \n"
+				+ "951212 113000.000 NELSON   @CA   22  7 21.35 N 21 45 25.55 W  21.4   2.0      0 ";
+
+		final ImportReplay importReplay = new ImportReplay();
+		final Layers dummyLayers = new Layers();
+		importReplay.setLayers(dummyLayers);
+		for (final String line : text.split("\n")) {
+			importReplay.readLine(line);
+		}
+		final TrackWrapper nelson = (TrackWrapper) dummyLayers.findLayer("NELSON");
+		assertEquals(MWC.GUI.CanvasType.SOLID, nelson.getLineStyle(), "track keeps the first style");
+		final Enumeration<Editable> fixes = nelson.getPositionIterator();
+		final FixWrapper f1 = (FixWrapper) fixes.nextElement();
+		final FixWrapper f2 = (FixWrapper) fixes.nextElement();
+		final FixWrapper f3 = (FixWrapper) fixes.nextElement();
+		final FixWrapper f4 = (FixWrapper) fixes.nextElement();
+		assertNull(f1.getLineStyle(), "uses the track style");
+		assertNull(f2.getLineStyle(), "uses the track style");
+		assertEquals(Integer.valueOf(MWC.GUI.CanvasType.DOTTED), f3.getLineStyle(), "dotted phase");
+		assertEquals(Integer.valueOf(MWC.GUI.CanvasType.DOTTED), f4.getLineStyle(), "dotted phase");
+	}
+
+	/**
 	 * #4679: ;FORMAT_INTERPOLATE: switches on interpolation for the named tracks
 	 */
 	@Test
