@@ -396,6 +396,30 @@ public class TrackWrapper_Test {
 	}
 
 	/**
+	 * #1409: the symbol follows the colour of the current fix, unless the user has
+	 * picked a symbol colour of its own
+	 */
+	@Test
+	public void testSymbolFollowsFixColor() {
+		final TrackWrapper tw = new TrackWrapper();
+		tw.setName("colours");
+		tw.setColor(Color.RED);
+		tw.setSymbolColor(Color.RED);
+		final FixWrapper red = createFix3(1000, 1, 1);
+		final FixWrapper green = createFix3(2000, 1, 1);
+		green.setColor(Color.GREEN);
+		tw.addFix(red);
+		tw.addFix(green);
+
+		assertEquals(Color.RED, LightweightTrackWrapper.symbolColorFor(tw, red, tw.getSnailShape()));
+		assertEquals(Color.GREEN, LightweightTrackWrapper.symbolColorFor(tw, green, tw.getSnailShape()));
+
+		// a custom symbol colour wins
+		tw.setSymbolColor(Color.BLUE);
+		assertEquals(Color.BLUE, LightweightTrackWrapper.symbolColorFor(tw, green, tw.getSnailShape()));
+	}
+
+	/**
 	 * interpolated data used to be fixed at one-minute steps, so sub-minute data
 	 * vanished from XY plots (#1414, #1017)
 	 */
