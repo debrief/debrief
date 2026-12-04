@@ -26,15 +26,14 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Vector;
 
-import org.codehaus.jackson.JsonNode;
-import org.codehaus.jackson.JsonParseException;
-import org.codehaus.jackson.JsonParser.Feature;
-import org.codehaus.jackson.map.JsonMappingException;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.node.ArrayNode;
-import org.codehaus.jackson.node.ObjectNode;
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonParser.Feature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
@@ -44,7 +43,6 @@ import MWC.TacticalData.Fix;
 import MWC.TacticalData.NarrativeEntry;
 import MWC.TacticalData.Track;
 import MWC.Utilities.TextFormatting.GMTDateFormat;
-import junit.framework.TestCase;
 
 public class GNDDocHandler {
 
@@ -170,59 +168,6 @@ public class GNDDocHandler {
 
 	}
 
-	public static class TestJSON extends TestCase {
-		public static Track getTestTrack(final String theName) {
-			double course = 135;
-			double speed = 5;
-			// put in some fixes
-			final Vector<Fix> fixes = new Vector<Fix>();
-			for (int i = 0; i < 30; i++) {
-				@SuppressWarnings("deprecation")
-				final HiResDate time = new HiResDate(new Date(112, 6, 6, 12, 5, i * 25));
-				final WorldLocation loc = new WorldLocation(4d + i / 100d, 5d + i / 100d, 0);
-				course += (-3 + Math.random() * 5.5d);
-				speed += (-1 + Math.random() * 2d);
-				final Fix newF = new Fix(time, loc, course, speed);
-				fixes.add(newF);
-			}
-			final Track track = new Track(fixes);
-			track.setName(theName);
-			return track;
-		}
-
-		public void testToGNDDoc() throws IOException {
-			// ok, create a bit of a track
-			final Track track = getTestTrack("some-name");
-
-			assertNotNull("track not found", track);
-
-			final GNDDocument doc = new GNDDocument("NAME", track, "PLATFORM", "P_TYPE", "SENS", "S_TYPE", "TRIAL");
-
-			// and check the results
-			assertNotNull("No output received", doc);
-
-			// and check the contents
-			final ObjectNode root = new GNDDocHandler().toJson("NAME", track, "PLATFORM", "P_TYPE", "SENS", "S_TYPE",
-					"TRIAL");
-
-			assertNotNull("found root", root);
-
-			final ObjectNode metadata = (ObjectNode) root.get("metadata");
-
-			assertNotNull("metadata not found", metadata);
-			assertEquals("name wrong", "NAME", metadata.get("name").asText());
-			assertEquals("platform wrong", "PLATFORM", metadata.get("platform").asText());
-			assertEquals("platform type wrong", "P_TYPE", metadata.get("platform_type").asText());
-			assertEquals("sensor wrong", "SENS", metadata.get("sensor").asText());
-			assertEquals("sensor type wrong", "S_TYPE", metadata.get("sensor_type").asText());
-			assertEquals("trial wrong", "TRIAL", metadata.get("trial").asText());
-			// assertEquals("data types wrong",
-			// "[\"lat\",\"long\",\"time\",\"elevation\"", metadata.get("data_type"));
-			assertNotNull("geo bounds wrong", metadata.get("geo_bounds"));
-			assertNotNull("time bounds wrong", metadata.get("time_bounds"));
-		}
-	}
-
 	public static String asString(final JsonNode root) throws IOException {
 		final ObjectMapper mapper = new ObjectMapper();
 		final StringWriter writer = new StringWriter();
@@ -280,14 +225,14 @@ public class GNDDocHandler {
 		final ObjectNode metadata = doMetadata(name, platform, platformType, sensor, sensorType, trial, mapper);
 
 		// store the metadata
-		root.put("metadata", metadata);
+		root.set("metadata", metadata);
 
 		// now the type specific stuff
 		metadata.put("type", "narrative");
 		final ArrayNode types = mapper.createArrayNode();
 		types.add("obs");
 		types.add("obs_type");
-		metadata.put("data_type", types);
+		metadata.set("data_type", types);
 
 		// now the data arrays
 		final ArrayNode obsArr = mapper.createArrayNode();
@@ -318,16 +263,16 @@ public class GNDDocHandler {
 			last = Math.max(last, t);
 		}
 
-		root.put("obs", obsArr);
+		root.set("obs", obsArr);
 		if (obsTypeArr.size() > 0)
-			root.put("obs_type", obsTypeArr);
-		root.put("time", timeArr);
+			root.set("obs_type", obsTypeArr);
+		root.set("time", timeArr);
 
 		// store the time bounds
 		final ObjectNode times = mapper.createObjectNode();
 		times.put("start", timeFor(new Date(first)));
 		times.put("end", timeFor(new Date(last)));
-		metadata.put("time_bounds", times);
+		metadata.set("time_bounds", times);
 
 		return root;
 	}
@@ -375,19 +320,19 @@ public class GNDDocHandler {
 
 		final ObjectNode locHolder = mapper.createObjectNode();
 		locHolder.put("type", "MultiPoint");
-		locHolder.put("coordinates", locationArr);
+		locHolder.set("coordinates", locationArr);
 
-		root.put("location", locHolder);
-		root.put("time", timeArr);
-		root.put("elevation", eleArr);
-		root.put("heading", headArr);
-		root.put("speed", speedArr);
+		root.set("location", locHolder);
+		root.set("time", timeArr);
+		root.set("elevation", eleArr);
+		root.set("heading", headArr);
+		root.set("speed", speedArr);
 
 		// sort out the metadata
 		final ObjectNode metadata = doMetadata(name, platform, platformType, sensor, sensorType, trial, mapper);
 
 		// store the metadata
-		root.put("metadata", metadata);
+		root.set("metadata", metadata);
 
 		// now the type specific stuff
 		metadata.put("type", "track");
@@ -397,19 +342,19 @@ public class GNDDocHandler {
 		types.add("elevation");
 		types.add("heading");
 		types.add("speed");
-		metadata.put("data_type", types);
+		metadata.set("data_type", types);
 
 		// now the location bounds
 		final ObjectNode gBounds = mapper.createObjectNode();
 		final ArrayNode coords = mapper.createArrayNode();
 		coords.add(locationFor(area.getTopLeft(), mapper));
 		coords.add(locationFor(area.getBottomRight(), mapper));
-		gBounds.put("coordinates", coords);
+		gBounds.set("coordinates", coords);
 		gBounds.put("type", "envelope");
-		metadata.put("geo_bounds", gBounds);
+		metadata.set("geo_bounds", gBounds);
 
 		// and the time bounds
-		metadata.put("time_bounds", timeBoundsFor(track, mapper));
+		metadata.set("time_bounds", timeBoundsFor(track, mapper));
 
 		return root;
 	}

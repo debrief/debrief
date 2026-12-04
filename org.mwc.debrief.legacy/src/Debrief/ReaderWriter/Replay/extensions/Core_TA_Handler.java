@@ -34,7 +34,6 @@ import MWC.GUI.Plottable;
 import MWC.GenericData.HiResDate;
 import MWC.Utilities.ReaderWriter.ExtensibleLineImporter;
 import MWC.Utilities.ReaderWriter.PlainLineImporter;
-import junit.framework.TestCase;
 
 abstract class Core_TA_Handler implements ExtensibleLineImporter, PlainLineImporter.ImportRequiresFinalisation {
 
@@ -103,10 +102,8 @@ abstract class Core_TA_Handler implements ExtensibleLineImporter, PlainLineImpor
 				return false;
 			else if (value1Name != null && !value1Name.equals(other.value1Name))
 				return false;
-			else if (value2Name != null && !value2Name.equals(other.value2Name))
-				return false;
 			else
-				return true;
+				return value2Name == null || value2Name.equals(other.value2Name);
 		}
 
 		@Override
@@ -119,42 +116,6 @@ abstract class Core_TA_Handler implements ExtensibleLineImporter, PlainLineImpor
 			return hash;
 		}
 
-	}
-
-	public static class TestStorage extends TestCase {
-		public void testFolders() {
-			final Layers layers = new Layers();
-			final TrackWrapper track = new TrackWrapper();
-			track.setName("Platform");
-			final SensorWrapper sensor = new SensorWrapper("Sensor");
-			track.add(sensor);
-			layers.addThisLayer(track);
-
-			final TA_Modules_DataHandler handler = new TA_Modules_DataHandler();
-			handler.setLayers(layers);
-			handler.storeMeasurement("Platform", "Sensor", "Modules", "Fore", "Some units", new HiResDate(1200000),
-					12.33);
-			handler.storeMeasurement("Platform", "Sensor", "Modules", "Fore", "Some units", new HiResDate(1300000),
-					15.33);
-			handler.storeMeasurement("Platform", "Sensor", "Modules", "Fore", "Some units", new HiResDate(1400000),
-					11.33);
-			handler.finalise();
-
-			// check it worked
-			// find the measurements
-			DataFolder topF = (DataFolder) sensor.getAdditionalData().getThisType(DataFolder.class);
-			if (topF == null) {
-				topF = new DataFolder();
-				sensor.getAdditionalData().add(topF);
-			}
-
-			topF.printAll();
-
-			final DataFolder subF = (DataFolder) topF.get("Modules");
-			final TimeSeriesDatasetDouble dataset = (TimeSeriesDatasetDouble) subF.get("Fore");
-			assertEquals("has items", 3, dataset.size());
-
-		}
 	}
 
 	protected static final String CENTRE_OF_GRAVITY = "Centre of Gravity";

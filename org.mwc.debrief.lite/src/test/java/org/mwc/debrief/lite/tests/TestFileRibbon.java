@@ -14,6 +14,8 @@
  *******************************************************************************/
 package org.mwc.debrief.lite.tests;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import java.awt.AWTException;
 import java.awt.Robot;
 import java.awt.event.KeyEvent;
@@ -34,9 +36,10 @@ import org.mwc.debrief.lite.DebriefLiteApp;
 import org.mwc.debrief.lite.gui.custom.JXCollapsiblePaneWithTitle;
 import org.mwc.debrief.lite.menu.DebriefRibbonFile;
 import org.mwc.debrief.lite.utils.TestUtils;
-import org.pushingpixels.flamingo.api.common.JCommandButton;
-import org.pushingpixels.flamingo.api.ribbon.JRibbonFrame;
-import org.pushingpixels.flamingo.internal.ui.ribbon.JBandControlPanel;
+import org.junit.jupiter.api.Test;
+import org.pushingpixels.radiance.component.api.common.JCommandButton;
+import org.pushingpixels.radiance.component.api.ribbon.JRibbonFrame;
+import org.pushingpixels.radiance.component.internal.ui.ribbon.JBandControlPanel;
 
 import Debrief.Wrappers.TrackWrapper;
 import MWC.GUI.Plottable;
@@ -65,8 +68,9 @@ public class TestFileRibbon extends BaseTestCase
     });
   }
 
-  
-  public void testClose() throws InterruptedException, InvocationTargetException
+
+	@Test
+	public void testClose() throws InterruptedException, InvocationTargetException
   {
     System.out.println("Starting test close");
     openRepFile(
@@ -122,7 +126,8 @@ public class TestFileRibbon extends BaseTestCase
     System.out.println("Done test close");
   }
 
-  public void testImportRepFile() throws InvocationTargetException,
+	@Test
+	public void testImportRepFile() throws InvocationTargetException,
       InterruptedException
   {
     
@@ -130,13 +135,13 @@ public class TestFileRibbon extends BaseTestCase
     JFrame ribbonFrame = DebriefLiteApp.getInstance().getApplicationFrame();
     openRepFile(
         "../org.mwc.cmap.combined.feature/root_installs/sample_data/boat1.rep");
-    assertTrue("expected boat1.rep found "+ribbonFrame.getTitle(),ribbonFrame.getTitle().contains("boat1.rep"));
+    assertTrue(ribbonFrame.getTitle().contains("boat1.rep"),"expected boat1.rep found "+ribbonFrame.getTitle());
     //do assertions here
     //outline view should have track nelson and by default should have layers chart features and background
     JXCollapsiblePaneWithTitle outlinePanel = (JXCollapsiblePaneWithTitle)TestUtils.getChildNamed(ribbonFrame,"Outline");
-    assertNotNull(outlinePanel);
-    assertTrue(outlinePanel.isVisible());
-    assertTrue(outlinePanel.isEnabled());
+    assertNotNull(outlinePanel, "outline panel");
+    assertTrue(outlinePanel.isVisible(), "outline panel visible");
+    assertTrue(outlinePanel.isEnabled(), "outline panel enabled");
     JTree tree = (JTree)TestUtils.getChildNamed(outlinePanel, "Layer Tree");
     assertEquals(tree.getModel().getChildCount(tree.getModel().getRoot()),3);
     DefaultMutableTreeNode node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 2);
@@ -155,8 +160,8 @@ public class TestFileRibbon extends BaseTestCase
     assertTrue(node.isLeaf());
     assertNotNull(node);
   }
-  
-  public void testNewFile() throws InvocationTargetException,
+	@Test
+	public void testNewFile() throws InvocationTargetException,
       InterruptedException
   {
 
@@ -168,14 +173,14 @@ public class TestFileRibbon extends BaseTestCase
     Thread.sleep(200);
     final JRibbonFrame ribbonFrame = DebriefLiteApp.getInstance()
         .getApplicationFrame();
-    assertTrue("expected boat1.rep found "+ribbonFrame.getTitle(),ribbonFrame.getTitle().contains("boat1.rep"));
+    assertTrue(ribbonFrame.getTitle().contains("boat1.rep"),"expected boat1.rep found "+ribbonFrame.getTitle());
     assertTrue(ribbonFrame.getTitle().contains("boat1.rep"));
     final JXCollapsiblePaneWithTitle outlinePanel =
         (JXCollapsiblePaneWithTitle) TestUtils.getChildNamed(ribbonFrame,
             "Outline");
-    assertNotNull(outlinePanel);
-    assertTrue(outlinePanel.isVisible());
-    assertTrue(outlinePanel.isEnabled());
+    assertNotNull(outlinePanel, "outline panel");
+    assertTrue(outlinePanel.isVisible(), "outline panel visible");
+    assertTrue(outlinePanel.isEnabled(), "outline panel enabled");
     final JTree tree = (JTree) TestUtils.getChildNamed(outlinePanel,
         "Layer Tree");
     assertEquals(tree.getModel().getChildCount(tree.getModel().getRoot()), 3);
@@ -205,7 +210,7 @@ public class TestFileRibbon extends BaseTestCase
     {
       Thread.sleep(200);
       ok = (JButton) TestUtils.getChildIndexed(ribbonFrame, "JButton", 1, true);
-      assertTrue("no save-changes dialog after " + (i * 200) + " ms, dirty=" + DebriefLiteApp.isDirty(), i < 10);
+      assertTrue(i < 10, "no save-changes dialog after " + (i * 200) + " ms, dirty=" + DebriefLiteApp.isDirty());
     }
     assertEquals("No", ok.getText());
     final JButton no = ok;
@@ -343,8 +348,8 @@ public class TestFileRibbon extends BaseTestCase
     f.delete();
     System.out.println("Done deleting created file");
   }
-  
-  public void testImportNMEAFile() throws InterruptedException,InvocationTargetException
+	@Test
+	public void testImportNMEAFile() throws InterruptedException,InvocationTargetException
   {
     SwingUtilities.invokeAndWait(new Runnable()
     {
@@ -356,9 +361,9 @@ public class TestFileRibbon extends BaseTestCase
     });
     JFrame ribbonFrame = DebriefLiteApp.getInstance().getApplicationFrame();
     JXCollapsiblePaneWithTitle outlinePanel = (JXCollapsiblePaneWithTitle)TestUtils.getChildNamed(ribbonFrame,"Outline");
-    assertNotNull(outlinePanel);
-    assertTrue(outlinePanel.isVisible());
-    assertTrue(outlinePanel.isEnabled());
+    assertNotNull(outlinePanel, "outline panel");
+    assertTrue(outlinePanel.isVisible(), "outline panel visible");
+    assertTrue(outlinePanel.isEnabled(), "outline panel enabled");
     JTree tree = (JTree)TestUtils.getChildNamed(outlinePanel, "Layer Tree");
     DefaultMutableTreeNode testnode = (DefaultMutableTreeNode)tree.getModel().getRoot();
     Enumeration<TreeNode> childnodes = testnode.children();
@@ -366,20 +371,20 @@ public class TestFileRibbon extends BaseTestCase
     assertEquals(tree.getModel().getChildCount(tree.getModel().getRoot()),6);
     DefaultMutableTreeNode node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 5);
     assertNotNull(node);
-    assertEquals("contacts validation failed",14,node.getChildCount());
+    assertEquals(14,node.getChildCount(),"contacts validation failed");
     node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 2);
-    assertTrue("didnt find a track object",node.getUserObject() instanceof TrackWrapper);
-    assertEquals("invalid childcount for :"+node,node.getFirstChild().getChildCount(),1395);
+    assertTrue(node.getUserObject() instanceof TrackWrapper,"didnt find a track object");
+    assertEquals(node.getFirstChild().getChildCount(),1395,"invalid childcount for :"+node);
     node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 3);
-    assertTrue("didnt find a track object",node.getUserObject() instanceof TrackWrapper);
-    assertEquals("invalid childcount for :"+node,node.getFirstChild().getChildCount(),1327);
+    assertTrue(node.getUserObject() instanceof TrackWrapper,"didnt find a track object");
+    assertEquals(node.getFirstChild().getChildCount(),1327,"invalid childcount for :"+node);
     node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 4);
-    assertTrue("didnt find a track object",node.getUserObject() instanceof TrackWrapper);
-    assertEquals("invalid childcount for :"+node,node.getFirstChild().getChildCount(),9);
+    assertTrue(node.getUserObject() instanceof TrackWrapper,"didnt find a track object");
+    assertEquals(node.getFirstChild().getChildCount(),9,"invalid childcount for :"+node);
     System.out.println("done opening file");
   }
-  
-  public void testImportMultipleFiles()throws InterruptedException,InvocationTargetException
+	@Test
+	public void testImportMultipleFiles() throws InterruptedException,InvocationTargetException
   {
     //when you import more than one file it should just import to the same file.
     //try adding boat1.rep and nmea file and verify all the elements are added in the outlline panel.
@@ -392,9 +397,9 @@ public class TestFileRibbon extends BaseTestCase
         .getApplicationFrame();
     assertTrue(ribbonFrame.getTitle().contains("boat1.rep"));
     JXCollapsiblePaneWithTitle outlinePanel = (JXCollapsiblePaneWithTitle)TestUtils.getChildNamed(ribbonFrame,"Outline");
-    assertNotNull(outlinePanel);
-    assertTrue(outlinePanel.isVisible());
-    assertTrue(outlinePanel.isEnabled());
+    assertNotNull(outlinePanel, "outline panel");
+    assertTrue(outlinePanel.isVisible(), "outline panel visible");
+    assertTrue(outlinePanel.isEnabled(), "outline panel enabled");
     final JTree tree = (JTree)TestUtils.getChildNamed(outlinePanel, "Layer Tree");
     assertEquals(tree.getModel().getChildCount(tree.getModel().getRoot()),3);
     DefaultMutableTreeNode node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 2);
@@ -424,16 +429,16 @@ public class TestFileRibbon extends BaseTestCase
     assertEquals(tree.getModel().getChildCount(tree.getModel().getRoot()),7);
     node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 6);
     assertNotNull(node);
-    assertEquals("contacts validation failed",14,node.getChildCount());
+    assertEquals(14,node.getChildCount(),"contacts validation failed");
     node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 3);
-    assertTrue("didnt find a track object",node.getUserObject() instanceof TrackWrapper);
-    assertEquals("invalid childcount for :"+node,node.getFirstChild().getChildCount(),1395);
+    assertTrue(node.getUserObject() instanceof TrackWrapper,"didnt find a track object");
+    assertEquals(node.getFirstChild().getChildCount(),1395,"invalid childcount for :"+node);
     node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 4);
-    assertTrue("didnt find a track object",node.getUserObject() instanceof TrackWrapper);
-    assertEquals("invalid childcount for :"+node,node.getFirstChild().getChildCount(),1327);
+    assertTrue(node.getUserObject() instanceof TrackWrapper,"didnt find a track object");
+    assertEquals(node.getFirstChild().getChildCount(),1327,"invalid childcount for :"+node);
     node = (DefaultMutableTreeNode)tree.getModel().getChild(tree.getModel().getRoot(), 5);
-    assertTrue("didnt find a track object",node.getUserObject() instanceof TrackWrapper);
-    assertEquals("invalid childcount for :"+node,node.getFirstChild().getChildCount(),9);
+    assertTrue(node.getUserObject() instanceof TrackWrapper,"didnt find a track object");
+    assertEquals(node.getFirstChild().getChildCount(),9,"invalid childcount for :"+node);
     System.out.println("done opening file");
     JBandControlPanel panel = (JBandControlPanel)TestUtils.getRibbonBand(1, 0).getComponent(0);
     final JCommandButton closeButton = (JCommandButton)panel.getComponent(3);
@@ -485,8 +490,8 @@ public class TestFileRibbon extends BaseTestCase
     }
     
   }
-  
-  public void testOpenDpfFile()throws InterruptedException,InvocationTargetException
+	@Test
+	public void testOpenDpfFile() throws InterruptedException,InvocationTargetException
   {
     JBandControlPanel liteBand = (JBandControlPanel)TestUtils.getRibbonBand(1,0).getComponent(0);
     final JCommandButton openButton = (JCommandButton)liteBand.getComponent(1);
@@ -502,7 +507,8 @@ public class TestFileRibbon extends BaseTestCase
     JFrame ribbonFrame = DebriefLiteApp.getInstance().getApplicationFrame();
     //wait for file chooser dialog
     JFileChooser fc=null;
-    final File file = new File("../org.mwc.cmap.combined.feature/root_installs/sample_data/sample.dpf").getAbsoluteFile();
+    // open a copy: the test saves the plot, which must not overwrite the shipped sample
+    final File file = copyToTempFolder(new File("../org.mwc.cmap.combined.feature/root_installs/sample_data/sample.dpf"));
     for(int i=0;fc == null;++i) {
 
     // wait for window to open and confirm it is open
@@ -542,8 +548,12 @@ public class TestFileRibbon extends BaseTestCase
       }
     });
 
-    Thread.sleep(5000);
-    assertTrue(ribbonFrame.getTitle().contains("sample.dpf"));
+    // the plot loads in the background: wait for its name in the title (up to
+    // 30 s) rather than a fixed sleep, which a slow CI runner can outlast
+    for (int i = 0; i < 150 && !ribbonFrame.getTitle().contains("sample.dpf"); ++i) {
+      Thread.sleep(200);
+    }
+    assertTrue(ribbonFrame.getTitle().contains("sample.dpf"), "expected sample.dpf in title, found " + ribbonFrame.getTitle());
     //verify the file got opened
     //do save and close
     
@@ -559,9 +569,9 @@ public class TestFileRibbon extends BaseTestCase
     });
     Thread.sleep(200);
     JXCollapsiblePaneWithTitle outlinePanel = (JXCollapsiblePaneWithTitle)TestUtils.getChildNamed(ribbonFrame,"Outline");
-    assertNotNull(outlinePanel);
-    assertTrue(outlinePanel.isVisible());
-    assertTrue(outlinePanel.isEnabled());
+    assertNotNull(outlinePanel, "outline panel");
+    assertTrue(outlinePanel.isVisible(), "outline panel visible");
+    assertTrue(outlinePanel.isEnabled(), "outline panel enabled");
     JTree tree = (JTree)TestUtils.getChildNamed(outlinePanel, "Layer Tree");
     assertEquals(tree.getModel().getChildCount(tree.getModel().getRoot()),7);
     
@@ -586,7 +596,7 @@ public class TestFileRibbon extends BaseTestCase
     final JRibbonFrame ribbonFrame = DebriefLiteApp.getInstance()
         .getApplicationFrame();
     System.out.println("Title:"+ribbonFrame.getTitle());
-    assertTrue("expected boat1.rep found "+ribbonFrame.getTitle(),ribbonFrame.getTitle().contains("boat1.rep"));
+    assertTrue(ribbonFrame.getTitle().contains("boat1.rep"),"expected boat1.rep found "+ribbonFrame.getTitle());
     assertEquals(ribbonFrame.getRibbon().getTask(1).getTitle(), "File");
     /// ribbonFrame.getRibbon().setSelectedTask(DebriefRibbonFile.getFileTask());
     // insert a new shape.System.out.println("Title:"+ribbonFrame.getTitle());
@@ -717,4 +727,21 @@ public class TestFileRibbon extends BaseTestCase
 
   
 
+  /** a copy of a file, under the same name, in a new temporary folder */
+  private static File copyToTempFolder(final File original)
+  {
+    try
+    {
+      final java.nio.file.Path folder = java.nio.file.Files.createTempDirectory("lite-test");
+      final java.nio.file.Path copy = folder.resolve(original.getName());
+      java.nio.file.Files.copy(original.toPath(), copy);
+      copy.toFile().deleteOnExit();
+      folder.toFile().deleteOnExit();
+      return copy.toFile().getAbsoluteFile();
+    }
+    catch (final java.io.IOException e)
+    {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
 }

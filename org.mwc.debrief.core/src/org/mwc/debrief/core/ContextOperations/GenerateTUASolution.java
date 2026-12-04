@@ -128,21 +128,6 @@ public class GenerateTUASolution implements RightClickContextItemGenerator {
 
 	}
 
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	// testing for this class
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	static public final class testMe extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public testMe(final String val) {
-			super(val);
-		}
-
-		public final void testIWork() {
-
-		}
-	}
-
 	/**
 	 * @param parent
 	 * @param theLayers
@@ -231,7 +216,6 @@ public class GenerateTUASolution implements RightClickContextItemGenerator {
 		// did it work?
 		if (dialog.getReturnCode() == Window.OK) {
 			final TMAWrapper newSolWrapper = wizard.getSolutionWrapper();
-			;
 			final TMAContactWrapper newSol = wizard.getSolution();
 			final TrackWrapper theTrack = wizard.getTrack();
 			// ok, go for it.

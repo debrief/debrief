@@ -10,6 +10,8 @@
 
   <properties>
     <tycho.version>5.0.4</tycho.version>
+    <!-- JUnit for the test/ folders of the plugins (Jupiter API, JUnit 6) -->
+    <junit.version>6.1.3</junit.version>
 
     <!-- Signing jars. keystore example has been created using
 
@@ -25,6 +27,9 @@
   </properties>
 
   <modules>
+    <!-- first: copies third-party jars from Maven Central into the plugins -->
+    <module>org.mwc.debrief.thirdparty</module>
+    <module>org.mwc.cmap.geotools.libs</module>
 
 
     <module>org.freehep</module>
@@ -81,12 +86,9 @@
     <module>org.mwc.debrief.data_feed_dummy</module>
     <module>org.mwc.debrief.legacy</module>
     <module>org.mwc.debrief.lite</module>
-    <module>org.mwc.debrief.pepys</module>
     <module>org.mwc.debrief.multipath2</module>
     <module>org.mwc.debrief.track_shift</module>
-    <module>org.mwc.gnd.demonstrator</module>
     <module>org.qinetiq.data_feed</module>
-    <module>org.mwc.debrief.test2</module>
     <module>org.mwc.debrief.editable.test</module>
     
     <module>org.mwc.debrief.targetplatforms</module>
@@ -99,13 +101,45 @@
     <module>org.mwc.debrief.satc.integration</module>
     <module>org.mwc.debrief.limpet_integration</module>
     -->
-<!--
-    <module>org.mwc.debrief.ui_test</module>
--->
   </modules>
 
+  <!-- JUnit 6 for each plugin's tests in test/ (test scope: never shipped) -->
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
   <build>
+    <!-- each plugin keeps its tests in test/, beside src/: not src/test/java,
+         which would sit inside the src/ source folder of several plugins -->
+    <testSourceDirectory>test</testSourceDirectory>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+        <executions>
+          <execution>
+            <id>plugin-unit-tests</id>
+            <phase>test</phase>
+            <goals><goal>test</goal></goals>
+          </execution>
+        </executions>
+        <configuration>
+          <includes>
+            <include>**/*Test.java</include>
+            <include>**/*_Test.java</include>
+            <include>**/Test*.java</include>
+          </includes>
+          <!-- not headless: some tests draw (CI runs the build under xvfb) -->
+          <argLine>-Xmx1024m -DbuildMode=true -Dorg.eclipse.ui.testsDisableWorkbenchAutoSave=true</argLine>
+          <redirectTestOutputToFile>true</redirectTestOutputToFile>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.eclipse.tycho</groupId>
         <artifactId>tycho-maven-plugin</artifactId>
@@ -129,6 +163,13 @@
              <version>0.0.1-SNAPSHOT</version>
            </artifact>
          </target>
+          <!-- lets the bundled JustJ JRE (macOS products) resolve beside
+               Tycho's placeholder JRE, which it otherwise conflicts with -->
+          <dependency-resolution>
+            <profileProperties>
+              <org.eclipse.justj.buildtime>true</org.eclipse.justj.buildtime>
+            </profileProperties>
+          </dependency-resolution>
           <environments>
 <!--
             <environment>
@@ -152,6 +193,11 @@
               <ws>cocoa</ws>
               <arch>x86_64</arch>
             </environment>
+            <environment>
+              <os>macosx</os>
+              <ws>cocoa</ws>
+              <arch>aarch64</arch>
+            </environment>
           </environments>
          </configuration>
       </plugin>
@@ -174,17 +220,6 @@
 			<type>p2-installable-unit</type>
 			<artifactId>org.eclipse.platform</artifactId>
 			<version>0.0.0</version>
-		</dependency>
-	<!-- http://www.jmock.org/maven.html -->
-		<dependency>
-			<groupId>org.jmock</groupId>
-			<artifactId>jmock-legacy</artifactId>
-			<version>2.5.1</version>
-		</dependency>
-		<dependency>
-			<groupId>org.jmock</groupId>
-			<artifactId>jmock-junit4</artifactId>
-			<version>2.5.1</version>
 		</dependency>
 	  </dependencies>
 	  <includes>
@@ -224,6 +259,20 @@
     </plugins>
   </build>
   <profiles>
+    <!-- the Debrief NG UI tests (SWTBot): need a display, so CI runs them in
+         their own job, under xvfb-run. See docs/testing/rcp-ui-suite-plan.md -->
+    <profile>
+      <id>rcp-ui-tests</id>
+      <activation>
+        <property>
+          <name>rcpUiTests</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <modules>
+        <module>org.mwc.debrief.ui.test</module>
+      </modules>
+    </profile>
     <profile>
       <id>mac</id>
       <activation>
@@ -239,6 +288,58 @@
             <version>${tycho.version}</version>
             <configuration>
 	      <argLine>-Xms512m -Xmx1024m -Dorg.eclipse.ui.testsDisableWorkbenchAutoSave=true -XstartOnFirstThread</argLine>
+            </configuration>
+          </plugin>
+          <plugin>
+            <!-- SWT on Cocoa must run on the main thread -->
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <argLine>-Xmx1024m -DbuildMode=true -Dorg.eclipse.ui.testsDisableWorkbenchAutoSave=true -XstartOnFirstThread</argLine>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <!-- Apple Silicon: list this Mac's environment first, so plugin unit
+           tests get the Cocoa aarch64 SWT fragment rather than GTK -->
+      <id>mac-aarch64</id>
+      <activation>
+        <os>
+          <family>mac</family>
+          <arch>aarch64</arch>
+        </os>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.eclipse.tycho</groupId>
+            <artifactId>target-platform-configuration</artifactId>
+            <version>${tycho.version}</version>
+            <configuration>
+              <environments combine.self="override">
+                <environment>
+                  <os>macosx</os>
+                  <ws>cocoa</ws>
+                  <arch>aarch64</arch>
+                </environment>
+                <environment>
+                  <os>macosx</os>
+                  <ws>cocoa</ws>
+                  <arch>x86_64</arch>
+                </environment>
+                <environment>
+                  <os>linux</os>
+                  <ws>gtk</ws>
+                  <arch>x86_64</arch>
+                </environment>
+                <environment>
+                  <os>win32</os>
+                  <ws>win32</ws>
+                  <arch>x86_64</arch>
+                </environment>
+              </environments>
             </configuration>
           </plugin>
         </plugins>

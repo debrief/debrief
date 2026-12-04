@@ -24,26 +24,20 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Iterator;
 
-import org.codehaus.jackson.JsonGenerationException;
-import org.codehaus.jackson.map.JsonMappingException;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.node.ArrayNode;
-import org.codehaus.jackson.node.ObjectNode;
+import com.fasterxml.jackson.core.JsonGenerationException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ASSET.ParticipantType;
 import ASSET.ScenarioType;
-import ASSET.Participants.Category;
-import ASSET.Participants.CoreParticipant;
 import ASSET.Participants.Status;
-import ASSET.Scenario.CoreScenario;
-import ASSET.Util.SupportTesting;
-import MWC.GUI.Editable;
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
 import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldLocation;
 import MWC.GenericData.WorldSpeed;
-import MWC.GenericData.WorldVector;
 import MWC.TacticalData.Fix;
 import MWC.TacticalData.Track;
 
@@ -84,92 +78,6 @@ public class WriteToCloudObserver extends RecordToFileObserverType implements AS
 				e.printStackTrace();
 				return super.getPropertyDescriptors();
 			}
-		}
-	}
-
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	// testing for this class
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	static public class TrackPlotObsTest extends SupportTesting.EditableTesting {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public TrackPlotObsTest(final String val) {
-			super(val);
-		}
-
-		/**
-		 * get an object which we can test
-		 *
-		 * @return Editable object which we can check the properties for
-		 */
-		@Override
-		public Editable getEditable() {
-			final WriteToCloudObserver tpo = new WriteToCloudObserver("a", "test observer", true);
-			return tpo;
-		}
-
-		// TODO FIX-TEST
-		public void NtestWrite() {
-
-			final String directoryName = "./test_reports/";
-			final String fileName = "res.png";
-
-			final WriteToCloudObserver tpo = new WriteToCloudObserver(directoryName, "test observer", true);
-			final CoreScenario cs = new CoreScenario();
-			tpo.setup(cs);
-
-			WorldLocation loc = new WorldLocation(1, 2, 3);
-			final Status stat = new Status(12, 0);
-			stat.setCourse(21);
-			stat.setSpeed(new WorldSpeed(4, WorldSpeed.M_sec));
-
-			ParticipantType ssn = new CoreParticipant(12);
-			ssn.setName("Bingo");
-			ssn.setCategory(
-					new Category(Category.Force.BLUE, Category.Environment.SUBSURFACE, Category.Type.SUBMARINE));
-
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			// move location
-			loc = new WorldLocation(loc.add(new WorldVector(0.101, 0.01, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			loc = new WorldLocation(loc.add(new WorldVector(0.201, 0.05, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			loc = new WorldLocation(loc.add(new WorldVector(0.101, 0.03, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			loc = new WorldLocation(loc.add(new WorldVector(0.011, 0.05, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			ssn = new CoreParticipant(14);
-			ssn.setName("Spooner");
-			ssn.setCategory(new Category(Category.Force.RED, Category.Environment.SUBSURFACE, Category.Type.SUBMARINE));
-
-			loc = new WorldLocation(loc.add(new WorldVector(2.701, 0.12, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			// move location
-			loc = new WorldLocation(loc.add(new WorldVector(2.201, 0.12, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			loc = new WorldLocation(loc.add(new WorldVector(2.101, 0.05, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			loc = new WorldLocation(loc.add(new WorldVector(1.301, 0.02, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			loc = new WorldLocation(loc.add(new WorldVector(2.031, 0.04, 1)));
-			tpo.processTheseDetails(loc, stat, ssn);
-
-			tpo.tearDown(cs);
-
-			// check file exists
-			final File file = new File(directoryName + fileName);
-			assertTrue("file got created", file.exists());
-			System.out.println("file size is:" + file.length());
-			assertEquals("file is of correct size", 7540, file.length(), 400);
 		}
 	}
 
@@ -265,7 +173,7 @@ public class WriteToCloudObserver extends RecordToFileObserverType implements AS
 		final ObjectMapper mapper = new ObjectMapper();
 		final ObjectNode root = mapper.createObjectNode();
 		final ObjectNode metadata = mapper.createObjectNode();
-		root.put("metadata", metadata);
+		root.set("metadata", metadata);
 
 		// sort out the metadata
 		metadata.put("Platform", theTrack.getName());
@@ -292,10 +200,10 @@ public class WriteToCloudObserver extends RecordToFileObserverType implements AS
 
 		}
 
-		root.put("lat", lat);
-		root.put("lon", lon);
-		root.put("depth", altitude);
-		root.put("time", time);
+		root.set("lat", lat);
+		root.set("lon", lon);
+		root.set("depth", altitude);
+		root.set("time", time);
 
 		try {
 			final StringWriter sw = new StringWriter();
@@ -461,9 +369,6 @@ public class WriteToCloudObserver extends RecordToFileObserverType implements AS
 
 		_myTemporalCoverages.get(pt).extend(new HiResDate(stat.getTime()));
 
-		if (_mySpatialCoverages == null) {
-
-		}
 
 		// create the fix
 		final HiResDate hrd = new HiResDate(stat.getTime(), 0);

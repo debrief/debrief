@@ -26,9 +26,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  SPATIALITE_LIBRARY_PATH: mod_spatialite
-
 defaults:
   run:
     shell: bash
@@ -52,7 +49,7 @@ jobs:
       - name: Filter changed paths
         id: filter
         if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             // True as soon as the diff contains one file that is not
@@ -91,8 +88,7 @@ jobs:
       # apt is retried because a mirror 503 can otherwise destroy a build
       # outright. Acquire::Retries covers fetches within a single apt
       # invocation; the loop covers the whole command. Failure after the
-      # retries is loud: continuing without spatialite would resurface later
-      # as a baffling test failure.
+      # retries is loud.
       - name: Install build and test dependencies
         run: |
           retry() {
@@ -108,21 +104,39 @@ jobs:
           APT="sudo apt-get -y -o Acquire::Retries=3"
 
           retry $APT update
-          retry $APT install libsqlite3-mod-spatialite libspatialite-dev \
-            unzip spatialite-bin xvfb
+          retry $APT install unzip xvfb
           mvn --version
       # Checks-out repository
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           # Tycho 5 needs JDK 21, and Java 21 is also Debrief's runtime.
           java-version: '21'
 
-      - name: Show Maven version
-        run: mvn --version
+      # The build uses the Maven wrapper's pinned version (.mvn/wrapper), not
+      # the runner image's Maven, which changes without notice: 3.10.1 could not
+      # resolve tycho-maven-plugin or EMF's version range from Central.
+      # The first ./mvnw call downloads the pinned Maven from Central; the
+      # wrapper does not retry, so a network blip would fail the whole job
+      # Keep the pinned Maven itself, so most jobs don't download it at all
+      - name: Cache the pinned Maven
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Fetch the pinned Maven
+        run: |
+          # Central's outages last a minute or two: back off 15, 30, 45, 60 s
+          for n in 1 2 3 4 5; do
+            ./mvnw --version && exit 0
+            echo "::warning::[attempt ${n}/5] the Maven wrapper could not fetch Maven"
+            [ "$n" = 5 ] || sleep $((15 * n))
+          done
+          echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
+          exit 1
 
       # Tycho otherwise re-resolves the whole Eclipse target platform from
       # remote P2 sites on every run. Restore only: Actions caches are
@@ -132,7 +146,7 @@ jobs:
       # The key covers the target definition as well as the poms, because
       # changing eclipse-latest.target is what actually invalidates P2 resolution.
       - name: Restore Maven / Tycho cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/.m2/repository
@@ -143,7 +157,7 @@ jobs:
 
       - name: Cache Windows JRE
         id: win-jre
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/debrief-win-jre
           key: win-jre-21.0.13-9
@@ -188,12 +202,28 @@ jobs:
         uses: GabrielBB/xvfb-action@v1
         with:
               working-directory: ./
-              run: mvn clean verify -U -B -fae
+              run: ./mvnw clean verify -U -B -fae
+
+      # org.mwc.cmap.geotools's manifest lists the GeoTools jars that
+      # org.mwc.cmap.geotools.libs fetches: after the build has fetched them, fail if a version bump changed
+      # the jars without regenerating it
+      - name: Check the GeoTools manifest
+        run: python3 .github/scripts/geotools_manifest.py --check
+
+      - name: Upload golden image failures
+        # the actual and diff images of a failed screenshot test
+        # (Debrief.Testing.GoldenImage)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: golden-failures-build
+          path: org.mwc.debrief.lite/target/golden-failures/
+          if-no-files-found: ignore
 
       - name: Save Maven / Tycho cache
         # Single writer, so PRs have one warm cache to restore from.
         if: always() && github.ref == 'refs/heads/develop'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             ~/.m2/repository
@@ -211,7 +241,7 @@ jobs:
           ./contribs/msi/make_x64msi.sh
       - name: Check whether installer succeeded
         if: startsWith(github.ref, 'refs/tags/')
-        uses: andstor/file-existence-action@v1
+        uses: andstor/file-existence-action@v3
         with:
           files: "org.mwc.debrief.product/target/products/DebriefNG-Windows64Bit.msi"
           allow_failure: true
@@ -241,7 +271,7 @@ jobs:
         run: |
           mkdir -p review-builds
           products=org.mwc.debrief.product/target/products
-          for pair in Windows64Bit:Windows-x64 MacOSX64Bit:macOS-x64 Linux64Bit:Linux-x64; do
+          for pair in Windows64Bit:Windows-x64 MacOSX64Bit:macOS-x64 MacOSXArm64:macOS-arm64 Linux64Bit:Linux-x64; do
             src="${products}/DebriefNG-${pair%%:*}.zip"
             [ -f "$src" ] && ln -f "$src" "review-builds/DebriefNG-${pair##*:}-${SHA}.zip"
           done
@@ -263,6 +293,14 @@ jobs:
         if: always() && !startsWith(github.ref, 'refs/tags/')
         with:
           path: review-builds/DebriefNG-macOS-x64-${{ steps.meta.outputs.sha }}.zip
+          archive: false
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload macOS Apple Silicon build
+        uses: actions/upload-artifact@v7
+        if: always() && !startsWith(github.ref, 'refs/tags/')
+        with:
+          path: review-builds/DebriefNG-macOS-arm64-${{ steps.meta.outputs.sha }}.zip
           archive: false
           retention-days: 7
           if-no-files-found: warn
@@ -300,7 +338,7 @@ jobs:
           mkdir -p pr-meta
           printf 'pr=%s\nsha=%s\nbuild=%s\n' "$PR_NUMBER" "$HEAD_SHA" "$BUILD_OUTCOME" > pr-meta/meta.env
       - name: Upload PR metadata
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always() && github.event_name == 'pull_request'
         with:
           name: pr-meta
@@ -319,7 +357,7 @@ jobs:
             echo "IS_RELEASE_TAG=false" >> $GITHUB_ENV
           fi
       - name: Upload  release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         if: env.IS_RELEASE_TAG == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -328,6 +366,7 @@ jobs:
           files: |
                  org.mwc.debrief.product/target/products/DebriefNG-Linux64Bit.zip
                  org.mwc.debrief.product/target/products/DebriefNG-MacOSX64Bit.zip
+                 org.mwc.debrief.product/target/products/DebriefNG-MacOSXArm64.zip
                  org.mwc.debrief.product/target/products/DebriefNG-Windows64Bit.zip
                  org.mwc.debrief.product/target/products/P2_Repository.zip
                  org.mwc.debrief.legacy/dist/DebriefLegacy*.jar
@@ -344,6 +383,8 @@ jobs:
   lite-ui-tests:
     name: Debrief Lite UI tests
     needs: changes
+    # a UI test left waiting on a dialog would otherwise hold the runner for 6 hours
+    timeout-minutes: 30
     if: needs.changes.outputs.software == 'true'
     runs-on: ubuntu-24.04
     permissions:
@@ -352,14 +393,32 @@ jobs:
       - name: Install xvfb
         run: sudo apt-get -y -o Acquire::Retries=3 update && sudo apt-get -y -o Acquire::Retries=3 install xvfb
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
+      # The first ./mvnw call downloads the pinned Maven from Central; the
+      # wrapper does not retry, so a network blip would fail the whole job
+      # Keep the pinned Maven itself, so most jobs don't download it at all
+      - name: Cache the pinned Maven
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Fetch the pinned Maven
+        run: |
+          # Central's outages last a minute or two: back off 15, 30, 45, 60 s
+          for n in 1 2 3 4 5; do
+            ./mvnw --version && exit 0
+            echo "::warning::[attempt ${n}/5] the Maven wrapper could not fetch Maven"
+            [ "$n" = 5 ] || sleep $((15 * n))
+          done
+          echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
+          exit 1
       - name: Restore Maven / Tycho cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/.m2/repository
@@ -369,17 +428,151 @@ jobs:
             m2-tycho-
       # Builds only Lite and the bundles it requires. They are listed by hand
       # because -am follows Maven dependencies, not OSGi Require-Bundle, and
-      # misses the target definition too. Keep this in step with
+      # misses the target definition and org.mwc.debrief.thirdparty (which
+      # fetches the third-party jars) and org.mwc.cmap.geotools.libs (GeoTools) too. Keep this in step with
       # org.mwc.debrief.lite/META-INF/MANIFEST.MF. -DliteUiTests=true turns on
       # the Ant junit run in org.mwc.debrief.lite/build.xml.
       - name: Build Lite and run its UI tests
         run: >-
-          xvfb-run -a mvn -B verify -DliteUiTests=true -pl
-          org.mwc.debrief.targetplatforms,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy,org.mwc.debrief.legacy,org.mwc.cmap.geotools,org.mwc.debrief.lite
+          xvfb-run -a ./mvnw -B verify -DliteUiTests=true -pl
+          org.mwc.debrief.thirdparty,org.mwc.cmap.geotools.libs,org.mwc.debrief.targetplatforms,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy,org.mwc.debrief.legacy,org.mwc.cmap.geotools,org.mwc.debrief.lite
+      - name: Upload golden image failures
+        # the actual and diff images of a failed screenshot test
+        # (Debrief.Testing.GoldenImage)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: golden-failures-lite-ui
+          path: org.mwc.debrief.lite/target/golden-failures/
+          if-no-files-found: ignore
+
       - name: Upload Lite UI test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lite-ui-test-reports
           path: org.mwc.debrief.lite/temp.folder/reports/
+          if-no-files-found: ignore
+
+  # The build's tests on macOS (Apple Silicon), where SWT, fonts and the
+  # default locale differ from Linux. No xvfb: the runner has a display. The
+  # product is left out: it has no tests, and the Linux build packages it.
+  # The Linux cache isn't restored: Actions caches are per OS.
+  macos-tests:
+    name: Tests on macOS (Apple Silicon)
+    needs: changes
+    if: needs.changes.outputs.software == 'true'
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      # The first ./mvnw call downloads the pinned Maven from Central; the
+      # wrapper does not retry, so a network blip would fail the whole job
+      - name: Cache the pinned Maven
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Fetch the pinned Maven
+        run: |
+          # Central's outages last a minute or two: back off 15, 30, 45, 60 s
+          for n in 1 2 3 4 5; do
+            ./mvnw --version && exit 0
+            echo "::warning::[attempt ${n}/5] the Maven wrapper could not fetch Maven"
+            [ "$n" = 5 ] || sleep $((15 * n))
+          done
+          echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
+          exit 1
+      - name: Build and run tests
+        run: ./mvnw -B clean verify -fae -pl '!org.mwc.debrief.product'
+      - name: Upload golden image failures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: golden-failures-macos
+          path: org.mwc.debrief.lite/target/golden-failures/
+          if-no-files-found: ignore
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-test-reports
+          path: |
+            */target/surefire-reports/
+            org.mwc.debrief.lite/temp.folder/headless-reports/
+          if-no-files-found: ignore
+
+  # The Debrief NG UI tests (SWTBot, org.mwc.debrief.ui.test): the RCP product's
+  # workbench, driven under xvfb. Separate from the main build, like Lite's UI
+  # tests, while it proves stable. See docs/testing/rcp-ui-suite-plan.md.
+  rcp-ui-tests:
+    name: Debrief NG UI tests
+    needs: changes
+    # a UI test left waiting on a dialog would otherwise hold the runner for 6 hours
+    timeout-minutes: 30
+    if: needs.changes.outputs.software == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Install xvfb
+        run: sudo apt-get -y -o Acquire::Retries=3 update && sudo apt-get -y -o Acquire::Retries=3 install xvfb
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      # The first ./mvnw call downloads the pinned Maven from Central; the
+      # wrapper does not retry, so a network blip would fail the whole job
+      # Keep the pinned Maven itself, so most jobs don't download it at all
+      - name: Cache the pinned Maven
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Fetch the pinned Maven
+        run: |
+          # Central's outages last a minute or two: back off 15, 30, 45, 60 s
+          for n in 1 2 3 4 5; do
+            ./mvnw --version && exit 0
+            echo "::warning::[attempt ${n}/5] the Maven wrapper could not fetch Maven"
+            [ "$n" = 5 ] || sleep $((15 * n))
+          done
+          echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
+          exit 1
+      - name: Restore Maven / Tycho cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.p2
+          key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
+          restore-keys: |
+            m2-tycho-
+      # The tests need every Debrief bundle (they run the whole product), so
+      # build and install them first, without their unit tests (the main
+      # build runs those), then run the UI test plugin against them.
+      - name: Build Debrief NG
+        run: ./mvnw -B install -DskipTests -pl '!org.mwc.debrief.product'
+      - name: Run the Debrief NG UI tests
+        run: >-
+          xvfb-run -a -s "-screen 0 1600x1200x24" ./mvnw -B verify -DrcpUiTests=true
+          -pl org.mwc.debrief.targetplatforms,org.mwc.debrief.ui.test
+      - name: Upload Debrief NG UI test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rcp-ui-test-reports
+          path: |
+            org.mwc.debrief.ui.test/target/surefire-reports/
+            org.mwc.debrief.ui.test/target/work/data/.metadata/.log
           if-no-files-found: ignore

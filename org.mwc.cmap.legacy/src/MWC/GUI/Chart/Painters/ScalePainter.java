@@ -207,23 +207,6 @@ public class ScalePainter implements Plottable, Serializable, ExcludeFromRightCl
 		}
 	}
 
-	//////////////////////////////////////////////////////////////////////////////////////////////////
-	// testing for this class
-	//////////////////////////////////////////////////////////////////////////////////////////////////
-	static public class ScalePainterTest extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public ScalePainterTest(final String val) {
-			super(val);
-		}
-
-		public void testMyParams() {
-			MWC.GUI.Editable ed = new ScalePainter();
-			MWC.GUI.Editable.editableTesterSupport.testParams(ed, this);
-			ed = null;
-		}
-	}
-
 	////////////////////////////////////
 	// static interior class to convert between units
 	////////////////////////////////////
@@ -352,8 +335,11 @@ public class ScalePainter implements Plottable, Serializable, ExcludeFromRightCl
 
 	@Override
 	public int compareTo(final Plottable arg0) {
+		// by name first, as the other chart features do, so a layer keeps them in the
+		// same order from run to run; the hash code only breaks a tie
 		final Plottable other = arg0;
-		return Integer.valueOf(hashCode()).compareTo(other.hashCode());
+		final int byName = String.valueOf(getName()).compareTo(String.valueOf(other.getName()));
+		return byName != 0 ? byName : Integer.valueOf(hashCode()).compareTo(other.hashCode());
 	}
 
 	/**

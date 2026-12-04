@@ -62,7 +62,6 @@ import org.jfree.data.xy.XYSeries;
 
 import Debrief.GUI.Frames.Application;
 import Debrief.GUI.Tote.StepControl;
-import Debrief.Tools.Tote.Calculations.DeltaRateToteCalcImplementation;
 import Debrief.Tools.Tote.Calculations.atbCalc;
 import Debrief.Tools.Tote.Calculations.bearingCalc;
 import Debrief.Tools.Tote.Calculations.bearingRateCalc;
@@ -192,7 +191,7 @@ public final class ShowTimeVariablePlot3 implements FilterOperation {
 		}
 
 		public final void doWMF(final String dir) {
-			// TODO: reinstate this
+			// disabled for now:
 
 			// get the old background colour
 			final Paint oldColor = _xyPlot.getBackgroundPaint();
@@ -281,7 +280,7 @@ public final class ShowTimeVariablePlot3 implements FilterOperation {
 		 * @param thisColor         the colour of this point
 		 * @param connectToPrevious whether to connect to the previous one
 		 * @param provider          something to do something with.
-		 * @param parentIsVisible   TODO
+		 * @param parentIsVisible   the parent is visible
 		 */
 		void add(Series thisSeries, HiResDate theTime, double data, Color thisColor, boolean connectToPrevious,
 				ColouredDataItem.OffsetProvider provider, boolean parentIsVisible);
@@ -850,7 +849,7 @@ public final class ShowTimeVariablePlot3 implements FilterOperation {
 							if (theCalculation instanceof TimeWindowRateCalculation) {
 								timeWindow = ((TimeWindowRateCalculation) deltaRateCalc).getWindowSizeMillis();
 							} else {
-								timeWindow = DeltaRateToteCalcImplementation.DeltaRateToteCalcImplementationTest.TIME_WINDOW;
+								timeWindow = Debrief.Tools.Tote.Calculations.DeltaRateToteCalcImplementation.TIME_WINDOW;
 							}
 							final double[] values = deltaRateCalc.calculate(items, times, timeWindow);
 
