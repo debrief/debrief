@@ -611,6 +611,29 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 	private static MethodDescriptor[] _methodDescriptors;
 
 	/**
+	 * put a course (in radians) into the range 0 to 2 PI
+	 */
+	static double normaliseCourse(final double course) {
+		final double twoPi = 2 * Math.PI;
+		final double res = course % twoPi;
+		return res < 0 ? res + twoPi : res;
+	}
+
+	/**
+	 * the smallest signed turn (in radians, -PI to PI) from one course to
+	 * another
+	 */
+	static double shortestTurn(final double from, final double to) {
+		double res = normaliseCourse(to) - normaliseCourse(from);
+		if (res > Math.PI) {
+			res -= 2 * Math.PI;
+		} else if (res < -Math.PI) {
+			res += 2 * Math.PI;
+		}
+		return res;
+	}
+
+	/**
 	 * produce an interpolated fix between the two supplied ones
 	 *
 	 */
@@ -633,23 +656,9 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 		double dLong = next.getLocation().getLong() - previous.getLocation().getLong();
 		double dDepth = next.getLocation().getDepth() - previous.getLocation().getDepth();
 
-		double dCourse = next.getCourse() - previous.getCourse();
-
-		// SPECIAL HANDLING FOR COURSE - IN CASE IT'S WRAPPING THROUGH ZERO
-		if (Math.abs(dCourse) > Math.PI) {
-			// ok, put them in the same domain
-			double pCourse = previous.getCourse();
-			double nCourse = next.getCourse();
-
-			if (pCourse < Math.PI) {
-				pCourse += 2 * Math.PI;
-			}
-			if (nCourse < Math.PI) {
-				nCourse += 2 * Math.PI;
-			}
-
-			dCourse = nCourse - pCourse;
-		}
+		// SPECIAL HANDLING FOR COURSE - take the shortest way round, so that
+		// 359 to 1 or 180 to -180 doesn't swing through the whole compass (#1408)
+		final double dCourse = shortestTurn(previous.getCourse(), next.getCourse());
 
 		double dSpeed = next.getSpeed() - previous.getSpeed();
 
@@ -657,7 +666,6 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 		dLat *= proportion;
 		dLong *= proportion;
 		dDepth *= proportion;
-		dCourse *= proportion;
 		dSpeed *= proportion;
 
 		// and apply it (for both range and depth)
@@ -671,16 +679,8 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 
 		// COURSE + SPEED
 		// calculate the course and speed as being the MLA of the unit
-		double newCourse = previous.getCourse() + dCourse;
+		final double newCourse = normaliseCourse(previous.getCourse() + dCourse * proportion);
 		final double newSpeed = previous.getSpeed() + dSpeed;
-
-		// ok, trim the course
-		if (newCourse < 0) {
-			newCourse += Math.PI * 2;
-		}
-		if (newCourse > Math.PI * 2) {
-			newCourse -= Math.PI * 2;
-		}
 
 		final Fix tmpFix = new Fix(dtg, newLoc, newCourse, MWC.Algorithms.Conversions.Kts2Yps(newSpeed));
 
