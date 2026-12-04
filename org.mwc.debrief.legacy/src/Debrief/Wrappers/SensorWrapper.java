@@ -383,6 +383,7 @@ public class SensorWrapper extends TacticalDataWrapper
 		// check it's a sensor contact entry
 		if (plottable instanceof SensorContactWrapper) {
 			_myContacts.add(plottable);
+			clearNearestCache();
 
 			final SensorContactWrapper scw = (SensorContactWrapper) plottable;
 

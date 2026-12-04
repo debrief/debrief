@@ -188,6 +188,7 @@ public final class TMAWrapper extends TacticalDataWrapper {
 		// check it's a tma contact entry
 		if (plottable instanceof TMAContactWrapper) {
 			_myContacts.add(plottable);
+			clearNearestCache();
 
 			final TMAContactWrapper scw = (TMAContactWrapper) plottable;
 			final HiResDate thisT = scw.getDTG();

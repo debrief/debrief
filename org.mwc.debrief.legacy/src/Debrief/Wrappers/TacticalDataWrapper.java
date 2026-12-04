@@ -214,6 +214,15 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 	protected transient HiResDate lastDTG;
 
 	/**
+	 * forget the result cached by getNearestTo(). Call this whenever the list of
+	 * items changes, or the cache may return an item that is no longer in it.
+	 */
+	protected final void clearNearestCache() {
+		lastContact = null;
+		lastDTG = null;
+	}
+
+	/**
 	 * thickness of line to draw
 	 */
 	private int _lineWidth = 1;
@@ -264,6 +273,7 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 
 		// now ditch them
 		_myContacts.clear();
+		clearNearestCache();
 
 		// and the other stuff
 		_myEditor = null;
@@ -377,6 +387,7 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 
 		// ditch our positions
 		_myContacts.clear();
+		clearNearestCache();
 
 		// store the new sensor items
 		for (final Iterator<PlottableWrapperWithTimeAndOverrideableColor> iterator = newItems.iterator(); iterator
@@ -693,6 +704,7 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 
 		// we also need to update the start/end time
 		_timePeriod = null;
+		clearNearestCache();
 	}
 
 	/**
@@ -850,5 +862,6 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 		_myContacts.clear();
 
 		_myContacts.addAll(newList);
+		clearNearestCache();
 	}
 }
