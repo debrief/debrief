@@ -41,6 +41,7 @@ Taken from the checklist and chosen for what D1 and D2 touch. Each uses the bund
 5. **Track Tote.** Make NELSON primary and COLLINGWOOD secondary: the tote shows both, with a Range row.
 6. **Edit and undo.** Change `NOGO DELTA`'s *Label color* in *Properties*, then undo it.
 7. **Sensor import.** Open `sen_tracks.rep`, drag `sen_frig_sensor.dsf` onto it and step through the wizard: *Outline* shows the sensor layer.
+8. **Drag Component handles.** Open `compositeTrack.dpf` and choose *Drag Component*: each visible planning-leg end has a handle; choosing *Pan* removes them (`DragComponentHandlesTest`, from `specs/002-drag-point-affordance`).
 
 The rest of the checklist stays manual: preferences, toolbar inventory, chart features, hide and reveal, and format changes.
 
