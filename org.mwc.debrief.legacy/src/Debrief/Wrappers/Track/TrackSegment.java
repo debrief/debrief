@@ -472,6 +472,9 @@ public class TrackSegment extends BaseItemLayer
 
 		// re-instate the interpolate status
 		parentTrack.setInterpolatePoints(oldInterpolateState);
+
+		// we've replaced all of our fixes, so the parent's cached lookups are stale
+		parentTrack.flushPositionCache();
 	}
 
 	private void decimateAbsolute(final HiResDate theVal, final TrackWrapper parentTrack, final long startTime,
