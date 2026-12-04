@@ -6,9 +6,9 @@ Bundle-Version: 5.1.10
 Bundle-Activator: org.mwc.cmap.openmap.Activator
 Bundle-Vendor: BBN Technologies
 Require-Bundle: org.eclipse.core.runtime
-Bundle-RequiredExecutionEnvironment: JavaSE-11
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ActivationPolicy: lazy
-Bundle-ClassPath: libs/openmap.jar,
+Bundle-ClassPath: openmap.jar,
  .
 Export-Package: Acme,
  Acme.JPM.Encoders,

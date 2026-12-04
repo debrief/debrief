@@ -81,14 +81,10 @@ org.mwc.cmap.combined.feature/root_installs/DebriefNG.pdf
 org.mwc.debrief.build/buildDirectory
 deploy/DebriefNG_64
 DebriefNG-win32.win32.x86_64.zip
-org.mwc.debrief.GNDManager/javaCompiler...args
-org.mwc.debrief.GNDManager/build.xml
 org.mwc.asset.help/temp.folder
 org.mwc.asset.help/javaCompiler.help_content.jar.args
 
 
-org.mwc.debrief.test/test_reports
-org.mwc.debrief.test/test_reports/trace.txt
 trace.txt
 problems.html
 bin/
@@ -106,3 +102,19 @@ org.mwc.debrief.help/help_content.jar
 org.mwc.debrief.legacy/debrief_legacy.jar
 org.mwc.asset.help/html/legacy
 org.mwc.debrief.product/DebriefNG-cache/
+
+# Python bytecode (contribs/PyScripts)
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build/test outputs that must not dirty the tree after `mvn clean verify`
+.tycho-consumer-pom.xml
+# written then deleted by PackPresentationTest
+org.mwc.debrief.legacy/test_data/PackPresentation/designedFolderTest.pptx
+org.mwc.debrief.legacy/test_data/PackPresentation/designedFolderTest/
+# saved then deleted by the Lite TestFileRibbon UI test
+org.mwc.cmap.combined.feature/root_installs/sample_data/boat1.dpf
+
+# test sources may sit in a package called target
+!/*/test/**/target/

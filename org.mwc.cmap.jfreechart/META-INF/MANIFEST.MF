@@ -6,14 +6,14 @@ Bundle-Version: 1.0.24
 Bundle-Activator: org.mwc.cmap.jfreechart.Activator
 Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.swt
-Bundle-RequiredExecutionEnvironment: JavaSE-11
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ActivationPolicy: lazy
 Bundle-Vendor: MWC
 Bundle-ClassPath: .,
- libs/jcommon-1.0.23.jar,
- libs/jfreechart-1.0.19-experimental.jar,
- libs/jfreechart-1.0.19-swt.jar,
- libs/jfreechart-1.0.19.jar
+ jcommon.jar,
+ jfreechart-1.0.19-experimental.jar,
+ jfreechart-1.0.19-swt.jar,
+ jfreechart.jar
 Export-Package: com.keypoint,
  org.jfree,
  org.jfree.base,
@@ -24,7 +24,6 @@ Export-Package: com.keypoint,
  org.jfree.chart.annotations,
  org.jfree.chart.axis,
  org.jfree.chart.block,
- org.jfree.chart.demo,
  org.jfree.chart.editor,
  org.jfree.chart.encoders,
  org.jfree.chart.entity,

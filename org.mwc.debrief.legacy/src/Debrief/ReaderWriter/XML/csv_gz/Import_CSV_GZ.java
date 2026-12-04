@@ -16,20 +16,15 @@
 package Debrief.ReaderWriter.XML.csv_gz;
 
 import java.awt.Color;
-import java.io.BufferedOutputStream;
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.DateFormat;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Enumeration;
@@ -39,7 +34,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
-import org.apache.commons.compress.compressors.gzip.GzipUtils;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 
@@ -61,10 +55,19 @@ import MWC.GenericData.HiResDate;
 import MWC.GenericData.WorldLocation;
 import MWC.GenericData.WorldSpeed;
 import MWC.TacticalData.Fix;
+import MWC.Utilities.ReaderWriter.SafeArchive;
 import MWC.Utilities.TextFormatting.GMTDateFormat;
-import junit.framework.TestCase;
 
 public class Import_CSV_GZ {
+
+	/**
+	 * largest permitted uncompressed size of a .csv.gz file (protects against gzip
+	 * bombs). The file is streamed line by line, so this is a guard against
+	 * runaway input rather than a memory budget. The samples in the repo are tiny
+	 * (10 KB) extracts, so doubling them isn't meaningful; real C-Log exports run
+	 * to hundreds of MB.
+	 */
+	public static final long MAX_CSV_GZ_BYTES = 1024L * 1024 * 1024;
 
 	private abstract class Core_Importer {
 		/**
@@ -275,7 +278,7 @@ public class Import_CSV_GZ {
 		}
 	}
 
-	private class OSD_Importer extends Core_Importer {
+	class OSD_Importer extends Core_Importer {
 		private static final String SPEED = "attr_speedOverTheGround";
 		private static final String DEPTH = "attr_depth";
 		private static final String LAT = "attr_latitude";
@@ -350,7 +353,7 @@ public class Import_CSV_GZ {
 		}
 	}
 
-	private class Sensor_Importer extends Core_Importer {
+	class Sensor_Importer extends Core_Importer {
 		private static final String BEARING = "attr_bearing";
 		private static final String TRACK_ID = "attr_trackNumber";
 
@@ -450,7 +453,7 @@ public class Import_CSV_GZ {
 		}
 	}
 
-	private class State_Importer extends Core_Importer {
+	class State_Importer extends Core_Importer {
 		private static final String bearing = "attr_bearing";
 		private static final String country = "attr_countryAbbreviation";
 		private static final String course = "attr_course";
@@ -603,639 +606,11 @@ public class Import_CSV_GZ {
 		}
 	}
 
-	public static class TestCSV_GZ_Import extends TestCase {
-		static class Logger implements ErrorLogger {
-			protected final List<String> messages = new ArrayList<String>();
+	static final String BULK_TRACKS = "Bulk Tracks";
 
-			private final boolean console = true;
+	static final String CSV_DATE_FORMAT = "dd MMM yyyy - HH:mm:ss.SSS";
 
-			public List<String> getMessages() {
-				return messages;
-			}
-
-			public boolean isEmpty() {
-				return messages.isEmpty();
-			}
-
-			@Override
-			public void logError(final int status, final String text, final Exception e) {
-				output(text, e);
-			}
-
-			@Override
-			public void logError(final int status, final String text, final Exception e, final boolean revealLog) {
-				output(text, e);
-			}
-
-			@Override
-			public void logStack(final int status, final String text) {
-				output(text, null);
-			}
-
-			public void output(final String text, final Exception e) {
-				messages.add(text);
-				if (console) {
-					System.out.println(text);
-					if (e != null) {
-						e.printStackTrace();
-					}
-				}
-			}
-		}
-
-		@Override
-		public void setUp() {
-			DialogFactory.setRunHeadless(true);
-		}
-
-		public void test_parse_bad_OSD_File() throws IOException {
-			final String root = "../org.mwc.debrief.legacy/test_data/CSV_GZ_Import/";
-			final String filename = "BARTON_xxxx_OSD_xxxx.csv.gz";
-
-			// start off with the ownship track
-			final File zipFile = new File(root + filename);
-			assertTrue(zipFile.exists());
-
-			assertTrue("is gzip", GzipUtils.isCompressedFilename(root + filename));
-			assertEquals("name", "BARTON_xxxx_OSD_xxxx.csv", GzipUtils.getUncompressedFilename(filename));
-
-			final InputStream bs = new FileInputStream(zipFile);
-
-			final Layers theLayers = new Layers();
-
-			// check empty
-			assertEquals("empty", 0, theLayers.size());
-
-			final Import_CSV_GZ importer = new Import_CSV_GZ();
-			final Logger logger = new Logger();
-			importer.doZipImport(theLayers, bs, filename, logger);
-
-			// check 3 errors thrown
-			assertEquals("3 messages", 3, logger.getMessages().size());
-			final List<String> strings = logger.getMessages();
-			assertTrue(strings
-					.contains("Problem at line:3 While parsing attr_latitude_For input string: \"a1.585351162\""));
-			assertTrue(strings.contains("Problem at line:5 Missing token for attr_latitude"));
-			assertTrue(strings.contains("Problem at line:11 Missing token for attr_longitude"));
-		}
-
-		public void test_parse_Big_Tracks_File() throws IOException {
-			final String root = "../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/csv_gz/";
-			final String filename = "BARTON_xxxx_SystemTrack_xxxx.csv.gz";
-
-			// start off with the ownship track
-			final File zipFile = new File(root + filename);
-			assertTrue(zipFile.exists());
-
-			assertTrue("is gzip", GzipUtils.isCompressedFilename(root + filename));
-			assertEquals("name", "BARTON_xxxx_SystemTrack_xxxx.csv", GzipUtils.getUncompressedFilename(filename));
-
-			final InputStream bs = new FileInputStream(zipFile);
-
-			final Layers theLayers = new Layers();
-
-			// check empty
-			assertEquals("empty", 0, theLayers.size());
-			final Logger logger = new Logger();
-
-			new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
-
-			// check empty
-			assertEquals("has track", 3, theLayers.size());
-			final Layer bTrack = theLayers.findLayer("BARTON");
-			assertNotNull("found track", bTrack);
-			final TrackWrapper track = (TrackWrapper) bTrack;
-
-			assertEquals("has fixes", 10, track.numFixes());
-			final Enumeration<Editable> pIter = track.getPositionIterator();
-			// move along a bit
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			final FixWrapper fix5 = (FixWrapper) pIter.nextElement();
-			final Date dtg = fix5.getDTG().getDate();
-			final SimpleDateFormat dfDate = new GMTDateFormat("dd/MMM/yyyy HH:mm:ss");
-			assertEquals("correct date", "12/Nov/2019 12:47:40", dfDate.format(dtg));
-			final WorldLocation loc = fix5.getLocation();
-			assertEquals(-0.8071912410000001, Math.toRadians(loc.getLat()), 0.000001);
-			assertEquals(0.788539756051038, Math.toRadians(loc.getLong()), 0.000001);
-			assertEquals(0d, loc.getDepth(), 0.000001);
-			assertEquals(0.847944870877505, fix5.getCourse(), 0.0001);
-			assertEquals(6.8, new WorldSpeed(fix5.getSpeed(), WorldSpeed.Kts).getValueIn(WorldSpeed.M_sec), 0.0001);
-
-			// also check out the bulk trcks
-			final BaseLayer bulk = (BaseLayer) theLayers.findLayer(BULK_TRACKS);
-			assertNotNull(bulk);
-			assertEquals("2 tracks", 2, bulk.size());
-		}
-
-		public void test_parse_OSD_File() throws IOException {
-			final String root = "../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/csv_gz/";
-			final String filename = "BARTON_xxxx_OSD_xxxx.csv.gz";
-
-			// start off with the ownship track
-			final File zipFile = new File(root + filename);
-			assertTrue(zipFile.exists());
-
-			assertTrue("is gzip", GzipUtils.isCompressedFilename(root + filename));
-			assertEquals("name", "BARTON_xxxx_OSD_xxxx.csv", GzipUtils.getUncompressedFilename(filename));
-
-			final InputStream bs = new FileInputStream(zipFile);
-
-			final Layers theLayers = new Layers();
-
-			// check empty
-			assertEquals("empty", 0, theLayers.size());
-			final Logger logger = new Logger();
-
-			new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
-
-			// check empty
-			assertEquals("has track", 1, theLayers.size());
-			final Layer bTrack = theLayers.findLayer("BARTON");
-			assertNotNull("found track", bTrack);
-			final TrackWrapper track = (TrackWrapper) bTrack;
-			assertEquals("has fixes", 27, track.numFixes());
-			final Enumeration<Editable> pIter = track.getPositionIterator();
-			// move along a bit
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			final FixWrapper fix5 = (FixWrapper) pIter.nextElement();
-			final Date dtg = fix5.getDTG().getDate();
-			final SimpleDateFormat dfDate = new GMTDateFormat("dd/MMM/yyyy HH:mm:ss");
-			assertEquals("correct date", "12/Nov/2019 12:47:00", dfDate.format(dtg));
-			final WorldLocation loc = fix5.getLocation();
-			assertEquals(-0.789600782, Math.toRadians(loc.getLat()), 0.000001);
-			assertEquals(0.765952588191503, Math.toRadians(loc.getLong()), 0.000001);
-			assertEquals(37d, loc.getDepth(), 0.000001);
-			assertEquals(0.523598776, fix5.getCourse());
-			assertEquals(9d, new WorldSpeed(fix5.getSpeed(), WorldSpeed.Kts).getValueIn(WorldSpeed.M_sec));
-
-		}
-
-		public void test_parse_Sensor_File() throws IOException {
-
-			final String root1 = "../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/csv_gz/";
-			final String filename1 = "BARTON_xxxx_OSD_xxxx.csv.gz";
-
-			// start off with the ownship track
-			final File zipFile1 = new File(root1 + filename1);
-			assertTrue(zipFile1.exists());
-
-			assertTrue("is gzip", GzipUtils.isCompressedFilename(root1 + filename1));
-			assertEquals("name", "BARTON_xxxx_OSD_xxxx.csv", GzipUtils.getUncompressedFilename(filename1));
-
-			final InputStream bs1 = new FileInputStream(zipFile1);
-
-			final Layers theLayers = new Layers();
-
-			// check empty
-			assertEquals("empty", 0, theLayers.size());
-			final Logger logger = new Logger();
-
-			new Import_CSV_GZ().doZipImport(theLayers, bs1, filename1, logger);
-
-			final String root = "../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/csv_gz/";
-			final String filename = "BARTON_Tracks_xxxx_BSensorTrack_xxxx.csv.gz";
-
-			// start off with the ownship track
-			final File zipFile = new File(root + filename);
-			assertTrue(zipFile.exists());
-
-			assertTrue("is gzip", GzipUtils.isCompressedFilename(root + filename));
-			assertEquals("name", "BARTON_Tracks_xxxx_BSensorTrack_xxxx.csv",
-					GzipUtils.getUncompressedFilename(filename));
-
-			final InputStream bs = new FileInputStream(zipFile);
-
-			// check empty
-			assertEquals("has ownship", 1, theLayers.size());
-
-			new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
-
-			// check empty
-			assertEquals("has track", 1, theLayers.size());
-			final Layer bTrack = theLayers.findLayer("BARTON");
-			assertNotNull("found track", bTrack);
-			final TrackWrapper track = (TrackWrapper) bTrack;
-			assertEquals("has fixes", 27, track.numFixes());
-
-			// get that sensor data
-			final BaseLayer sensors = track.getSensors();
-			assertEquals(3, sensors.size());
-
-			final SensorWrapper sensor = (SensorWrapper) sensors.elements().nextElement();
-			assertEquals("correct cuts", 10, sensor.size());
-
-			final Enumeration<Editable> pIter = sensor.elements();
-			// move along a bit
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			final SensorContactWrapper fix5 = (SensorContactWrapper) pIter.nextElement();
-			final Date dtg = fix5.getDTG().getDate();
-			final SimpleDateFormat dfDate = new GMTDateFormat("dd/MMM/yyyy HH:mm:ss");
-			assertEquals("correct date", "12/Nov/2019 12:47:55", dfDate.format(dtg));
-			assertEquals("correct bearing", Math.toDegrees(1.056688125), fix5.getBearing());
-			assertEquals("correct sensor name", "78902_3000", fix5.getSensorName());
-
-		}
-
-		public void test_parse_Sensor_File_Host_Missing() throws IOException {
-			final String root = "../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/csv_gz/";
-			final String filename = "BARTON_Tracks_xxxx_BSensorTrack_xxxx.csv.gz";
-
-			// start off with the ownship track
-			final File zipFile = new File(root + filename);
-			assertTrue(zipFile.exists());
-
-			assertTrue("is gzip", GzipUtils.isCompressedFilename(root + filename));
-			assertEquals("name", "BARTON_Tracks_xxxx_BSensorTrack_xxxx.csv",
-					GzipUtils.getUncompressedFilename(filename));
-
-			final InputStream bs = new FileInputStream(zipFile);
-
-			final Layers theLayers = new Layers();
-
-			// check empty
-			assertEquals("empty", 0, theLayers.size());
-			final Logger logger = new Logger();
-
-			try {
-				new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
-				fail("Should not get here");
-			} catch (final RuntimeException re) {
-				assertEquals("correct error message", "Host track not found:BARTON", re.getMessage());
-			}
-
-		}
-
-		public void test_parse_Tracks_File() throws IOException {
-			final String root = "../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/csv_gz/";
-			final String filename = "BARTON_xxxx_SystemTrack_xxxx.csv.gz";
-
-			// start off with the ownship track
-			final File zipFile = new File(root + filename);
-			assertTrue(zipFile.exists());
-
-			assertTrue("is gzip", GzipUtils.isCompressedFilename(root + filename));
-			assertEquals("name", "BARTON_xxxx_SystemTrack_xxxx.csv", GzipUtils.getUncompressedFilename(filename));
-
-			final InputStream bs = new FileInputStream(zipFile);
-
-			final Layers theLayers = new Layers();
-
-			// check empty
-			assertEquals("empty", 0, theLayers.size());
-			final Logger logger = new Logger();
-
-			new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
-
-			// check empty
-			assertEquals("has track", 3, theLayers.size());
-			final Layer bTrack = theLayers.findLayer("BARTON");
-			assertNotNull("found track", bTrack);
-			final TrackWrapper track = (TrackWrapper) bTrack;
-			assertEquals("has fixes", 10, track.numFixes());
-			final Enumeration<Editable> pIter = track.getPositionIterator();
-			// move along a bit
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			pIter.nextElement();
-			final FixWrapper fix5 = (FixWrapper) pIter.nextElement();
-			final Date dtg = fix5.getDTG().getDate();
-			final SimpleDateFormat dfDate = new GMTDateFormat("dd/MMM/yyyy HH:mm:ss");
-			assertEquals("correct date", "12/Nov/2019 12:47:40", dfDate.format(dtg));
-			final WorldLocation loc = fix5.getLocation();
-			assertEquals(-0.8071912410000001, Math.toRadians(loc.getLat()), 0.000001);
-			assertEquals(0.788539756051038, Math.toRadians(loc.getLong()), 0.000001);
-			assertEquals(0d, loc.getDepth(), 0.000001);
-			assertEquals(0.847944870877505, fix5.getCourse(), 0.0001);
-			assertEquals(6.8, new WorldSpeed(fix5.getSpeed(), WorldSpeed.Kts).getValueIn(WorldSpeed.M_sec), 0.0001);
-		}
-
-		public void testDateParse() throws ParseException {
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final OSD_Importer importer = pImporter.new OSD_Importer();
-			final String test_date = "20 Nov 2019 - 11:22:33.000";
-			final Date date = importer.getDate(test_date);
-
-			final DateFormat df = new GMTDateFormat(CSV_DATE_FORMAT);
-			assertEquals("matching date", test_date, df.format(date));
-		}
-
-		public void testOSD() throws ParseException {
-			final ErrorLogger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("attr_courseOverTheGround");
-			tokens.add("" + Math.PI);
-			tokens.add("attr_longitude");
-			tokens.add("" + Math.PI / 2);
-			tokens.add("attr_latitude");
-			tokens.add("" + Math.PI / 4);
-			tokens.add("attr_depth");
-			tokens.add("" + 22d);
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final OSD_Importer importer = pImporter.new OSD_Importer();
-			final FixWrapper res = importer.process(tokens.iterator(), logger);
-			assertNotNull("should have fix", res);
-			assertEquals("lat", 45d, res.getFixLocation().getLat());
-			assertEquals("long", 90d, res.getFixLocation().getLong());
-			assertEquals("dep", 22d, res.getFixLocation().getDepth());
-			assertEquals("crse", 180d, res.getCourseDegs());
-			assertEquals("speed", 1.5d, new WorldSpeed(res.getSpeed(), WorldSpeed.Kts).getValueIn(WorldSpeed.M_sec),
-					0.0001);
-		}
-
-		public void testOSD_bad_parse() throws ParseException {
-			final ErrorLogger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("attr_courseOverTheGround");
-			tokens.add("" + Math.PI);
-			tokens.add("attr_longitude");
-			tokens.add("a" + Math.PI / 2);
-			tokens.add("attr_latitude");
-			tokens.add("" + Math.PI / 4);
-			tokens.add("attr_depth");
-			tokens.add("" + 22d);
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final OSD_Importer importer = pImporter.new OSD_Importer();
-			try {
-				importer.process(tokens.iterator(), logger);
-				fail("should have thrown exception");
-			} catch (final NumberFormatException nf) {
-				assertNotNull(nf);
-			}
-		}
-
-		public void testOSD_Short() throws ParseException {
-			final Logger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("attr_courseOverTheGround");
-			tokens.add("" + Math.PI);
-			tokens.add("attr_depth");
-			tokens.add("" + 22d);
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final OSD_Importer importer = pImporter.new OSD_Importer();
-			final FixWrapper res = importer.process(tokens.iterator(), logger);
-			assertNull("should not have created fix", res);
-			assertFalse("should have thrown warning", logger.isEmpty());
-			assertEquals("valid message", "Missing fields:attr_longitude, attr_latitude", logger.messages.get(0));
-		}
-
-		public void testParseFilename() {
-			assertEquals("my1", getTrackPrefix("/C:/users/ronaldo/my1_ball1.csv"));
-			assertEquals("my2", getTrackPrefix("//users/ronaldo/my2_ball2.csv"));
-			assertEquals("my3", getTrackPrefix("my3_ball3.csv"));
-		}
-
-		public void testSensor() throws ParseException {
-			final ErrorLogger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("blah");
-			tokens.add("123456789012345");
-			tokens.add("attr_bearing");
-			tokens.add("" + Math.PI);
-			tokens.add("attr_longitude");
-			tokens.add("" + Math.PI / 2);
-			tokens.add("attr_trackNumber");
-			tokens.add("2000");
-			tokens.add("attr_depth");
-			tokens.add("" + 22d);
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final Sensor_Importer importer = pImporter.new Sensor_Importer();
-
-			final SensorContactWrapper res = importer.process(tokens.iterator(), logger);
-			assertNotNull("should have fix", res);
-			// note: note including timezone in test, since Travis server
-			// was running UTC not GMT
-			assertTrue("DTG", res.getDTG().getDate().toString().startsWith("Wed Nov 20 11:22:33"));
-			assertEquals("bearing", 180d, res.getBearing());
-			assertEquals("sensor", "789012345_2000", res.getSensorName());
-		}
-
-		public void testSensor_Short() throws ParseException {
-			final Logger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("blah");
-			tokens.add("123456789012345");
-			tokens.add("attr_longitude");
-			tokens.add("" + Math.PI / 2);
-			tokens.add("attr_trackNumber");
-			tokens.add("2000");
-			tokens.add("attr_depth");
-			tokens.add("" + 22d);
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final Sensor_Importer importer = pImporter.new Sensor_Importer();
-			final SensorContactWrapper res = importer.process(tokens.iterator(), logger);
-			assertNull("should not have created fix", res);
-			assertFalse("should have thrown warning", logger.isEmpty());
-			assertEquals("valid message", "Missing fields:attr_bearing", logger.messages.get(0));
-		}
-
-		public void testSystem() throws ParseException {
-			final ErrorLogger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("blah");
-			tokens.add("123456789012345");
-
-			tokens.add("attr_bearing");
-			tokens.add("" + Math.PI);
-			tokens.add("attr_longitude");
-			tokens.add("" + Math.PI / 2);
-			tokens.add("attr_latitude");
-			tokens.add("" + Math.PI / 4);
-			tokens.add("attr_countryAbbreviation");
-			tokens.add("GBR");
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-			tokens.add("attr_course");
-			tokens.add("" + Math.PI / 8);
-			tokens.add("attr_speed");
-			tokens.add("33");
-			tokens.add("attr_trackNumber");
-			tokens.add("1234");
-
-			final String hostName = "DINGO";
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final State_Importer importer = pImporter.new State_Importer();
-			final FixWrapper res = importer.process(tokens.iterator(), logger, hostName);
-			assertNotNull("should have fix", res);
-			assertEquals("lat", 45d, res.getFixLocation().getLat());
-			assertEquals("long", 90d, res.getFixLocation().getLong());
-			assertEquals("dep", 0d, res.getFixLocation().getDepth());
-			assertEquals("crse", 22.5d, res.getCourseDegs());
-			assertEquals("speed", 33d, new WorldSpeed(res.getSpeed(), WorldSpeed.Kts).getValueIn(WorldSpeed.M_sec),
-					0.0001);
-			assertEquals("country", "1234_GBR", res.getComment());
-		}
-
-		public void testSystem_no_country() throws ParseException {
-			final ErrorLogger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("blah");
-			tokens.add("123456789012345");
-			tokens.add("attr_bearing");
-			tokens.add("" + Math.PI);
-			tokens.add("attr_longitude");
-			tokens.add("" + Math.PI / 2);
-			tokens.add("attr_latitude");
-			tokens.add("" + Math.PI / 4);
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-			tokens.add("attr_course");
-			tokens.add("" + Math.PI / 8);
-			tokens.add("attr_speed");
-			tokens.add("33");
-			tokens.add("attr_trackNumber");
-			tokens.add("3550");
-
-			final String hostName = "DINGO";
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final State_Importer importer = pImporter.new State_Importer();
-			final FixWrapper res = importer.process(tokens.iterator(), logger, hostName);
-			assertNotNull("should have fix", res);
-			assertEquals("lat", 45d, res.getFixLocation().getLat());
-			assertEquals("long", 90d, res.getFixLocation().getLong());
-			assertEquals("dep", 0d, res.getFixLocation().getDepth());
-			assertEquals("crse", 22.5d, res.getCourseDegs());
-			assertEquals("speed", 33d, new WorldSpeed(res.getSpeed(), WorldSpeed.Kts).getValueIn(WorldSpeed.M_sec),
-					0.0001);
-			assertEquals("country", "3550", res.getComment());
-		}
-
-		public void testSystem_short() throws ParseException {
-			final Logger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-			tokens.add("attr_course");
-			tokens.add("" + Math.PI / 8);
-			tokens.add("attr_speed");
-			tokens.add("33");
-			tokens.add("attr_trackNumber");
-			tokens.add("11000323223550");
-
-			final String hostName = "DINGO";
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final State_Importer importer = pImporter.new State_Importer();
-			final FixWrapper res = importer.process(tokens.iterator(), logger, hostName);
-			assertNull("should not have created fix", res);
-			assertFalse("should have thrown warning", logger.isEmpty());
-			assertEquals("valid message",
-					"Missing fields:attr_bearing, attr_countryAbbreviation, attr_latitude, attr_longitude",
-					logger.messages.get(0));
-		}
-
-		public void testSystemOwnship() throws ParseException {
-			final ErrorLogger logger = new Logger();
-			final List<String> tokens = new ArrayList<String>();
-			tokens.add("20 Nov 2019 - 11:22:33.000");
-			tokens.add("blah");
-			tokens.add("rhah");
-			tokens.add("blah");
-			tokens.add("123456789012345");
-
-			tokens.add("attr_bearing");
-			tokens.add("" + Math.PI);
-			tokens.add("attr_longitude");
-			tokens.add("" + Math.PI / 2);
-			tokens.add("attr_latitude");
-			tokens.add("" + Math.PI / 4);
-			tokens.add("attr_countryAbbreviation");
-			tokens.add("GBR");
-			tokens.add("attr_speedOverTheGround");
-			tokens.add("1.5");
-			tokens.add("bahh");
-			tokens.add("attr_course");
-			tokens.add("" + Math.PI / 8);
-			tokens.add("attr_speed");
-			tokens.add("33");
-			tokens.add("attr_trackNumber");
-			tokens.add("1");
-			final String hostName = "DINGO";
-
-			final Import_CSV_GZ pImporter = new Import_CSV_GZ();
-			final State_Importer importer = pImporter.new State_Importer();
-			final FixWrapper res = importer.process(tokens.iterator(), logger, hostName);
-			assertNotNull("should have fix", res);
-			assertEquals("lat", 45d, res.getFixLocation().getLat());
-			assertEquals("long", 90d, res.getFixLocation().getLong());
-			assertEquals("dep", 0d, res.getFixLocation().getDepth());
-			assertEquals("crse", 22.5d, res.getCourseDegs());
-			assertEquals("speed", 33d, new WorldSpeed(res.getSpeed(), WorldSpeed.Kts).getValueIn(WorldSpeed.M_sec),
-					0.0001);
-			assertEquals("country", hostName, res.getComment());
-		}
-
-		public void unTest_Logger() {
-			final State_Importer importer = new Import_CSV_GZ().new State_Importer();
-			for (int i = 0; i < 2000; i++) {
-				importer.perfLog(i);
-			}
-		}
-	}
-
-	private static final String BULK_TRACKS = "Bulk Tracks";
-
-	private static final String CSV_DATE_FORMAT = "dd MMM yyyy - HH:mm:ss.SSS";
-
-	private static String getTrackPrefix(final String fullPath) {
+	static String getTrackPrefix(final String fullPath) {
 		// note: we have to create a fictional file
 		// in order to convert the above path to a URI
 		// On MS-Windows machines we get a file path,
@@ -1273,25 +648,34 @@ public class Import_CSV_GZ {
 
 	public void doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
 			final ErrorLogger logger) {
-		try {
-			final GZIPInputStream in = new GZIPInputStream(inputStream);
-			final ByteArrayOutputStream bos = new ByteArrayOutputStream();
-			final BufferedOutputStream fout = new BufferedOutputStream(bos, 4096);
-			for (int c = in.read(); c != -1; c = in.read()) {
-				fout.write(c);
-			}
-			in.close();
-			fout.close();
-			bos.close();
+		doZipImport(theLayers, inputStream, fileName, logger, MAX_CSV_GZ_BYTES);
+	}
 
-			// now create a byte input stream from the byte output stream
-			final ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
-
-			// and create it
-			doImport(theLayers, bis, fileName, logger);
+	void doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
+			final ErrorLogger logger, final long maxBytes) {
+		// stream the uncompressed data straight into the (line by line) importer,
+		// with a cap on how much we'll inflate (gzip bomb)
+		try (GZIPInputStream in = new GZIPInputStream(new BufferedInputStream(inputStream, 65536))) {
+			doImport(theLayers, SafeArchive.limit(in, maxBytes, fileName), fileName, logger);
 		} catch (final IOException e) {
-			e.printStackTrace();
+			reportZipFailure(fileName, logger, e);
+		} catch (final RuntimeException re) {
+			// the CSV parser wraps read errors in runtime exceptions
+			Throwable cause = re;
+			while (cause != null && !(cause instanceof SafeArchive.ArchiveException)) {
+				cause = cause.getCause();
+			}
+			if (cause == null) {
+				throw re;
+			}
+			reportZipFailure(fileName, logger, (SafeArchive.ArchiveException) cause);
 		}
+	}
+
+	private static void reportZipFailure(final String fileName, final ErrorLogger logger, final IOException e) {
+		final String msg = "Failed to import " + fileName + ": " + e.getMessage();
+		logger.logError(ErrorLogger.ERROR, msg, e);
+		DialogFactory.showMessage("Import CSV.GZ File", msg);
 	}
 
 	private Core_Importer importerFor(final String filename) {

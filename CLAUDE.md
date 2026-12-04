@@ -45,7 +45,7 @@ flowchart TD
 
 ## Project Overview
 
-Debrief is an Eclipse RCP (Rich Client Platform) maritime analysis application. Built with Tycho/Maven for building Eclipse plugins and features. Java 11 target.
+Debrief is an Eclipse RCP (Rich Client Platform) maritime analysis application. Built with Tycho/Maven for building Eclipse plugins and features. Java 21 for build and runtime, built with Tycho 5.
 
 ### Two-Layer Architecture
 
@@ -65,6 +65,10 @@ Debrief is an Eclipse RCP (Rich Client Platform) maritime analysis application. 
 └─────────────────────────────────────────────────────────────┘
 ```
 
+## Branches
+
+Branch from `develop` and open pull requests against `develop` (the default branch). `master` is not a PR target; it only receives merges from `develop` and release branches.
+
 ## Build Commands
 
 ```bash
@@ -74,23 +78,33 @@ mvn clean install
 # Build without tests
 mvn clean install -DskipTests
 
-# Build specific module
-mvn clean install -pl org.mwc.debrief.core
+# Build specific module (thirdparty first: it fetches the third-party jars)
+mvn clean install -pl org.mwc.debrief.thirdparty,org.mwc.debrief.core
 
-# Run tests for specific module
-mvn test -pl org.mwc.debrief.test2
+# Run one plugin's tests (thirdparty first, then the plugins it needs)
+mvn verify -pl org.mwc.debrief.thirdparty,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy
 ```
+
+Third-party jars that are on Maven Central are not committed: `org.mwc.debrief.thirdparty` (first in the reactor) copies them into each plugin folder under version-free names such as `pdfbox.jar`, and they are git-ignored. After a fresh clone, and before building one plugin or opening the projects in Eclipse, run `mvn -pl org.mwc.debrief.thirdparty generate-resources`. To change a version, edit that module's `pom.xml` only. GeoTools is fetched the same way by `org.mwc.cmap.geotools.libs` (from repo.osgeo.org) into `org.mwc.cmap.geotools`; after adding or dropping a GeoTools jar, run `.github/scripts/geotools_manifest.py`. See [docs/dependencies/maven-jars.md](docs/dependencies/maven-jars.md).
+
+Keep library jars named on a plugin's `Bundle-ClassPath` at the bundle root, not in a subfolder such as `libs/`. Tycho turns each one into a dependency whose classifier is its path, and Maven 3.10 rejects a classifier containing `/` (`Invalid Collect Request: null`).
+
+Build with **JDK 21** and **Maven 3.9 or later**: Tycho 5 needs both. CI uses the Maven wrapper (`./mvnw`, pinned to 3.9.11 in `.mvn/wrapper/maven-wrapper.properties`, with a checksum) rather than the runner image's Maven: Maven 3.10.1 fails to resolve `tycho-maven-plugin` and some version ranges from Central. `./mvnw` works locally too. Bundles declare `JavaSE-21`; Tycho compiles with `<release>21</release>` and the Ant `<javac>` tasks set `release="21"`.
 
 ## Test Architecture
 
-Unit tests use JUnit and are organized in test suites:
-- **Main test suite**: `org.mwc.debrief.test2/src/org/mwc/debrief/test/AllTests.java`
-- **Asset tests**: `org.mwc.asset.test/src/org/mwc/asset/test/AllTests.java`
-- **Lite tests**: `org.mwc.debrief.lite/src/test/java/org/mwc/debrief/lite/tests/AllTests.java`
+Tests use **JUnit 6 (Jupiter)**: `@Test`, `org.junit.jupiter.api.Assertions` (message last). There is no JUnit 4 or hamcrest, except in the test runtime of `org.mwc.debrief.ui.test`, because SWTBot requires them.
 
-Tests run via Tycho Surefire with UI harness. Test classes follow pattern `**/AllTests.class` or `**/*TestSuite*.class`.
+- **Plugin tests**: each plugin keeps its tests in a `test/` folder beside `src/`, in the same packages as the code they test (so package-private members are visible). `maven-surefire-plugin`, configured in the root `pom.xml`, runs every `*Test`, `*_Test` and `Test*` class in each plugin's `test` phase, with the plugin's OSGi classpath that Tycho computes, under `-DbuildMode=true` (which suppresses dialogs). JUnit is a test-scope dependency only: production bundles and Lite don't contain it. A test needing the Eclipse runtime belongs in an `eclipse-test-plugin` such as `org.mwc.debrief.editable.test`, which Tycho Surefire runs in an OSGi UI harness.
+- **Test support in production code**: `Editable.editableTesterSupport` and `WatchableList.TestWatchables` are shared by tests in several plugins, so they stay in production code and check with `MWC.Utilities.Errors.Testing.Checks` (plain `AssertionError`), not JUnit. The golden-file helpers (`Debrief.Testing.GoldenFile`, `GoldenImage`) do the same.
+- **Lite headless tests**: `org.mwc.debrief.lite/src/test/java` (every `*Test` outside `tests/`), run by Ant's `<junitlauncher>` in every build (skipped with `-DskipTests`) with `java.awt.headless=true`: file round-trips, time stepping and the tote, plot state, shape insertion with undo/redo, map and projection checks. They drive Lite's own non-UI code (`org.mwc.debrief.lite.util.PlotFiles`, `PlotState`, `LiteTote`, `LiteStepControl`, the shape actions). Lite's tests compile apart from `debrief_lite.jar`, against JUnit jars that `org.mwc.debrief.thirdparty` fetches into `org.mwc.debrief.lite/test-libs/`.
+- **Lite UI tests**: Swing tests in `org.mwc.debrief.lite/src/test/java/org/mwc/debrief/lite/tests/`, run by `<junitlauncher>` only with `-DliteUiTests=true` (CI's separate `lite-ui-tests` job does this under xvfb). The main build also produces `org.mwc.debrief.lite/dist/debrief-lite-<version>.zip`.
 
-UI tests use RCPTT (RCP Testing Tool) in `org.mwc.debrief.ui_test/`.
+- **Debrief NG UI tests**: SWTBot tests of the RCP product's workbench in `org.mwc.debrief.ui.test` (an `eclipse-test-plugin`), only in the build with `-DrcpUiTests=true` and under a display; CI's `rcp-ui-tests` job runs them under xvfb. They cover the seven scenarios in [docs/testing/rcp-ui-suite-plan.md](docs/testing/rcp-ui-suite-plan.md): opening a plot, a screenshot of the plot editor's map (`rcp/*.png` golden images), REP import, time stepping, the tote, hide and undo, and sensor import. Shared steps are in `DebriefBot`. SWTBot needs JUnit 4 and hamcrest in that plugin's test runtime (nothing shipped includes them), so its pom names the `junit6` provider.
+
+- **macOS**: CI's `macos-tests` job runs the same build and tests (not the UI suites) on an Apple Silicon runner, to catch SWT, font and locale differences. On a Mac, golden images use a `macos/` reference set beside the Linux one (see `org.mwc.debrief.legacy/test_data/golden/README.md`).
+
+What the UI tests don't cover yet is in the manual checklists: [docs/testing/debrief-ng-smoke-checklist.md](docs/testing/debrief-ng-smoke-checklist.md) for Debrief NG and [docs/testing/debrief-lite-smoke-checklist.md](docs/testing/debrief-lite-smoke-checklist.md) for Lite.
 
 ## Project Structure
 
@@ -116,13 +130,13 @@ Key module namespaces:
 
 ### Domain Model (Wrappers)
 
-| Class | Lines | Purpose |
-|-------|-------|---------|
-| `TrackWrapper` | 3,941 | Main track container - fixes, sensors, TMA segments |
-| `FixWrapper` | 1,833 | Single position fix with time, location, course, speed |
-| `SensorWrapper` | 1,639 | Sensor observations container |
-| `SensorContactWrapper` | 1,152 | Individual sensor bearing/range observation |
-| `TMAWrapper` | 777 | TMA solution container |
+| Class | Purpose |
+|-------|---------|
+| `TrackWrapper` | Main track container - fixes, sensors, TMA segments (by far the largest wrapper) |
+| `FixWrapper` | Single position fix with time, location, course, speed |
+| `SensorWrapper` | Sensor observations container |
+| `SensorContactWrapper` | Individual sensor bearing/range observation |
+| `TMAWrapper` | TMA solution container |
 
 Location: `org.mwc.debrief.legacy/src/Debrief/Wrappers/`
 
@@ -175,7 +189,7 @@ Location: `org.mwc.debrief.legacy/src/Debrief/ReaderWriter/`
 
 ## Target Platform
 
-Eclipse target platform defined in `org.mwc.debrief.targetplatforms/eclipse-latest.target`. Based on Eclipse 2021-12 with GEF, EMF, Nebula widgets.
+Eclipse target platform defined in `org.mwc.debrief.targetplatforms/eclipse-latest.target`. Based on Eclipse 2026-09 (platform 4.41) with GEF, EMF and WTP. EASE scripting was retired (debrief/debrief#5270): it had had no release since 0.9 and no longer resolved against current Eclipse without workarounds.
 
 ## Architecture Notes
 
@@ -191,5 +205,7 @@ Eclipse target platform defined in `org.mwc.debrief.targetplatforms/eclipse-late
 | [DOMAIN_GLOSSARY.md](DOMAIN_GLOSSARY.md) | Maritime analysis terminology (TMA, fixes, bearings, tracks, sensors) |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Module dependencies, data flow, plugin relationships |
 | [KEY_CLASSES.md](KEY_CLASSES.md) | The 25 critical classes with roles and relationships |
+| [RELEASING.md](RELEASING.md) | How to cut a release: version bumping, the release tag, recovery |
+| [docs/dependencies/plan.md](docs/dependencies/plan.md) | Third-party library plan: scanning, security bumps, move to Maven |
 
 Each core plugin and key package also has a README.md with detailed documentation.

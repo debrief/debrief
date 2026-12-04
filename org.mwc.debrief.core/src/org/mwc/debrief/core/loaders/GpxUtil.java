@@ -19,8 +19,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
-import javax.xml.XMLConstants;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.Source;
+import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
@@ -29,14 +30,14 @@ import javax.xml.validation.Validator;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Display;
-import org.jdom.Document;
-import org.jdom.JDOMException;
-import org.jdom.input.SAXBuilder;
-import org.jdom.transform.JDOMSource;
 import org.mwc.cmap.core.CorePlugin;
+import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
+import MWC.Utilities.ReaderWriter.XML.SafeXMLFactory;
+
 public final class GpxUtil {
+
 	private static final class DirectoryCollector implements Runnable {
 		private String selectedFolder = null;
 
@@ -61,7 +62,7 @@ public final class GpxUtil {
 		}
 	}
 
-	private static final SchemaFactory FACTORY = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+	private static final SchemaFactory FACTORY = SafeXMLFactory.newSchemaFactory();
 	private static Schema GPX_1_0_SCHEMA;
 
 	private static Schema GPX_1_1_SCHEMA;
@@ -83,16 +84,20 @@ public final class GpxUtil {
 		return collector.getSelectedFolder();
 	}
 
-	public static Source getDocumentSource(final InputStream gpxStream) throws JDOMException, IOException {
-		final SAXBuilder builder = new SAXBuilder();
-		final Document document = builder.build(gpxStream);
-		final JDOMSource in = new JDOMSource(document);
-		return in;
+	/**
+	 * parse the GPX file into a DOM. The parser is hardened against XML External
+	 * Entity attacks: DOCTYPE declarations are rejected and external entities are
+	 * never resolved.
+	 */
+	public static DOMSource getDocumentSource(final InputStream gpxStream)
+			throws SAXException, IOException, ParserConfigurationException {
+		final Document document = SafeXMLFactory.newDocumentBuilder(true).parse(gpxStream);
+		return new DOMSource(document);
 	}
 
 	public static boolean isGpx10(final Source source) {
-		final Document document = ((JDOMSource) source).getDocument();
-		if ("1.0".equals(document.getRootElement().getAttributeValue("version"))) {
+		final Document document = (Document) ((DOMSource) source).getNode();
+		if ("1.0".equals(document.getDocumentElement().getAttribute("version"))) {
 			return true;
 		}
 		return false;
@@ -105,7 +110,7 @@ public final class GpxUtil {
 			throw new IllegalStateException(
 					"Unable to load GPX 1.0 schema. Cannot perform validation of imported documents");
 		}
-		validator = GPX_1_0_SCHEMA.newValidator();
+		validator = SafeXMLFactory.newValidator(GPX_1_0_SCHEMA);
 
 		try {
 			validator.validate(new StreamSource(f));
@@ -125,13 +130,13 @@ public final class GpxUtil {
 				throw new IllegalStateException(
 						"Unable to load GPX 1.0 schema. Cannot perform validation of imported documents");
 			}
-			validator = GPX_1_0_SCHEMA.newValidator();
+			validator = SafeXMLFactory.newValidator(GPX_1_0_SCHEMA);
 		} else {
 			if (GPX_1_1_SCHEMA == null) {
 				throw new IllegalStateException(
 						"Unable to load GPX 1.1 schema. Cannot perform validation of imported documents");
 			}
-			validator = GPX_1_1_SCHEMA.newValidator();
+			validator = SafeXMLFactory.newValidator(GPX_1_1_SCHEMA);
 		}
 
 		try {

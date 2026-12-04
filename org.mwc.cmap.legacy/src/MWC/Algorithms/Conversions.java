@@ -16,29 +16,6 @@
 package MWC.Algorithms;
 
 final public class Conversions {
-	//////////////////////////////////////////////////////////////////////////////////////////////////
-	// testing for this class
-	//////////////////////////////////////////////////////////////////////////////////////////////////
-	static public class ConversionsTest extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "CONV";
-
-		public ConversionsTest(final String val) {
-			super(val);
-		}
-
-		public void testValues() {
-			final double degs = 1;
-			assertEquals("degs 2 nm", 60, Conversions.Degs2Nm(degs), 0.01);
-			assertEquals("degs 2 km", 111.12, Conversions.Degs2Km(degs), 0.01);
-			assertEquals("degs 2 m", 111120.000, Conversions.Degs2m(degs), 0.01);
-			assertEquals("degs 2 yds", 121522.31, Conversions.Degs2Yds(degs), 0.01);
-			assertEquals("ft 2 m", 0.3048, Conversions.ft2m(1), 0.01);
-			assertEquals("m 2 ft", 1, Conversions.m2ft(0.3048), 0.01);
-			/**
-			 * note, we're not using Excel value for degs2yds, but RN approximation (6080/3)
-			 */
-		}
-	}
 
 	/////////////////////////////////////////////////////////////
 	// member variables
@@ -64,6 +41,105 @@ final public class Conversions {
 	 * supplied by Daniel Thibault, Dec 09
 	 */
 	final static private double YDS_NM_CONV = NM_M_CONV / (3d * FT_M_CONV);
+
+	/**
+	 * normalise an angle (degrees) to the range [0, 360)
+	 *
+	 * @param degs angle in degrees
+	 * @return equivalent angle in [0, 360)
+	 */
+	final public static double normaliseDegs(final double degs) {
+		if (degs >= 0d && degs < 360d) {
+			// already in range, don't introduce rounding errors
+			return degs;
+		}
+		double res = degs % 360d;
+		if (res < 0) {
+			res += 360d;
+		}
+		// guard against -0.0 and rounding up to exactly 360
+		if (res >= 360d || res == 0d) {
+			res = 0d;
+		}
+		return res;
+	}
+
+	/**
+	 * fold an angle (or an angular difference) in degrees into the range (-180,
+	 * 180]
+	 *
+	 * @param degs angle in degrees
+	 * @return equivalent signed angle in (-180, 180]
+	 */
+	final public static double signedDegs(final double degs) {
+		if (degs > -180d && degs <= 180d) {
+			// already in range, don't introduce rounding errors
+			return degs;
+		}
+		final double res = normaliseDegs(degs);
+		return res > 180d ? res - 360d : res;
+	}
+
+	/**
+	 * the shortest signed turn (degrees) from one angle to another, so the change
+	 * from 350 to 010 is +20, not -340
+	 *
+	 * @param fromDegs start angle (degrees)
+	 * @param toDegs   end angle (degrees)
+	 * @return signed difference (toDegs - fromDegs) in (-180, 180]
+	 */
+	final public static double degsDifference(final double fromDegs, final double toDegs) {
+		return signedDegs(toDegs - fromDegs);
+	}
+
+	/**
+	 * normalise an angle (radians) to the range [0, 2 PI)
+	 *
+	 * @param rads angle in radians
+	 * @return equivalent angle in [0, 2 PI)
+	 */
+	final public static double normaliseRads(final double rads) {
+		if (rads >= 0d && rads < 2d * Math.PI) {
+			// already in range, don't introduce rounding errors
+			return rads;
+		}
+		final double twoPi = 2d * Math.PI;
+		double res = rads % twoPi;
+		if (res < 0) {
+			res += twoPi;
+		}
+		if (res >= twoPi || res == 0d) {
+			res = 0d;
+		}
+		return res;
+	}
+
+	/**
+	 * fold an angle (or an angular difference) in radians into the range (-PI,
+	 * PI]
+	 *
+	 * @param rads angle in radians
+	 * @return equivalent signed angle in (-PI, PI]
+	 */
+	final public static double signedRads(final double rads) {
+		if (rads > -Math.PI && rads <= Math.PI) {
+			// already in range, don't introduce rounding errors
+			return rads;
+		}
+		final double res = normaliseRads(rads);
+		return res > Math.PI ? res - 2d * Math.PI : res;
+	}
+
+	/**
+	 * the shortest signed turn (radians) from one angle to another
+	 *
+	 * @param fromRads start angle (radians)
+	 * @param toRads   end angle (radians)
+	 * @return signed difference (toRads - fromRads) in (-PI, PI]
+	 */
+	final public static double radsDifference(final double fromRads, final double toRads) {
+		return signedRads(toRads - fromRads);
+	}
 
 	final public static double clipRadians(final double val) {
 		double theVal = val;

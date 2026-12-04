@@ -23,6 +23,8 @@ import org.mwc.debrief.track_shift.zig_detector.Precision;
 import org.mwc.debrief.track_shift.zig_detector.ownship.LegOfData;
 import org.mwc.debrief.track_shift.zig_detector.ownship.alternate.SCAlgorithms.SpanPair;
 
+import MWC.Algorithms.Conversions;
+
 public class AlternateLegWrapper implements IOwnshipLegDetector {
 
 	// -------------------------------------------------------------------------
@@ -43,7 +45,7 @@ public class AlternateLegWrapper implements IOwnshipLegDetector {
 		}
 	}
 
-	private List<Tote> collateData(final long[] times, final double[] rawSpeeds, final double[] rawCourses) {
+	List<Tote> collateData(final long[] times, final double[] rawSpeeds, final double[] rawCourses) {
 		final List<Tote> res = new ArrayList<Tote>();
 		final int len = times.length;
 		Double previousHeading = null;
@@ -55,10 +57,9 @@ public class AlternateLegWrapper implements IOwnshipLegDetector {
 			double heading = rawCourses[i];
 
 			if (previousHeading != null) {
-				if (previousHeading - heading > 180.0)
-					heading += 360.0;
-				else if (heading - heading > 180.0)
-					heading -= 360.0;
+				// unwrap the course, so it is continuous with the previous
+				// (unwrapped) value, taking the shortest turn
+				heading = previousHeading + Conversions.degsDifference(previousHeading, heading);
 			}
 			it.dheading = heading;
 

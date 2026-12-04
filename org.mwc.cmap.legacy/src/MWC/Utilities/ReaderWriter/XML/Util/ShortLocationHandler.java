@@ -16,9 +16,11 @@ package MWC.Utilities.ReaderWriter.XML.Util;
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
+
 import org.w3c.dom.Element;
 import org.xml.sax.Attributes;
 
+import MWC.GenericData.WorldLocation;
 import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
 
 abstract public class ShortLocationHandler extends MWCXMLReader {
@@ -43,8 +45,18 @@ abstract public class ShortLocationHandler extends MWCXMLReader {
 
 	}
 
+	/**
+	 * whether the lat/long couldn't be read, in which case we don't produce a
+	 * location (rather than one at 0,0)
+	 */
+	private boolean _invalid;
+
 	@Override
 	public void elementClosed() {
+		if (_invalid) {
+			// the problem has already been reported
+			return;
+		}
 		final MWC.GenericData.WorldLocation res = new MWC.GenericData.WorldLocation(_lat, _long, _depth);
 		setLocation(res);
 	}
@@ -54,6 +66,7 @@ abstract public class ShortLocationHandler extends MWCXMLReader {
 	protected void handleOurselves(final String name, final Attributes attributes) {
 		// initialise data
 		_lat = _long = _depth = 0.0;
+		_invalid = false;
 
 		final int len = attributes.getLength();
 		for (int i = 0; i < len; i++) {
@@ -68,7 +81,12 @@ abstract public class ShortLocationHandler extends MWCXMLReader {
 				else if (nm.equals("Depth"))
 					_depth = readThisDouble(val);
 			} catch (final java.text.ParseException e) {
-				MWC.Utilities.Errors.Trace.trace(e, "Failed reading in:" + nm + " value is:" + val);
+				if (nm.equals("Depth")) {
+					reportProblem("Couldn't read Depth of location: \"" + val + "\", using zero", e);
+				} else {
+					_invalid = true;
+					reportProblem("Couldn't read " + nm + " of location: \"" + val + "\", location skipped", e);
+				}
 			}
 		}
 	}

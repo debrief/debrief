@@ -22,14 +22,14 @@ import java.beans.MethodDescriptor;
 import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
 import java.util.SortedSet;
 import java.util.Vector;
 
 import Debrief.GUI.Frames.Application;
+import Debrief.Wrappers.CreationOrder;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.TrackWrapper;
 import Debrief.Wrappers.Track.TrackWrapper_Support.BaseItemLayer;
@@ -49,7 +49,6 @@ import MWC.GUI.TimeStampedDataItem;
 import MWC.GUI.ToolParent;
 import MWC.GUI.Properties.LineStylePropertyEditor;
 import MWC.GUI.Shapes.DraggableItem;
-import MWC.GUI.Tools.Action;
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
 import MWC.GenericData.Watchable;
@@ -59,7 +58,6 @@ import MWC.GenericData.WorldSpeed;
 import MWC.GenericData.WorldVector;
 import MWC.TacticalData.Fix;
 import MWC.Utilities.TextFormatting.FormatRNDateTime;
-import junit.framework.TestCase;
 
 /**
  * a single collection of track points
@@ -69,178 +67,6 @@ import junit.framework.TestCase;
  */
 public class TrackSegment extends BaseItemLayer
 		implements DraggableItem, GriddableSeriesMarker, NeedsWrappingInLayerManager, ICantContainLayers {
-
-	public static class testListMgt extends TestCase {
-
-		private static class MockParent implements ToolParent {
-			final private List<String> log;
-
-			public MockParent(final List<String> log) {
-				this.log = log;
-			}
-
-			@Override
-			public void addActionToBuffer(final Action theAction) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public Map<String, String> getPropertiesLike(final String pattern) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-
-			@Override
-			public String getProperty(final String name) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-
-			@Override
-			public void logError(final int status, final String text, final Exception e) {
-				log.add(text);
-			}
-
-			@Override
-			public void logError(final int status, final String text, final Exception e, final boolean revealLog) {
-				log.add(text);
-			}
-
-			@Override
-			public void logStack(final int status, final String text) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void restoreCursor() {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void setCursor(final int theCursor) {
-				// TODO Auto-generated method stub
-
-			}
-
-			@Override
-			public void setProperty(final String name, final String value) {
-				// TODO Auto-generated method stub
-
-			}
-		}
-
-		private TrackSegment getDummyList() {
-			final TrackSegment ts0 = new TrackSegment(false);
-			final FixWrapper newFix1 = new FixWrapper(new Fix(new HiResDate(10000), new WorldLocation(1, -1, 3), 1, 2));
-			final FixWrapper newFix2 = new FixWrapper(new Fix(new HiResDate(20000), new WorldLocation(1, 0, 3), 1, 2));
-			final FixWrapper newFix3 = new FixWrapper(new Fix(new HiResDate(30000), new WorldLocation(1, 1, 3), 1, 2));
-			final FixWrapper newFix4 = new FixWrapper(new Fix(new HiResDate(40000), new WorldLocation(1, 2, 3), 1, 2));
-			ts0.addFix(newFix1);
-			ts0.addFix(newFix2);
-			ts0.addFix(newFix3);
-			ts0.addFix(newFix4);
-			return ts0;
-		}
-
-		private FixWrapper getFix(final long dtg, final double course, final double speed) {
-			final Fix theFix = new Fix(new HiResDate(dtg), new WorldLocation(2, 2, 2), course, speed);
-			final FixWrapper res = new FixWrapper(theFix);
-
-			return res;
-		}
-
-		public void testDeleteNotVisible() {
-			final TrackSegment ts = getDummyList();
-
-			// check everyone is at home
-			assertEquals("all present", 4, ts.size());
-
-			// hide the first
-			final Enumeration<Editable> ele = ts.elements();
-			final FixWrapper first = (FixWrapper) ele.nextElement();
-			final FixWrapper second = (FixWrapper) ele.nextElement();
-			first.setVisible(false);
-			second.setVisible(false);
-
-			ts.deleteNonVisiblePositions();
-
-			// check everyone is at home
-			assertEquals("first two gone", 2, ts.size());
-
-		}
-
-		public void testResample() {
-			final TrackWrapper tw = new TrackWrapper();
-			tw.setName("Some name");
-
-			final List<String> log = new ArrayList<String>();
-
-			tw.add(getFix(0, 2, 4));
-			tw.add(getFix(60000, 2, 4));
-			tw.add(getFix(120000, 2, 4));
-			tw.add(getFix(180000, 2, 4));
-			tw.add(getFix(240000, 2, 4));
-			tw.add(getFix(300000, 2, 4));
-
-			final TrackSegment t1 = (TrackSegment) tw.getSegments().elements().nextElement();
-			assertEquals("right length", 6, t1.size());
-
-			// do resample
-			t1.setResampleDataAt(new HiResDate(120000));
-			assertEquals("right length", 3, t1.size());
-
-			t1.setResampleDataAt(new HiResDate(12000));
-			assertEquals("right length", 21, t1.size());
-
-			// also try it for a TMA segment
-			tw.removeElement(t1);
-
-			Application.initialise(new MockParent(log));
-
-			final AbsoluteTMASegment as = new AbsoluteTMASegment(12, new WorldSpeed(4, WorldSpeed.Kts),
-					new WorldLocation(2, 2, 2), new HiResDate(100000), new HiResDate(1000000));
-			tw.add(as);
-			assertEquals("right length", 16, as.size());
-			assertEquals("empty log", 0, log.size());
-
-			as.setResampleDataAt(new HiResDate(120000));
-
-			assertEquals("still right length", 16, as.size());
-			assertEquals("non-empty log", 1, log.size());
-
-		}
-
-		public void testTrim() {
-			TrackSegment ts0 = getDummyList();
-			TimePeriod newP = new TimePeriod.BaseTimePeriod(new HiResDate(30000), new HiResDate(40000));
-			assertEquals("correct len", 4, ts0.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 2, ts0.size());
-
-			ts0 = getDummyList();
-			newP = new TimePeriod.BaseTimePeriod(new HiResDate(35000), new HiResDate(40000));
-			assertEquals("correct len", 4, ts0.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 1, ts0.size());
-
-			ts0 = getDummyList();
-			newP = new TimePeriod.BaseTimePeriod(new HiResDate(15000), new HiResDate(40000));
-			assertEquals("correct len", 4, ts0.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 3, ts0.size());
-
-			ts0 = getDummyList();
-			newP = new TimePeriod.BaseTimePeriod(new HiResDate(45000), new HiResDate(50000));
-			assertEquals("correct len", 4, ts0.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 0, ts0.size());
-
-		}
-
-	}
 
 	/**
 	 * class containing editable details of a track
@@ -305,6 +131,12 @@ public class TrackSegment extends BaseItemLayer
 		 *
 		 */
 	private static final long serialVersionUID = 1L;
+
+	/**
+	 * our position in the creation sequence, used to give a stable order to
+	 * segments that start at the same time (see {@link CreationOrder})
+	 */
+	private final long _creationSeq = CreationOrder.next();
 
 	public static final String TMA_LEADER = "TMA_";
 
@@ -573,13 +405,31 @@ public class TrackSegment extends BaseItemLayer
 	@Override
 	public int compareTo(final Plottable arg0) {
 		int res = 0;
-		if (arg0 instanceof TrackSegment) {
-			// sort them in dtg order
+		if (arg0 == this) {
+			res = 0;
+		} else if (arg0 instanceof TrackSegment) {
+			// sort them in dtg order. Segments without a start time (empty ones)
+			// go after those with one, and are ordered by name among themselves.
+			// Note: we must not compare an empty segment by name against a timed one,
+			// since the name order can contradict the time order, which breaks the
+			// Comparator contract (transitivity) and makes the JDK sort throw.
 			final TrackSegment other = (TrackSegment) arg0;
-			if ((startDTG() != null) && (other.startDTG() != null)) {
-				res = startDTG().compareTo(other.startDTG());
+			final HiResDate myStart = startDTG();
+			final HiResDate otherStart = other.startDTG();
+			if ((myStart != null) && (otherStart != null)) {
+				res = myStart.compareTo(otherStart);
+			} else if (myStart != null) {
+				res = -1;
+			} else if (otherStart != null) {
+				res = 1;
 			} else {
 				res = getName().compareTo(arg0.getName());
+			}
+
+			// segments that start at the same time (or have the same name) are still
+			// different segments. Break the tie, so the list doesn't drop one
+			if (res == 0) {
+				res = CreationOrder.compare(this, _creationSeq, other, other._creationSeq);
 			}
 		} else {
 			// just use string comparison
@@ -591,7 +441,8 @@ public class TrackSegment extends BaseItemLayer
 	/**
 	 * switch the sample rate of this track to the supplied frequency
 	 *
-	 * @param theVal
+	 * @param theVal    the resample interval
+	 * @param startTime the start time (millis, not micros)
 	 */
 	public void decimate(final HiResDate theVal, final TrackWrapper parentTrack, final long startTime) {
 		final Vector<FixWrapper> newItems = new Vector<FixWrapper>();
@@ -621,6 +472,9 @@ public class TrackSegment extends BaseItemLayer
 
 		// re-instate the interpolate status
 		parentTrack.setInterpolatePoints(oldInterpolateState);
+
+		// we've replaced all of our fixes, so the parent's cached lookups are stale
+		parentTrack.flushPositionCache();
 	}
 
 	private void decimateAbsolute(final HiResDate theVal, final TrackWrapper parentTrack, final long startTime,
@@ -654,6 +508,13 @@ public class TrackSegment extends BaseItemLayer
 		}
 	}
 
+	/**
+	 * resample a TMA leg
+	 *
+	 * @param theVal       the resample interval
+	 * @param newItems     where to put the new positions
+	 * @param theStartTime the start time (millis, not micros)
+	 */
 	private void decimateRelativeTMA(final HiResDate theVal, final Vector<FixWrapper> newItems,
 			final long theStartTime) {
 		long tNow;
@@ -687,7 +548,8 @@ public class TrackSegment extends BaseItemLayer
 		if (tma instanceof RelativeTMASegment) {
 			final FixWrapper myStarter = (FixWrapper) tma.first();
 			final FixWrapper myEnder = (FixWrapper) tma.last();
-			final HiResDate startDTG = new HiResDate(0, theStartTime);
+			// note: theStartTime is in millis
+			final HiResDate startDTG = new HiResDate(theStartTime);
 			final FixWrapper newStarter = FixWrapper.interpolateFix(myStarter, myEnder, startDTG);
 			final WorldLocation newStartLoc = newStarter.getLocation();
 

@@ -129,49 +129,6 @@ package MWC.GUI.Shapes.Symbols;
  */
 public final class SymbolFactory {
 
-	/**
-	 * ************************************************* testing
-	 * *************************************************
-	 */
-	public static class SymFactoryTest extends junit.framework.TestCase {
-
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public SymFactoryTest(final String val) {
-			super(val);
-		}
-
-		/**
-		 * test the string swapping
-		 */
-		public void testFindFromChar() {
-			final String cA = "A";
-			final String ps = SymbolFactory.createSymbolFromId(cA);
-			assertEquals("aircraft symbol returned", ps, AIRCRAFT);
-
-			String newChar = SymbolFactory.findIdForSymbolType(AIRCRAFT);
-			assertEquals("correct sym found", newChar, cA);
-
-			newChar = SymbolFactory.findIdForSymbolType("AIRCRAFT");
-			assertEquals("correct sym found", newChar, cA);
-
-		}
-
-		/**
-		 * Testing string swapping for SVG symbols
-		 */
-		public void testSVGFromChar() {
-			final String torpedoCharacter = "s";
-			final String torpedoSymbolGenerated = SymbolFactory.createSymbolFromId(torpedoCharacter);
-			final String expectedTorpedoSymbol = SVG_FORMAT_PREFIX + ":torpedo";
-			assertEquals("Torpedo symbol returned", torpedoSymbolGenerated, expectedTorpedoSymbol);
-
-			final String torpedoCharacterGenerated = SymbolFactory.findIdForSymbolType(expectedTorpedoSymbol);
-			assertEquals("correct symbol found", torpedoCharacter, torpedoCharacterGenerated);
-		}
-
-	}
-
 	public static final String KINGPIN = "Kingpin";
 
 	public static final String BARRA = "Barra";
@@ -258,11 +215,16 @@ public final class SymbolFactory {
 			+ "coastguard_law_enforcement,friend_surface,friend_subsurface,neutral_air,"
 			+ "neutral_surface,neutral_subsurface,enemy_air,enemy_surface,enemy_subsurface,"
 			+ "unknown_air,unknown_surface,unknown_subsurface,missile," + BUOY_1 + "," + BUOY_2 + ","
-			+ "torpedo,generic_arrow,drop_point,splash_point,vector_1,vector_2,"
+			+ "torpedo,generic_arrow,drop_point,splash_point,vector_1,vector_2,friend_air,"
 			+ "anomaly,bottomed_mine,cleared,countermeasure,decoy,decoy_aw," + "decoy_uw,enemy_subsurface"
 			+ ",flagged_marker,floating_mine,friend_air,"
 			+ "highlights_1,highlights_2,jammer,mine_like_object,moored_mine,"
 			+ "tagged_marker,torpedo,uav_1,uav_2,usv_1," + "usv_2,usv_3,usv_4,usv_5,wreck,xxx_contact";
+	/**
+	 * the last character that has an indexed SVG symbol (the first is 'a')
+	 */
+	private static final char LAST_SVG_INDEX = 'y';
+
 	/**
 	 */
 	private static SymbolFactory _theFactory;
@@ -356,7 +318,7 @@ public final class SymbolFactory {
 			final String[] svgIconsName = SVG_INDEX.split(",");
 			// Since we have the SVG Icons properly ordered,
 			// we can just add the reserved character
-			for (char c = 'a'; c <= 'x'; c++) {
+			for (char c = 'a'; c <= LAST_SVG_INDEX; c++) {
 				final String completeName = SVG_FORMAT_PREFIX + ":" + svgIconsName[c - 'a'];
 				_theVesselIds.put(completeName, c + "");
 			}

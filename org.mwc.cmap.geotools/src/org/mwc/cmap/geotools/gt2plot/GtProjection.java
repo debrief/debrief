@@ -16,133 +16,40 @@
 package org.mwc.cmap.geotools.gt2plot;
 
 import java.awt.Dimension;
+import java.awt.geom.Rectangle2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.NoninvertibleTransformException;
 import java.util.Iterator;
 
-import org.geotools.geometry.DirectPosition2D;
-import org.geotools.geometry.Envelope2D;
+import org.geotools.geometry.Position2D;
 import org.geotools.geometry.jts.ReferencedEnvelope;
 import org.geotools.map.Layer;
 import org.geotools.map.MapContent;
 import org.geotools.map.MapViewport;
 import org.geotools.referencing.CRS;
 import org.geotools.referencing.operation.projection.ProjectionException;
-import org.opengis.geometry.BoundingBox;
-import org.opengis.geometry.MismatchedDimensionException;
-import org.opengis.referencing.FactoryException;
-import org.opengis.referencing.NoSuchAuthorityCodeException;
-import org.opengis.referencing.crs.CoordinateReferenceSystem;
-import org.opengis.referencing.operation.MathTransform;
-import org.opengis.referencing.operation.TransformException;
+import org.geotools.api.geometry.BoundingBox;
+import org.geotools.api.geometry.MismatchedDimensionException;
+import org.geotools.api.referencing.FactoryException;
+import org.geotools.api.referencing.NoSuchAuthorityCodeException;
+import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
+import org.geotools.api.referencing.operation.MathTransform;
+import org.geotools.api.referencing.operation.TransformException;
 
 import Debrief.GUI.Frames.Application;
 import MWC.Algorithms.PlainProjection;
 import MWC.GUI.ExternallyManagedDataLayer;
 import MWC.GUI.GeoToolsHandler;
+import MWC.GUI.ToolParent;
 import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldLocation;
-import junit.framework.TestCase;
 
 public class GtProjection extends PlainProjection implements GeoToolsHandler {
 
-	public static class TestProj extends TestCase {
-		public void testOne() throws NoSuchAuthorityCodeException, FactoryException, NoninvertibleTransformException {
-			final MapContent mc = new MapContent();
-
-			// set a coordinate reference system
-			final CoordinateReferenceSystem crs = CRS.decode(DATA_PROJECTION);
-			mc.getViewport().setCoordinateReferenceSystem(crs);
-
-			// set a data area
-			final DirectPosition2D tlDegs = new DirectPosition2D(5, 1);
-			final DirectPosition2D brDegs = new DirectPosition2D(1, 5);
-			final Envelope2D env = new Envelope2D(tlDegs, brDegs);
-			final ReferencedEnvelope rEnv = new ReferencedEnvelope(env, crs);
-			mc.getViewport().setBounds(rEnv);
-
-			// set a screen area
-			mc.getViewport().setScreenArea(new Rectangle(0, 0, 800, 400));
-
-			// sort out the aspect ration
-			mc.getViewport().setMatchingAspectRatio(true);
-
-			// create a point to test
-			final DirectPosition2D degs = new DirectPosition2D(5, 4);
-
-			// and results object
-			final DirectPosition2D pixels = new DirectPosition2D();
-			final DirectPosition2D rDegs = new DirectPosition2D();
-
-			// transform the test point
-			mc.getViewport().getWorldToScreen().transform(degs, pixels);
-
-			System.out.println("pixels:" + pixels);
-			assertEquals("correct x", 600, (int) pixels.x);
-			assertEquals("correct y", 600, (int) pixels.x);
-
-			// and the reverse transform
-			mc.getViewport().getWorldToScreen().inverseTransform(pixels, rDegs);
-
-			System.out.println("degs:" + rDegs);
-			assertEquals("correct x", 5, (int) rDegs.x);
-			assertEquals("correct y", 4, (int) rDegs.y);
-		}
-
-		public void testTwo() throws NoSuchAuthorityCodeException, FactoryException, NoninvertibleTransformException {
-			final MapContent mc = new MapContent();
-
-			// set a coordinate reference system
-			final CoordinateReferenceSystem crs = CRS.decode(DATA_PROJECTION);
-			mc.getViewport().setCoordinateReferenceSystem(crs);
-
-			// set a data area
-			final DirectPosition2D tlDegs = new DirectPosition2D(45, -5);
-			final DirectPosition2D brDegs = new DirectPosition2D(41, -1);
-			final Envelope2D env = new Envelope2D(tlDegs, brDegs);
-			final ReferencedEnvelope rEnv = new ReferencedEnvelope(env, crs);
-			mc.getViewport().setBounds(rEnv);
-
-			// set a screen area
-			mc.getViewport().setScreenArea(new Rectangle(0, 0, 800, 200));
-
-			// sort out the aspect ration
-			mc.getViewport().setMatchingAspectRatio(true);
-
-			// try with series of points
-			System.out.println(
-					"test 2:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(45, -4), null));
-			System.out.println(
-					"test 2:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(44, -4), null));
-			System.out.println(
-					"test 2:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(43, -4), null));
-			System.out.println(
-					"test 2:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(42, -4), null));
-			System.out.println(
-					"test 2:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(41, -4), null));
-
-			// try with series of points
-			System.out.println(
-					"test 3:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(45, -5), null));
-			System.out.println(
-					"test 3:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(45, -4), null));
-			System.out.println(
-					"test 3:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(45, -3), null));
-			System.out.println(
-					"test 3:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(45, -2), null));
-			System.out.println(
-					"test 3:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(45, -1), null));
-			System.out.println(
-					"test 3:" + mc.getViewport().getWorldToScreen().transform(new DirectPosition2D(45, 0), null));
-
-		}
-
-	}
-
 	private static final String WORLD_PROJECTION = "EPSG:3395"; // 3395 for Mercator proj
-	private static final String DATA_PROJECTION = "EPSG:4326";
+	static final String DATA_PROJECTION = "EPSG:4326";
 	/**
 		 *
 		 */
@@ -158,11 +65,11 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 	private WorldArea _oldDataArea;
 	// to reduce object creation these three objects are created in advance, and
 	// reused
-	private final DirectPosition2D _workDegs;
+	private final Position2D _workDegs;
 
-	private final DirectPosition2D _workMetres;
+	private final Position2D _workMetres;
 
-	private final DirectPosition2D _workScreen;
+	private final Position2D _workScreen;
 
 	public GtProjection() {
 		this(null);
@@ -172,9 +79,9 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 		super("GeoTools");
 
 		// initialise our working data stores
-		_workDegs = new DirectPosition2D();
-		_workMetres = new DirectPosition2D();
-		_workScreen = new DirectPosition2D();
+		_workDegs = new Position2D();
+		_workMetres = new Position2D();
+		_workScreen = new Position2D();
 
 		_map = mapContent != null ? mapContent : new MapContent();
 		_view = _map.getViewport();
@@ -215,14 +122,14 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 		geoLayer.setMap(_map);
 	}
 
-	private WorldArea convertToWorldArea(final Envelope2D newMapArea) throws MismatchedDimensionException,
-			org.opengis.referencing.operation.NoninvertibleTransformException, TransformException {
+	private WorldArea convertToWorldArea(final Rectangle2D newMapArea) throws MismatchedDimensionException,
+			org.geotools.api.referencing.operation.NoninvertibleTransformException, TransformException {
 		// convert back to friendly units
-		final DirectPosition2D tlDegs = new DirectPosition2D();
-		final DirectPosition2D brDegs = new DirectPosition2D();
+		final Position2D tlDegs = new Position2D();
+		final Position2D brDegs = new Position2D();
 
-		_degs2metres.inverse().transform(newMapArea.getLowerCorner(), brDegs);
-		_degs2metres.inverse().transform(newMapArea.getUpperCorner(), tlDegs);
+		_degs2metres.inverse().transform(new Position2D(newMapArea.getMinX(), newMapArea.getMinY()), brDegs);
+		_degs2metres.inverse().transform(new Position2D(newMapArea.getMaxX(), newMapArea.getMaxY()), tlDegs);
 
 		final WorldLocation tl = new WorldLocation(brDegs.y, brDegs.x, 0d);
 		final WorldLocation br = new WorldLocation(tlDegs.y, tlDegs.x, 0d);
@@ -236,10 +143,10 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 		}
 	}
 
-	private DirectPosition2D getDirectPositionOf(final WorldLocation x)
+	private Position2D getDirectPositionOf(final WorldLocation x)
 			throws MismatchedDimensionException, TransformException {
-		final DirectPosition2D mapPos = new DirectPosition2D(x.getLong(), x.getLat());
-		final DirectPosition2D mapM = new DirectPosition2D();
+		final Position2D mapPos = new Position2D(x.getLong(), x.getLat());
+		final Position2D mapM = new Position2D();
 		_degs2metres.transform(mapPos, mapM);
 		return mapM;
 	}
@@ -268,22 +175,30 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 	 * @return
 	 */
 	public boolean layersOverlapWith(final WorldArea area) {
-		final WorldLocation tl = area.getTopLeft();
-		final WorldLocation br = area.getBottomRight();
+		// take our own copy of the area, since we're about to trim the
+		// coordinates - and the caller may be handing us a cached object
+		final WorldArea trimmed = new WorldArea(area);
 
-		final DirectPosition2D tlDegs = new DirectPosition2D(tl.getLong(), tl.getLat());
-		final DirectPosition2D brDegs = new DirectPosition2D(br.getLong(), br.getLat());
+		// trim the coordinates. Without this, an area that reaches the poles
+		// makes the transform below throw a ProjectionException - which we'd
+		// swallow, and end up not painting the layers at all
+		gtTrim(trimmed);
 
-		final DirectPosition2D tlM = new DirectPosition2D();
-		final DirectPosition2D brM = new DirectPosition2D();
+		final WorldLocation tl = trimmed.getTopLeft();
+		final WorldLocation br = trimmed.getBottomRight();
+
+		final Position2D tlDegs = new Position2D(tl.getLong(), tl.getLat());
+		final Position2D brDegs = new Position2D(br.getLong(), br.getLat());
+
+		final Position2D tlM = new Position2D();
+		final Position2D brM = new Position2D();
 
 		try {
 			_degs2metres.transform(tlDegs, tlM);
 			_degs2metres.transform(brDegs, brM);
 
 			// put the coords into an envelope
-			final Envelope2D env = new Envelope2D(brM, tlM);
-			final BoundingBox other = new ReferencedEnvelope(env, _worldCoords);
+			final BoundingBox other = new ReferencedEnvelope(brM.x, tlM.x, brM.y, tlM.y, _worldCoords);
 
 			final Iterator<Layer> layers = _map.layers().iterator();
 			while (layers.hasNext()) {
@@ -303,7 +218,14 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 						if (newBounds.intersects(other))
 							return true;
 					} else {
-						Application.logError2(1, "GtProjection overlap. Layer has no bounds:" + layer.getTitle(), null);
+						// we can't tell where this layer is. Assume it's in view - if we
+						// carried on we'd decide nothing overlaps, and silently skip
+						// painting the GeoTools layers altogether
+						Application.logError2(ToolParent.INFO,
+								"GtProjection overlap. Layer has no bounds, so assuming it's visible:"
+										+ layer.getTitle(),
+								null);
+						return true;
 					}
 				}
 			}
@@ -331,19 +253,18 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 		final WorldLocation tl = theArea.getTopLeft();
 		final WorldLocation br = theArea.getBottomRight();
 
-		final DirectPosition2D tlDegs = new DirectPosition2D(tl.getLong(), tl.getLat());
-		final DirectPosition2D brDegs = new DirectPosition2D(br.getLong(), br.getLat());
+		final Position2D tlDegs = new Position2D(tl.getLong(), tl.getLat());
+		final Position2D brDegs = new Position2D(br.getLong(), br.getLat());
 
-		final DirectPosition2D tlM = new DirectPosition2D();
-		final DirectPosition2D brM = new DirectPosition2D();
+		final Position2D tlM = new Position2D();
+		final Position2D brM = new Position2D();
 
 		try {
 			_degs2metres.transform(tlDegs, tlM);
 			_degs2metres.transform(brDegs, brM);
 
 			// put the coords into an envelope
-			final Envelope2D env = new Envelope2D(brM, tlM);
-			final ReferencedEnvelope rEnv = new ReferencedEnvelope(env, _worldCoords);
+			final ReferencedEnvelope rEnv = new ReferencedEnvelope(brM.x, tlM.x, brM.y, tlM.y, _worldCoords);
 			_view.setBounds(rEnv);
 		} catch (final ProjectionException e) {
 			Application.logError2(-1, "trouble with proj, probably zoomed out too far", e);
@@ -488,7 +409,7 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 			}
 		} catch (final MismatchedDimensionException e) {
 			Application.logError2(-1, "Whilst trying to set convert to world coords", e);
-		} catch (final org.opengis.referencing.operation.NoninvertibleTransformException e) {
+		} catch (final org.geotools.api.referencing.operation.NoninvertibleTransformException e) {
 			Application.logError2(-1, "Unexpected non-invertable problem whilst performing screen to world", e);
 		} catch (final TransformException e) {
 			Application.logError2(-1, "Unexpected transform problem whilst performing screen to world", e);
@@ -506,7 +427,7 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 			final WorldLocation centre = super.getDataArea().getCentre();
 
 			try {
-				final DirectPosition2D mapM = getDirectPositionOf(centre);
+				final Position2D mapM = getDirectPositionOf(centre);
 
 				if (_view.getWorldToScreen() == null)
 					return;
@@ -515,10 +436,10 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 				scale = Math.min(1000, scale);
 				final double newScale = scale / scaleVal;
 
-				final DirectPosition2D corner = new DirectPosition2D(mapM.getX() - 0.5d * paneArea.width / newScale,
+				final Position2D corner = new Position2D(mapM.getX() - 0.5d * paneArea.width / newScale,
 						mapM.getY() + 0.5d * paneArea.height / newScale);
 
-				final Envelope2D newMapArea = new Envelope2D();
+				final Rectangle2D newMapArea = new Rectangle2D.Double();
 				newMapArea.setFrameFromCenter(mapM, corner);
 
 				final WorldArea newArea = convertToWorldArea(newMapArea);
@@ -528,7 +449,7 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 
 			} catch (final MismatchedDimensionException e) {
 				Application.logError2(-1, "Unexpected problem whilst performing zoom", e);
-			} catch (final org.opengis.referencing.operation.NoninvertibleTransformException e) {
+			} catch (final org.geotools.api.referencing.operation.NoninvertibleTransformException e) {
 				Application.logError2(-1, "Unable to do inverse transform in zoom", e);
 			} catch (final TransformException e) {
 				Application.logError2(-1, "Unexpected problem whilst performing", e);
@@ -556,8 +477,8 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 			if (_view.getWorldToScreen() == null)
 				return;
 
-			final DirectPosition2D desiredCenter = getDirectPositionOf(area.getCentre());
-			final DirectPosition2D actualCenter = getDirectPositionOf(super.getDataArea().getCentre());
+			final Position2D desiredCenter = getDirectPositionOf(area.getCentre());
+			final Position2D actualCenter = getDirectPositionOf(super.getDataArea().getCentre());
 			final double deltaX = actualCenter.getX() - desiredCenter.getX();
 			final double deltaY = actualCenter.getY() - desiredCenter.getY();
 
@@ -568,11 +489,11 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 			if (scaleVal != 0)
 				newScale = scale / scaleVal;
 
-			final DirectPosition2D corner = new DirectPosition2D(
+			final Position2D corner = new Position2D(
 					desiredCenter.getX() - 0.5d * paneArea.width / newScale,
 					desiredCenter.getY() + 0.5d * paneArea.height / newScale);
 
-			final Envelope2D newMapArea = new Envelope2D();
+			final Rectangle2D newMapArea = new Rectangle2D.Double();
 			// scale
 			newMapArea.setFrameFromCenter(desiredCenter, corner);
 
@@ -590,7 +511,7 @@ public class GtProjection extends PlainProjection implements GeoToolsHandler {
 
 		} catch (final MismatchedDimensionException e) {
 			Application.logError2(-1, "Unexpected problem whilst performing zoom", e);
-		} catch (final org.opengis.referencing.operation.NoninvertibleTransformException e) {
+		} catch (final org.geotools.api.referencing.operation.NoninvertibleTransformException e) {
 			Application.logError2(-1, "Unable to do inverse transform in zoom", e);
 		} catch (final TransformException e) {
 			Application.logError2(-1, "Unexpected problem whilst performing", e);

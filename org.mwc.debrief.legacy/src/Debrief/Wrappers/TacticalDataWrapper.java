@@ -26,15 +26,13 @@
 
 package Debrief.Wrappers;
 
-import java.awt.Color;
-import java.text.ParseException;
-import java.util.Date;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.Vector;
 
 import Debrief.GUI.Tote.Painters.SnailDrawTacticalContact;
 import Debrief.GUI.Tote.Painters.SnailDrawTacticalContact.PlottableWrapperWithTimeAndOverrideableColor;
+import MWC.Algorithms.Conversions;
 import MWC.GUI.Defaults;
 import MWC.GUI.Editable;
 import MWC.GUI.FireReformatted;
@@ -45,9 +43,7 @@ import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
 import MWC.GenericData.Watchable;
 import MWC.GenericData.WorldArea;
-import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldLocation;
-import MWC.Utilities.TextFormatting.GMTDateFormat;
 
 abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 		implements MWC.GUI.Layer, SnailDrawTacticalContact.HostedList, HasEditables {
@@ -120,189 +116,46 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 		}
 
 		/**
-		 * Return the interpolated value in the supplied domain.
+		 * Return the linearly interpolated value in the supplied domain. Use this
+		 * for non-angular values (range, frequency, depth, speed, etc). For angles,
+		 * use {@link #interpDegs(double, double)} or
+		 * {@link #interpRads(double, double)}.
 		 */
 		public double interp(final double startVariable, final double endVariable) {
-			double start = startVariable;
-			double end = endVariable;
-			// do a quick sanity to check to verify if we're an angle passing through
-			// zero
-			// if we don't do this check then it will try to do it the 'short-way'
-			// through 180 degs
-			if (Math.abs(end - start) > 180) {
-				if (start > 180)
-					start -= 360;
-				if (end > 180)
-					end -= 360;
+			// two items at the same time? just use the start value
+			if (_timeDelta == 0) {
+				return startVariable;
 			}
 
-			final double gradient = (end - start) / (_timeDelta);
-			return start + (_desiredTime - _startTime) * gradient;
+			final double gradient = (endVariable - startVariable) / (_timeDelta);
+			return startVariable + (_desiredTime - _startTime) * gradient;
+		}
+
+		/**
+		 * Return the interpolated angle (degrees), taking the shortest turn
+		 * between the two values (so 350 to 010 passes through north).
+		 *
+		 * @return interpolated angle, in [0, 360)
+		 */
+		public double interpDegs(final double startDegs, final double endDegs) {
+			final double delta = Conversions.degsDifference(startDegs, endDegs);
+			return Conversions.normaliseDegs(interp(startDegs, startDegs + delta));
+		}
+
+		/**
+		 * Return the interpolated angle (radians), taking the shortest turn
+		 * between the two values.
+		 *
+		 * @return interpolated angle, in [0, 2 PI)
+		 */
+		public double interpRads(final double startRads, final double endRads) {
+			final double delta = Conversions.radsDifference(startRads, endRads);
+			return Conversions.normaliseRads(interp(startRads, startRads + delta));
 		}
 	}
 
 	protected interface ObjectManipulator {
 		void apply(Object subject, boolean value);
-	}
-
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	// testing for this class
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	static public final class testMe extends junit.framework.TestCase {
-		private static SensorWrapper getList() throws ParseException {
-			final SensorWrapper sw = new SensorWrapper("mySensor");
-
-			SensorContactWrapper scw = new SensorContactWrapper("parent",
-					new HiResDate(new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:34:04 PM GMT")
-							.getTime()),
-					new WorldDistance(2, WorldDistance.NM), 13.1, new WorldLocation(1, 3, 0), Color.RED, "the label", 0,
-					"other label");
-			sw.add(scw);
-
-			scw = new SensorContactWrapper("parent",
-					new HiResDate(new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:34:54 PM GMT")
-							.getTime()),
-					new WorldDistance(2, WorldDistance.NM), 7.9, new WorldLocation(1, 3, 0), Color.RED, "the label", 0,
-					"other label");
-			sw.add(scw);
-
-			scw = new SensorContactWrapper("parent",
-					new HiResDate(new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:35:32 PM GMT")
-							.getTime()),
-					new WorldDistance(2, WorldDistance.NM), 4.8, new WorldLocation(1, 3, 0), Color.RED, "the label", 0,
-					"other label");
-			sw.add(scw);
-
-			scw = new SensorContactWrapper("parent",
-					new HiResDate(new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:36:36 PM GMT")
-							.getTime()),
-					new WorldDistance(2, WorldDistance.NM), 359.1, new WorldLocation(1, 3, 0), Color.RED, "the label",
-					0, "other label");
-			sw.add(scw);
-
-			scw = new SensorContactWrapper("parent",
-					new HiResDate(new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:37:24 PM GMT")
-							.getTime()),
-					new WorldDistance(2, WorldDistance.NM), 355.2, new WorldLocation(1, 3, 0), Color.RED, "the label",
-					0, "other label");
-			sw.add(scw);
-
-			scw = new SensorContactWrapper("parent",
-					new HiResDate(new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:38:18 PM GMT")
-							.getTime()),
-					new WorldDistance(2, WorldDistance.NM), 348.6, new WorldLocation(1, 3, 0), Color.RED, "the label",
-					0, "other label");
-			sw.add(scw);
-
-			scw = new SensorContactWrapper("parent",
-					new HiResDate(new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:39:04 PM GMT")
-							.getTime()),
-					new WorldDistance(2, WorldDistance.NM), 345.1, new WorldLocation(1, 3, 0), Color.RED, "the label",
-					0, "other label");
-			sw.add(scw);
-			return sw;
-		}
-
-		public static void testDecimate() {
-			final SensorWrapper sw = new SensorWrapper("mySensor");
-			long nowMillis = 3000;
-			for (int i = 0; i < 6; i++) {
-				final SensorContactWrapper scw = new SensorContactWrapper("parent", new HiResDate(nowMillis),
-						new WorldDistance(i, WorldDistance.NM), (double) i, new WorldLocation(1, i, 0), Color.RED,
-						"the label", 0, "other label");
-				sw.add(scw);
-				nowMillis += 16 * 1000;
-			}
-
-			// jump forward a while
-			nowMillis += 5 * 60 * 1000;
-
-			for (int j = 0; j < 6; j++) {
-				final SensorContactWrapper scw = new SensorContactWrapper("parent", new HiResDate(nowMillis),
-						new WorldDistance(j, WorldDistance.NM), (double) j, new WorldLocation(1, j, 0), Color.RED,
-						"the label", 0, "other label");
-				sw.add(scw);
-				nowMillis += 16 * 1000;
-			}
-
-			assertEquals("correct number before", 12, sw._myContacts.size());
-
-			sw.decimate(new HiResDate(20000), 4000000);
-
-			assertEquals("correct number of decimated", 24, sw._myContacts.size());
-		}
-
-		public static void testDecimateThroughZero() throws ParseException {
-			final SensorWrapper sw = getList();
-
-			Iterator<Editable> iter = sw._myContacts.iterator();
-			while (iter.hasNext()) {
-				final SensorContactWrapper sc = (SensorContactWrapper) iter.next();
-				// System.out.println(sc.getDTG().getDate() + ", " + sc.getBearing());
-			}
-
-			// System.out.println("=================");
-
-			assertEquals("correct number before", 7, sw._myContacts.size());
-
-			final Date startDate = new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z")
-					.parse("July 7, 2011 12:34:00 PM GMT");
-
-			sw.decimate(new HiResDate(60000), startDate.getTime());
-
-			assertEquals("correct number of decimated", 6, sw._myContacts.size());
-
-			iter = sw._myContacts.iterator();
-			while (iter.hasNext()) {
-				final SensorContactWrapper sc = (SensorContactWrapper) iter.next();
-				// System.out.println(sc.getDTG().getDate() + ", " + sc.getBearing());
-			}
-		}
-
-		public static void testTrim() throws ParseException {
-			SensorWrapper ts0 = getList();
-
-			TimePeriod newP = new TimePeriod.BaseTimePeriod(
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:34:04 PM GMT")),
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:39:04 PM GMT")));
-			assertEquals("correct len", 7, ts0._myContacts.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 7, ts0._myContacts.size());
-
-			ts0 = getList();
-			newP = new TimePeriod.BaseTimePeriod(
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:34:04 PM GMT")),
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:35:32 PM GMT")));
-			assertEquals("correct len", 7, ts0._myContacts.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 3, ts0._myContacts.size());
-
-			ts0 = getList();
-			newP = new TimePeriod.BaseTimePeriod(
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:35:32 PM GMT")),
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:38:18 PM GMT")));
-			assertEquals("correct len", 7, ts0._myContacts.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 4, ts0._myContacts.size());
-
-			ts0 = getList();
-			newP = new TimePeriod.BaseTimePeriod(
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2011 12:41:04 PM GMT")),
-					new HiResDate(
-							new GMTDateFormat("MMMM d, yyyy HH:mm:ss aa z").parse("July 7, 2012 12:39:04 PM GMT")));
-			assertEquals("correct len", 7, ts0._myContacts.size());
-			ts0.trimTo(newP);
-			assertEquals("correct new len", 0, ts0._myContacts.size());
-
-		}
-
 	}
 
 	/**
@@ -361,6 +214,15 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 	protected transient HiResDate lastDTG;
 
 	/**
+	 * forget the result cached by getNearestTo(). Call this whenever the list of
+	 * items changes, or the cache may return an item that is no longer in it.
+	 */
+	protected final void clearNearestCache() {
+		lastContact = null;
+		lastDTG = null;
+	}
+
+	/**
 	 * thickness of line to draw
 	 */
 	private int _lineWidth = 1;
@@ -411,6 +273,7 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 
 		// now ditch them
 		_myContacts.clear();
+		clearNearestCache();
 
 		// and the other stuff
 		_myEditor = null;
@@ -524,6 +387,7 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 
 		// ditch our positions
 		_myContacts.clear();
+		clearNearestCache();
 
 		// store the new sensor items
 		for (final Iterator<PlottableWrapperWithTimeAndOverrideableColor> iterator = newItems.iterator(); iterator
@@ -825,10 +689,22 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 	 */
 	@Override
 	public final void removeElement(final MWC.GUI.Editable plottable) {
-		_myContacts.remove(plottable);
+		if (!_myContacts.remove(plottable)) {
+			// not found by sorted search - possibly because its DTG has changed since
+			// it was stored. Find it by identity instead, and rebuild the list
+			final java.util.List<Editable> items = new java.util.ArrayList<Editable>(_myContacts);
+			if (items.removeIf(e -> e == plottable)) {
+				_myContacts.clear();
+				_myContacts.addAll(items);
+			} else {
+				MWC.Utilities.Errors.Trace.trace("Failed trying to remove " + plottable + " from " + getName(),
+						false);
+			}
+		}
 
 		// we also need to update the start/end time
 		_timePeriod = null;
+		clearNearestCache();
 	}
 
 	/**
@@ -986,5 +862,6 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 		_myContacts.clear();
 
 		_myContacts.addAll(newList);
+		clearNearestCache();
 	}
 }

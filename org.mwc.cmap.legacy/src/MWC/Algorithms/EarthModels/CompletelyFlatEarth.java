@@ -66,43 +66,6 @@ import MWC.GenericData.WorldVector;
 
 public class CompletelyFlatEarth implements EarthModel {
 
-	//////////////////////////////////////////////////////////////////////////////////////////////////
-	// testing for this class
-	//////////////////////////////////////////////////////////////////////////////////////////////////
-	static public class FlatEarthTest extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public FlatEarthTest(final String val) {
-			super(val);
-		}
-
-		public void testIt() {
-
-			final CompletelyFlatEarth cf = new CompletelyFlatEarth();
-			final FlatEarth fe = new FlatEarth();
-			final WorldLocation w1 = new WorldLocation(5.1, 1, 0);
-			final WorldLocation w2 = new WorldLocation(5, 0.4, 1);
-
-			WorldLocation.setModel(cf);
-
-			final WorldVector res = cf.subtract(w1, w2);
-			final WorldVector res2 = fe.subtract(w1, w2);
-			final WorldVector res3 = w2.subtract(w1);
-			System.out.println("res is:" + res.toString());
-			System.out.println("res2 is:" + res2.toString());
-			System.out.println("res3 is:" + res3.toString());
-
-			// try adding them back in
-			final WorldLocation w4 = cf.add(w1, res);
-			final WorldLocation w5 = fe.add(w1, res2);
-			assertEquals("Completely flat", w4, w2);
-			assertEquals("locally flat lat", w5.getLat(), w2.getLat(), 0.0001);
-			assertEquals("locally flat long", w5.getLong(), w2.getLong(), 0.0001);
-
-		}
-
-	}
-
 	//////////////////////////////////////////////////
 	// constructor
 	//////////////////////////////////////////////////
@@ -130,7 +93,7 @@ public class CompletelyFlatEarth implements EarthModel {
 
 		// use our internal object for calculation, to reduce object creation
 		_workingLocation.setLat(start.getLat() + dLat);
-		_workingLocation.setLong(start.getLong() + dLong);
+		_workingLocation.setLong(FlatEarth.wrapLongitude(start.getLong() + dLong));
 		_workingLocation.setDepth(start.getDepth() + dDepth);
 
 		// 6. Hooray, now produce the result
@@ -193,7 +156,8 @@ public class CompletelyFlatEarth implements EarthModel {
 
 		// calculate the deltas
 		final double dLat = to.getLat() - from.getLat();
-		final double dLong = to.getLong() - from.getLong();
+		// take the short way round, across the antimeridian if necessary
+		final double dLong = MWC.Algorithms.Conversions.signedDegs(to.getLong() - from.getLong());
 		final double dDepth = to.getDepth() - from.getDepth();
 		WorldVector result = res;
 

@@ -41,6 +41,15 @@
 	<property name="bundleBootClasspath" value="${bootclasspath}"/>
 	<xmlproperty file="pom.xml"/>
 		
+	<!-- The third-party libraries Lite ships in lib/ and names on its Class-Path. -->
+	<resources id="lite.runtime.libraries">
+		<fileset dir="../org.mwc.cmap.legacy" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"/>
+		<fileset dir="../org.mwc.debrief.legacy" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"/>
+		<fileset dir="../org.mwc.cmap.jfreechart" includes="*.jar"/>
+		<fileset dir="../org.mwc.cmap.geotools" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"/>
+		<fileset dir="." includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"/>
+	</resources>
+
 	<target name="init">
 		<condition property="pluginTemp" value="${buildTempFolder}/plugins"		>
 			<isset property="buildTempFolder"/>
@@ -57,35 +66,42 @@
 		<property name="dist.dir" value="dist"/>
 		<property name="dist.lib.dir" value="dist/lib"/>
 	</target>
-	<target name="buildDateReplace">
-		<copy file="conf/builddate.txt" tofile="src/main/java/org/mwc/debrief/lite/BuildDate.java" overwrite="true"/>
-		<replace file="src/main/java/org/mwc/debrief/lite/BuildDate.java" token="$DATE_HERE$" value="${today_date}"/>
+	<!-- the build date is written as a resource into the jar staging dir, so
+	     the build does not modify tracked sources. BuildDate reads it at runtime. -->
+	<target name="buildDate">
+		<mkdir dir="${temp.folder}/debrief_lite.jar.bin/org/mwc/debrief/lite"/>
+		<echo file="${temp.folder}/debrief_lite.jar.bin/org/mwc/debrief/lite/builddate.txt" message="${today_date}"/>
 	</target>
 	<target name="debrief_lite.jar" depends="quiet,init" unless="debrief_lite.jar" description="Create jar: org.mwc.debrief.lite debrief_lite.jar.">
 		<delete dir="${temp.folder}/debrief_lite.jar.bin"/>
 		<mkdir dir="${temp.folder}/debrief_lite.jar.bin"/>
-		<antcall target="buildDateReplace"/>
 		<path id="debrief_lite.jar.classpath">
 			<pathelement location="../org.mwc.debrief.legacy/cmap_legacy.jar"/>
 			<pathelement location="../org.mwc.debrief.legacy/debrief_legacy.jar"/>
 			<pathelement location="../org.mwc.cmap.geotools/cmap_geotools.jar"/>
-			<fileset dir="../org.mwc.cmap.legacy/libs" includes="*.jar"></fileset>
-			<fileset dir="../org.mwc.debrief.legacy/libs" includes="*.jar"></fileset>
-			<fileset dir="../org.mwc.cmap.jfreechart/libs" includes="*.jar"></fileset>
-			<fileset dir="../org.mwc.cmap.geotools/libs" includes="*.jar"></fileset>
-			<fileset dir="libs" includes="*.jar"></fileset>
+			<fileset dir="../org.mwc.cmap.legacy" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
+			<fileset dir="../org.mwc.debrief.legacy" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
+			<fileset dir="../org.mwc.cmap.jfreechart" includes="*.jar"></fileset>
+			<fileset dir="../org.mwc.cmap.geotools" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
+			<fileset dir="." includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
 		</path>
 		<!-- compile the source code -->
-		<javac destdir="${temp.folder}/debrief_lite.jar.bin" failonerror="true">
+		<!-- the jar's entry point: compiled for Java 8, so that on an older Java it can
+		     load and tell the user to install Java 21, instead of failing with
+		     UnsupportedClassVersionError. It refers to the rest of Lite only by name. -->
+		<javac release="8" destdir="${temp.folder}/debrief_lite.jar.bin" failonerror="true" includeantruntime="false">
+			<src path="src/main/java"/>
+			<include name="org/mwc/debrief/lite/LiteLauncher.java"/>
+			<compilerarg value="-Xlint:-options"/>
+		</javac>
+		<javac release="21" destdir="${temp.folder}/debrief_lite.jar.bin" failonerror="true">
+			<!-- LiteLauncher, compiled above, is found in destdir -->
 			<classpath refid="debrief_lite.jar.classpath" />
-			<src path="src/"			/>
+			<src path="src/main/java"/>
+			<exclude name="**/LiteLauncher.java"/>
 		</javac>
 		<!-- Copy necessary resources -->
 		<copy todir="${temp.folder}/debrief_lite.jar.bin" failonerror="true" overwrite="false">
-			<fileset dir="src/test/java">
-				<exclude name="**/*.java"/>
-				<exclude name="**/package.htm*"/>
-			</fileset>
 			<fileset dir="src/main/java">
 				<exclude name="**/*.java"/>
 				<exclude name="**/package.htm*"/>
@@ -94,51 +110,108 @@
 				<include name="images"/>
 		 	</fileset>
 		</copy>
-		<manifest file="${basedir}/conf/manifest.txt" mode="update">
+		<antcall target="buildDate"/>
+		<!-- update a copy of the hand-maintained manifest, not the tracked file itself -->
+		<copy file="${basedir}/conf/manifest.txt" tofile="${temp.folder}/manifest.txt" overwrite="true"/>
+		<!-- Class-Path names every library the generate target copies into lib/, so what
+		     Lite ships is what it runs. Lite's own jars come first, then the rest by name.
+		     (It used to be a hand-written list in conf/manifest.txt, which fell out of step
+		     with the shipped jars: Lite ran POI 3.14 and could not load Jackson 2.) -->
+		<pathconvert property="lite.runtime.classpath" pathsep=" ">
+			<sort>
+				<name xmlns="antlib:org.apache.tools.ant.types.resources.comparators"/>
+				<resources refid="lite.runtime.libraries"/>
+			</sort>
+			<chainedmapper>
+				<flattenmapper/>
+				<globmapper from="*" to="lib/*"/>
+			</chainedmapper>
+		</pathconvert>
+		<manifest file="${temp.folder}/manifest.txt" mode="update">
 			<attribute name="Implementation-Version" value="${product.version}"/>
+			<attribute name="Class-Path" value=". lib/cmap_legacy.jar lib/debrief_legacy.jar lib/cmap_geotools.jar ${lite.runtime.classpath}"/>
 		</manifest>
-		<jar  manifest="${basedir}/conf/manifest.txt" destfile="${temp.folder}/debrief_lite.jar" basedir="${temp.folder}/debrief_lite.jar.bin">
+		<jar  manifest="${temp.folder}/manifest.txt" destfile="${temp.folder}/debrief_lite.jar" basedir="${temp.folder}/debrief_lite.jar.bin">
 		</jar>
 		<delete dir="${temp.folder}/debrief_lite.jar.bin"/>
 	</target>
 	
-	<!-- skipped when the build is run with -DskipTests, which maven-antrun
-	     passes through as an Ant property. The Ant junit task below is not
-	     covered by surefire's own skipTests handling. -->
-	<target name="unitTests" depends="init" unless="skipTests">
-		<mkdir dir="${temp.folder}/reports"/>
-		<property name="report.dir" value="${temp.folder}/reports"/>
-				<path id="debrief_lite.test.classpath">
-							<pathelement location="../org.mwc.debrief.legacy/cmap_legacy.jar"/>
-							<pathelement location="../org.mwc.debrief.legacy/debrief_legacy.jar"/>
-							<pathelement location="../org.mwc.cmap.geotools/cmap_geotools.jar"/>
-							<fileset dir="../org.mwc.cmap.legacy/libs" includes="*.jar"></fileset>
-							<fileset dir="../org.mwc.debrief.legacy/libs" includes="*.jar"></fileset>
-							<fileset dir="../org.mwc.cmap.jfreechart/libs" includes="*.jar"></fileset>
-							<fileset dir="../org.mwc.cmap.geotools/libs" includes="*.jar"></fileset>
-							<fileset dir="libs" includes="*.jar"></fileset>
-							<fileset file="${temp.folder}/debrief_lite.jar"/>
-						</path>
-				<junit dir="${basedir}"
-					printsummary="yes" haltonfailure="yes">
-					<classpath refid="debrief_lite.test.classpath" />
-					<classpath location="src/test/java" />
-					<classpath location="${env.ANT_HOME}/lib"> </classpath>
-					<formatter type="xml" />
-					<formatter type="plain" />
-					<sysproperty key="TEST_MODE" value="true"/>
-					<batchtest fork="true" todir="${report.dir}">
-						
+	<target name="testClasspath" depends="init">
+		<path id="debrief_lite.test.classpath">
+			<pathelement location="../org.mwc.debrief.legacy/cmap_legacy.jar"/>
+			<pathelement location="../org.mwc.debrief.legacy/debrief_legacy.jar"/>
+			<pathelement location="../org.mwc.cmap.geotools/cmap_geotools.jar"/>
+			<fileset dir="../org.mwc.cmap.legacy" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
+			<fileset dir="../org.mwc.debrief.legacy" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
+			<fileset dir="../org.mwc.cmap.jfreechart" includes="*.jar"></fileset>
+			<fileset dir="../org.mwc.cmap.geotools" includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
+			<fileset dir="." includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar,cmap_geotools.jar,debrief_lite.jar"></fileset>
+			<fileset file="${temp.folder}/debrief_lite.jar"/>
+			<!-- JUnit 6, fetched by org.mwc.debrief.thirdparty (never shipped) -->
+			<fileset dir="test-libs" includes="*.jar"/>
+		</path>
+	</target>
 
-							<fileset dir="src/test/java">
-								<include name="**/*Test*.java" />
-								<exclude name="**/*Util*.java"/>
-								<exclude name="**/*TestCase*.java"/>
-								<exclude name="**/*AllTests.java"/>
-							</fileset>
-						
-						</batchtest>
-				</junit>
+	<!-- compile the tests (src/test/java) apart from Lite's own code -->
+	<target name="compileTests" depends="init,testClasspath">
+		<property name="test.classes" value="${temp.folder}/test-classes"/>
+		<delete dir="${test.classes}"/>
+		<mkdir dir="${test.classes}"/>
+		<javac release="21" destdir="${test.classes}" failonerror="true" includeantruntime="false" encoding="UTF-8">
+			<classpath refid="debrief_lite.test.classpath"/>
+			<src path="src/test/java"/>
+		</javac>
+		<copy todir="${test.classes}" failonerror="true">
+			<fileset dir="src/test/java">
+				<exclude name="**/*.java"/>
+				<exclude name="**/package.htm*"/>
+			</fileset>
+		</copy>
+	</target>
+
+	<!-- Headless tests (every *Test class outside tests/): no display needed, so they run
+	     in every build (skipped only with -DskipTests). java.awt.headless=true makes any
+	     accidental UI use fail loudly. -->
+	<target name="headlessTests" depends="init,compileTests" unless="skipTests">
+		<property name="headless.report.dir" value="${temp.folder}/headless-reports"/>
+		<mkdir dir="${headless.report.dir}"/>
+		<junitlauncher printSummary="true" failureProperty="lite.headless.failed">
+			<classpath refid="debrief_lite.test.classpath"/>
+			<classpath location="${test.classes}"/>
+			<testclasses outputDir="${headless.report.dir}">
+				<fileset dir="${test.classes}" includes="**/*Test.class" excludes="**/tests/**,**/*$*.class"/>
+				<fork dir="${basedir}">
+					<sysproperty key="java.awt.headless" value="true"/>
+					<sysproperty key="TEST_MODE" value="true"/>
+				</fork>
+				<listener type="legacy-xml" sendSysOut="true" sendSysErr="true"/>
+				<listener type="legacy-plain" sendSysOut="true" sendSysErr="true"/>
+			</testclasses>
+		</junitlauncher>
+		<fail if="lite.headless.failed" message="Debrief Lite headless tests failed: see ${headless.report.dir}"/>
+	</target>
+
+	<!-- skipped when the build is run with -DskipTests, which maven-antrun
+	     passes through as an Ant property. The junitlauncher task below is not
+	     covered by surefire's own skipTests handling. -->
+	<target name="unitTests" depends="init,compileTests" if="liteUiTests" unless="skipTests">
+		<property name="report.dir" value="${temp.folder}/reports"/>
+		<mkdir dir="${report.dir}"/>
+		<junitlauncher printSummary="true" failureProperty="lite.tests.failed">
+			<classpath refid="debrief_lite.test.classpath"/>
+			<classpath location="${test.classes}"/>
+			<!-- one JVM per test class: each launches Lite's main window -->
+			<testclasses outputDir="${report.dir}">
+				<fileset dir="${test.classes}" includes="**/tests/Test*.class" excludes="**/*$*.class"/>
+				<fork dir="${basedir}">
+					<sysproperty key="TEST_MODE" value="true"/>
+				</fork>
+				<listener type="legacy-xml" sendSysOut="true" sendSysErr="true"/>
+				<listener type="legacy-plain" sendSysOut="true" sendSysErr="true"/>
+			</testclasses>
+		</junitlauncher>
+		<!-- run every test class, then fail if any failed -->
+		<fail if="lite.tests.failed" message="Debrief Lite UI tests failed: see ${report.dir}"/>
 	</target>
 	
 	<target name="runTests" depends="init,debrief_lite.jar" description="run the tests independently">
@@ -171,17 +244,21 @@
 			</fileset>
 		</copy>
 		<copy todir="${debrief-lite-lib.dir}" failonerror="true" overwrite="true">
-			<fileset dir="../org.mwc.cmap.legacy/libs" includes="*.jar"/>
-			<fileset dir="../org.mwc.debrief.legacy/libs" includes="*.jar"/>
-			<fileset dir="../org.mwc.cmap.jfreechart/libs" includes="*.jar"/>
-			<fileset dir="../org.mwc.cmap.geotools/libs" includes="*.jar"/>
+			<resources refid="lite.runtime.libraries"/>
 			<fileset dir="../org.mwc.debrief.legacy" includes="cmap_legacy.jar"/>
 			<fileset dir="../org.mwc.cmap.geotools" includes="cmap_geotools.jar"/>
 			<fileset dir="../org.mwc.debrief.legacy" includes="debrief_legacy.jar"/>
-			<fileset dir="libs" includes="*.jar"/>
 		</copy>
 		<copy todir="${debrief-lite-dist.dir}/${svg-symbols.dest.dir}"><fileset dir="${svg-symbols.source.dir}" includes="**/*"></fileset></copy>
 		<copy todir="${debrief-lite-dist.dir}" file="src/main/java/icons/d_lite.png" failonerror="true" overwrite="false"/>
+		<!-- Scaled splash images for HiDPI displays (Windows UI zoom). Java takes the image
+		     from the jar, but only after finding a file of that name relative to the working
+		     directory, so they must also sit beside the jar. Without them the splash is shown
+		     pixel-for-pixel, which is tiny at 200% zoom. They are splash.gif upscaled; Windows
+		     wants splash@NNNpct.gif for fractional scales and splash@Nx.gif for whole ones. -->
+		<copy todir="${debrief-lite-dist.dir}/images" failonerror="true" overwrite="true">
+			<fileset dir="src/main/java/images" includes="splash@*.gif"/>
+		</copy>
 		<zip destfile="${dist.dir}/debrief-lite-${product.version}.zip">
 			<fileset dir="." includes="data/**/*"/>
 			<fileset dir="." includes="*.pdf"/>
@@ -228,6 +305,18 @@
 		<antcall target="generate"/>
 	</target>
 	
+	<!-- Used by the Maven build: produces dist/debrief-lite-<version>.zip. The reactor has
+	     already built cmap_legacy.jar and debrief_legacy.jar; cmap_geotools.jar is jarred
+	     from geotools' compiled classes. (makeonejar's single jar does not run: GeoTools'
+	     LocaleUtils cannot read its resources through One-JAR's class loader.) -->
+	<target name="ci" depends="clean">
+		<copy file="../org.mwc.cmap.legacy/cmap_legacy.jar" todir="../org.mwc.debrief.legacy" overwrite="true"/>
+		<jar destfile="../org.mwc.cmap.geotools/cmap_geotools.jar" basedir="../org.mwc.cmap.geotools/target/classes"/>
+		<antcall target="generate"/>
+		<antcall target="headlessTests"/>
+		<antcall target="unitTests"/>
+	</target>
+
 	<target name="all" depends="dist,unitTests">
 	</target>
 </project>

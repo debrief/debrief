@@ -57,7 +57,6 @@ import org.eclipse.core.commands.operations.IUndoableOperation;
 import org.eclipse.core.filesystem.EFS;
 import org.eclipse.core.filesystem.IFileStore;
 import org.eclipse.core.internal.resources.ResourceException;
-import org.eclipse.core.internal.utils.FileUtil;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFileState;
 import org.eclipse.core.resources.IMarker;
@@ -106,7 +105,6 @@ import org.eclipse.ui.IEditorSite;
 import org.eclipse.ui.IFileEditorInput;
 import org.eclipse.ui.IPersistableElement;
 import org.eclipse.ui.IPropertyListener;
-import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
@@ -120,7 +118,6 @@ import org.eclipse.ui.ide.IGotoMarker;
 import org.eclipse.ui.part.FileEditorInput;
 import org.eclipse.ui.progress.WorkbenchJob;
 import org.eclipse.ui.views.contentoutline.IContentOutlinePage;
-import org.eclipse.ui.views.navigator.ResourceNavigator;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.mwc.cmap.core.CorePlugin;
 import org.mwc.cmap.core.DataTypes.Temporal.TimeControlProperties;
@@ -205,85 +202,12 @@ import MWC.TacticalData.temporal.TimeControlPreferences;
 import MWC.TacticalData.temporal.TimeManager;
 import MWC.TacticalData.temporal.TimeProvider;
 import MWC.Utilities.ReaderWriter.XML.LayerHandler;
-import junit.framework.TestCase;
 
 /**
  * @author ian.mayo
  */
 @SuppressWarnings({ "deprecation", "restriction" })
 public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
-	public static class TestMe extends TestCase {
-
-		public void testAmbig() {
-			final SensorWrapper sensor = new SensorWrapper("Some name");
-
-			assertFalse("Should not find ambig data", isAmbiguousData(sensor));
-
-			// give it some none freq data
-			sensor.add(new SensorContactWrapper("the track", new HiResDate(1000000), null, 100d, null, null, null,
-					Color.RED, "label", 1, "Some name"));
-
-			assertFalse("Should still not find ambig data", isAmbiguousData(sensor));
-
-			// and another cut
-			sensor.add(new SensorContactWrapper("the track", new HiResDate(1003000), null, 100d, null, null, null,
-					Color.RED, "label", 1, "Some name"));
-
-			assertFalse("Should still not find ambig data", isAmbiguousData(sensor));
-
-			// clear the cuts
-			sensor.removeElement(sensor.elements().nextElement());
-			sensor.removeElement(sensor.elements().nextElement());
-
-			assertEquals("now empty", 0, sensor.size());
-
-			// give it some freq data
-			sensor.add(new SensorContactWrapper("the track", new HiResDate(1000000), null, 122d, 222d, null, null,
-					Color.RED, "label", 1, "Some name"));
-
-			assertTrue("Should find ambig data", isAmbiguousData(sensor));
-		}
-
-		public void testBounds() {
-			final Layers la = new Layers();
-			final TimePeriod bounds = getPeriodFor(la);
-			assertNull("should not have found any", bounds);
-
-			final Layers la2 = null;
-			final TimePeriod bounds2 = getPeriodFor(la2);
-			assertNull("should not have found any", bounds2);
-		}
-
-		public void testFreq() {
-			final SensorWrapper sensor = new SensorWrapper("Some name");
-
-			assertFalse("Should not find freq data", hasFrequencyData(sensor));
-
-			// give it some none freq data
-			sensor.add(new SensorContactWrapper("the track", new HiResDate(1000000), null, 100d, 200d, null, null,
-					Color.RED, "label", 1, "Some name"));
-
-			assertFalse("Should still not find freq data", hasFrequencyData(sensor));
-
-			// and another cut
-			sensor.add(new SensorContactWrapper("the track", new HiResDate(1003000), null, 100d, 200d, null, null,
-					Color.RED, "label", 1, "Some name"));
-
-			assertFalse("Should still not find freq data", hasFrequencyData(sensor));
-
-			// clear the cuts
-			sensor.removeElement(sensor.elements().nextElement());
-			sensor.removeElement(sensor.elements().nextElement());
-
-			assertEquals("now empty", 0, sensor.size());
-
-			// give it some freq data
-			sensor.add(new SensorContactWrapper("the track", new HiResDate(1000000), null, null, null, 22d, null,
-					Color.RED, "label", 1, "Some name"));
-
-			assertTrue("Should find freq data", hasFrequencyData(sensor));
-		}
-	}
 
 	// Extension point tag and attributes in plugin.xml
 	private static final String EXTENSION_POINT_ID = "DebriefPlotLoader";
@@ -345,11 +269,11 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		return name;
 	}
 
-	private static TimePeriod getPeriodFor(final Layers theData) {
+	static TimePeriod getPeriodFor(final Layers theData) {
 		return theData != null ? theData.getTimePeriod() : null;
 	}
 
-	private static boolean hasFrequencyData(final SensorWrapper thisS) {
+	static boolean hasFrequencyData(final SensorWrapper thisS) {
 
 		final boolean hasFreq;
 		if (thisS.size() > 0) {
@@ -362,7 +286,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 	}
 
-	private static boolean isAmbiguousData(final SensorWrapper thisS) {
+	static boolean isAmbiguousData(final SensorWrapper thisS) {
 		final boolean isTowed;
 		if (thisS.size() > 0) {
 			final SensorContactWrapper firstCut = (SensorContactWrapper) thisS.elements().nextElement();
@@ -1079,12 +1003,8 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 								final IFile file = ((IFileEditorInput) getEditorInput()).getFile();
 
-								InputStream source = null;
-								try {
-									source = new FileInputStream(tmpFile);
+								try (InputStream source = new FileInputStream(tmpFile)) {
 									file.setContents(source, true, true, monitor);
-								} finally {
-									FileUtil.safeClose(source);
 								}
 							} else if (input instanceof FileRevisionEditorInput) {
 								CorePlugin.logError(IStatus.INFO, "Performing FileRevisionEditorInput save", null);
@@ -1092,14 +1012,10 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 								final FileRevisionEditorInput frei = (FileRevisionEditorInput) input;
 								final IFile file = getFile(frei);
 
-								InputStream source = null;
-								try {
-									source = new FileInputStream(tmpFile);
+								try (InputStream source = new FileInputStream(tmpFile)) {
 									file.setContents(source, true, true, monitor);
 									final FileEditorInput newInput = new FileEditorInput(file);
 									setInputWithNotify(newInput);
-								} finally {
-									FileUtil.safeClose(source);
 								}
 							} else if (input instanceof FileStoreEditorInput) {
 
@@ -1112,15 +1028,9 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 								// create pointers to the existing file, and the backup file
 								final IFileStore existingFile = EFS.getLocalFileSystem().getStore(_p);
-								OutputStream out = null;
-								InputStream source = null;
-								try {
-									out = existingFile.openOutputStream(EFS.OVERWRITE, monitor);
-									source = new FileInputStream(tmpFile);
-									FileUtil.transferStreams(source, out, existingFile.toString(), monitor);
-								} finally {
-									FileUtil.safeClose(source);
-									FileUtil.safeClose(out);
+								try (OutputStream out = existingFile.openOutputStream(EFS.OVERWRITE, monitor);
+										InputStream source = new FileInputStream(tmpFile)) {
+									source.transferTo(out);
 								}
 							}
 						}
@@ -1250,12 +1160,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 				// lastly, trigger a navigator refresh
 				final IFile iff = newInput.getFile();
 				iff.refreshLocal(IResource.DEPTH_ONE, null);
-				// refresh navigator
-				final IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
-				final IViewPart view = page.findView("org.eclipse.ui.views.ResourceNavigator");
-				if (view instanceof ResourceNavigator) {
-					((ResourceNavigator) view).getViewer().refresh(iff);
-				}
+				// (refreshLocal() is enough: the Project Explorer follows resource changes)
 
 				// ok, lastly indicate that the save worked
 				_plotIsDirty = false;

@@ -155,7 +155,6 @@ import java.beans.PropertyDescriptor;
 import Debrief.GUI.Frames.Application;
 import Debrief.GUI.Tote.Painters.SnailDrawTMAContact;
 import Debrief.Wrappers.Track.ArrayOffsetHelper;
-import Debrief.Wrappers.Track.ArrayOffsetHelper.LegacyArrayOffsetModes;
 import Debrief.Wrappers.Track.Doublet;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.Algorithms.Conversions;
@@ -169,7 +168,6 @@ import MWC.GUI.Griddable;
 import MWC.GUI.Plottable;
 import MWC.GUI.TimeStampedDataItem;
 import MWC.GUI.ToolParent;
-import MWC.GUI.Properties.DebriefColors;
 import MWC.GUI.Properties.LineLocationPropertyEditor;
 import MWC.GUI.Properties.LineStylePropertyEditor;
 import MWC.GUI.Properties.LocationPropertyEditor;
@@ -182,7 +180,6 @@ import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldLocation;
 import MWC.GenericData.WorldVector;
-import MWC.TacticalData.Fix;
 import MWC.Utilities.Errors.Trace;
 import MWC.Utilities.TextFormatting.DebriefFormatDateTime;
 
@@ -366,131 +363,6 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 
 	}
 
-	static public final class testSensorContact extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public testSensorContact(final String val) {
-			super(val);
-		}
-
-		public final void testMyCode() {
-			// setup our object to be tested
-			final WorldLocation origin = new WorldLocation(0, 0, 0);
-			final SensorContactWrapper ed = new SensorContactWrapper("blank track",
-					new HiResDate(new java.util.Date().getTime()), new WorldDistance(1, WorldDistance.DEGS), 55d,
-					origin, DebriefColors.RED, "my label", 1, "theSensorName");
-
-			// check the editable parameters
-			editableTesterSupport.testParams(ed, this);
-
-			/**
-			 * test the distance calcs
-			 */
-			final WorldVector test_other_vector = new WorldVector(Conversions.Degs2Rads(55), 1, 0);
-			final WorldLocation test_other_end = origin.add(test_other_vector);
-
-			final SensorWrapper sw = new SensorWrapper("dummy");
-			sw.setHost(new TrackWrapper());
-			ed.setSensor(sw);
-			ed.setOrigin(origin);
-
-			// ok, now test that we find the distance from the indicated point
-			final double dist = ed.rangeFrom(test_other_end);
-			assertEquals("find nearest from origin", 0d, dist, 0.001);
-
-		}
-
-		public final void testRelBearingCalc() {
-			assertEquals("test  1", 120d, relBearing(0, 120));
-			assertEquals("test  1", -120d, relBearing(0, -120));
-			assertEquals("test  1", 20d, relBearing(100, 120));
-			assertEquals("test  1", -120d, relBearing(100, -20));
-			assertEquals("test  1", 20d, relBearing(100, -240));
-			assertEquals("test  1", -120d, relBearing(-260, 340));
-			assertEquals("test  1", 20d, relBearing(-260, 120));
-			assertEquals("test  1", -120d, relBearing(100, 340));
-			assertEquals("test  1", -10d, relBearing(350, -20));
-			assertEquals("test  1", 5d, relBearing(350, -5));
-			assertEquals("test  1", 170d, relBearing(170, -20));
-			assertEquals("test  1", -175d, relBearing(170, -5));
-			assertEquals("test  1", -20d, relBearing(170, 150));
-			assertEquals("test  1", 20d, relBearing(170, 190));
-		}
-
-		public void testSensorOffset() {
-			final WorldLocation locationRes = new WorldLocation(0, 0, 0);
-			final WorldLocation locationBitNorth = new WorldLocation(1, 0, 0);
-			final WorldLocation locationBitSouth = new WorldLocation(-1, 0, 0);
-			final WorldLocation locationBitEast = new WorldLocation(0, 1, 0);
-			final WorldLocation location = new WorldLocation(0, 0, 0);
-			final WorldLocation location2 = new WorldLocation(0, 1, 0);
-			final WorldLocation locationBitNorth2 = new WorldLocation(1, 1, 0);
-			final HiResDate theDate = new HiResDate(1000);
-
-			final SensorWrapper sw = new SensorWrapper("some sensor");
-			final SensorContactWrapper scw = new SensorContactWrapper();
-			scw.setDTG(theDate);
-			sw.add(scw);
-
-			final Fix fx1 = new Fix();
-			fx1.setLocation(location);
-			fx1.setTime(theDate);
-			fx1.setCourse(0);
-			final FixWrapper fw1 = new FixWrapper(fx1);
-			final TrackWrapper host = new TrackWrapper();
-			host.addFix(fw1);
-			final Fix fx2 = new Fix();
-			fx2.setLocation(location);
-			fx2.setTime(new HiResDate(2000));
-			fx2.setCourse(0);
-			final FixWrapper fw2 = new FixWrapper(fx2);
-			host.add(fw2);
-
-			host.add(sw);
-
-			WorldLocation wl = scw.getOrigin();
-			assertNull("should not be a location yet", wl);
-
-			// ok, and try to do it from the parent
-			wl = scw.getCalculatedOrigin(host);
-			assertNotNull("should be a location", wl);
-			assertEquals("should be fix location", locationRes, wl);
-
-			// now give it an offset
-			sw.setSensorOffset(new WorldDistance.ArrayLength(new WorldDistance(1, WorldDistance.DEGS)));
-			sw.setArrayCentreMode(LegacyArrayOffsetModes.PLAIN);
-
-			// and try again
-			wl = scw.getCalculatedOrigin(host);
-			assertNotNull("should be a location", wl);
-			assertEquals("should be offset location", locationBitNorth, wl);
-
-			// and try again, with a negative offset
-			sw.setSensorOffset(new WorldDistance.ArrayLength(new WorldDistance(-1, WorldDistance.DEGS)));
-			wl = scw.getCalculatedOrigin(host);
-			assertNotNull("should be a location", wl);
-			assertEquals("should be offset location", locationBitSouth, wl);
-
-			// and try again, giving the host a course this time
-			fx1.setCourse(Conversions.Degs2Rads(90.0));
-			fx2.setCourse(Conversions.Degs2Rads(90.0));
-			sw.setSensorOffset(new WorldDistance.ArrayLength(new WorldDistance(1, WorldDistance.DEGS)));
-			wl = scw.getCalculatedOrigin(host);
-			assertNotNull("should be a location", wl);
-			assertEquals("should be centre of rectangle", locationBitEast, wl);
-
-			// check offset knows about track being shifted
-			fx1.setCourse(Conversions.Degs2Rads(0.0));
-			fw1.setFixLocation(location2);
-			fx2.setCourse(Conversions.Degs2Rads(0.0));
-			fw2.setFixLocation(location2);
-			wl = scw.getCalculatedOrigin(host);
-			assertNotNull("should be a location", wl);
-			assertEquals("should be centre of rectangle", locationBitNorth2, wl);
-		}
-
-	}
-
 	/**
 	 * if the sensor cut doesn't have a range, we plot it out to the height + width
 	 * of the screen (to be sure it extends past the visible viewport) But, if we're
@@ -503,6 +375,12 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 	 *
 	 */
 	private static final long serialVersionUID = 1L;
+
+	/**
+	 * our position in the creation sequence, used to give a stable order to items
+	 * with the same time (see {@link CreationOrder})
+	 */
+	private final long _creationSeq = CreationOrder.next();
 
 	public static final String TRANSPARENCY = "SensorTransparency";
 
@@ -735,8 +613,17 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 	@Override
 	public final int compareTo(final Plottable o) {
 		final SensorContactWrapper other = (SensorContactWrapper) o;
-		if (_DTG == null || other == null || other._DTG == null) {
+		if (other == null) {
 			return 1;
+		}
+		if (_DTG == null || other._DTG == null) {
+			// items without a DTG go last
+			if (_DTG != null) {
+				return -1;
+			} else if (other._DTG != null) {
+				return 1;
+			}
+			return CreationOrder.compare(this, _creationSeq, other, other._creationSeq);
 		}
 		int res = 0;
 		if (_DTG.lessThan(other._DTG)) {
@@ -744,20 +631,10 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 		} else if (_DTG.greaterThan(other._DTG)) {
 			res = 1;
 		} else {
-			// just check if this is actually the same object (in which case return 0)
-			if (o == this) {
-				// we need a correct implementation of compare to for when we're finding
-				// the position
-				// of an item which is actually in the list - otherwise it won't get
-				// found and we can't
-				// delete it.
-				res = 0;
-			} else {
-				// same times, make the newer item appear later. This is to overcome the
-				// problem we experience where only the first contact at a particular
-				// DTG gets recorded for a sensor
-				res = 1;
-			}
+			// same times. Return 0 only for the same object, otherwise make the newer
+			// item appear later. This gives a consistent (total) order, so we don't
+			// lose items at the same DTG, and we can find them to delete them.
+			res = CreationOrder.compare(this, _creationSeq, other, other._creationSeq);
 		}
 
 		return res;

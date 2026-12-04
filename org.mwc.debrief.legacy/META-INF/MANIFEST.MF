@@ -2,25 +2,18 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Legacy Plug-in
 Bundle-SymbolicName: org.mwc.debrief.legacy;singleton:=true
-Bundle-Version: 1.0.450
+Bundle-Version: 1.0.452
 Bundle-ClassPath: debrief_legacy.jar,
- libs/pdfbox-2.0.3.jar,
- libs/commons-logging-1.2.jar,
- libs/fontbox-2.0.3.jar,
- libs/January.jar,
- libs/slf4j-api.jar,
- libs/slf4j-simple-1.7.25.jar,
- libs/commons-cli-1.4.jar,
- libs/commons-io-2.6.jar,
- libs/jsoup-1.11.3.jar,
- libs/xmlunit-core-2.6.0.jar,
- libs/zip4j-1.3.2.jar,
- libs/jackson-annotations-2.11.2.jar,
- libs/jackson-core-2.11.2.jar,
- libs/jackson-databind-2.11.2.jar,
- libs/sf-2.0.3.jar,
- libs/sf-geojson-2.0.4.jar,
- libs/nanoxml-2.2.1.jar
+ pdfbox.jar,
+ commons-logging.jar,
+ fontbox.jar,
+ org.eclipse.january.jar,
+ slf4j-api.jar,
+ slf4j-simple.jar,
+ commons-cli.jar,
+ jsoup.jar,
+ xmlunit-core.jar,
+ nanoxml-2.2.1.jar
 Bundle-Vendor: MWC
 Export-Package: 
  Debrief.GUI;uses:="Debrief.GUI.Frames",
@@ -131,6 +124,7 @@ Export-Package:
    MWC.GenericData",
  Debrief.ReaderWriter.FlatFile.DopplerShift;uses:="MWC.GenericData",
  Debrief.ReaderWriter.GeoPDF,
+ Debrief.Testing;uses:="junit.framework",
  Debrief.ReaderWriter.NMEA;uses:="junit.framework,MWC.GUI",
  Debrief.ReaderWriter.Nisida,
  Debrief.ReaderWriter.PCArgos;
@@ -271,7 +265,6 @@ Export-Package:
    MWC.GUI,
    MWC.TacticalData,
    MWC.GUI.Canvas",
- net.lingala.zip4j.exception,
  org.eclipse.january,
  org.eclipse.january.dataset;
   uses:="org.eclipse.january.metadata,
@@ -282,5 +275,5 @@ Export-Package:
    org.eclipse.january.io",
  org.eclipse.january.metadata;uses:="org.eclipse.january.dataset,org.eclipse.january.io"
 Require-Bundle: org.mwc.cmap.legacy
-Bundle-RequiredExecutionEnvironment: JavaSE-11
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Import-Package: org.osgi.framework

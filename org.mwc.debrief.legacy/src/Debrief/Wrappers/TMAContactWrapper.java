@@ -127,105 +127,6 @@ import MWC.Utilities.TextFormatting.GeneralFormat;
 
 public final class TMAContactWrapper extends SnailDrawTMAContact.PlottableWrapperWithTimeAndOverrideableColor
 		implements Watchable, CanvasType.MultiLineTooltipProvider, Editable.DoNotHighlightMe {
-	// ///////////////////////////////////////////
-	// member variables
-	// ///////////////////////////////////////////
-
-	static public final class TestSensorContact extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public TestSensorContact(final String val) {
-			super(val);
-		}
-
-		public final void testMyCalcs() {
-			// setup our object to be tested using an absolute location
-			final WorldLocation origin = new WorldLocation(2, 2, 0);
-			final EllipseShape es = new EllipseShape(origin, 0,
-					new WorldDistance(Conversions.Yds2Degs(100), WorldDistance.DEGS),
-					new WorldDistance(Conversions.Yds2Degs(50), WorldDistance.DEGS));
-			final HiResDate theDTG = new HiResDate(new java.util.Date().getTime());
-			final TMAContactWrapper ed = new TMAContactWrapper("blank sensor", "blank track", theDTG, origin, 5d, 6d,
-					1d, Color.red, "my label", es, "some symbol");
-
-			/**
-			 * test the distance calcs
-			 */
-
-			// ok, now test that we find the distance from the origin
-			final double dist = Conversions.Degs2Yds(ed.rangeFrom(origin));
-			assertEquals("find nearest from origin", dist, 0d, 0.001);
-
-		}
-
-		public final void testMyParams() {
-			final HiResDate theDTG = new HiResDate(new java.util.Date().getTime());
-
-			// setup our object to be tested using an absolute location
-			final TMAContactWrapper ed = new TMAContactWrapper("blank sensor", "blank track", theDTG, 3000, 55, 5d, 6d,
-					1d, Color.red, "my label", null, "some symbol");
-
-			final TMAWrapper wrap = new TMAWrapper("tma");
-			ed.setTMATrack(wrap);
-
-			// check the editable parameters
-			Editable.editableTesterSupport.testParams(ed, this);
-		}
-
-		public final void testObjectConstruction() {
-			// setup our object to be tested using an absolute location
-			final WorldLocation origin = new WorldLocation(2, 2, 0);
-			final HiResDate theDTG = new HiResDate(new java.util.Date().getTime());
-			final EllipseShape theEllipse = new EllipseShape(origin, 45, new WorldDistance(10, WorldDistance.DEGS),
-					new WorldDistance(5, WorldDistance.DEGS));
-			final TMAContactWrapper ed_abs = new TMAContactWrapper("blank sensor", "blank track", theDTG, origin, 5d,
-					6d, 1d, Color.pink, "my label", theEllipse, "some symbol");
-
-			assertEquals("correct sensor name", ed_abs._trackName, "blank sensor");
-			assertEquals("correct track name", ed_abs._parentTrackName, "blank track");
-			assertEquals("correct DTG", ed_abs._DTG, theDTG);
-			assertEquals("correct origin", ed_abs._theEllipse.getCentre(), origin);
-			assertEquals("right course", ed_abs._targetCourseDegs, 5d, 0.001);
-			assertEquals("right course", ed_abs.getCourse(), Conversions.Degs2Rads(5d), 0.001);
-			assertEquals("right speed", ed_abs._targetSpeedKts, 6d, 0.001);
-			assertEquals("right speed", ed_abs.getSpeed(), 6d, 0.001);
-			assertEquals("right depth", ed_abs._targetDepth, 1d, 0.001);
-			assertEquals("right depth", ed_abs.getDepth(), 1d, 0.001);
-			assertEquals("correct colour", ed_abs._labelledEllipse.getColor(), Color.pink);
-			assertEquals("correct colour", ed_abs.getColor(), Color.pink);
-			assertEquals("correct label", ed_abs._labelledEllipse.getLabel(), "my label");
-			assertEquals("correct label", ed_abs.getLabel(), "my label");
-			assertEquals("correct ellipse", ed_abs._theEllipse, theEllipse);
-			assertEquals("correct ellipse", ed_abs._labelledEllipse.getShape(), theEllipse);
-			assertEquals("correct symbol", ed_abs._theSymbol, "some symbol");
-
-			// setup our object to be tested using an relative location
-			final TMAContactWrapper ed_rel = new TMAContactWrapper("blank sensor", "blank track", theDTG, 3000, 55, 5d,
-					6d, 1d, Color.pink, "my label", theEllipse, "some symbol");
-
-			assertEquals("correct sensor name", ed_rel._trackName, "blank sensor");
-			assertEquals("correct track name", ed_rel._parentTrackName, "blank track");
-			assertEquals("correct DTG", ed_rel._DTG, theDTG);
-			assertEquals("correct origin", ed_rel._theEllipse.getCentre(), null);
-			assertEquals("correct range", 3000, ed_rel._targetRange.getValueIn(WorldDistance.YARDS), 0.001);
-			assertEquals("correct bearing", ed_rel._targetCourseDegs, 5d, 0.001);
-			assertEquals("right course", ed_rel._targetCourseDegs, 5d, 0.001);
-			assertEquals("right course", ed_rel.getCourse(), Conversions.Degs2Rads(5d), 0.001);
-			assertEquals("right speed", ed_rel._targetSpeedKts, 6d, 0.001);
-			assertEquals("right speed", ed_rel.getSpeed(), 6d, 0.001);
-			assertEquals("right depth", ed_rel._targetDepth, 1d, 0.001);
-			assertEquals("right depth", ed_rel.getDepth(), 1d, 0.001);
-			assertEquals("correct colour", ed_rel._labelledEllipse.getColor(), Color.pink);
-			assertEquals("correct colour", ed_rel.getColor(), Color.pink);
-			assertEquals("correct label", ed_rel._labelledEllipse.getLabel(), "my label");
-			assertEquals("correct label", ed_rel.getLabel(), "my label");
-			assertEquals("correct ellipse", ed_rel._theEllipse, theEllipse);
-			assertEquals("correct ellipse", ed_rel._labelledEllipse.getShape(), theEllipse);
-			assertEquals("correct symbol", ed_rel._theSymbol, "some symbol");
-
-		}
-
-	}
 
 	// //////////////////////////////////////////////////////////////////////////
 	// embedded class, used for editing the projection
@@ -325,6 +226,12 @@ public final class TMAContactWrapper extends SnailDrawTMAContact.PlottableWrappe
 	private static final long serialVersionUID = 1L;
 
 	/**
+	 * our position in the creation sequence, used to give a stable order to items
+	 * with the same time (see {@link CreationOrder})
+	 */
+	private final long _creationSeq = CreationOrder.next();
+
+	/**
 	 * the name of the parent track (the host vessel)
 	 */
 	String _parentTrackName;
@@ -404,7 +311,7 @@ public final class TMAContactWrapper extends SnailDrawTMAContact.PlottableWrappe
 	/**
 	 * the symbol to use to plot the target location
 	 */
-	private String _theSymbol;
+	String _theSymbol;
 
 	// ///////////////////////////////////////////
 	// constructor
@@ -578,20 +485,10 @@ public final class TMAContactWrapper extends SnailDrawTMAContact.PlottableWrappe
 		else if (_DTG.greaterThan(other._DTG))
 			res = 1;
 		else {
-			// just check if this is actually the same object (in which case return 0)
-			if (o == this) {
-				// we need a correct implementation of compare to for when we're finding
-				// the position
-				// of an item which is actually in the list - otherwise it won't get
-				// found and we can't
-				// delete it.
-				res = 0;
-			} else {
-				// same times, make the newer item appear later. This is to overcome the
-				// problem we experience where only the first contact at a particular
-				// DTG gets recorded for a sensor
-				res = 1;
-			}
+			// same times. Return 0 only for the same object, otherwise make the newer
+			// item appear later. This gives a consistent (total) order, so we don't
+			// lose items at the same DTG, and we can find them to delete them.
+			res = CreationOrder.compare(this, _creationSeq, other, other._creationSeq);
 		}
 
 		return res;

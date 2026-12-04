@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-11">
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21">
 		<attributes>
 			<attribute name="module" value="true"/>
 		</attributes>
@@ -9,6 +9,6 @@
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="lib" path="swing2swt.jar"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.mwc.asset.NetCore"/>
-	<classpathentry kind="lib" path="/org.mwc.asset.NetCore/libs/kryonet-1.04/minlog-1.2.jar"/>
+	<classpathentry kind="lib" path="/org.mwc.asset.NetCore/minlog-1.2.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

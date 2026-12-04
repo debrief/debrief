@@ -170,18 +170,20 @@ public class Test {
 						try {
 							sleep(20);
 						} catch (final InterruptedException InterruptedException_Arg) {
+							return;
 						}
 						BiSlider2.repaint();
-						yield();
+						Thread.yield();
 					}
 					while (LineX > 0) {
 						LineX -= 0.01f;
 						try {
 							sleep(20);
 						} catch (final InterruptedException InterruptedException_Arg) {
+							return;
 						}
 						BiSlider2.repaint();
-						yield();
+						Thread.yield();
 					}
 				}
 			}

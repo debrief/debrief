@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.operations.IUndoableOperation;
@@ -39,21 +40,94 @@ import Debrief.Wrappers.TrackWrapper;
 import Debrief.Wrappers.Track.TrackSegment;
 import Debrief.Wrappers.Track.TrackWrapper_Support;
 import Debrief.Wrappers.Track.TrackWrapper_Support.SegmentList;
-import MWC.Algorithms.Conversions;
 import MWC.GUI.Editable;
 import MWC.GUI.Layer;
 import MWC.GUI.Layers;
-import MWC.GenericData.HiResDate;
-import MWC.GenericData.WorldLocation;
-import MWC.TacticalData.Fix;
-import junit.framework.TestCase;
 
 /**
  * @author ian.mayo
  */
 public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 
-	private static class SplitTracksOperation extends CMAPOperation {
+	/**
+	 * remember which leg each fix was in before the split, so undo can restore the
+	 * legs exactly
+	 *
+	 * @param track the track about to be split
+	 * @return the index of the original leg for each fix
+	 */
+	private static Map<FixWrapper, Integer> originalLegsOf(final TrackWrapper track) {
+		final Map<FixWrapper, Integer> res = new HashMap<FixWrapper, Integer>();
+		final Enumeration<Editable> segs = track.getSegments().elements();
+		int legIndex = 0;
+		while (segs.hasMoreElements()) {
+			final TrackSegment seg = (TrackSegment) segs.nextElement();
+			final Enumeration<Editable> fixes = seg.elements();
+			while (fixes.hasMoreElements()) {
+				res.put((FixWrapper) fixes.nextElement(), legIndex);
+			}
+			legIndex++;
+		}
+		return res;
+	}
+
+	/**
+	 * undo a split: merge the split segments back together, keeping fixes that
+	 * came from different legs in different legs
+	 *
+	 * @param track        the track that was split
+	 * @param splits       the segments created by the split
+	 * @param originalLegs which leg each fix was in before the split
+	 * @return how many segments were merged away
+	 */
+	private static int mergeBack(final TrackWrapper track, final List<TrackSegment> splits,
+			final Map<FixWrapper, Integer> originalLegs) {
+		// this track may not have been split
+		if (splits == null || splits.isEmpty()) {
+			return 0;
+		}
+
+		final SegmentList existingSegments = track.getSegments();
+
+		// the segment we're merging into, for each original leg
+		final Map<Integer, TrackSegment> targets = new HashMap<Integer, TrackSegment>();
+
+		int ctr = 0;
+		for (final TrackSegment segment : splits) {
+			// check this is an existing segment for this track
+			// if we've performed several split/merge operations
+			// the list may now be out of sync
+			if (segment.isEmpty() || !existingSegments.contains(segment)) {
+				continue;
+			}
+
+			final FixWrapper firstFix = (FixWrapper) segment.elements().nextElement();
+			final Integer leg = originalLegs == null ? null : originalLegs.get(firstFix);
+			final Integer key = leg == null ? -1 : leg;
+			final TrackSegment target = targets.get(key);
+			if (target == null) {
+				// first segment for this leg, merge the others into it
+				targets.put(key, segment);
+			} else {
+				// remove the segment
+				track.removeElement(segment);
+
+				final Enumeration<Editable> fixes = segment.elements();
+				while (fixes.hasMoreElements()) {
+					final FixWrapper fix = (FixWrapper) fixes.nextElement();
+					target.addFix(fix);
+				}
+				ctr++;
+			}
+		}
+
+		// adding fixes may have changed the start times we sort legs by
+		existingSegments.resortIfNeeded();
+
+		return ctr;
+	}
+
+	static class SplitTracksOperation extends CMAPOperation {
 
 		/**
 		 * the parent to update on completion
@@ -61,7 +135,8 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 		private final Layers _layers;
 		private final List<TrackWrapper> _tracks;
 		private final Long _period;
-		private final HashMap<TrackWrapper, List<TrackSegment>> _trackChanges;
+		final HashMap<TrackWrapper, List<TrackSegment>> _trackChanges;
+		private final HashMap<TrackWrapper, Map<FixWrapper, Integer>> _originalLegs = new HashMap<TrackWrapper, Map<FixWrapper, Integer>>();
 
 		public SplitTracksOperation(final String title, final Layers theLayers, final List<TrackWrapper> tracks,
 				final Long period) {
@@ -86,9 +161,11 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
 			boolean modified = false;
 			_trackChanges.clear();
+			_originalLegs.clear();
 
 			// loop through the tracks
 			for (final TrackWrapper track : _tracks) {
+				_originalLegs.put(track, originalLegsOf(track));
 				final List<TrackSegment> newSegments = TrackWrapper_Support.splitTrackAtJumps(track, _period);
 				modified = modified || !newSegments.isEmpty();
 				_trackChanges.put(track, newSegments);
@@ -111,33 +188,7 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 
 			// ok, merge the segments
 			for (final TrackWrapper track : _trackChanges.keySet()) {
-				final List<TrackSegment> splits = _trackChanges.get(track);
-
-				final TrackSegment target = splits.get(0);
-
-				final SegmentList existingSegments = track.getSegments();
-
-				int ctr = 0;
-				for (final TrackSegment segment : splits) {
-					if (segment != target) {
-						// check this is an existing segment for this track
-						// if we've performed several split/merge operations
-						// the list may now be out of sync
-						if (existingSegments.contains(segment)) {
-							// remove the segment
-							track.removeElement(segment);
-
-							final Enumeration<Editable> fixes = segment.elements();
-							while (fixes.hasMoreElements()) {
-								final FixWrapper fix = (FixWrapper) fixes.nextElement();
-								target.addFix(fix);
-							}
-							ctr++;
-						}
-					}
-				}
-
-				numChanges += ctr;
+				numChanges += mergeBack(track, _trackChanges.get(track), _originalLegs.get(track));
 			}
 
 			final boolean modified = numChanges > 0;
@@ -151,7 +202,7 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 	}
 
 
-	private static class SpatialSplitTracksOperation extends CMAPOperation {
+	static class SpatialSplitTracksOperation extends CMAPOperation {
 
 		/**
 		 * the parent to update on completion
@@ -159,7 +210,8 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 		private final Layers _layers;
 		private final List<TrackWrapper> _tracks;
 		private final double _factor;
-		private final HashMap<TrackWrapper, List<TrackSegment>> _trackChanges;
+		final HashMap<TrackWrapper, List<TrackSegment>> _trackChanges;
+		private final HashMap<TrackWrapper, Map<FixWrapper, Integer>> _originalLegs = new HashMap<TrackWrapper, Map<FixWrapper, Integer>>();
 
 		public SpatialSplitTracksOperation(final String title, final Layers theLayers, final List<TrackWrapper> tracks,
 				final double factor) {
@@ -184,9 +236,11 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
 			boolean modified = false;
 			_trackChanges.clear();
+			_originalLegs.clear();
 
 			// loop through the tracks
 			for (final TrackWrapper track : _tracks) {
+				_originalLegs.put(track, originalLegsOf(track));
 				final List<TrackSegment> newSegments = TrackWrapper_Support.splitTrackAtSpatialJumps(track, _factor);
 				modified = modified || !newSegments.isEmpty();
 				_trackChanges.put(track, newSegments);
@@ -209,33 +263,7 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 
 			// ok, merge the segments
 			for (final TrackWrapper track : _trackChanges.keySet()) {
-				final List<TrackSegment> splits = _trackChanges.get(track);
-
-				final TrackSegment target = splits.get(0);
-
-				final SegmentList existingSegments = track.getSegments();
-
-				int ctr = 0;
-				for (final TrackSegment segment : splits) {
-					if (segment != target) {
-						// check this is an existing segment for this track
-						// if we've performed several split/merge operations
-						// the list may now be out of sync
-						if (existingSegments.contains(segment)) {
-							// remove the segment
-							track.removeElement(segment);
-
-							final Enumeration<Editable> fixes = segment.elements();
-							while (fixes.hasMoreElements()) {
-								final FixWrapper fix = (FixWrapper) fixes.nextElement();
-								target.addFix(fix);
-							}
-							ctr++;
-						}
-					}
-				}
-
-				numChanges += ctr;
+				numChanges += mergeBack(track, _trackChanges.get(track), _originalLegs.get(track));
 			}
 
 			final boolean modified = numChanges > 0;
@@ -245,132 +273,6 @@ public class SplitTracksIntoLegs implements RightClickContextItemGenerator {
 				fireModified();
 			}
 			return Status.OK_STATUS;
-		}
-	}
-	public static class TestSplittingTracks extends TestCase {
-		private static FixWrapper getFix(final long dtg, final double course, final double speed) {
-			final Fix theFix = new Fix(new HiResDate(dtg), new WorldLocation(2, 2, 2), course,
-					Conversions.Kts2Yps(speed));
-			final FixWrapper res = new FixWrapper(theFix);
-			return res;
-		}
-		private static FixWrapper getFix2(final long dtg, final double lat, final double lng) {
-			final Fix theFix = new Fix(new HiResDate(dtg), new WorldLocation(lat, lng, 0), 0d,0d);
-			final FixWrapper res = new FixWrapper(theFix);
-			return res;
-		}
-
-		private static TrackWrapper getOne() {
-			final TrackWrapper tOne = new TrackWrapper();
-			tOne.setName("t-1");
-			tOne.addFix(getFix(1000, 22, 33));
-			tOne.addFix(getFix(2000, 22, 33));
-			tOne.addFix(getFix(2100, 22, 33));
-			tOne.addFix(getFix(4000, 22, 33));
-			tOne.addFix(getFix(5000, 22, 33));
-			tOne.addFix(getFix(6000, 22, 33));
-			tOne.addFix(getFix(7000, 22, 33));
-			tOne.addFix(getFix(8000, 22, 33));
-			tOne.addFix(getFix(9000, 22, 33));
-			tOne.addFix(getFix(10000, 22, 33));
-			tOne.addFix(getFix(11100, 22, 33));
-			tOne.addFix(getFix(12000, 22, 33));
-			tOne.addFix(getFix(13000, 22, 33));
-			tOne.addFix(getFix(14000, 22, 33));
-			return tOne;
-		}
-
-		private static TrackWrapper getTwo() {
-			final TrackWrapper tTwo = new TrackWrapper();
-			tTwo.setName("t-2");
-			tTwo.addFix(getFix(1000, 22, 33));
-			tTwo.addFix(getFix(2000, 22, 33));
-			tTwo.addFix(getFix(2100, 22, 33));
-			tTwo.addFix(getFix(4000, 22, 33));
-			tTwo.addFix(getFix(5000, 22, 33));
-			tTwo.addFix(getFix(8000, 22, 33));
-			tTwo.addFix(getFix(9000, 22, 33));
-			tTwo.addFix(getFix(10000, 22, 33));
-			tTwo.addFix(getFix(11100, 22, 33));
-			tTwo.addFix(getFix(12000, 22, 33));
-			tTwo.addFix(getFix(13000, 22, 33));
-			tTwo.addFix(getFix(14000, 22, 33));
-			return tTwo;
-		}
-
-		private static TrackWrapper getThree() {
-			final TrackWrapper tThree = new TrackWrapper();
-			tThree.setName("t-3");
-			tThree.addFix(getFix2(1000, 22, 33));
-			tThree.addFix(getFix2(2000, 22, 34));
-			tThree.addFix(getFix2(2100, 22, 35));
-			tThree.addFix(getFix2(4000, 22, 36));
-			tThree.addFix(getFix2(5000, 22, 30));
-			tThree.addFix(getFix2(8000, 22, 31));
-			tThree.addFix(getFix2(9000, 22, 32));
-			tThree.addFix(getFix2(10000, 22, 38));
-			tThree.addFix(getFix2(11100, 22, 39));
-			tThree.addFix(getFix2(12000, 22, 38));
-			tThree.addFix(getFix2(13000, 22, 37));
-			tThree.addFix(getFix2(14000, 22, 36));
-			return tThree;
-		}
-		
-		public void testSplitOperation() throws ExecutionException {
-
-			final TrackWrapper tOne = getOne();
-
-			final TrackWrapper tTwo = getTwo();
-
-			final Layers layers = new Layers();
-			layers.addThisLayer(tOne);
-			layers.addThisLayer(tTwo);
-
-			final List<TrackWrapper> tracks = new ArrayList<TrackWrapper>();
-			tracks.add(tOne);
-			tracks.add(tTwo);
-			final SplitTracksOperation oper = new SplitTracksOperation("Split tracks", layers, tracks, 1000L);
-
-			assertEquals("just one leg", 1, tOne.getSegments().size());
-			assertEquals("just one leg", 1, tTwo.getSegments().size());
-			assertEquals("correct positions", 14, tOne.numFixes());
-			assertEquals("correct positions", 12, tTwo.numFixes());
-
-			oper.execute(null, null);
-
-			// check the contents of the operation
-			final HashMap<TrackWrapper, List<TrackSegment>> map = oper._trackChanges;
-			assertEquals("two tracks", 2, map.keySet().size());
-
-			assertEquals("more leg", 3, tOne.getSegments().size());
-			assertEquals("more legs", 4, tTwo.getSegments().size());
-			assertEquals("correct positions", 14, tOne.numFixes());
-			assertEquals("correct positions", 12, tTwo.numFixes());
-
-			oper.undo(null, null);
-
-			assertEquals("just one leg", 1, tOne.getSegments().size());
-			assertEquals("just one leg", 1, tTwo.getSegments().size());
-			assertEquals("correct positions", 14, tOne.numFixes());
-			assertEquals("correct positions", 12, tTwo.numFixes());
-		}
-		
-
-		public void testSpatialSplitOperation1() throws ExecutionException {
-
-			final TrackWrapper tThree = getThree();
-			final List<TrackWrapper> tracks = new ArrayList<TrackWrapper>();
-			tracks.add(tThree);
-			List<TrackSegment> segments = TrackWrapper_Support.splitTrackAtSpatialJumps(tThree, 3d);
-			assertEquals("three legs", 3, segments.size());
-		}
-		public void testSpatialSplitOperation2() throws ExecutionException {
-
-			final TrackWrapper tTwo = getTwo();
-			final List<TrackWrapper> tracks = new ArrayList<TrackWrapper>();
-			tracks.add(tTwo);
-			List<TrackSegment> segments = TrackWrapper_Support.splitTrackAtSpatialJumps(tTwo, 3d);
-			assertEquals("three legs", 0, segments.size());
 		}
 	}
 

@@ -5,6 +5,7 @@ import java.awt.geom.Point2D;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+import MWC.Algorithms.Conversions;
 import MWC.Algorithms.EarthModels.CompletelyFlatEarth;
 
 /**
@@ -87,173 +88,6 @@ public class WorldLocation implements Serializable, Cloneable {
 		}
 	}
 
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	// testing for this class
-	// ////////////////////////////////////////////////////////////////////////////////////////////////
-	static public final class LocationTest extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-		private WorldLocation w1;
-		private WorldLocation w2;
-		private WorldVector wv1;
-		private WorldLocation w4;
-		private WorldLocation w5;
-
-		public LocationTest(final String val) {
-			super(val);
-		}
-
-		public final void setSubtract() {
-			final WorldVector wvv = w4.subtract(w1);
-			assertTrue(wvv.equals(wv1));
-		}
-
-		@Override
-		public final void setUp() {
-			// set the earth model we are expecting
-			MWC.GenericData.WorldLocation.setModel(new MWC.Algorithms.EarthModels.FlatEarth());
-
-			w1 = new WorldLocation(12.3, 12.4, 12.5);
-			w2 = new WorldLocation(12.3, 12.4, 12.5);
-			wv1 = new WorldVector(0, 1, 0);
-			w4 = new WorldLocation(13.3, 12.4, 12.5);
-			w5 = new WorldLocation(12.225, 12.275, 12.5);
-		}
-
-		public final void setXXX() {
-			final double dep = w4.getDepth();
-			final double dLat = w4.getLat();
-			final double dLong = w4.getLong();
-			w1.setDepth(dep);
-			w1.setLat(dLat);
-			w1.setLong(dLong);
-			assertTrue(w1.equals(w4));
-		}
-
-		@Override
-		public final void tearDown() {
-			w1 = null;
-			w2 = null;
-			wv1 = null;
-			w4 = null;
-			w5 = null;
-		}
-
-		public final void testAdd() {
-			final WorldLocation ww = w1.add(wv1);
-			assertTrue(w4.equals(ww));
-		}
-
-		public final void testAddToMe() {
-			w1.addToMe(wv1);
-			assertTrue(w1.equals(w4));
-		}
-
-		public final void testBearingFrom() {
-			final double brg = w4.bearingFrom(w1);
-			assertTrue(brg == 0d);
-		}
-
-		public final void testConstructor() {
-			final WorldLocation v1 = new WorldLocation(12.225, 12.275, 12.5);
-			final WorldLocation v2 = new WorldLocation(12, 13.5, 0, 'N', 12, 16.5, 0, 'E', 12.5);
-			final WorldLocation v3 = new WorldLocation(12, 13, 30, 'N', 12, 16, 30, 'E', 12.5);
-			final WorldLocation v4 = new WorldLocation(w5);
-
-			assertTrue("v1 (d,d,d)", v1.equals(w5));
-			assertTrue("v2 (i,d,c,i,d,c,d)", v2.equals(w5));
-			assertTrue("v3 (i,i,d,c,i,i,d,c,d)", v3.equals(w5));
-			assertTrue("v4 (WorldLoc)", v4.equals(w5));
-		}
-
-		public final void testCopy() {
-			final WorldLocation w3 = new WorldLocation(0, 0, 0);
-			w3.copy(w2);
-			assertTrue(w2.equals(w3));
-		}
-
-		public void testDecimalConstructor() {
-			// test the secs component
-			WorldLocation worldLoc = new WorldLocation(22, 0, 45, 'N', 22, 0, 1.45, 'W', 0);
-			assertEquals("right lat", 22.0125, worldLoc.getLat(), 0.001);
-			assertEquals("right long", -22.000402, worldLoc.getLong(), 0.00001);
-
-			// now the mins component
-			worldLoc = new WorldLocation(22, 0.5, 00, 'N', 14, 0.5, 0, 'W', 0);
-			assertEquals("right lat", 22.008, worldLoc.getLat(), 0.01);
-			assertEquals("right long", -14.008333, worldLoc.getLong(), 0.00001);
-
-			// now the degs component
-			worldLoc = new WorldLocation(22.5, 0, 00, 'N', 14.5, 0, 0, 'W', 0);
-			assertEquals("right lat", 22.5, worldLoc.getLat(), 0.01);
-			assertEquals("right long", -14.5, worldLoc.getLong(), 0.00001);
-
-			//
-			// NOW LET'S REVERSE THE HEMISPHERE
-			// test the secs component
-			worldLoc = new WorldLocation(22, 0, 45, 'S', 22, 0, 1.45, 'E', 0);
-			assertEquals("right lat", -22.0125, worldLoc.getLat(), 0.001);
-			assertEquals("right long", 22.000402, worldLoc.getLong(), 0.00001);
-
-			// now the mins component
-			worldLoc = new WorldLocation(22, 0.5, 00, 'S', 14, 0.5, 0, 'E', 0);
-			assertEquals("right lat", -22.008, worldLoc.getLat(), 0.01);
-			assertEquals("right long", 14.008333, worldLoc.getLong(), 0.00001);
-
-			// now the degs component
-			worldLoc = new WorldLocation(22.5, 0, 00, 'S', 14.5, 0, 0, 'E', 0);
-			assertEquals("right lat", -22.5, worldLoc.getLat(), 0.01);
-			assertEquals("right long", 14.5, worldLoc.getLong(), 0.00001);
-
-		}
-
-		public final void testEquals() {
-			assertTrue(w1.equals(w2));
-			assertTrue(!w1.equals(w5));
-		}
-
-		public final void testGetDepth() {
-			assertEquals(w1.getDepth(), 12.5, 0d);
-		}
-
-		public final void testGetLat() {
-			assertEquals(w1.getLat(), 12.3, 0d);
-		}
-
-		public final void testGetLong() {
-			assertEquals(w1.getLong(), 12.4, 0d);
-		}
-
-		public final void testPerpDistanceFrom() {
-			WorldLocation.setModel(new CompletelyFlatEarth());
-
-			final WorldLocation me = new WorldLocation(7, 0, 0);
-			final WorldLocation p1 = new WorldLocation(4, 4, 0);
-			WorldLocation p2 = new WorldLocation(12, 4, 0);
-
-			WorldDistance res = me.perpendicularDistanceBetween(p1, p2);
-			assertEquals("off-track error is correct", 4.0, res.getValueIn(WorldDistance.DEGS), 0.001);
-
-			p2 = new WorldLocation(9, 2, 0);
-			res = me.perpendicularDistanceBetween(p1, p2);
-			assertEquals("off-track error is correct", 2.5997, res.getValueIn(WorldDistance.DEGS), 0.001);
-
-			p2 = new WorldLocation(-4, -4, 0);
-			res = me.perpendicularDistanceBetween(p1, p2);
-			assertEquals("off-track error is correct", 4.9497, res.getValueIn(WorldDistance.DEGS), 0.001);
-
-			res = me.rangeFrom(p1, p2);
-			assertEquals("off-track error is correct (using range from operator)", 4.9497,
-					res.getValueIn(WorldDistance.DEGS), 0.001);
-
-		}
-
-		public final void testRangeFrom() {
-			final double rng = w4.rangeFrom(w1);
-			assertEquals(rng, 1.0, 0.0001d);
-		}
-
-	}
-
 	/**
 	 * keep track of our earth model
 	 */
@@ -314,10 +148,6 @@ public class WorldLocation implements Serializable, Cloneable {
 		return _model;
 	};
 
-	public static void main(final String[] args) {
-		final LocationTest lt = new LocationTest("here");
-		lt.testPerpDistanceFrom();
-	}
 
 	/**
 	 * provide setter method to allow us to override the earth model used for
@@ -550,6 +380,13 @@ public class WorldLocation implements Serializable, Cloneable {
 		return res;
 	}
 
+	// equals() allows a little tolerance on latitude and longitude, so only
+	// depth, compared exactly, can be hashed (0.0 and -0.0 are equal)
+	@Override
+	final public int hashCode() {
+		return Double.hashCode(_theDepth == 0d ? 0d : _theDepth);
+	}
+
 	final public boolean equals(final WorldLocation o) {
 
 		boolean res = true;
@@ -624,9 +461,15 @@ public class WorldLocation implements Serializable, Cloneable {
 	 */
 	protected WorldDistance perpendicularDistanceBetween(final WorldLocation lineStart, final WorldLocation lineEnd) {
 
-		final Point2D pStart = new Point2D.Double(lineStart.getLong(), lineStart.getLat());
-		final Point2D pEnd = new Point2D.Double(lineEnd.getLong(), lineEnd.getLat());
-		final Point2D tgt = new Point2D.Double(this.getLong(), this.getLat());
+		// project the line ends into a local x/y plane (degrees of arc) centred on
+		// this point. This honours the convergence of the meridians (cos(lat))
+		// and the antimeridian, rather than treating a degree of longitude as a
+		// degree of latitude. We use a single scale factor, so a line that is
+		// straight in lat/long stays straight.
+		final double xScale = _model instanceof CompletelyFlatEarth ? 1d : Math.cos(Math.toRadians(getLat()));
+		final Point2D pStart = localOffsetTo(lineStart, xScale);
+		final Point2D pEnd = localOffsetTo(lineEnd, xScale);
+		final Point2D tgt = new Point2D.Double(0, 0);
 
 		final double res = distanceToSegment(pStart, pEnd, tgt);
 		final WorldDistance distance = new WorldDistance(res, WorldDistance.DEGS);
@@ -649,6 +492,20 @@ public class WorldLocation implements Serializable, Cloneable {
 
 		// sorted.
 		return distance;
+	}
+
+	/**
+	 * produce the offset from this point to the other one, in a local x/y plane
+	 * (degrees of arc, x east, y north)
+	 *
+	 * @param other  the other location
+	 * @param xScale scale factor to convert degrees of longitude to degrees of
+	 *               arc (cos(lat))
+	 * @return offset from this point
+	 */
+	private Point2D localOffsetTo(final WorldLocation other, final double xScale) {
+		final double dLong = Conversions.signedDegs(other.getLong() - getLong());
+		return new Point2D.Double(dLong * xScale, other.getLat() - getLat());
 	}
 
 	/**

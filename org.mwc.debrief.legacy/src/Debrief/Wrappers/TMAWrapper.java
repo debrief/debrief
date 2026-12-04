@@ -139,300 +139,11 @@ public final class TMAWrapper extends TacticalDataWrapper {
 		}
 	}
 
-	// //////////////////////////////////////
-	// member variables
-	// //////////////////////////////////////
-
-	static public final class testSolutions extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "UNIT";
-
-		public testSolutions(final String val) {
-			super(val);
-		}
-
-		public final void testDuplicates() {
-			// ok, create the test object
-			final TMAWrapper sensor = new TMAWrapper("tester");
-
-			final java.util.Calendar cal = new java.util.GregorianCalendar(2001, 10, 4, 4, 4, 0);
-
-			// and create the list of sensor contact data items
-			cal.set(2001, 10, 4, 4, 4, 0);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 23);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 24);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 25);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 25);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 01);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 05);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 55);
-			sensor.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), -1, 0, 0, 0, 0,
-					null, null, null, null));
-
-			// so, we've now build up the list
-			// check it has the correct quantity
-			assertEquals("Count of items", 8, sensor._myContacts.size());
-
-			// check the correct number get returned
-			cal.set(2001, 10, 4, 4, 4, 25);
-			final Watchable[] list = sensor.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			assertEquals("after end of data", 2, list.length);
-
-		}
-
-		public void testMultipleContacts() {
-			final TMAContactWrapper sc1 = new TMAContactWrapper("aaa", "bbb", new HiResDate(12), 0, 0, 0, 0, 0, null,
-					"first", null, null);
-			final TMAContactWrapper sc2 = new TMAContactWrapper("aaa", "bbb", new HiResDate(13), 0, 0, 0, 0, 0, null,
-					"first", null, null);
-			final TMAContactWrapper sc3 = new TMAContactWrapper("aaa", "bbb", new HiResDate(12), 0, 0, 0, 0, 0, null,
-					"first", null, null);
-			final TMAContactWrapper sc4 = new TMAContactWrapper("aaa", "bbb", new HiResDate(15), 0, 0, 0, 0, 0, null,
-					"first", null, null);
-
-			final TMAWrapper sw = new TMAWrapper("bbb");
-			sw.add(sc1);
-			sw.add(sc2);
-			sw.add(sc3);
-			sw.add(sc4);
-
-			assertEquals("four contacts loaded", 4, sw._myContacts.size());
-
-			// check we can delete from it
-			sw.removeElement(sc3);
-
-			assertEquals("now only three contacts loaded", 3, sw._myContacts.size());
-
-		}
-
-		public final void testValues() {
-			// ok, create the test object
-			final TMAWrapper solution = new TMAWrapper("tester");
-
-			final java.util.Calendar cal = new java.util.GregorianCalendar(2001, 10, 4, 4, 4, 0);
-
-			int solutionCounter = 1;
-
-			// and create the list of sensor contact data items
-			cal.set(2001, 10, 4, 4, 4, 0);
-			final long start_time = cal.getTime().getTime();
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, "sol:" + solutionCounter++, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 23);
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, "sol:" + solutionCounter++, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 25);
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, "sol:" + solutionCounter++, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 27);
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, "sol:" + solutionCounter++, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 02);
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, "sol:" + solutionCounter++, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 01);
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, "sol:" + solutionCounter++, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 05);
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, "sol:" + solutionCounter++, null, null));
-
-			cal.set(2001, 10, 4, 4, 4, 55);
-			final long end_time = cal.getTime().getTime();
-			solution.add(new TMAContactWrapper("tester", "tester", new HiResDate(cal.getTime().getTime()), 0, 0, 0, 0,
-					0, null, null, null, null));
-
-			// so, we've now build up the list
-			// check it has the correct quantity
-			assertTrue("Count of items", (solution._myContacts.size() == 8));
-
-			// check the outer limits
-			final HiResDate start = solution.getStartDTG();
-			final HiResDate end = solution.getEndDTG();
-			assertTrue("first time", (start_time == start.getDate().getTime()));
-			assertTrue("last time", (end_time == end.getDate().getTime()));
-
-			// //////////////////////////////////////////////////////////////////////
-			// finding the nearest entry
-			cal.set(2001, 10, 4, 4, 4, 05);
-			Watchable[] list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			TMAContactWrapper nearest = (TMAContactWrapper) list[0];
-			assertEquals("Nearest matching fix", nearest.getDTG().getDate().getTime(), cal.getTime().getTime());
-
-			final java.util.Calendar cal_other = new java.util.GregorianCalendar(2001, 10, 4, 4, 4, 0);
-			cal_other.set(2001, 10, 4, 4, 4, 03);
-			list = solution.getNearestTo(new HiResDate(cal_other.getTime().getTime()));
-			nearest = (TMAContactWrapper) list[0];
-			assertTrue("Nearest or greater than fix",
-					(nearest.getDTG().getDate().getTime() == cal.getTime().getTime()));
-
-			// ///////////////////////////////////////////////////////////////////
-			// filter the list
-			cal.set(2001, 10, 4, 4, 4, 22);
-			cal_other.set(2001, 10, 4, 4, 4, 25);
-
-			// ////////////////////////////////////////////////////////////////////////
-			// do the filter
-			solution.filterListTo(new HiResDate(cal.getTime().getTime()), new HiResDate(cal_other.getTime().getTime()));
-
-			// see how many remain visible
-			java.util.Enumeration<Editable> iter = solution.elements();
-			int counter = 0;
-			while (iter.hasMoreElements()) {
-				final TMAContactWrapper contact = (TMAContactWrapper) iter.nextElement();
-				if (contact.getVisible())
-					counter++;
-			}
-			// check that the correct number are visible
-			assertTrue("Correct filtering of list", (counter == 2));
-
-			// clear the filter
-			solution.filterListTo(solution.getStartDTG(), solution.getEndDTG());
-			// see how many remain visible
-			iter = solution.elements();
-			counter = 0;
-			while (iter.hasMoreElements()) {
-				final TMAContactWrapper contact = (TMAContactWrapper) iter.nextElement();
-				if (contact.getVisible())
-					counter++;
-			}
-			// check that the correct number are visible
-			assertTrue("Correct removal of list filter", (counter == 8));
-
-			// //////////////////////////////////////////////////////
-			// get items between
-			java.util.Collection<Editable> res = solution.getItemsBetween(new HiResDate(cal.getTime().getTime()),
-					new HiResDate(cal_other.getTime().getTime()));
-			assertTrue("get items between", (res.size() == 2));
-
-			// do recheck, since this time we will be resetting the working variables,
-			// rather and creating them
-			cal.set(2001, 10, 4, 4, 4, 5);
-			cal_other.set(2001, 10, 4, 4, 4, 27);
-			res = solution.getItemsBetween(new HiResDate(cal.getTime().getTime()),
-					new HiResDate(cal_other.getTime().getTime()));
-			assertEquals("recheck get items between:" + res.size(), 4, res.size());
-
-			// and show all of the data
-			res = solution.getItemsBetween(solution.getStartDTG(), solution.getEndDTG());
-			assertTrue("recheck get items between:" + res.size(), (res.size() == 8));
-
-			// /////////////////////////////////////////////////////////
-			// test the position related stuff
-			final TrackWrapper track = new TrackWrapper();
-
-			// and add the fixes
-			cal.set(2001, 10, 4, 4, 4, 0);
-			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0),
-					new WorldLocation(2.0, 2.0, 0.0), 12, 12)));
-
-			cal.set(2001, 10, 4, 4, 4, 01);
-			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0),
-					new WorldLocation(2.0, 2.25, 0.0), 12, 12)));
-
-			cal.set(2001, 10, 4, 4, 4, 02);
-			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0),
-					new WorldLocation(2.0, 2.5, 0.0), 12, 12)));
-			cal.set(2001, 10, 4, 4, 4, 05);
-			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0),
-					new WorldLocation(2.0, 2.75, 0.0), 12, 12)));
-			cal.set(2001, 10, 4, 4, 4, 23);
-			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0),
-					new WorldLocation(2.25, 2.0, 0.0), 12, 12)));
-			cal.set(2001, 10, 4, 4, 4, 25);
-			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0),
-					new WorldLocation(2.5, 2.0, 0.0), 12, 12)));
-			cal.set(2001, 10, 4, 4, 4, 28);
-			final WorldLocation theLoc = new WorldLocation(2.75d, 2.0, 0.0);
-			track.addFix(new FixWrapper(
-					new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0), theLoc, 12, 12)));
-			cal.set(2001, 10, 4, 4, 4, 55);
-			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(cal.getTime().getTime(), 0),
-					new WorldLocation(2.25, 2.25, 0.0), 12, 12)));
-
-			// ok, put the sensor data into the track
-			track.add(solution);
-
-			// now find the location of an item, any item!
-			cal.set(2001, 10, 4, 4, 4, 27);
-			list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			nearest = (TMAContactWrapper) list[0];
-			final WorldLocation theCentre = nearest.getCentre(track);
-			assertEquals("first test", new WorldLocation(2.75, 2.0, 0.0), theCentre);
-
-			// ah-ha! what about a contact between two fixes
-			cal.set(2001, 10, 4, 4, 4, 26);
-			list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			nearest = (TMAContactWrapper) list[0];
-			assertEquals("test mid way", nearest.getCentre(track), new WorldLocation(2.75, 2.0, 0.0));
-
-			// ok, that was half-way, what making it nearer to one of the fixes
-			cal.set(2001, 10, 4, 4, 4, 25);
-			list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			nearest = (TMAContactWrapper) list[0];
-			assertEquals("test nearer first point", nearest.getCentre(track), (new WorldLocation(2.5, 2.0, 0.0)));
-
-			// start point?
-			cal.set(2001, 10, 4, 4, 4, 0);
-			list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			nearest = (TMAContactWrapper) list[0];
-			assertEquals("test start point", nearest.getCentre(track), new WorldLocation(2.0, 2.0, 0.0));
-
-			// end point?
-			cal.set(2001, 10, 4, 4, 4, 55);
-			list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			nearest = (TMAContactWrapper) list[0];
-			assertEquals("test end point", nearest.getCentre(track), new WorldLocation(2.25, 2.25, 0.0));
-
-			// before start of track data?
-			cal.set(2001, 10, 4, 4, 3, 0);
-			list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			assertEquals("before range of data", list.length, 0);
-
-			// after end of track data?
-			cal.set(2001, 10, 4, 4, 7, 0);
-			list = solution.getNearestTo(new HiResDate(cal.getTime().getTime()));
-			assertEquals("after end of data", 1, list.length);
-
-		}
-	}
-
 	/**
 	 *
 	 */
 	private static final long serialVersionUID = 1L;
 
-	public static void main(final String[] args) {
-		final testSolutions ts = new testSolutions("Ian");
-		ts.testDuplicates();
-		ts.testValues();
-	}
 
 	/**
 	 * whether to show bearing lines to TUAs
@@ -477,6 +188,7 @@ public final class TMAWrapper extends TacticalDataWrapper {
 		// check it's a tma contact entry
 		if (plottable instanceof TMAContactWrapper) {
 			_myContacts.add(plottable);
+			clearNearestCache();
 
 			final TMAContactWrapper scw = (TMAContactWrapper) plottable;
 			final HiResDate thisT = scw.getDTG();
@@ -501,8 +213,8 @@ public final class TMAWrapper extends TacticalDataWrapper {
 		final TMAContactWrapper _next = (TMAContactWrapper) next;
 		final TMAContactWrapper _last = (TMAContactWrapper) last;
 
-		final double courseDegs = MWC.Algorithms.Conversions
-				.Rads2Degs(interp.interp(_last.getCourse(), _next.getCourse()));
+		// note: interpolate course in degrees, taking the shortest turn
+		final double courseDegs = interp.interpDegs(_last.getTargetCourse(), _next.getTargetCourse());
 		final double speedKts = interp.interp(_last.getSpeed(), _next.getSpeed());
 		final double depthM = interp.interp(_last.getDepth(), _next.getDepth());
 
@@ -510,7 +222,7 @@ public final class TMAWrapper extends TacticalDataWrapper {
 				_next.getMinima().getValueIn(WorldDistance.DEGS));
 		final double maxima = interp.interp(_last.getMaxima().getValueIn(WorldDistance.DEGS),
 				_next.getMaxima().getValueIn(WorldDistance.DEGS));
-		final double orient = interp.interp(_last.getOrientation(), _next.getOrientation());
+		final double orient = interp.interpDegs(_last.getOrientation(), _next.getOrientation());
 		final EllipseShape theEllipse = new EllipseShape(new WorldLocation(2,2,0), orient, new WorldDistance(maxima, WorldDistance.DEGS),
 				new WorldDistance(minima, WorldDistance.DEGS));
 
@@ -524,9 +236,9 @@ public final class TMAWrapper extends TacticalDataWrapper {
 		} else if ((_last.getRange() != null) && (_next.getRange() != null)) {
 			// yes we have range?
 			rangeYds = interp.interp(_last.getRange().getValueIn(WorldDistance.YARDS),
-					_last.getRange().getValueIn(WorldDistance.YARDS));
+					_next.getRange().getValueIn(WorldDistance.YARDS));
 
-			final double bearingRads = interp.interp(_last.getBearingRads(), _next.getBearingRads());
+			final double bearingRads = interp.interpRads(_last.getBearingRads(), _next.getBearingRads());
 			bearingDegs = MWC.Algorithms.Conversions.Rads2Degs(bearingRads);
 		}
 

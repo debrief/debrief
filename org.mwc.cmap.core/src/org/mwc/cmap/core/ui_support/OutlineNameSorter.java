@@ -40,34 +40,60 @@ public class OutlineNameSorter extends ViewerComparator {
 
 	@SuppressWarnings("unchecked")
 	protected static int compareEditables(final Editable e1, final Editable e2) {
-		final int res;
+		// ha. if they're watchables, sort them in time order. Items without a
+		// time go after those with one.
+		int res = compareTimes(timeOf(e1), timeOf(e2));
 
-		// ha. if they're watchables, sort them in time order
-		if ((e1 instanceof Watchable) && (e2 instanceof Watchable)) {
-			final Watchable wa = (Watchable) e1;
-			final Watchable wb = (Watchable) e2;
-
-			// hmm, just check we have times
-			final HiResDate ha = wa.getTime();
-			final HiResDate hb = wb.getTime();
-
-			if ((ha != null) && (hb != null)) {
-				res = wa.getTime().compareTo(wb.getTime());
+		if (res == 0) {
+			// neither has a time (or they share one), so fall back to the
+			// items' own ordering, or failing that their names
+			if ((e1 instanceof Comparable) && (e2 instanceof Comparable)) {
+				@SuppressWarnings("rawtypes")
+				final Comparable p1c = (Comparable) e1;
+				@SuppressWarnings("rawtypes")
+				final Comparable p2c = (Comparable) e2;
+				res = p1c.compareTo(p2c);
 			} else {
-				res = e1.getName().compareTo(e2.getName());
+				final String p1Name = e1.getName();
+				final String p2Name = e2.getName();
+				res = p1Name.compareTo(p2Name);
 			}
-		} else if ((e1 instanceof Comparable) && (e2 instanceof Comparable)) {
-			@SuppressWarnings("rawtypes")
-			final Comparable p1c = (Comparable) e1;
-			@SuppressWarnings("rawtypes")
-			final Comparable p2c = (Comparable) e2;
-			res = p1c.compareTo(p2c);
-		} else {
-			final String p1Name = e1.getName();
-			final String p2Name = e2.getName();
-			res = p1Name.compareTo(p2Name);
 		}
 
+		return res;
+	}
+
+	/**
+	 * compare two optional times. Items with a time come before items without one,
+	 * so a list that mixes them still has a consistent order: comparing such
+	 * pairs by name instead would let the name order contradict the time order,
+	 * breaking the Comparator contract (transitivity) and making the JDK sort
+	 * throw "Comparison method violates its general contract!" (issue #5199).
+	 *
+	 * @return zero when neither has a time, or both have the same time, so the
+	 *         caller can fall back to another key
+	 */
+	private static int compareTimes(final HiResDate ha, final HiResDate hb) {
+		final int res;
+		if ((ha != null) && (hb != null)) {
+			res = ha.compareTo(hb);
+		} else if (ha != null) {
+			res = -1;
+		} else if (hb != null) {
+			res = 1;
+		} else {
+			res = 0;
+		}
+		return res;
+	}
+
+	private static HiResDate timeOf(final Editable item) {
+		final HiResDate res;
+		if (item instanceof Watchable) {
+			res = ((Watchable) item).getTime();
+		} else {
+			res = null;
+		}
 		return res;
 	}
 
@@ -128,14 +154,14 @@ public class OutlineNameSorter extends ViewerComparator {
 	}
 
 	private int compareSensors(final SensorWrapper s1, final SensorWrapper s2) {
-		// hmm, just check we have times
-		final HiResDate ha = s1.getStartDTG();
-		final HiResDate hb = s2.getStartDTG();
+		int res = 0;
 
-		final int res;
-		if (_sortHelper.sortByDate() && (ha != null) && (hb != null)) {
-			res = ha.compareTo(hb);
-		} else {
+		if (_sortHelper.sortByDate()) {
+			// sensors without a start time (no cuts) go after those with one
+			res = compareTimes(s1.getStartDTG(), s2.getStartDTG());
+		}
+
+		if (res == 0) {
 			res = s1.getName().compareTo(s2.getName());
 		}
 

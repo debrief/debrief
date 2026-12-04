@@ -23,134 +23,54 @@ import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.TimeZone;
 
 import MWC.GenericData.HiResDate;
 
 public class DebriefFormatDateTime {
-	static public class DebriefFormatTest extends junit.framework.TestCase {
-		static public final String TEST_ALL_TEST_TYPE = "CONV";
-
-		public DebriefFormatTest(final String val) {
-			super(val);
-		}
-
-		/**
-		 * todo - fix this. it fails on the CI server, since the server is in a
-		 * different time-zone or daylight savings mode
-		 *
-		 * @throws ParseException
-		 */
-		@SuppressWarnings("deprecation")
-		public void notTestPadding() throws ParseException {
-			HiResDate val = parseThis("700101", "010000");
-			assertEquals("correct date", new Date(70, 00, 01, 02, 00, 00), val.getDate());
-
-			val = parseThis("080101", "010000");
-			assertEquals("correct date", new Date(108, 00, 01, 01, 00, 00), val.getDate());
-
-			val = parseThis("080101", "010000.005");
-			// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-			// Date(70,00,01,01,00,00).getTime());
-			Date thisDate = new Date(108, 00, 01, 01, 00, 00);
-			thisDate = new Date(thisDate.getTime() + 5);
-			assertEquals("correct date", thisDate, val.getDate());
-
-			val = parseThis("080101", "010000.5");
-			// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-			// Date(70,00,01,01,00,00).getTime());
-			thisDate = new Date(108, 00, 01, 01, 00, 00);
-			thisDate = new Date(thisDate.getTime() + 500);
-			assertEquals("correct date", thisDate, val.getDate());
-
-			val = parseThis("80101", "10000");
-			// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-			// Date(70,00,01,01,00,00).getTime());
-			assertEquals("correct date", new Date(108, 00, 01, 01, 00, 00), val.getDate());
-
-			val = parseThis("20080101", "10000");
-			// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-			// Date(70,00,01,01,00,00).getTime());
-			assertEquals("correct date", new Date(108, 00, 01, 01, 00, 00), val.getDate());
-
-			val = parseThis("20080101", "200");
-			// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-			// Date(70,00,01,01,00,00).getTime());
-			assertEquals("correct date", new Date(108, 00, 01, 00, 02, 00), val.getDate());
-		}
-
-		/**
-		 * todo - fix this. it fails on the CI server, since the server is in a
-		 * different time-zone or daylight savings mode
-		 *
-		 * @throws ParseException
-		 */
-		public void testMalformedDate() {
-			String message = null;
-			try {
-				parseThis("700001", "010000");
-			} catch (final ParseException e) {
-				message = e.getMessage();
-			}
-			assertNotNull("exception not thrown", message);
-
-			message = null;
-
-			try {
-				parseThis("700100", "010000");
-			} catch (final ParseException e) {
-				message = e.getMessage();
-			}
-			assertNotNull("exception not thrown", message);
-
-			message = null;
-		}
-
-		public void testPadding2() {
-			assertEquals("000001", padToken("1"));
-			assertEquals("001001", padToken("1001"));
-			assertEquals("101001", padToken("101001"));
-		}
-
-		public void testValues() {
-			Date newDTG = new Date(1000);
-			String res = DebriefFormatDateTime.toString(newDTG.getTime());
-			assertEquals("matches", "700101 000001", res);
-
-			newDTG = new Date(1);
-			res = DebriefFormatDateTime.toString(newDTG.getTime());
-			assertEquals("matches", "700101 000000.001", res);
-
-			HiResDate hi = new HiResDate(1000);
-			res = DebriefFormatDateTime.toStringHiRes(hi);
-			assertEquals("matches", "700101 000001", res);
-
-			hi = new HiResDate(1);
-			res = DebriefFormatDateTime.toStringHiRes(hi);
-			assertEquals("matches", "700101 000000.001", res);
-
-			hi = new HiResDate(0, 1000);
-			res = DebriefFormatDateTime.toStringHiRes(hi);
-			assertEquals("matches", "700101 000000.001", res);
-
-			hi = new HiResDate(2, 1000);
-			res = DebriefFormatDateTime.toStringHiRes(hi);
-			assertEquals("matches", "700101 000000.003", res);
-
-			hi = new HiResDate(0, 11);
-			res = DebriefFormatDateTime.toStringHiRes(hi);
-			assertEquals("matches", "700101 000000.000011", res);
-
-		}
-	}
 
 	private static DateFormat _dfMillis = null;
 	private static DateFormat _df = null;
 	private static NumberFormat _micros = null;
 	private static NumberFormat _millis = null;
+	private static DateFormat _dfFourDigit = null;
+	private static DateFormat _dfMillisFourDigit = null;
+
+	/**
+	 * first year of the fixed window used for two-digit years: "50" to "99" are
+	 * read as 1950-1999, "00" to "49" as 2000-2049. This is fixed (rather than
+	 * SimpleDateFormat's default of "80 years before today") so that a file reads
+	 * the same whatever the date on the analyst's machine.
+	 */
+	public static final int TWO_DIGIT_YEAR_START = 1950;
+
+	/**
+	 * last year that can be represented unambiguously with a two-digit year
+	 */
+	public static final int TWO_DIGIT_YEAR_END = TWO_DIGIT_YEAR_START + 99;
+
 	private static final DateFormat FOUR_DIGIT_YEAR_FORMAT = new GMTDateFormat("yyyyMMdd HHmmss");
 
-	private static final DateFormat TWO_DIGIT_YEAR_FORMAT = new GMTDateFormat("yyMMdd HHmmss");
+	private static final DateFormat TWO_DIGIT_YEAR_FORMAT = applyTwoDigitYearWindow(
+			new GMTDateFormat("yyMMdd HHmmss"));
+
+	/**
+	 * make the supplied format read two-digit years in the fixed
+	 * {@link #TWO_DIGIT_YEAR_START} - {@link #TWO_DIGIT_YEAR_END} window
+	 *
+	 * @param format format to configure (its time zone is not changed)
+	 * @return the same format, for convenience
+	 */
+	public static <T extends SimpleDateFormat> T applyTwoDigitYearWindow(final T format) {
+		final Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
+		cal.clear();
+		cal.set(TWO_DIGIT_YEAR_START, Calendar.JANUARY, 1);
+		format.set2DigitYearStart(cal.getTime());
+		return format;
+	}
 
 	/**
 	 * there are also some instances where invalid dates have crept in, possibly
@@ -166,6 +86,11 @@ public class DebriefFormatDateTime {
 	private static final String NULL_DATE_STRING = "691231 235959.999";
 
 	/**
+	 * millis value of the legacy null date (see HiResDate.NULL_DATE)
+	 */
+	private static final long NULL_DATE_MILLIS = -1;
+
+	/**
 	 * formatting method which just exports the micro-seconds within a DTG
 	 *
 	 * @param dtg
@@ -174,7 +99,7 @@ public class DebriefFormatDateTime {
 	public static String formatMicros(final HiResDate dtg) {
 		// check our declarations
 		initialisePatterns();
-		return _micros.format(dtg.getMicros() % 1000000);
+		return _micros.format(Math.floorMod(dtg.getMicros(), 1000000L));
 	}
 
 	/**
@@ -185,6 +110,8 @@ public class DebriefFormatDateTime {
 		if (_dfMillis == null) {
 			_dfMillis = new GMTDateFormat("yyMMdd HHmmss.SSS");
 			_df = new GMTDateFormat("yyMMdd HHmmss");
+			_dfMillisFourDigit = new GMTDateFormat("yyyyMMdd HHmmss.SSS");
+			_dfFourDigit = new GMTDateFormat("yyyyMMdd HHmmss");
 
 			// and the microsecond bits
 			_micros = new DecimalFormat("000000");
@@ -192,7 +119,7 @@ public class DebriefFormatDateTime {
 		}
 	}
 
-	private static String padToken(final String token) {
+	static String padToken(final String token) {
 		final String res;
 		if (token.length() == 6) {
 			res = token;
@@ -317,18 +244,33 @@ public class DebriefFormatDateTime {
 	}
 
 	static public String toString(final long theVal) {
+		return toString(theVal, false);
+	}
+
+	/**
+	 * format the time using two-digit years, or four-digit years if requested
+	 *
+	 * @param theVal         millis since epoch
+	 * @param fourDigitYears whether to use yyyy
+	 * @return formatted string
+	 */
+	private static String toString(final long theVal, final boolean fourDigitYears) {
 		initialisePatterns();
 
 		final java.util.Date theTime = new java.util.Date(theVal);
 		String res;
 
-		// first determine which pattern to use.
+		// first determine which pattern to use. Note: use floorMod, since pre-1970
+		// times have negative remainders. The legacy "null" date (-1 millis) is
+		// still written as whole seconds ("691231 235959"), which
+		// isNotInitialized() recognises when read back.
+		final boolean hasMillis = Math.floorMod(theVal, 1000L) != 0 && theVal != NULL_DATE_MILLIS;
 		DateFormat selectedFormat;
-		if (theVal % 1000 > 0) {
+		if (hasMillis) {
 			// ok, it contains milliseconds - include them in the output
-			selectedFormat = _dfMillis;
+			selectedFormat = fourDigitYears ? _dfMillisFourDigit : _dfMillis;
 		} else {
-			selectedFormat = _df;
+			selectedFormat = fourDigitYears ? _dfFourDigit : _df;
 		}
 
 		res = selectedFormat.format(theTime);
@@ -338,34 +280,68 @@ public class DebriefFormatDateTime {
 
 	/**
 	 * output the hi-res date as a formatted string, supplying micro-second and
-	 * milli-second decimal places as required.
+	 * milli-second decimal places as required. Two-digit years are used (as
+	 * required by the REP format), so dates outside
+	 * {@link #TWO_DIGIT_YEAR_START}-{@link #TWO_DIGIT_YEAR_END} will be read
+	 * back inside that window.
 	 *
 	 * @param time - can't imagine. What-ever could this parameter be called for?
 	 * @return formatted string
 	 */
 	public static String toStringHiRes(final HiResDate time) {
+		return toStringHiRes(time, false);
+	}
+
+	/**
+	 * output the hi-res date for storage in an XML attribute. This matches
+	 * {@link #toStringHiRes(HiResDate)}, except that a four-digit year
+	 * (yyyyMMdd) is used when the year falls outside the two-digit window, so
+	 * that the date survives a round trip. {@link #parseThis(String)} accepts
+	 * both forms.
+	 *
+	 * @param time the time to format
+	 * @return formatted string
+	 */
+	public static String toStringHiResXML(final HiResDate time) {
+		final long millis = Math.floorDiv(time.getMicros(), 1000L);
+		final Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
+		cal.setTimeInMillis(millis);
+		final int year = cal.get(Calendar.YEAR);
+		final boolean fourDigits = year < TWO_DIGIT_YEAR_START || year > TWO_DIGIT_YEAR_END
+				|| cal.get(Calendar.ERA) != java.util.GregorianCalendar.AD;
+		return toStringHiRes(time, fourDigits);
+	}
+
+	private static String toStringHiRes(final HiResDate time, final boolean fourDigitYears) {
 		// check our declarations
 		initialisePatterns();
 
 		// so, have a look at the data
-		long micros = time.getMicros();
+		final long micros = time.getMicros();
 
-		final long wholeSeconds = micros / 1000000;
+		// the legacy "null" date is written as "691231 235959" (see toString)
+		if (micros == NULL_DATE_MILLIS * 1000) {
+			return toString(NULL_DATE_MILLIS, fourDigitYears);
+		}
+
+		// use floor division, so pre-1970 times round down to the previous second
+		// and leave a positive sub-second part
+		final long wholeSeconds = Math.floorDiv(micros, 1000000L);
+		final long subSecondMicros = Math.floorMod(micros, 1000000L);
 
 		final StringBuffer res = new StringBuffer();
-		res.append(toString(wholeSeconds * 1000));
+		res.append(toString(wholeSeconds * 1000, fourDigitYears));
 
 		// do we have micros?
-		if (micros % 1000 > 0) {
+		if (subSecondMicros % 1000 > 0) {
 			// yes
 			res.append(".");
-			res.append(_micros.format(micros % 1000000));
+			res.append(_micros.format(subSecondMicros));
 		} else {
 			// do we have millis?
-			if (micros % 1000000 > 0) {
+			if (subSecondMicros > 0) {
 				// yes, convert the value to millis
-
-				final long millis = micros = (micros % 1000000) / 1000;
+				final long millis = subSecondMicros / 1000;
 
 				res.append(".");
 				res.append(_millis.format(millis));
@@ -390,7 +366,7 @@ public class DebriefFormatDateTime {
 
 		// hmm, see if we are actually working in micros
 		final long micros = time.getMicros();
-		if (micros % 1000 > 0) {
+		if (Math.floorMod(micros, 1000L) > 0) {
 			res = toStringHiRes(time);
 		} else {
 			final DateFormat myDF = new GMTDateFormat(formatStr);

@@ -224,8 +224,11 @@ public class AISParser {
 				} else {
 					if (currTotalNumOfMsgs > oldTotalNumOfMsgs || currSentenceNumber != oldSentenceNumber + 1
 							|| currSequenceNumber != oldSequenceNumber) {
+						// out of sequence, or orphan, fragment (common at the start of a log)
 						initMsgParams();
-						return null;
+						MWC.Utilities.Errors.Trace.trace("AIS multi-part fragment out of sequence, discarded, line:" + lineCtr,
+								false);
+						return Optional.empty();
 					}
 					currMsg += msgTokens[4];
 					oldSentenceNumber = currSentenceNumber;
