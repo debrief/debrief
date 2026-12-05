@@ -466,20 +466,6 @@ abstract public class AnalysisView extends PlainView implements MWC.GUI.DragDrop
 //				new ImportRangeData(_theParent, _theProperties, _theSession.getData()),
 //				null, 'G'));
 
-//		// NOTE: wrap this next creator, in case we haven't got the right files
-//		// avaialble
-//		try
-//		{
-//			_theTools.addElement(new MenuItemInfo("File", null, "Record to video",
-//					new ShowVideo(_theParent, _theProperties, _theChart.getPanel()),
-//					null, ' '));
-//		}
-//		catch (final java.lang.NoClassDefFoundError e)
-//		{
-//			System.err.println("Record to video not provided, JMF classes not found");
-//			// e.printStackTrace();
-//		}
-
 		_theTools.addElement(new MenuItemInfo("View", null, "Repaint", new Repaint(_theParent, _theChart), null, 'R'));
 
 		// ////////////////////////

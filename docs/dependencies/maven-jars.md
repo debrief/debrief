@@ -55,8 +55,7 @@ Notes on `org.mwc.debrief.legacy`:
 - **Eclipse January.** The committed `January.jar` was an unversioned 2017
   build. It has exactly the same 169 classes as `org.eclipse.january` 2.0.2.
 - **slf4j.** The committed slf4j pair was mismatched: api 1.5.6 with a
-  repackaged simple 1.7.25. Both are now 1.7.36, which matches
-  `org.mwc.cmap.media`.
+  repackaged simple 1.7.25. Both are now 1.7.36.
 - **`sf` jars.** The manifest listed `sf-2.0.3.jar` and `sf-geojson-2.0.4.jar`,
   which did not exist and that nothing imports. Those entries are gone.
 
@@ -106,7 +105,6 @@ committed:
 | `nanoxml-2.2.1.jar` | `debrief.legacy` | NanoXML 2.2.1 (2002) was never published to Central |
 | `javalite-common-1.2-20120312.200900-220.jar` | `cmap.legacy` | A 2012 snapshot build; no matching release on Central |
 | `openmap.jar` | `cmap.legacy` | An unversioned OpenMap build; no artifact on Central matches it |
-| `jmf.jar` | `cmap.legacy` | A different JMF build from Central's `javax.media:jmf` 2.1.1e (1,114 classes against 993; only 22 are byte-identical) |
 | `vrml97.jar` | `cmap.legacy` | Java3D VRML97 loader; no artifact on Central matches it |
 | `flanagan.jar` | `cmap.legacy` | Michael Flanagan's maths library; no artifact on Central matches it |
 | `jai_core`, `jai_codec` 1.1.3; `jai_imageio` 1.1 | `cmap.core` | Java Advanced Imaging: Central has POMs only, no jars |

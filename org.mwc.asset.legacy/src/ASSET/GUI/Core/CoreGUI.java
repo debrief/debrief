@@ -39,7 +39,6 @@ import MWC.GUI.Tools.Chart.ZoomIn;
 import MWC.GUI.Tools.Chart.ZoomOut;
 import MWC.GUI.Tools.Operations.RightClickCutCopyAdaptor;
 import MWC.GUI.Tools.Operations.ShowLayers;
-import MWC.GUI.Tools.Operations.ShowVideo;
 import MWC.GUI.Tools.Palette.CreateCoast;
 import MWC.GUI.Tools.Palette.CreateGrid;
 import MWC.GUI.Tools.Palette.CreateScale;
@@ -181,15 +180,6 @@ abstract public class CoreGUI {
 
 		final BoundsProvider bounds = getBounds();
 
-		// NOTE: wrap this next creator, in case we haven't got the right files
-		// avaialble
-		try {
-			_theTools.addElement(new MenuItemInfo("File", null, "Record to video",
-					new ShowVideo(_theParent, _theProperties, _theChart.getPanel()), null, ' '));
-		} catch (final NoClassDefFoundError e) {
-			System.err.println("Record to video not provided, JMF classes not found");
-			// e.printStackTrace();
-		}
 		_theTools.addElement(new MenuItemInfo("File", null, "File",
 				new ShowLayers(_theParent, "Show Outline View", _theProperties, _theData), null, ' '));
 
