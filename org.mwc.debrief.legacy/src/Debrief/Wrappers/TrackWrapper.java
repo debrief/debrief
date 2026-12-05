@@ -2011,6 +2011,47 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 		return res;
 	}
 
+	/**
+	 * the largest interval used when producing interpolated points
+	 */
+	static final long MAX_INTERPOLATION_INTERVAL_MICROS = 60L * 1000 * 1000;
+
+	/**
+	 * the most interpolated points we'll produce for one request
+	 */
+	static final long MAX_INTERPOLATED_POINTS = 10000;
+
+	/**
+	 * choose the interval for interpolated points: one minute, or the smallest
+	 * gap between fixes in the period if that's shorter, but never so small that
+	 * we produce more than MAX_INTERPOLATED_POINTS
+	 *
+	 * @param start start of the period
+	 * @param end   end of the period
+	 * @return the interval, in micros
+	 */
+	long getInterpolationIntervalMicros(final HiResDate start, final HiResDate end) {
+		long smallestGap = MAX_INTERPOLATION_INTERVAL_MICROS;
+		long lastTime = -1;
+		final Enumeration<Editable> iter = getPositionIterator();
+		while (iter.hasMoreElements()) {
+			final long thisTime = ((FixWrapper) iter.nextElement()).getDateTimeGroup().getMicros();
+			if (thisTime > end.getMicros()) {
+				break;
+			}
+			if (lastTime != -1 && thisTime >= start.getMicros()) {
+				final long gap = thisTime - lastTime;
+				if (gap > 0 && gap < smallestGap) {
+					smallestGap = gap;
+				}
+			}
+			lastTime = thisTime;
+		}
+		final long period = end.getMicros() - start.getMicros();
+		final long minInterval = Math.max(1, period / MAX_INTERPOLATED_POINTS);
+		return Math.max(smallestGap, minInterval);
+	}
+
 	@Override
 	public final boolean getInterpolatePoints() {
 		return _interpolatePoints;
@@ -2040,21 +2081,27 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 			} else {
 
 				// SPECIAL CASE! If we've been asked to show interpolated data
-				// points,
-				// then
-				// we should produce a series of items between the indicated
-				// times. How
-				// about 1 minute resolution?
+				// points, then we produce a series of items between the indicated
+				// times, at a resolution that suits the data (#1414, #1017)
 				if (getInterpolatePoints()) {
-					final long ourInterval = 1000 * 60; // one minute
+					final long ourInterval = getInterpolationIntervalMicros(start, end);
 					set = new TreeSet<Editable>();
-					for (long newTime = start.getDate().getTime(); newTime < end.getDate()
-							.getTime(); newTime += ourInterval) {
-						final HiResDate newD = new HiResDate(newTime);
+					for (long newTime = start.getMicros(); newTime < end.getMicros(); newTime += ourInterval) {
+						final HiResDate newD = new HiResDate(0, newTime);
 						final Watchable[] nearestOnes = getNearestTo(newD);
 						if (nearestOnes.length > 0) {
 							final FixWrapper nearest = (FixWrapper) nearestOnes[0];
 							set.add(nearest);
+						}
+					}
+
+					// and keep the real fixes, so the data keeps its own times
+					final TimePeriod period = new TimePeriod.BaseTimePeriod(start, end);
+					final Enumeration<Editable> iter = getPositionIterator();
+					while (iter.hasMoreElements()) {
+						final FixWrapper nextF = (FixWrapper) iter.nextElement();
+						if (period.contains(nextF.getDateTimeGroup())) {
+							set.add(nextF);
 						}
 					}
 				} else {
@@ -2668,6 +2715,10 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 				continue;
 			}
 
+			// the style of the polyline we're building. Fixes may have their own
+			// style, to show phases of the track (#4463)
+			Integer lastStyle = null;
+
 			final Enumeration<Editable> fixWrappers = seg.elements();
 			while (fixWrappers.hasMoreElements()) {
 				final FixWrapper fw = (FixWrapper) fixWrappers.nextElement();
@@ -2730,7 +2781,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 					// nope. Don't join it to the last position.
 					// ok, if we've built up a polygon, we need to write it
 					// now
-					paintSetOfPositions(dest, lastCol, thisLineStyle);
+					paintSetOfPositions(dest, lastCol, lastStyle == null ? thisLineStyle : lastStyle);
 				}
 
 				// remember this fix, used for relative tracks
@@ -2761,11 +2812,17 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 						lastCol = thisCol;
 					}
 
+					// and the style of the line from this fix
+					final int thisStyle = fw.getLineStyle() == null ? thisLineStyle : fw.getLineStyle().intValue();
+					if (lastStyle == null) {
+						lastStyle = thisStyle;
+					}
+
 					// is this to be joined to the previous one?
 					if (fw.getLineShowing()) {
 						// so, grow the the polyline, unless we've got a
-						// colour change...
-						if (thisCol != lastCol) {
+						// colour or style change...
+						if (thisCol != lastCol || thisStyle != lastStyle.intValue()) {
 
 							// double check we haven't been modified
 							if (_ptCtr > _myPts.length) {
@@ -2781,7 +2838,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 							// yup, better get rid of the previous
 							// polygon
-							paintSetOfPositions(dest, lastCol, thisLineStyle);
+							paintSetOfPositions(dest, lastCol, lastStyle);
 						}
 
 						// add our position to the list - we'll output
@@ -2797,7 +2854,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 						// nope, output however much line we've got so
 						// far - since this
 						// line won't be joined to future points
-						paintSetOfPositions(dest, thisCol, thisLineStyle);
+						paintSetOfPositions(dest, thisCol, lastStyle);
 
 						// start off the next line
 						_myPts[_ptCtr++] = thisP.x;
@@ -2810,8 +2867,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 					 */
 					dest.setColor(thisFixColor);
 
-					// and remember the last colour
+					// and remember the last colour and style
 					lastCol = thisCol;
+					lastStyle = thisStyle;
 
 				}
 
@@ -2839,7 +2897,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 			}
 
 			// ok, just see if we have any pending polylines to paint
-			paintSetOfPositions(dest, lastCol, thisLineStyle);
+			paintSetOfPositions(dest, lastCol, lastStyle == null ? thisLineStyle : lastStyle);
 		}
 
 		return endPoints;

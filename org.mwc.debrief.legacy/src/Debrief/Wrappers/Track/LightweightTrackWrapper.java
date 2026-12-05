@@ -502,6 +502,28 @@ public class LightweightTrackWrapper extends PlainWrapper
 	 *
 	 * @return the color
 	 */
+	/**
+	 * the colour to paint a track's symbol at this point. While the symbol colour
+	 * hasn't been changed from the track colour, it follows the colour of the
+	 * current fix, so tracks that change colour over time show it (#1409)
+	 *
+	 * @param list  the track (or other list) being highlighted
+	 * @param watch the current point
+	 * @param sym   the symbol about to be painted
+	 * @return the colour to paint the symbol
+	 */
+	public static Color symbolColorFor(final WatchableList list, final Watchable watch, final PlainSymbol sym) {
+		final Color symCol = sym.getColor();
+		if (list instanceof LightweightTrackWrapper && watch instanceof FixWrapper && symCol != null
+				&& symCol.equals(list.getColor())) {
+			final Color fixCol = watch.getColor();
+			if (fixCol != null) {
+				return fixCol;
+			}
+		}
+		return symCol;
+	}
+
 	public final Color getSymbolColor() {
 		return _theSnailShape.getColor();
 	}

@@ -705,6 +705,7 @@ public class TrackSegment extends BaseItemLayer
 		final FixWrapper result = new FixWrapper(template.getFix().makeCopy());
 		result.setLabelShowing(template.getLabelShowing());
 		result.setLineShowing(template.getLineShowing());
+		result.setLineStyle(template.getLineStyle());
 		result.setSymbolShowing(template.getSymbolShowing());
 		result.setArrowShowing(template.getArrowShowing());
 		result.setLabelLocation(template.getLabelLocation());

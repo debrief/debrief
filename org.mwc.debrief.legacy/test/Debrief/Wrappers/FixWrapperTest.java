@@ -214,6 +214,23 @@ public final class FixWrapperTest {
 		assertEquals(150, fw3.getTime().getDate().getTime(), "right time");
 		assertEquals(345, Math.toDegrees(fw3.getCourse()), 0.001, "right course");
 
+		// #1408: 180 and -180 are the same course, so no turn
+		fw1 = TrackWrapper_Test.createFix2(100, 1, 1, 180, 1);
+		fw2 = TrackWrapper_Test.createFix2(200, 2, 2, -180, 3);
+		fw3 = FixWrapper.interpolateFix(fw1, fw2, new HiResDate(150));
+		assertEquals(180, Math.toDegrees(fw3.getCourse()), 0.001, "no turn between 180 and -180");
+
+		// negative courses take the short way round too
+		fw1 = TrackWrapper_Test.createFix2(100, 1, 1, -170, 1);
+		fw2 = TrackWrapper_Test.createFix2(200, 2, 2, 170, 3);
+		fw3 = FixWrapper.interpolateFix(fw1, fw2, new HiResDate(150));
+		assertEquals(180, Math.toDegrees(fw3.getCourse()), 0.001, "short way round from -170 to 170");
+
+		fw1 = TrackWrapper_Test.createFix2(100, 1, 1, 10, 1);
+		fw2 = TrackWrapper_Test.createFix2(200, 2, 2, -10, 3);
+		fw3 = FixWrapper.interpolateFix(fw1, fw2, new HiResDate(150));
+		assertEquals(0, Math.toDegrees(fw3.getCourse()), 0.001, "short way round from 10 to -10");
+
 	}
 
 	@Test
