@@ -17,7 +17,14 @@
       "Bash(git pull *)",
       "Bash(git ls-remote *)",
       "Bash(gh pr *)",
-      "Skill(schedule)"
+      "Skill(schedule)",
+      "WebFetch(domain:ntfy.sh)"
+    ]
+  },
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Sending notification messages to ntfy.sh (e.g. curl -d \"message\" https://ntfy.sh/<topic>) is allowed: the user uses it to receive status updates about work in this repo."
     ]
   }
 }
