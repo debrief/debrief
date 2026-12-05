@@ -1134,6 +1134,12 @@ and so on....</programlisting></para>
             </note></para>
         </sect2>
 
+        <sect2 xml:id="edit_unset_times">
+          <title>Entering times that were left unset</title>
+
+          <para>Some items, such as labels, have optional start and end times. When one of these is unset, the Properties view shows it as empty, and you can type a time straight into it. The field gives a hint of the expected format.</para>
+        </sect2>
+
         <sect2 xml:id="sym_intervals">
           <title>Set label, symbol and arrow display intervals</title>
 
@@ -2386,6 +2392,7 @@ and so on....</programlisting></para>
                     </mediaobject>
                   </screenshot>
                 </figure></para>
+              <para>Interpolated positions are generated at the smallest interval between the track&apos;s real positions, up to one minute, so high-rate data keeps its detail in time-variable (XY) plots. The real positions are always included at their own times. To keep plots responsive, a single request generates at most 10,000 points. Interpolation can also be switched on from a REP file, using the <code>;FORMAT_INTERPOLATE:</code> instruction (see <xref linkend="FormatParameters"/>).</para>
             </tip></para>
         </sect2>
       </sect1>
@@ -2577,7 +2584,7 @@ and so on....</programlisting></para>
                 <term>Symbol Highlight</term>
 
                 <listitem>
-                  <para>Shows the symbol (<xref linkend="symbol_sets"/>) currently assigned in the properties for each track. From the symbol highlight properties you are able to select the size at which the symbols should be plotted.</para>
+                  <para>Shows the symbol (<xref linkend="symbol_sets"/>) currently assigned in the properties for each track. From the symbol highlight properties you are able to select the size at which the symbols should be plotted. While the symbol&apos;s colour matches the track&apos;s colour, the symbol takes the colour of the track at the current time, so it changes colour when the track does. A symbol colour you set yourself is kept.</para>
                 </listitem>
               </varlistentry>
 
@@ -2655,6 +2662,8 @@ and so on....</programlisting></para>
           <para>The green digits of the time display are tied closely to the slider-bar immediately beneath them. Dragging the slider controls the current display time together with how the current data is displayed. Other Debrief views, such as the Narrative Viewer (<xref linkend="viewing_narratives"/>) and the Time-Variable (<xref linkend="show_time_vars"/> graphs) update in response to time changes from the time slider.</para>
 
           <para>A range of display formats are provided to make the displayed time more consistent with that in a supporting document, or of sufficient fidelity to support the current analysis.</para>
+
+          <para>The format used for new plots is set in <guimenu>Window</guimenu> / <guimenuitem>Preferences</guimenuitem> / <guimenuitem>Maritime Analysis</guimenuitem>, under <guilabel>Default time format for new plots</guilabel>. Choose a format such as <computeroutput>ddHHmm:ss</computeroutput> there once, rather than in every session. A plot saved with its own time format keeps that format when reopened.</para>
         </sect2>
 
         <sect2 xml:id="time_slider">
@@ -7117,6 +7126,12 @@ YYYYMMDD HHMMSS.SSS "XYX XYX XYX" SY DD MM SS.SS H DDD MM SS.SS H CCC.C SS.S DDD
             </table>
             <note>
               <para>In 2017 the Debrief symbology attributes were extended to allow the provision of some optional named parameters. The first of these is the specification of the layer into which the annotation should be inserted. Note: in the initial implementation spaces are not allowed in the entries. The second of these is the specification of the SVG Symbol to be used in the track.</para>
+            </note>
+            <note xml:id="per_fix_line_style">
+              <para>A track&apos;s line style can change part-way along it, for example to mark tactical phases. The first position line for a track sets the track&apos;s line style. Any later position whose symbology gives a different line type (the third character) keeps that style, and the track is drawn in that style from that position until the style changes again. This works in Normal and Snail modes, and the per-position styles are saved in plot (DPF) files. In this example the track is solid, then dotted, then short-dashed:</para>
+              <programlisting>951212 050000.000 NELSON @C@ 22 11 10.63 N 21 41 52.37 W 269.7 2.0 0
+951212 052000.000 NELSON @CA 22 11 10.40 N 21 45 30.12 W 269.7 2.0 0
+951212 054000.000 NELSON @CC 22 11 10.20 N 21 49 07.90 W 269.7 2.0 0</programlisting>
             </note>
             <table xml:id="debrief_NamedSym">
               <title>Debrief extended symbology data fields</title>
