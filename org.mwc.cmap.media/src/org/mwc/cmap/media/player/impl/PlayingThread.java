@@ -148,62 +148,75 @@ public class PlayingThread extends Thread {
 		}
 	}
 
+	private void doSeek(final long seek) throws IOException {
+		heldFrame = null;
+		resetSound();
+		final VideoFrame frame = decoder.seek(seek);
+		currentPosition = frame != null ? frame.getPosition() : seek;
+		notifier.updateFrame(frame, currentPosition, seek);
+		// only clear it if nobody asked for another seek meanwhile
+		seekMillis.compareAndSet(seek, NO_SEEK);
+		clock.reset();
+	}
+
+	private void playNext() throws IOException, InterruptedException {
+		if (heldFrame != null) {
+			final VideoFrame frame = heldFrame;
+			heldFrame = null;
+			showFrame(frame);
+			return;
+		}
+		final Object next = decoder.next();
+		if (next == null) {
+			// end of the media: rewind and pause, as the old player did
+			pause = true;
+			seekMillis.set(0);
+			notifier.applyPause();
+		} else if (next instanceof VideoFrame) {
+			showFrame((VideoFrame) next);
+		} else {
+			playSound((AudioChunk) next);
+		}
+	}
+
+	private void playSound(final AudioChunk chunk) throws InterruptedException {
+		if (soundThread != null) {
+			soundThread.play(chunk.getPcm());
+		}
+		// with no pictures, the sound sets the pace
+		if (!decoder.hasVideo() && waitUntilDue(chunk.getPosition(), false)) {
+			currentPosition = chunk.getPosition();
+			notifier.updateFrame(null, currentPosition, NO_SEEK);
+		}
+	}
+
+	private void resetSound() {
+		if (soundThread != null) {
+			soundThread.reset();
+		}
+	}
+
 	private void runInternal() throws IOException, InterruptedException {
 		while (!stop) {
-			if (pause && seekMillis.get() == NO_SEEK) {
-				if (soundThread != null) {
-					soundThread.reset();
-				}
-				synchronized (lock) {
-					while (pause && !stop && seekMillis.get() == NO_SEEK) {
-						lock.wait();
-					}
-				}
-				clock.reset();
-				continue;
-			}
 			final long seek = seekMillis.get();
 			if (seek != NO_SEEK) {
-				heldFrame = null;
-				if (soundThread != null) {
-					soundThread.reset();
-				}
-				final VideoFrame frame = decoder.seek(seek);
-				currentPosition = frame != null ? frame.getPosition() : seek;
-				notifier.updateFrame(frame, currentPosition, seek);
-				// only clear it if nobody asked for another seek meanwhile
-				seekMillis.compareAndSet(seek, NO_SEEK);
-				clock.reset();
-				continue;
-			}
-			if (heldFrame != null) {
-				final VideoFrame frame = heldFrame;
-				heldFrame = null;
-				showFrame(frame);
-				continue;
-			}
-			final Object next = decoder.next();
-			if (next == null) {
-				// end of the media: rewind and pause, as the old player did
-				pause = true;
-				seekMillis.set(0);
-				notifier.applyPause();
-			} else if (next instanceof VideoFrame) {
-				showFrame((VideoFrame) next);
-			} else if (next instanceof AudioChunk) {
-				final AudioChunk chunk = (AudioChunk) next;
-				if (soundThread != null) {
-					soundThread.play(chunk.getPcm());
-				}
-				if (!decoder.hasVideo()) {
-					final long position = chunk.getPosition();
-					if (waitUntilDue(position, false)) {
-						currentPosition = position;
-						notifier.updateFrame(null, position, NO_SEEK);
-					}
-				}
+				doSeek(seek);
+			} else if (pause) {
+				waitWhilePaused();
+			} else {
+				playNext();
 			}
 		}
+	}
+
+	private void waitWhilePaused() throws InterruptedException {
+		resetSound();
+		synchronized (lock) {
+			while (pause && !stop && seekMillis.get() == NO_SEEK) {
+				lock.wait();
+			}
+		}
+		clock.reset();
 	}
 
 	/**

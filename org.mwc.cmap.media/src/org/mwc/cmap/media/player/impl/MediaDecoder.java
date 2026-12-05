@@ -240,26 +240,31 @@ public class MediaDecoder implements AutoCloseable {
 	 * @throws IOException if FFmpeg fails
 	 */
 	public Object next() throws IOException {
-		try {
-			while (true) {
-				final Frame frame = grabber.grabFrame(audio, video, true, false, false);
-				if (frame == null) {
-					return null;
-				}
-				if (video && frame.image != null) {
-					final VideoFrame res = copyVideo(frame);
-					if (res != null) {
-						return res;
-					}
-				} else if (audio && frame.samples != null) {
-					final AudioChunk res = copyAudio(frame);
-					if (res != null) {
-						return res;
-					}
-				}
+		Frame frame = grab();
+		while (frame != null) {
+			final Object res = copy(frame);
+			if (res != null) {
+				return res;
 			}
-		} catch (final IOException e) {
-			throw e;
+			frame = grab();
+		}
+		return null;
+	}
+
+	/** copy a frame's picture or sound, or null if it has neither */
+	private Object copy(final Frame frame) {
+		if (video && frame.image != null) {
+			return copyVideo(frame);
+		}
+		if (audio && frame.samples != null) {
+			return copyAudio(frame);
+		}
+		return null;
+	}
+
+	private Frame grab() throws IOException {
+		try {
+			return grabber.grabFrame(audio, video, true, false, false);
 		} catch (final Exception e) {
 			throw new IOException(e.getMessage(), e);
 		}

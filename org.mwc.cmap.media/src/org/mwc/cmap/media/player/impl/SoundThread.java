@@ -84,8 +84,10 @@ public class SoundThread extends Thread {
 		if (pcm.length == 0) {
 			return;
 		}
-		while (!finished && !buffers.offer(pcm, 200, TimeUnit.MILLISECONDS)) {
-			// the line is busy: wait for room
+		boolean queued = false;
+		while (!finished && !queued) {
+			// if the line is busy, wait for room
+			queued = buffers.offer(pcm, 200, TimeUnit.MILLISECONDS);
 		}
 	}
 

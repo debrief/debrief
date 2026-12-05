@@ -171,33 +171,8 @@ public class VideoPlayerView extends ViewPart {
 
 		@Override
 		public void propertyChange(final PropertyChangeEvent evt) {
-			if (!player.isOpened() || _firingNewTime || _timeProvider == null || _timeProvider.getPeriod() == null
-					|| _timeProvider.getTime() == null || !player.isOpened()) {
-				return;
-			}
-			final Object newValue = evt.getNewValue();
-			if (newValue instanceof HiResDate) {
-				final HiResDate now = (HiResDate) newValue;
-				if (now != null) {
-					final Date startDate = new Date(startTime.getTime());
-					final Date date = now.getDate();
-					DateUtils.removeMilliSeconds(date);
-					long millis = date.getTime() - startDate.getTime();
-					if (millis < 0) {
-						millis = 0;
-					}
-					if (millis > player.getDuration()) {
-						millis = player.getDuration();
-					}
-					if (player.isPlaying()) {
-						player.pause();
-					}
-
-					// tell the player listener not to fire the next update
-					_modifiedAdapter.setIgnoreNext();
-
-					player.seek(millis);
-				}
+			if (listeningToPlot() && evt.getNewValue() instanceof HiResDate) {
+				followPlot((HiResDate) evt.getNewValue());
 			}
 		}
 	};
@@ -210,6 +185,27 @@ public class VideoPlayerView extends ViewPart {
 	};
 
 	private ModifiedAdapter _modifiedAdapter;
+
+	/** the plot's time moved: pause, and show the video at that time */
+	private void followPlot(final HiResDate now) {
+		final Date date = now.getDate();
+		DateUtils.removeMilliSeconds(date);
+		final long millis = Math.max(0, Math.min(date.getTime() - startTime.getTime(), player.getDuration()));
+		if (player.isPlaying()) {
+			player.pause();
+		}
+
+		// tell the player listener not to fire the next update
+		_modifiedAdapter.setIgnoreNext();
+
+		player.seek(millis);
+	}
+
+	/** whether a plot time change should move the video */
+	private boolean listeningToPlot() {
+		return player.isOpened() && !_firingNewTime && _timeProvider != null && _timeProvider.getPeriod() != null
+				&& _timeProvider.getTime() != null;
+	}
 
 	private void createActions() {
 		open = new Action() {
@@ -517,20 +513,30 @@ public class VideoPlayerView extends ViewPart {
 				}
 				if (e.data instanceof String[]) {
 					final String[] fileNames = (String[]) e.data;
-					if (fileNames.length > 0 && fileNames[0] != null && !fileNames[0].isEmpty()) {
-						final String fileName = fileNames[0];
-
-						final int index = fileName.lastIndexOf(".");
-						if (index >= 0 && new File(fileName).isFile()) {
-							if (CorePlugin.isSupportedMediaFile(fileName) && !fileName.equals(_currentFilename)) {
-								initializePlayer(fileName);
-							}
-						}
-
+					if (fileNames.length > 0 && isNewMediaFile(fileNames[0])) {
+						initializePlayer(fileNames[0]);
 					}
 				}
 			}
 		});
+	}
+
+	/** a media file that this view isn't already showing */
+	private boolean isNewMediaFile(final String fileName) {
+		return fileName != null && CorePlugin.isSupportedMediaFile(fileName) && new File(fileName).isFile()
+				&& !fileName.equals(_currentFilename);
+	}
+
+	/** the start time last used for this file, else the plot's time, else now */
+	private Date suggestedStartTime(final String fileName) {
+		final long lastStartTime = PlatformUI.getPreferenceStore().getLong(fileName);
+		if (lastStartTime > 0) {
+			return new Date(lastStartTime);
+		}
+		if (_timeProvider != null && _timeProvider.getTime() != null) {
+			return _timeProvider.getTime().getDate();
+		}
+		return new Date();
 	}
 
 	private void initializePlayer(final String fileName) {
@@ -538,18 +544,8 @@ public class VideoPlayerView extends ViewPart {
 		// if we cannot get the start time from filename open the dialog
 		final Date start = PlanetmayoFormats.getInstance().parseDateFromFileName(new File(fileName).getName());
 		if (start == null) {
-			// try the start time last used for this file, then the plot's time
-			final long lastStartTime = PlatformUI.getPreferenceStore().getLong(fileName);
-			Date suggested = null;
-			if (lastStartTime > 0) {
-				suggested = new Date(lastStartTime);
-			} else if (_timeProvider != null && _timeProvider.getTime() != null) {
-				suggested = _timeProvider.getTime().getDate();
-			} else {
-				suggested = new Date();
-			}
 			final VideoPlayerStartTimeDialog dialog = new VideoPlayerStartTimeDialog();
-			dialog.setStartTime(suggested);
+			dialog.setStartTime(suggestedStartTime(fileName));
 			dialog.setBlockOnOpen(true);
 			if (dialog.open() == Window.OK) {
 				open(fileName, dialog.getStartTime());
@@ -639,15 +635,19 @@ public class VideoPlayerView extends ViewPart {
 					Activator.log(ex);
 				}
 				// #5366: the Xuggler player saved the position but never restored it
-				final String position = memento.getString(STATE_POSITION);
-				if (position != null) {
-					try {
-						player.seek(Long.parseLong(position));
-					} catch (final NumberFormatException ex) {
-						// start from the beginning
-					}
-				}
+				restorePosition(memento.getString(STATE_POSITION));
 			}
+		}
+	}
+
+	private void restorePosition(final String position) {
+		if (position == null) {
+			return;
+		}
+		try {
+			player.seek(Long.parseLong(position));
+		} catch (final NumberFormatException ex) {
+			// start from the beginning
 		}
 	}
 
