@@ -214,6 +214,21 @@ import org.junit.jupiter.api.Test;
 
 		}
 
+		/**
+		 * ODIN writes values below 0.001 in scientific notation (#1792)
+		 */
+		@Test
+		public void testScientificNotation() throws ParseException {
+			final String iLine = "19700101 000000.000 \"TrackA\" SA 1.79664E-3 0 0 S 0 0 4.5e-04 E 1.0E+1 1E1 2.5E-4 ";
+			final AbstractPlainLineImporter iff = new ImportFix();
+			final ReplayFix res = (ReplayFix) iff.readThisLine(iLine);
+			assertEquals(-0.00179664, res.theFix.getLocation().getLat(), 1e-9, "right lat");
+			assertEquals(0.00045 / 3600d, res.theFix.getLocation().getLong(), 1e-12, "right long");
+			assertEquals(10d, Conversions.Rads2Degs(res.theFix.getCourse()), 1e-6, "right course");
+			assertEquals(10d, Conversions.Yps2Kts(res.theFix.getSpeed()), 1e-6, "right speed");
+			assertEquals(0.00025, res.theFix.getLocation().getDepth(), 1e-9, "right depth");
+		}
+
 		@Test
 		public void testHiResParse() throws ParseException {
 			String val = "700101 000000";

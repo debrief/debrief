@@ -339,6 +339,59 @@ public final class ImportReplayTest {
 		}
 	}
 
+	/**
+	 * #4463: a change of line style part-way through a track is kept on the fixes,
+	 * instead of the last style being applied to the whole track
+	 */
+	@Test
+	public void testLineStylePhases() throws IOException, ParseException {
+		final String text = "951212 112700.000 NELSON   @C@   22  7  0.63 N 21 45 14.91 W 334.9   2.0      0 \n"
+				+ "951212 112800.000 NELSON   @C@   22  7  7.00 N 21 45 19.26 W 340.7   2.0      0 \n"
+				+ "951212 112900.000 NELSON   @CA   22  7 14.33 N 21 45 23.01 W 346.1   2.0      0 \n"
+				+ "951212 113000.000 NELSON   @CA   22  7 21.35 N 21 45 25.55 W  21.4   2.0      0 ";
+
+		final ImportReplay importReplay = new ImportReplay();
+		final Layers dummyLayers = new Layers();
+		importReplay.setLayers(dummyLayers);
+		for (final String line : text.split("\n")) {
+			importReplay.readLine(line);
+		}
+		final TrackWrapper nelson = (TrackWrapper) dummyLayers.findLayer("NELSON");
+		assertEquals(MWC.GUI.CanvasType.SOLID, nelson.getLineStyle(), "track keeps the first style");
+		final Enumeration<Editable> fixes = nelson.getPositionIterator();
+		final FixWrapper f1 = (FixWrapper) fixes.nextElement();
+		final FixWrapper f2 = (FixWrapper) fixes.nextElement();
+		final FixWrapper f3 = (FixWrapper) fixes.nextElement();
+		final FixWrapper f4 = (FixWrapper) fixes.nextElement();
+		assertNull(f1.getLineStyle(), "uses the track style");
+		assertNull(f2.getLineStyle(), "uses the track style");
+		assertEquals(Integer.valueOf(MWC.GUI.CanvasType.DOTTED), f3.getLineStyle(), "dotted phase");
+		assertEquals(Integer.valueOf(MWC.GUI.CanvasType.DOTTED), f4.getLineStyle(), "dotted phase");
+	}
+
+	/**
+	 * #4679: ;FORMAT_INTERPOLATE: switches on interpolation for the named tracks
+	 */
+	@Test
+	public void testInterpolateFormatter() throws IOException, ParseException {
+		final String text = ";FORMAT_INTERPOLATE: interp NELSON\n"
+				+ "951212 112700.000 NELSON   @C   22  7  0.63 N 21 45 14.91 W 334.9   2.0      0 \n"
+				+ "951212 112800.000 NELSON   @C   22  7  7.00 N 21 45 19.26 W 340.7   2.0      0 \n"
+				+ "951212 112700.000 COLLINGWOOD   @C   22  7  0.63 N 21 45 14.91 W 334.9   2.0      0 \n"
+				+ "951212 112800.000 COLLINGWOOD   @C   22  7  7.00 N 21 45 19.26 W 340.7   2.0      0 ";
+
+		final ImportReplay importReplay = new ImportReplay();
+		final Layers dummyLayers = new Layers();
+		importReplay.setLayers(dummyLayers);
+		for (final String line : text.split("\n")) {
+			importReplay.readLine(line);
+		}
+		final TrackWrapper nelson = (TrackWrapper) dummyLayers.findLayer("NELSON");
+		final TrackWrapper collingwood = (TrackWrapper) dummyLayers.findLayer("COLLINGWOOD");
+		assertTrue(nelson.getInterpolatePoints(), "named track interpolated");
+		assertFalse(collingwood.getInterpolatePoints(), "other track left alone");
+	}
+
 	@Test
 	public void testMalformedLinesReported() {
 		DialogFactory.setRunHeadless(true);
@@ -551,6 +604,46 @@ public final class ImportReplayTest {
 		assertNull(tmpLayers.findLayer("Special_Layer"));
 		assertNull(tmpLayers.findLayer("Other_Special_Layer"));
 		assertNull(tmpLayers.findLayer(NARRATIVE_LAYER));
+	}
+
+	/**
+	 * the sample file for the AEUK 2026 maintenance release loads as described
+	 */
+	@Test
+	public void testAeukSampleFile() throws InterruptedException, IOException {
+		final String fileName = "../org.mwc.cmap.combined.feature/root_installs/sample_data/aeuk_features.rep";
+		final Layers tLayers = new Layers();
+		final ImportReplay trackImporter = new ImportReplay();
+		ImportReplay.initialise(new ImportReplayTest.TestParent(ImportReplay.IMPORT_AS_OTG, 0L));
+		try (InputStream bs = new FileInputStream(new File(fileName))) {
+			trackImporter.importThis(fileName, bs, tLayers);
+		}
+
+		final TrackWrapper nelson = (TrackWrapper) tLayers.findLayer("NELSON");
+		final TrackWrapper collingwood = (TrackWrapper) tLayers.findLayer("COLLINGWOOD");
+		assertTrue(nelson.getInterpolatePoints(), "NELSON interpolated");
+		assertFalse(collingwood.getInterpolatePoints(), "COLLINGWOOD not interpolated");
+
+		int styled = 0;
+		final Enumeration<Editable> fixes = nelson.getPositionIterator();
+		while (fixes.hasMoreElements()) {
+			if (((FixWrapper) fixes.nextElement()).getLineStyle() != null) {
+				styled++;
+			}
+		}
+		assertEquals(80, styled, "two later phases have their own line style");
+
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper rings = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper) nelson
+				.getDynamicShapes().first();
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper ring = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper) rings
+				.elements().nextElement();
+		assertFalse(ring.getFilled(), "range rings are outlines");
+
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper bands = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper) collingwood
+				.getDynamicShapes().first();
+		final Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper band = (Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper) bands
+				.elements().nextElement();
+		assertTrue(band.getFilled() && band.getSemiTransparent(), "probability bands are semi-transparent");
 	}
 
 	@Test

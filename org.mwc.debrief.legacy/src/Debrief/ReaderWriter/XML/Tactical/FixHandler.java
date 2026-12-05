@@ -60,6 +60,9 @@ abstract public class FixHandler extends MWCXMLReader {
 		}
 		eFix.setAttribute("LabelShowing", writeThis(fix.getLabelShowing()));
 		eFix.setAttribute("LineShowing", writeThis(fix.getLineShowing()));
+		if (fix.getLineStyle() != null) {
+			eFix.setAttribute("LineStyle", writeThis(fix.getLineStyle().intValue()));
+		}
 		eFix.setAttribute("SymbolShowing", writeThis(fix.getSymbolShowing()));
 		eFix.setAttribute("ArrowShowing", writeThis(fix.getArrowShowing()));
 		lp.setValue(fix.getLabelLocation());
@@ -212,6 +215,13 @@ abstract public class FixHandler extends MWCXMLReader {
 			@Override
 			public void setValue(final String name, final boolean value) {
 				_theFixWrapper.setLineShowing(value);
+			}
+		});
+
+		addAttributeHandler(new HandleIntegerAttribute("LineStyle") {
+			@Override
+			public void setValue(final String name, final int value) {
+				_theFixWrapper.setLineStyle(Integer.valueOf(value));
 			}
 		});
 

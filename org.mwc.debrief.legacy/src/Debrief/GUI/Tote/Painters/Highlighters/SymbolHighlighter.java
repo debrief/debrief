@@ -149,11 +149,16 @@ public final class SymbolHighlighter implements PlotHighlighter {
 				// use our size
 				sym.setScaleVal(_mySize);
 
+				// follow the colour of the current fix, if appropriate
+				final java.awt.Color oldCol = sym.getColor();
+				sym.setColor(Debrief.Wrappers.Track.LightweightTrackWrapper.symbolColorFor(list, watch, sym));
+
 				// do the plotting
 				sym.paint(adaptor, centre, watch.getCourse());
 
-				// restore the size
+				// restore the size and colour
 				sym.setScaleVal(size);
+				sym.setColor(oldCol);
 			} else {
 				final int myIntSize = 5;
 

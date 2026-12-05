@@ -154,11 +154,16 @@ public final class SWTSymbolHighlighter implements SWTPlotHighlighter, Editable 
 					// use our size
 					sym.setScaleVal(_mySize);
 
+					// follow the colour of the current fix, if appropriate
+					final java.awt.Color oldCol = sym.getColor();
+					sym.setColor(Debrief.Wrappers.Track.LightweightTrackWrapper.symbolColorFor(list, watch, sym));
+
 					// do the plotting
 					sym.paint(dest, centre, watch.getCourse());
 
-					// restore the size
+					// restore the size and colour
 					sym.setScaleVal(size);
+					sym.setColor(oldCol);
 
 					// make a note that we've successfully highlighted this item
 					isPainted = true;

@@ -66,8 +66,10 @@ public class DTGHelper extends EditorHelper {
 
 			checkDateFormat();
 
-			if (dtg == null) {
-				_originalVal = null;
+			// an unset date (e.g. a label added from the GUI) arrives as NULL_DATE.
+			// Leave both fields unset, so the user can type them in (#1788)
+			if (dtg == null || HiResDate.NULL_DATE.equals(dtg)) {
+				_originalVal = HiResDate.NULL_DATE;
 				_date = UNSET;
 				_time = UNSET;
 			} else {
@@ -116,11 +118,11 @@ public class DTGHelper extends EditorHelper {
 		@Override
 		public Object getPropertyValue(final Object propName) {
 			final String res;
-			final boolean null_date = _originalVal.equals(HiResDate.NULL_DATE);
+			// show the expected format until the user has entered a value
 			if (ID_DATE.equals(propName)) {
-				res = null_date ? LONG_DATE_FORMAT_DEFN : _date;
+				res = UNSET.equals(_date) ? LONG_DATE_FORMAT_DEFN : _date;
 			} else if (ID_TIME.equals(propName)) {
-				res = null_date ? LONG_TIME_FORMAT_DEFN : _time;
+				res = UNSET.equals(_time) ? LONG_TIME_FORMAT_DEFN : _time;
 			} else {
 				throw new IllegalArgumentException("We're not expecting property titled:" + propName);
 			}
@@ -205,10 +207,10 @@ public class DTGHelper extends EditorHelper {
 
 		@Override
 		public void setPropertyValue(final Object propName, final Object value) {
-			if (ID_DATE.equals(propName)) {
+			if (ID_DATE.equals(propName) && !LONG_DATE_FORMAT_DEFN.equals(value)) {
 				_date = (String) value;
 			}
-			if (ID_TIME.equals(propName)) {
+			if (ID_TIME.equals(propName) && !LONG_TIME_FORMAT_DEFN.equals(value)) {
 				_time = (String) value;
 			}
 			firePropertyChanged((String) propName);
@@ -217,7 +219,7 @@ public class DTGHelper extends EditorHelper {
 		@Override
 		public String toString() {
 			String res;
-			if ((_date == UNSET) || (_time == UNSET)) {
+			if (UNSET.equals(_date) || UNSET.equals(_time)) {
 				res = "unset";
 			} else {
 				res = "" + _date + "Z" + _time;

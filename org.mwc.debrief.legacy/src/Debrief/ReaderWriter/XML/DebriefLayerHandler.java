@@ -18,6 +18,7 @@ package Debrief.ReaderWriter.XML;
 
 import Debrief.ReaderWriter.XML.Formatters.CoreFormatHandler;
 import Debrief.ReaderWriter.XML.Formatters.HideLayerFormatHandler;
+import Debrief.ReaderWriter.XML.Formatters.InterpolateTrackFormatHandler;
 import Debrief.ReaderWriter.XML.Formatters.SliceTargetFormatHandler;
 import Debrief.ReaderWriter.XML.Formatters.TrackNameAtEndFormatHandler;
 import Debrief.ReaderWriter.XML.Shapes.ArcHandler;
@@ -35,6 +36,7 @@ import Debrief.ReaderWriter.XML.Tactical.LightweightTrackHandler;
 import Debrief.Wrappers.ShapeWrapper;
 import Debrief.Wrappers.Formatters.CoreFormatItemListener;
 import Debrief.Wrappers.Formatters.HideLayerFormatListener;
+import Debrief.Wrappers.Formatters.InterpolateTrackFormatListener;
 import Debrief.Wrappers.Formatters.SliceTrackFormatListener;
 import Debrief.Wrappers.Formatters.TrackNameAtEndFormatListener;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
@@ -175,6 +177,8 @@ public class DebriefLayerHandler extends MWC.Utilities.ReaderWriter.XML.LayerHan
 					CoreFormatHandler.exportThisPlottable(nextPlottable, eLayer, doc);
 				} else if (nextPlottable instanceof TrackNameAtEndFormatListener) {
 					TrackNameAtEndFormatHandler.exportThisPlottable(nextPlottable, eLayer, doc);
+				} else if (nextPlottable instanceof InterpolateTrackFormatListener) {
+					InterpolateTrackFormatHandler.exportThisPlottable(nextPlottable, eLayer, doc);
 				} else if (nextPlottable instanceof HideLayerFormatListener) {
 					HideLayerFormatHandler.exportThisPlottable(nextPlottable, eLayer, doc);
 				} else if (nextPlottable instanceof SliceTrackFormatListener) {
@@ -280,6 +284,12 @@ public class DebriefLayerHandler extends MWC.Utilities.ReaderWriter.XML.LayerHan
 			}
 		});
 		addHandler(new TrackNameAtEndFormatHandler() {
+			@Override
+			public void addFormatter(final Editable editable) {
+				addThis(editable);
+			}
+		});
+		addHandler(new InterpolateTrackFormatHandler() {
 			@Override
 			public void addFormatter(final Editable editable) {
 				addThis(editable);

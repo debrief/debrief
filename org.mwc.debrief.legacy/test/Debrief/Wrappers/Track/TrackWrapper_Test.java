@@ -395,6 +395,65 @@ public class TrackWrapper_Test {
 		assertEquals(6, tCtr, "contains correct number of sensor entries");
 	}
 
+	/**
+	 * #1409: the symbol follows the colour of the current fix, unless the user has
+	 * picked a symbol colour of its own
+	 */
+	@Test
+	public void testSymbolFollowsFixColor() {
+		final TrackWrapper tw = new TrackWrapper();
+		tw.setName("colours");
+		tw.setColor(Color.RED);
+		tw.setSymbolColor(Color.RED);
+		final FixWrapper red = createFix3(1000, 1, 1);
+		final FixWrapper green = createFix3(2000, 1, 1);
+		green.setColor(Color.GREEN);
+		tw.addFix(red);
+		tw.addFix(green);
+
+		assertEquals(Color.RED, LightweightTrackWrapper.symbolColorFor(tw, red, tw.getSnailShape()));
+		assertEquals(Color.GREEN, LightweightTrackWrapper.symbolColorFor(tw, green, tw.getSnailShape()));
+
+		// a custom symbol colour wins
+		tw.setSymbolColor(Color.BLUE);
+		assertEquals(Color.BLUE, LightweightTrackWrapper.symbolColorFor(tw, green, tw.getSnailShape()));
+	}
+
+	/**
+	 * interpolated data used to be fixed at one-minute steps, so sub-minute data
+	 * vanished from XY plots (#1414, #1017)
+	 */
+	@Test
+	public void testInterpolatedItemsFollowDataRate() {
+		final TrackWrapper tw = new TrackWrapper();
+		tw.setName("fast");
+		// fixes every 200 millis for 2 seconds, then one at 30 seconds
+		for (int i = 0; i <= 10; i++) {
+			tw.addFix(createFix3(1000 + i * 200, 1 + i * 0.001, 1));
+		}
+		tw.addFix(createFix3(31000, 1.1, 1));
+
+		tw.setInterpolatePoints(true);
+		final Collection<Editable> coll = tw.getItemsBetween(new HiResDate(1000), new HiResDate(31000));
+		assertNotNull(coll, "found data");
+		// 200 millis steps across 30 seconds, plus the real fixes
+		assertTrue(coll.size() >= 150, "interpolated at the data rate, not once a minute: " + coll.size());
+
+		// the real fixes keep their own times
+		final java.util.Set<Long> times = new java.util.HashSet<Long>();
+		for (final Editable e : coll) {
+			times.add(((FixWrapper) e).getDateTimeGroup().getDate().getTime());
+		}
+		assertTrue(times.contains(1200L), "real fix kept");
+		assertTrue(times.contains(31000L) || times.contains(30800L), "reaches the end of the data");
+
+		// long periods are capped
+		tw.addFix(createFix3(10L * 24 * 3600 * 1000, 1.2, 1));
+		final Collection<Editable> longColl = tw.getItemsBetween(new HiResDate(1000),
+				new HiResDate(10L * 24 * 3600 * 1000));
+		assertTrue(longColl.size() <= 10000 + 20, "capped number of points: " + longColl.size());
+	}
+
 	@Test
 	public final static void testGettingTimes() throws InterruptedException {
 		// Enumeration<SensorContactWrapper>

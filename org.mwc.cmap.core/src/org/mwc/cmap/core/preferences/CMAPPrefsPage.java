@@ -15,6 +15,7 @@
 
 package org.mwc.cmap.core.preferences;
 
+import org.eclipse.jface.preference.ComboFieldEditor;
 import org.eclipse.jface.preference.FieldEditorPreferencePage;
 import org.eclipse.jface.preference.RadioGroupFieldEditor;
 import org.eclipse.ui.IWorkbench;
@@ -23,6 +24,7 @@ import org.mwc.cmap.core.CorePlugin;
 
 import Debrief.ReaderWriter.Replay.ImportReplay;
 import Debrief.Tools.Tote.Calculations.relBearingCalc;
+import MWC.GUI.Properties.DateFormatPropertyEditor;
 import MWC.GUI.Properties.UnitsPropertyEditor;
 
 /**
@@ -45,6 +47,10 @@ public class CMAPPrefsPage extends FieldEditorPreferencePage implements IWorkben
 		public static final String RNG_UNITS = MWC.GUI.Properties.UnitsPropertyEditor.UNITS_PROPERTY;
 		public static final String REL_BEARING_FORMAT = relBearingCalc.REL_BEARING_FORMAT;
 		public static final String IMPORT_MODE = ImportReplay.TRACK_IMPORT_MODE;
+		/**
+		 * the DTG format the Time Controller uses for a new plot (#5226)
+		 */
+		public static final String DTG_FORMAT = "DEFAULT_DTG_FORMAT";
 	}
 
 	public static final String PREFS_PAGE_ID = "org.mwc.cmap.core.preferences.CMAPPrefsPage";
@@ -122,6 +128,16 @@ public class CMAPPrefsPage extends FieldEditorPreferencePage implements IWorkben
 
 		addField(new RadioGroupFieldEditor(PreferenceConstants.REL_BEARING_FORMAT, "Relative &bearing format:", 1,
 				_relBearingTags, getFieldEditorParent()));
+
+		// the DTG formats offered by the Time Controller
+		final String[] formats = DateFormatPropertyEditor.getTagList();
+		final String[][] formatTags = new String[formats.length][2];
+		for (int i = 0; i < formats.length; i++) {
+			formatTags[i][0] = formats[i];
+			formatTags[i][1] = formats[i];
+		}
+		addField(new ComboFieldEditor(PreferenceConstants.DTG_FORMAT, "Default &time format for new plots:",
+				formatTags, getFieldEditorParent()));
 	}
 
 	/*
