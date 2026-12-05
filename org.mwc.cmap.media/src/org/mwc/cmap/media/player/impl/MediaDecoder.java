@@ -115,8 +115,14 @@ public class MediaDecoder implements AutoCloseable {
 		if (fileName == null || !new File(fileName).isFile()) {
 			throw new IOException("File not found: " + fileName);
 		}
-		configureLogging();
-		final FFmpegFrameGrabber grabber = new FFmpegFrameGrabber(fileName);
+		final FFmpegFrameGrabber grabber;
+		try {
+			configureLogging();
+			grabber = new FFmpegFrameGrabber(fileName);
+		} catch (final LinkageError e) {
+			// the FFmpeg natives for this platform are missing or won't load
+			throw new IOException("Can't load FFmpeg: " + e, e);
+		}
 		grabber.setPixelFormat(avutil.AV_PIX_FMT_BGR24);
 		grabber.setSampleFormat(avutil.AV_SAMPLE_FMT_S16);
 		try {

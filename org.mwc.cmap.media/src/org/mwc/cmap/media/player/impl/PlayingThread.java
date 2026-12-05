@@ -248,6 +248,9 @@ public class PlayingThread extends Thread {
 			decoder = MediaDecoder.open(fileName);
 		} catch (final IOException e) {
 			System.err.println("Media player: " + e.getMessage());
+			if (e.getCause() != null) {
+				e.getCause().printStackTrace();
+			}
 			return false;
 		}
 		if (decoder.hasAudio()) {

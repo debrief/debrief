@@ -17,7 +17,13 @@ package org.mwc.debrief.ui.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotEditor;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
@@ -38,6 +44,41 @@ public class MediaPlayerTest {
 
 	private static final String VIDEO = "other_formats/19951212_103415.avi";
 
+	private static final String TITLE = "Media player: 19951212_103415.avi";
+
+	/** "This file format isn't supported." boxes the player showed */
+	private static List<String> errorShells() {
+		final List<String> res = new ArrayList<>();
+		for (final Shell shell : Display.getDefault().getShells()) {
+			if (shell.isVisible() && TITLE.equals(shell.getText())) {
+				res.add(shell.getText());
+			}
+		}
+		return res;
+	}
+
+	private static String viewNames() {
+		final StringBuilder res = new StringBuilder();
+		for (final IViewReference ref : DebriefBot.window().getActivePage().getViewReferences()) {
+			res.append(" [").append(ref.getId()).append(": ").append(ref.getPartName()).append(']');
+		}
+		return res.toString();
+	}
+
+	private static boolean playerOrError() {
+		return UIThreadRunnable.syncExec(() -> {
+			if (!errorShells().isEmpty()) {
+				return true;
+			}
+			for (final IViewReference ref : DebriefBot.window().getActivePage().getViewReferences()) {
+				if (TITLE.equals(ref.getPartName())) {
+					return true;
+				}
+			}
+			return false;
+		});
+	}
+
 	@BeforeAll
 	static void prepareWorkbench() throws Exception {
 		DebriefBot.prepareWorkbench();
@@ -51,6 +92,11 @@ public class MediaPlayerTest {
 	@AfterEach
 	void closeEditors() {
 		UIThreadRunnable.syncExec(() -> {
+			for (final Shell shell : Display.getDefault().getShells()) {
+				if (TITLE.equals(shell.getText())) {
+					shell.close();
+				}
+			}
 			for (final IViewReference ref : DebriefBot.window().getActivePage().getViewReferences()) {
 				if ("org.mwc.cmap.media.views.VideoPlayerView".equals(ref.getId())) {
 					DebriefBot.window().getActivePage().hideView(ref);
@@ -69,7 +115,15 @@ public class MediaPlayerTest {
 
 		// the file name gives the start time, so no dialog
 		DebriefBot.dropOnPlot(editor, VIDEO);
-		final SWTBotView player = DebriefBot.BOT.viewByPartName("Media player: 19951212_103415.avi");
+		try {
+			DebriefBot.waitFor(MediaPlayerTest::playerOrError, "no Media Player opened");
+		} catch (final RuntimeException e) {
+			fail("no Media Player opened. Views: " + UIThreadRunnable.syncExec(MediaPlayerTest::viewNames) + "\n"
+					+ DebriefBot.describeWorkbench(), e);
+		}
+		final List<String> errors = UIThreadRunnable.syncExec(MediaPlayerTest::errorShells);
+		assertTrue(errors.isEmpty(), "the player couldn't open the video: " + errors);
+		final SWTBotView player = DebriefBot.BOT.viewByPartName(TITLE);
 		DebriefBot.waitFor(() -> "95/12/12 10:34".equals(TimeStepTest.timeShown(time)),
 				"the plot moves to the video's start: " + TimeStepTest.timeShown(time));
 		DebriefBot.waitFor(() -> "10:34:15".equals(elapsed(player)), "the video shows its start: " + elapsed(player));
