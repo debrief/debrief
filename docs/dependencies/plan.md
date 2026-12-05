@@ -73,7 +73,7 @@ Versions are set at implementation time from Maven Central (latest stable); the 
 | 7 | POI + xmlbeans (`cmap.legacy`) | 5.5.1 / 5.3.0 | **Done.** The owner chose the last 5.x over POI 6.0.0. `poi-ooxml-schemas` became `poi-ooxml-lite`. Its other dependencies are at the versions POI declares: commons-math3 3.6.1, commons-collections4 4.5.0, and new jars commons-codec 1.20.0, log4j-api 2.26.1 (2.24.3, which POI declares, has GHSA-qv9r-c865-cp47), SparseBitSet 1.3 and curvesapi 1.08. commons-io and commons-compress stay at the newer 2.22.0 and 1.28.0. No log4j implementation is shipped: `cmap.legacy/src/log4j2.component.properties` selects the API's simple provider, so POI's errors go to stderr without a "could not find a logging provider" warning. |
 | 8 | commons-text, hsqldb (`geotools`) | 1.15.0 / 2.7.4 | **Done.** Both were kept for GeoTools 21.2. Every commons-text and hsqldb class and method that its jars call exists in the new versions. GeoTools ships the EPSG database prebuilt and read-only in HSQLDB 2.2.8 format: 2.7.4 reads it as is, and `CRS.decode` gives the same results for WGS84, British National Grid, UTM 30N and NAD27. commons-text 1.15 takes commons-lang3 from `cmap.legacy` (3.21.0). |
 | 9 | h2 (`geotools`) | — | **Removed instead.** Nothing used it: `h2-1.4.200`, `gt-jdbc-h2` and `gt-jdbc` (also Critical) went from `cmap.geotools`, and the unused `gt-jdbc-spatialite-20.5` from Pepys. |
-| 10 | logback (`cmap.media`) | — | **Replaced.** It was only Xuggler's SLF4J binding: now slf4j-api + slf4j-simple 1.7.36 (slf4j-api 1.5.6 would fail with no binding). |
+| 10 | logback (`cmap.media`) | — | **Removed.** It was only Xuggler's SLF4J binding. It was first replaced by slf4j 1.7.36, then removed with Xuggler and video playback (#5251, CR-020). |
 | 11 | Pepys native SQLite and zlib DLLs; c3p0, mchange-commons | — | **Removed with the Pepys plugin** (see item 3). |
 | 12 | zip4j, guava | — / 33.7.2-jre | **Done.** zip4j was only used to zip the PowerPoint export, so `PackPresentation` now uses `java.util.zip` (writing `[Content_Types].xml` first) and the jar is gone. guava 27.0 → 33.7.2-jre and failureaccess 1.0 → 1.0.3 in `cmap.geotools` (33.8.0 was 11 days old); every guava class and method GeoTools 21.2 calls exists in 33.7.2. The unbuilt `org.mwc.debrief.GNDManager` module, with guava 14-rc1, is deleted (owner's decision). commons-io was done with item 6. |
 | — | Jackson 1.9.4 (codehaus) | — | **Removed** (Phase D3, done early): the code moved to Jackson 2. |
@@ -131,7 +131,7 @@ All of the following hold:
   - `January.jar` had the same classes as Eclipse January 2.0.2.
   - JFreeChart 1.0.19 was Central's build plus three unused demo classes.
   - The mismatched slf4j pair became a matched 1.7.36 pair.
-- **Kept in the repo.** Jars with no matching artifact on Central stay committed. [maven-jars.md](maven-jars.md) lists each one with its reason: nanoxml, openmap, jmf, vrml97, flanagan, javalite-common, JAI, imageio-ext, WMFWriter, the Nebula formattedtext widget, and JFreeChart's swt and experimental jars.
+- **Kept in the repo.** Jars with no matching artifact on Central stay committed. [maven-jars.md](maven-jars.md) lists each one with its reason: nanoxml, openmap, vrml97, flanagan, javalite-common, JAI, imageio-ext, WMFWriter, the Nebula formattedtext widget, and JFreeChart's swt and experimental jars.
 - **Not moved.** `cmap.geotools` waits for the GeoTools upgrade (Phase D1).
 - **Checks, run on every PR.**
   - The full build with tests passed.
