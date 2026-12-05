@@ -132,39 +132,7 @@ public class CorePlugin extends AbstractUIPlugin implements ClipboardOwner, Pref
 
 	private static final String EARTH_MODEL_PROVIDER = "org.mwc.cmap.core.EarthModelProvider";
 
-	public static final String VIDEO_PLAYER_VIEW = "org.mwc.cmap.media.views.VideoPlayerView";
 	public static final String IMAGE_VIEWER_VIEW = "org.mwc.cmap.media.views.ImagesView";
-
-	/**
-	 * file types the Media Player opens: the filter for its Open dialog, ending
-	 * with "*.*". Dropping a file on the player or a plot, and the Navigator's
-	 * "View in media player" item, use the same list (#5366).
-	 */
-	public static final String[] SUPPORTED_MEDIA_FORMATS = { "*.avi", "*.vob", "*.mp4", "*.mov", "*.mpeg", "*.mpg",
-			"*.flv", "*.wmv", "*.mp3", "*.wma", "*.wav", "*.*" };
-
-	/**
-	 * whether the Media Player handles this file, judged by its extension
-	 *
-	 * @param fileName a file name or path
-	 * @return true if its extension is one of {@link #SUPPORTED_MEDIA_FORMATS}
-	 */
-	public static boolean isSupportedMediaFile(final String fileName) {
-		if (fileName == null) {
-			return false;
-		}
-		final int dot = fileName.lastIndexOf('.');
-		if (dot <= 0 || dot == fileName.length() - 1) {
-			return false;
-		}
-		final String extension = fileName.substring(dot + 1);
-		for (final String format : SUPPORTED_MEDIA_FORMATS) {
-			if (!"*.*".equals(format) && format.substring(2).equalsIgnoreCase(extension)) {
-				return true;
-			}
-		}
-		return false;
-	}
 
 	/**
 	 * preference for detault font size

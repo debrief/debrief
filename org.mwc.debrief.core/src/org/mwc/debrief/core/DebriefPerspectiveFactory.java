@@ -20,6 +20,7 @@ import org.eclipse.ui.IPageLayout;
 import org.eclipse.ui.IPerspectiveFactory;
 import org.eclipse.ui.IPlaceholderFolderLayout;
 import org.mwc.cmap.core.CorePlugin;
+import org.mwc.cmap.media.views.VideoPlayerView;
 
 /**
  * @author ian.mayo
@@ -87,7 +88,7 @@ public class DebriefPerspectiveFactory implements IPerspectiveFactory {
 		layout.addShowViewShortcut(DebriefPlugin.SENSOR_FUSION);
 		layout.addShowViewShortcut(DebriefPlugin.MULTI_PATH);
 		layout.addShowViewShortcut(DebriefPlugin.TIME_BAR);
-		layout.addShowViewShortcut(CorePlugin.VIDEO_PLAYER_VIEW);
+		layout.addShowViewShortcut(VideoPlayerView.ID);
 		layout.addShowViewShortcut(CorePlugin.IMAGE_VIEWER_VIEW);
 		layout.addShowViewShortcut(CorePlugin.UNIT_CENTRIC);
 

@@ -70,7 +70,7 @@ public class OpenVideoPlayerUtil {
 	}
 
 	private static void showVideoPlayer(final String fileName, final Date start) {
-		final IViewPart view = CorePlugin.openSecondaryView(CorePlugin.VIDEO_PLAYER_VIEW, fileNamePartOf(fileName),
+		final IViewPart view = CorePlugin.openSecondaryView(VideoPlayerView.ID, fileNamePartOf(fileName),
 				IWorkbenchPage.VIEW_ACTIVATE);
 		if (view instanceof VideoPlayerView) {
 			final VideoPlayerView videoView = (VideoPlayerView) view;

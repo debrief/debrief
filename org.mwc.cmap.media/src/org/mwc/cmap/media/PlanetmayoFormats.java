@@ -37,6 +37,14 @@ public class PlanetmayoFormats {
 
 	private static final String[] supportedImageFormats = { "png", "jpg", "jpeg", "tif", "tiff" };
 
+	/**
+	 * file types the Media Player opens. The Open dialog, dropping a file on the
+	 * player or a plot, and the Navigator's "View in media player" item all use
+	 * this one list (#5366).
+	 */
+	private static final String[] supportedMediaFormats = { "avi", "vob", "mp4", "mov", "mpeg", "mpg", "flv", "wmv",
+			"mp3", "wma", "wav" };
+
 	private static PlanetmayoFormats instance;
 
 	static {
@@ -81,6 +89,31 @@ public class PlanetmayoFormats {
 
 	public SimpleDateFormat getTimeFormat() {
 		return TIME_FORMAT;
+	}
+
+	/** filters for the Media Player's Open dialog: each media type, then "*.*" */
+	public String[] getMediaFileFilters() {
+		final String[] res = new String[supportedMediaFormats.length + 1];
+		for (int i = 0; i < supportedMediaFormats.length; i++) {
+			res[i] = "*." + supportedMediaFormats[i];
+		}
+		res[supportedMediaFormats.length] = "*.*";
+		return res;
+	}
+
+	/** whether the Media Player handles this file, judged by its extension */
+	public boolean isSupportedMedia(final String fileName) {
+		final int dot = fileName == null ? -1 : fileName.lastIndexOf('.');
+		if (dot <= 0) {
+			return false;
+		}
+		final String extension = fileName.substring(dot + 1);
+		for (final String format : supportedMediaFormats) {
+			if (format.equalsIgnoreCase(extension)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public boolean isSupportedImage(String imageName) {

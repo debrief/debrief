@@ -58,7 +58,6 @@ import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.part.ViewPart;
-import org.mwc.cmap.core.CorePlugin;
 import org.mwc.cmap.core.ui_support.PartMonitor;
 import org.mwc.cmap.media.Activator;
 import org.mwc.cmap.media.PlanetmayoFormats;
@@ -216,7 +215,7 @@ public class VideoPlayerView extends ViewPart {
 				final FileDialog fd = new FileDialog(getViewSite().getShell(), SWT.OPEN);
 				fd.setText("Open Movie");
 
-				fd.setFilterExtensions(CorePlugin.SUPPORTED_MEDIA_FORMATS);
+				fd.setFilterExtensions(PlanetmayoFormats.getInstance().getMediaFileFilters());
 				final String selected = fd.open();
 				if (selected != null) {
 					// #5366: take the start time from the file name, or ask
@@ -523,7 +522,7 @@ public class VideoPlayerView extends ViewPart {
 
 	/** a media file that this view isn't already showing */
 	private boolean isNewMediaFile(final String fileName) {
-		return fileName != null && CorePlugin.isSupportedMediaFile(fileName) && new File(fileName).isFile()
+		return PlanetmayoFormats.getInstance().isSupportedMedia(fileName) && new File(fileName).isFile()
 				&& !fileName.equals(_currentFilename);
 	}
 

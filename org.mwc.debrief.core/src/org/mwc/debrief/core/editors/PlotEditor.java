@@ -126,6 +126,7 @@ import org.mwc.cmap.core.interfaces.INamedItem;
 import org.mwc.cmap.core.interfaces.TimeControllerOperation.TimeControllerOperationStore;
 import org.mwc.cmap.core.property_support.EditableWrapper;
 import org.mwc.cmap.core.property_support.RightClickSupport;
+import org.mwc.cmap.media.PlanetmayoFormats;
 import org.mwc.cmap.media.utility.OpenVideoPlayerUtil;
 import org.mwc.cmap.plotViewer.actions.Pan;
 import org.mwc.cmap.plotViewer.actions.Pan.PanMode;
@@ -1242,7 +1243,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		super.filesDropped(fileNames);
 
 		// ok, iterate through the files
-		if (fileNames.length == 1 && CorePlugin.isSupportedMediaFile(fileNames[0])) {
+		if (fileNames.length == 1 && PlanetmayoFormats.getInstance().isSupportedMedia(fileNames[0])) {
 			// get the current plot start-time
 			final Date startTime = _timeManager.getTime().getDate();
 			OpenVideoPlayerUtil.openVideoPlayer(fileNames[0], startTime);

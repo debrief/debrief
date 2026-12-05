@@ -15,8 +15,11 @@
 
 package org.mwc.cmap.media;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Date;
 
@@ -36,5 +39,19 @@ public class PlanetmayoFormatsTest {
 		// anything after a second underscore is ignored
 		assertEquals(new Date(818764196000L), formats.parseDateFromFileName("19951212_102956_1sec.avi"));
 		assertNull(formats.parseDateFromFileName("AirborneSound.mp3"));
+	}
+
+	@Test
+	public void testMediaFormats() {
+		final PlanetmayoFormats formats = PlanetmayoFormats.getInstance();
+		assertTrue(formats.isSupportedMedia("/data/19951212_103415.avi"));
+		assertTrue(formats.isSupportedMedia("C:\\clips\\sound.WAV"));
+		assertTrue(formats.isSupportedMedia("bridge.mpg"));
+		assertFalse(formats.isSupportedMedia("sample.dpf"));
+		assertFalse(formats.isSupportedMedia("avi"));
+		assertFalse(formats.isSupportedMedia(".avi"));
+		assertFalse(formats.isSupportedMedia(null));
+		assertArrayEquals(new String[] { "*.avi", "*.vob", "*.mp4", "*.mov", "*.mpeg", "*.mpg", "*.flv", "*.wmv", "*.mp3",
+				"*.wma", "*.wav", "*.*" }, formats.getMediaFileFilters());
 	}
 }
