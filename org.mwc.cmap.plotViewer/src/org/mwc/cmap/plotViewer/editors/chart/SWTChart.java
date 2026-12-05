@@ -368,9 +368,30 @@ public abstract class SWTChart extends PlainChart implements ISelectionProvider 
 	 */
 	abstract public static class PlotMouseDragger {
 
+		/**
+		 * this mode has just become the drag mode of this chart. A mode may be shared
+		 * by several charts, so anything it keeps for a chart (such as a painter on
+		 * its canvas) must be kept per chart.
+		 *
+		 * @param chart the chart now using this mode
+		 */
+		public void attachTo(final SWTChart chart) {
+			// most modes have nothing to set up
+		}
+
 		public void close() {
 			// ditch our objects
 			// we haven't to dispose static Debrief cursors
+		}
+
+		/**
+		 * this mode is no longer the drag mode of this chart, or the chart is
+		 * closing. Release anything set up in {@link #attachTo(SWTChart)}.
+		 *
+		 * @param chart the chart that has stopped using this mode
+		 */
+		public void detachFrom(final SWTChart chart) {
+			// most modes have nothing to release
 		}
 
 		/**
@@ -682,6 +703,11 @@ public abstract class SWTChart extends PlainChart implements ISelectionProvider 
 	 */
 	@Override
 	public void close() {
+		// let the drag mode release anything it holds for this chart
+		if (_myDragMode != null) {
+			_myDragMode.detachFrom(this);
+		}
+
 		// clear the layers
 		clearImages();
 		_myLayers = null;
@@ -1165,7 +1191,19 @@ public abstract class SWTChart extends PlainChart implements ISelectionProvider 
 	}
 
 	final public void setDragMode(final PlotMouseDragger newMode) {
+		final PlotMouseDragger oldMode = _myDragMode;
 		_myDragMode = newMode;
+
+		// editors re-apply the current mode each time they get focus, so only
+		// tell the modes when it really changes
+		if (oldMode != newMode) {
+			if (oldMode != null) {
+				oldMode.detachFrom(this);
+			}
+			if (newMode != null) {
+				newMode.attachTo(this);
+			}
+		}
 
 		// and reset the start point so we know where we are.
 		_startPoint = null;

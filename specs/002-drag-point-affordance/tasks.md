@@ -34,10 +34,10 @@ description: "Task list for implementing draggable planning-track point affordan
 
 **CRITICAL**: Complete this phase before starting any user story tasks.
 
-- [ ] T004 Define per-chart affordance state and disposal ownership in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java` and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
-- [ ] T005 [P] Add a non-cursor-dependent planning-endpoint enumeration helper in `org.mwc.debrief.legacy/src/Debrief/Wrappers/CompositeTrackWrapper.java` for visible segments with valid last fixes
-- [ ] T006 [P] Refactor or share endpoint eligibility between enumeration and nearest-hit logic in `org.mwc.debrief.legacy/src/Debrief/Wrappers/CompositeTrackWrapper.java`
-- [ ] T007 Wire per-chart repaint invalidation and cleanup for mode, visibility, geometry, zoom, pan, and canvas disposal in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`, `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/editors/chart/SWTChart.java`, and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
+- [x] T004 Define per-chart affordance state and disposal ownership in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java` and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
+- [x] T005 [P] Add a non-cursor-dependent planning-endpoint enumeration helper in `org.mwc.debrief.legacy/src/Debrief/Wrappers/CompositeTrackWrapper.java` for visible segments with valid last fixes
+- [x] T006 [P] Refactor or share endpoint eligibility between enumeration and nearest-hit logic in `org.mwc.debrief.legacy/src/Debrief/Wrappers/CompositeTrackWrapper.java`
+- [x] T007 Wire per-chart repaint invalidation and cleanup for mode, visibility, geometry, zoom, pan, and canvas disposal in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`, `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/editors/chart/SWTChart.java`, and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
 
 **Checkpoint**: Foundation complete; user stories can now be implemented.
 
@@ -51,11 +51,11 @@ description: "Task list for implementing draggable planning-track point affordan
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] Render an outlined endpoint handle with contrasting center and minimum 8-pixel screen size for each eligible endpoint in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T009 [US1] Add stronger hovered and actively dragged handle states synchronized with existing `_hoverComponent` and drag state in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T010 [US1] Preserve endpoint handle visibility and existing drag semantics during preview, commit, undo, and redo in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T011 [US1] Guard marker rendering for off-screen/invalid coordinate conversions and avoid color-only communication in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T012 [P] [US1] Update user-facing Drag Component guidance to describe draggable-point affordances in `org.mwc.debrief.help/docbook/ng_help.xml`
+- [x] T008 [US1] Render an outlined endpoint handle with contrasting center and minimum 8-pixel screen size for each eligible endpoint in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T009 [US1] Add stronger hovered and actively dragged handle states synchronized with existing `_hoverComponent` and drag state in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T010 [US1] Preserve endpoint handle visibility and existing drag semantics during preview, commit, undo, and redo in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T011 [US1] Guard marker rendering for off-screen/invalid coordinate conversions and avoid color-only communication in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T012 [P] [US1] Update user-facing Drag Component guidance to describe draggable-point affordances in `org.mwc.debrief.help/docbook/ng_help.xml`
 - [ ] T013 [US1] Execute US1 sample-data validation, count eligible versus rendered endpoints, and record evidence in `specs/002-drag-point-affordance/quickstart.md`
 
 **Checkpoint**: User Story 1 is complete and independently verifiable.
@@ -70,10 +70,10 @@ description: "Task list for implementing draggable planning-track point affordan
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Restrict marker candidate enumeration to `CompositeTrackWrapper` planning endpoints in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T015 [US2] Exclude hidden segments, empty segments, and invalid screen locations without adding a new endpoint-visibility rule in `org.mwc.debrief.legacy/src/Debrief/Wrappers/CompositeTrackWrapper.java` and `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T016 [US2] Ensure ordinary `TrackWrapper` content and other plottables do not receive endpoint handles in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T017 [US2] Preserve existing nearest-hit and cursor behavior for overlapping candidates without introducing a new hit target in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T014 [US2] Restrict marker candidate enumeration to `CompositeTrackWrapper` planning endpoints in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T015 [US2] Exclude hidden segments, empty segments, and invalid screen locations without adding a new endpoint-visibility rule in `org.mwc.debrief.legacy/src/Debrief/Wrappers/CompositeTrackWrapper.java` and `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T016 [US2] Ensure ordinary `TrackWrapper` content and other plottables do not receive endpoint handles in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T017 [US2] Preserve existing nearest-hit and cursor behavior for overlapping candidates without introducing a new hit target in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
 - [ ] T018 [US2] Execute US2 visibility, closing-segment, overlap, and false-positive validation and record evidence in `specs/002-drag-point-affordance/quickstart.md`
 
 **Checkpoint**: User Story 2 is complete and independently verifiable.
@@ -88,10 +88,10 @@ description: "Task list for implementing draggable planning-track point affordan
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] Recompute handle screen geometry from current projection on repaint so markers stay aligned through zoom/pan in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
-- [ ] T020 [US3] Clear per-chart handle state and listeners on mode switch by extending drag-mode lifecycle cleanup in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java` and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
-- [ ] T021 [US3] Harden redraw and disposal paths for rapid tool switching, null editors, and disposed canvases in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java` and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/editors/chart/SWTChart.java`
-- [ ] T022 [US3] Verify that shared mode switching creates or maintains independent chart-local handle state across open editors in `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
+- [x] T019 [US3] Recompute handle screen geometry from current projection on repaint so markers stay aligned through zoom/pan in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java`
+- [x] T020 [US3] Clear per-chart handle state and listeners on mode switch by extending drag-mode lifecycle cleanup in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java` and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
+- [x] T021 [US3] Harden redraw and disposal paths for rapid tool switching, null editors, and disposed canvases in `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/DragComponent.java` and `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/editors/chart/SWTChart.java`
+- [x] T022 [US3] Verify that shared mode switching creates or maintains independent chart-local handle state across open editors in `org.mwc.cmap.plotViewer/src/org/mwc/cmap/plotViewer/actions/CoreDragAction.java`
 - [ ] T023 [US3] Execute US3 zoom, pan, rapid-switch, disposal, and multiple-editor validation and record evidence in `specs/002-drag-point-affordance/quickstart.md`
 
 **Checkpoint**: User Story 3 is complete and independently verifiable.
@@ -103,7 +103,7 @@ description: "Task list for implementing draggable planning-track point affordan
 **Purpose**: Final hardening, regression coverage, and release-readiness evidence.
 
 - [ ] T024 [P] Add RCPTT assertions for Drag Component mode transitions and chart lifecycle in `org.mwc.debrief.ui_test/test-cases/toolbar/drag_component_affordance_visibility.test`
-- [ ] T025 [P] Add or extend planning-endpoint eligibility regression coverage in `org.mwc.debrief.legacy/src/Debrief/Wrappers/Track/TrackWrapper_Test.java`
+- [x] T025 [P] Add or extend planning-endpoint eligibility regression coverage in `org.mwc.debrief.legacy/src/Debrief/Wrappers/Track/TrackWrapper_Test.java`
 - [ ] T026 Run the full quickstart validation protocol, including usability measurements, and update evidence links in `specs/002-drag-point-affordance/quickstart.md` and `specs/002-drag-point-affordance/contracts/drag-component-affordance.md`
 
 ---
@@ -197,3 +197,11 @@ Task: "T022 [US3] Verify cross-editor consistency in org.mwc.cmap.plotViewer/src
 - [P] tasks are limited to work that can proceed without waiting on unfinished same-file edits.
 - Story labels map implementation work directly to `spec.md` user stories for traceability.
 - Validation tasks reference `quickstart.md` so each story can be demonstrated independently.
+
+## Implementation Notes (2026-12-04)
+
+- Endpoint eligibility lives in `CompositeTrackWrapper.getDraggableEndFix(...)`, used by both `findNearestHotSpotIn(...)` and the new `findDraggableEndSegments(Layers)` enumeration. The dragged location is now a named `PlanningEndpointLocation` that knows its leg, so the hovered handle can be matched without changing hit testing.
+- Handles are drawn by `org.mwc.debrief.core/src/org/mwc/debrief/core/actions/drag/PlanningEndpointHandles.java`, one instance per chart canvas. `SWTChart.PlotMouseDragger` gained `attachTo(SWTChart)` / `detachFrom(SWTChart)`, called by `SWTChart.setDragMode(...)` when the mode really changes and by `SWTChart.close()`; `CoreDragAction` needed no change.
+- T003/T024: RCPTT has been replaced by SWTBot in this repository, so the chart-level check is `org.mwc.debrief.ui.test/.../DragComponentHandlesTest.java` (runs in CI's `rcp-ui-tests` job).
+- T025: eligibility regression tests are in `org.mwc.debrief.legacy/test/Debrief/Wrappers/Track/CompositeTrackWrapperDragEndpointTest.java` (plugin tests now live in `test/`, not `src/`).
+- Still open: T001, T002, T013, T018, T023 and T026 need a person to run the manual and usability scenarios in `quickstart.md`.

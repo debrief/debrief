@@ -954,7 +954,7 @@ and so on....</programlisting></para>
                   </inlinemediaobject>
                 </guiicon>Drag Component</term>
               <listitem>
-                <para>Drag Component lets you drag a single point within a large feature. For example, after switching to Drag Component mode you can drag the corners of a rectangle or a single point within a vessel track.</para>
+                <para>Drag Component lets you drag a single point within a large feature. For example, after switching to Drag Component mode you can drag the corners of a rectangle or a single point within a vessel track. When a planning track is loaded, the end of each visible leg that you can drag is marked with a small white square with a black outline. When the cursor is over one of these ends, or while you drag it, its square grows and gains a black centre.</para>
               </listitem>
             </varlistentry>
             <varlistentry>
@@ -4211,7 +4211,7 @@ and so on....</programlisting></para>
                     <imageobject>
                       <imagedata fileref="figures/DragComponent.png"/>
                     </imageobject>
-                  </inlinemediaobject> and then drag an end of a track leg to rotate it.<note>
+                  </inlinemediaobject> and then drag an end of a track leg to rotate it. In Drag Component mode the end of each visible leg is marked with a white square with a black outline, so you can see which points can be dragged; ends of hidden legs and points on ordinary tracks aren&apos;t marked. The leg&apos;s course snaps to the nearest 5 degrees.<note>
                     <para>It isn&apos;t possible to drag to change the length of a leg - since it&apos;s unclear which of the two attributes in that segments calculation model the user intends to change. </para>
                   </note></para>
               </listitem>

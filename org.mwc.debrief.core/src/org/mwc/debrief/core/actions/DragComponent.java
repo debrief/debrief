@@ -18,6 +18,9 @@ package org.mwc.debrief.core.actions;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Point;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.Map;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.PaintEvent;
@@ -38,7 +41,9 @@ import org.mwc.cmap.plotViewer.actions.IChartBasedEditor;
 import org.mwc.cmap.plotViewer.editors.chart.SWTCanvas;
 import org.mwc.cmap.plotViewer.editors.chart.SWTChart;
 import org.mwc.cmap.plotViewer.editors.chart.SWTChart.PlotMouseDragger;
+import org.mwc.debrief.core.actions.drag.PlanningEndpointHandles;
 
+import Debrief.Wrappers.CompositeTrackWrapper.PlanningEndpointLocation;
 import Debrief.Wrappers.TrackWrapper;
 import MWC.GUI.Editable;
 import MWC.GUI.Editable.EditorType;
@@ -169,6 +174,12 @@ public class DragComponent extends DragFeature {
 	final public class DragComponentMode extends SWTChart.PlotMouseDragger {
 
 		/**
+		 * the planning-leg handles on each chart using this mode. The mode is shared
+		 * between charts, so each chart keeps its own handles, hover and drag state.
+		 */
+		private final Map<SWTCanvas, PlanningEndpointHandles> _handles = new IdentityHashMap<>();
+
+		/**
 		 * the component we're going to drag
 		 */
 		protected WorldLocation _hoverComponent;
@@ -232,6 +243,13 @@ public class DragComponent extends DragFeature {
 						// draw new track
 						drawHere(ev.gc, _offset);
 
+						// and the handle on the end of the leg, where it is now
+						final PlanningEndpointHandles handles = _handles.get(_myCanvas);
+						if (handles != null) {
+							ev.gc.setXORMode(false);
+							handles.paintDraggedHandle(ev.gc);
+						}
+
 						_lastLocation = newLocation;
 					} catch (final Exception e) {
 						e.printStackTrace();
@@ -255,6 +273,12 @@ public class DragComponent extends DragFeature {
 
 					// override the icon we're using
 					theCanvas.getCanvas().setCursor(getDragCursor());
+
+					// keep the handle we're dragging emphasised
+					final PlanningEndpointHandles handles = _handles.get(theCanvas);
+					if (handles != null) {
+						handles.setDragging(true);
+					}
 				}
 
 				// remember where we are
@@ -365,6 +389,16 @@ public class DragComponent extends DragFeature {
 				// and assign it to the control
 				theCanvas.getCanvas().setCursor(getNormalCursor());
 			}
+
+			// emphasise the handle of the planning leg end we're over, if it is one
+			final PlanningEndpointHandles handles = _handles.get(theCanvas);
+			if (handles != null) {
+				if (_hoverComponent instanceof PlanningEndpointLocation) {
+					handles.setHover(((PlanningEndpointLocation) _hoverComponent).getSegment());
+				} else {
+					handles.setHover(null);
+				}
+			}
 		}
 
 		@Override
@@ -413,6 +447,11 @@ public class DragComponent extends DragFeature {
 					}
 				}
 
+			}
+
+			final PlanningEndpointHandles handles = _handles.get(_myCanvas);
+			if (handles != null) {
+				handles.setDragging(false);
 			}
 
 			_myCanvas.getCanvas().removePaintListener(paintListener);
@@ -467,6 +506,38 @@ public class DragComponent extends DragFeature {
 			ca.startDraw(graphics);
 			_hoverTarget.paint(ca);
 			ca.endDraw(null);
+		}
+
+		@Override
+		public void attachTo(final SWTChart chart) {
+			pruneDisposedHandles();
+			if (chart.getCanvas() instanceof SWTCanvas) {
+				final SWTCanvas canvas = (SWTCanvas) chart.getCanvas();
+				if (!_handles.containsKey(canvas)) {
+					_handles.put(canvas, new PlanningEndpointHandles(chart, canvas));
+				}
+			}
+		}
+
+		/**
+		 * forget the handles of charts whose canvas has been disposed
+		 */
+		private void pruneDisposedHandles() {
+			final Iterator<PlanningEndpointHandles> iter = _handles.values().iterator();
+			while (iter.hasNext()) {
+				if (iter.next().isDisposed()) {
+					iter.remove();
+				}
+			}
+		}
+
+		@Override
+		public void detachFrom(final SWTChart chart) {
+			final PlanningEndpointHandles handles = _handles.remove(chart.getCanvas());
+			if (handles != null) {
+				handles.dispose();
+			}
+			pruneDisposedHandles();
 		}
 
 		@Override
