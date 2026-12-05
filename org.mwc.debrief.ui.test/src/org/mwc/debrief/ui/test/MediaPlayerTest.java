@@ -30,6 +30,7 @@ import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.junit5.SWTBotJunit5Extension;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotScale;
 import org.eclipse.ui.IViewReference;
+import org.eclipse.ui.IWorkbenchPart;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -57,10 +58,19 @@ public class MediaPlayerTest {
 		return res;
 	}
 
+	private static final String VIEW_ID = "org.mwc.cmap.media.views.VideoPlayerView";
+
+	/** the part's own name: the reference's can lag behind it */
+	private static String partTitle(final IViewReference ref) {
+		final IWorkbenchPart part = ref.getPart(false);
+		return part == null ? null : part.getTitle();
+	}
+
 	private static String viewNames() {
 		final StringBuilder res = new StringBuilder();
 		for (final IViewReference ref : DebriefBot.window().getActivePage().getViewReferences()) {
-			res.append(" [").append(ref.getId()).append(": ").append(ref.getPartName()).append(']');
+			res.append(" [").append(ref.getId()).append(": ").append(ref.getPartName()).append(" / ")
+					.append(partTitle(ref)).append(']');
 		}
 		return res.toString();
 	}
@@ -71,7 +81,7 @@ public class MediaPlayerTest {
 				return true;
 			}
 			for (final IViewReference ref : DebriefBot.window().getActivePage().getViewReferences()) {
-				if (TITLE.equals(ref.getPartName())) {
+				if (TITLE.equals(partTitle(ref))) {
 					return true;
 				}
 			}
@@ -98,7 +108,7 @@ public class MediaPlayerTest {
 				}
 			}
 			for (final IViewReference ref : DebriefBot.window().getActivePage().getViewReferences()) {
-				if ("org.mwc.cmap.media.views.VideoPlayerView".equals(ref.getId())) {
+				if (VIEW_ID.equals(ref.getId())) {
 					DebriefBot.window().getActivePage().hideView(ref);
 				}
 			}
@@ -123,7 +133,7 @@ public class MediaPlayerTest {
 		}
 		final List<String> errors = UIThreadRunnable.syncExec(MediaPlayerTest::errorShells);
 		assertTrue(errors.isEmpty(), "the player couldn't open the video: " + errors);
-		final SWTBotView player = DebriefBot.BOT.viewByPartName(TITLE);
+		final SWTBotView player = DebriefBot.BOT.viewById(VIEW_ID);
 		DebriefBot.waitFor(() -> "95/12/12 10:34".equals(TimeStepTest.timeShown(time)),
 				"the plot moves to the video's start: " + TimeStepTest.timeShown(time));
 		DebriefBot.waitFor(() -> "10:34:15".equals(elapsed(player)), "the video shows its start: " + elapsed(player));
