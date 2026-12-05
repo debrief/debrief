@@ -2,8 +2,13 @@
 
 **Feature Branch**: `002-dependency-security`
 **Created**: 2026-11-12
-**Status**: Draft
+**Status**: Superseded (December 2026)
 **Input**: The baseline and security phase of [docs/dependencies/plan.md](../../docs/dependencies/plan.md): PR 1 (baseline), PR 2 (duplicates and unused jars) and PR 3 onwards (one security bump per library), up to Gate A.
+
+> **Superseded.** This work is finished, and this spec is kept only as a record. For the current state, see [docs/dependencies/plan.md](../../docs/dependencies/plan.md): every phase there is done, and Gate A passed on 18 November 2026. Here is where develop differs from what this spec says:
+>
+> - **FR-004 and User Story 4, scenario 3 were replaced.** The scan never fails a build on findings. Instead, the weekly and manual runs of `dependency-scan.yml` open one `dependency-vulnerability` issue per finding (`.github/scripts/scan_issues.py`), and pull request runs only report. This means a new database entry isn't blamed on whichever PR happens to run next. The cost is that a PR which adds a vulnerable library still passes, and the finding shows up only in the next weekly run.
+> - **The jars are no longer committed** (Phase B). `org.mwc.debrief.thirdparty` and `org.mwc.cmap.geotools.libs` fetch them with Maven, and Dependabot proposes the bumps. So FR-009's list of files to edit, and the jar inventory in FR-008, describe a process that is gone. To change a version, see [docs/dependencies/maven-jars.md](../../docs/dependencies/maven-jars.md).
 
 ## Background
 
