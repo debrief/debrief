@@ -561,25 +561,20 @@ public class VideoPlayerView extends ViewPart {
 		stop.setEnabled(enabled);
 		scale.setEnabled(enabled);
 
-		if (videoName != null) {
-			VideoPlayerView.this.setPartName("Media player: " + videoName);
-		} else {
-			VideoPlayerView.this.setPartName("Media player");
-		}
 		play.setImage(PlanetmayoImages.PLAY.getImage().createImage());
 		play.setToolTipText("Play");
-		if (videoName != null) {
-			scale.setMaximum((int) Math.floor(player.getDuration() / 1000.0));
-			scale.setPageIncrement(scale.getMaximum());
-			Date start = PlanetmayoFormats.getInstance().parseDateFromFileName(videoName);
-			if (start == null) {
-				if (startTime != null) {
-					start = startTime;
-				} else {
-					start = new Date();
-				}
-			}
+		if (videoName == null) {
+			VideoPlayerView.this.setPartName("Media player");
+			return;
+		}
+		VideoPlayerView.this.setPartName("Media player: " + videoName);
+		scale.setMaximum((int) Math.floor(player.getDuration() / 1000.0));
+		scale.setPageIncrement(scale.getMaximum());
+		final Date start = PlanetmayoFormats.getInstance().parseDateFromFileName(videoName);
+		if (start != null) {
 			startTime = start;
+		} else if (startTime == null) {
+			startTime = new Date();
 		}
 	}
 

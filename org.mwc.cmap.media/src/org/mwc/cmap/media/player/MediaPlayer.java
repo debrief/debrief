@@ -341,23 +341,18 @@ public class MediaPlayer extends Composite {
 		}
 		final Point size = videoCanvas.getSize();
 		final org.eclipse.swt.graphics.Rectangle bounds = currentFrame.getBounds();
+		// the picture's area inside its 1-pixel border
+		final Point scaled = new Point(size.x - 2, size.y - 2);
+		if (!stretchMode) {
+			ImageUtils.getScaledSize(bounds.width, bounds.height, size.x - 2, size.y - 2, scaled);
+		}
+		final int startX = (size.x - 2 - scaled.x) / 2;
+		final int startY = (size.y - 2 - scaled.y) / 2;
 		gc.setForeground(getDisplay().getSystemColor(SWT.COLOR_BLACK));
 		gc.setInterpolation(SWT.HIGH);
-		if (stretchMode) {
-			gc.drawRectangle(0, 0, size.x - 1, size.y - 1);
-			if (size.x > 2 && size.y > 2) {
-				gc.drawImage(currentFrame, 0, 0, bounds.width, bounds.height, 1, 1, size.x - 2, size.y - 2);
-			}
-		} else {
-			final Point scaled = new Point(0, 0);
-			ImageUtils.getScaledSize(bounds.width, bounds.height, size.x - 2, size.y - 2, scaled);
-			final int startX = (size.x - 2 - scaled.x) / 2;
-			final int startY = (size.y - 2 - scaled.y) / 2;
-			gc.drawRectangle(startX, startY, scaled.x + 1, scaled.y + 1);
-			if (scaled.x > 0 && scaled.y > 0) {
-				gc.drawImage(currentFrame, 0, 0, bounds.width, bounds.height, startX + 1, startY + 1, scaled.x,
-						scaled.y);
-			}
+		gc.drawRectangle(startX, startY, scaled.x + 1, scaled.y + 1);
+		if (scaled.x > 0 && scaled.y > 0) {
+			gc.drawImage(currentFrame, 0, 0, bounds.width, bounds.height, startX + 1, startY + 1, scaled.x, scaled.y);
 		}
 	}
 
