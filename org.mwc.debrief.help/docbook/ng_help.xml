@@ -9991,6 +9991,10 @@ end</screen>
             </para>
           </listitem>
           <listitem>
+            <para>Media Player - JavaCV <link xlink:href="https://github.com/bytedeco/javacv">https://github.com/bytedeco/javacv</link> and FFmpeg <link xlink:href="https://ffmpeg.org/">https://ffmpeg.org/</link> (LGPL build)
+            </para>
+          </listitem>
+          <listitem>
             <para>Watchmaker for Evolutionary Computation - <link xlink:href="http://watchmaker.uncommons.org/">http://watchmaker.uncommons.org/</link></para>
           </listitem>
         </itemizedlist></para>

@@ -42,6 +42,9 @@
   <properties>
     <!-- Lite's Radiance modules (see below) -->
     <radiance.version>9.0.0</radiance.version>
+    <!-- the Media Player's decoder (#5366): keep these two in step -->
+    <javacpp.version>1.5.14</javacpp.version>
+    <ffmpeg.version>8.1.2-1.5.14</ffmpeg.version>
   </properties>
 
   <!-- The jars, one per entry. Only the jar itself is copied: the
@@ -331,6 +334,85 @@
       <version>2.3.1</version>
       <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
     </dependency>
+    <!-- org.mwc.cmap.media: the Media Player's decoder (#5366). JavaCV and
+         the JavaCPP and FFmpeg Java classes go in the plugin. The natives for
+         each platform go in the org.mwc.cmap.media.natives.<os>.<arch>
+         fragments. Use the FFmpeg classifiers without "-gpl": those are the
+         LGPL builds. -->
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>javacv</artifactId>
+      <version>${javacpp.version}</version>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>javacpp</artifactId>
+      <version>${javacpp.version}</version>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>ffmpeg</artifactId>
+      <version>${ffmpeg.version}</version>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>javacpp</artifactId>
+      <version>${javacpp.version}</version>
+      <classifier>linux-x86_64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>ffmpeg</artifactId>
+      <version>${ffmpeg.version}</version>
+      <classifier>linux-x86_64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>javacpp</artifactId>
+      <version>${javacpp.version}</version>
+      <classifier>windows-x86_64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>ffmpeg</artifactId>
+      <version>${ffmpeg.version}</version>
+      <classifier>windows-x86_64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>javacpp</artifactId>
+      <version>${javacpp.version}</version>
+      <classifier>macosx-x86_64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>ffmpeg</artifactId>
+      <version>${ffmpeg.version}</version>
+      <classifier>macosx-x86_64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>javacpp</artifactId>
+      <version>${javacpp.version}</version>
+      <classifier>macosx-arm64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.bytedeco</groupId>
+      <artifactId>ffmpeg</artifactId>
+      <version>${ffmpeg.version}</version>
+      <classifier>macosx-arm64</classifier>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
   </dependencies>
 
   <build>
@@ -443,6 +525,72 @@
               <artifactItems>
                 <artifactItem><groupId>org.jfree</groupId><artifactId>jcommon</artifactId><destFileName>jcommon.jar</destFileName></artifactItem>
                 <artifactItem><groupId>org.jfree</groupId><artifactId>jfreechart</artifactId><destFileName>jfreechart.jar</destFileName></artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+          <execution>
+            <id>org.mwc.cmap.media</id>
+            <phase>generate-resources</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <outputDirectory>${project.basedir}/../org.mwc.cmap.media</outputDirectory>
+              <overWriteReleases>true</overWriteReleases>
+              <artifactItems>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>javacv</artifactId><destFileName>javacv.jar</destFileName></artifactItem>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>javacpp</artifactId><destFileName>javacpp.jar</destFileName></artifactItem>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>ffmpeg</artifactId><destFileName>ffmpeg.jar</destFileName></artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+          <execution>
+            <id>org.mwc.cmap.media.natives.linux.x86_64</id>
+            <phase>generate-resources</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <outputDirectory>${project.basedir}/../org.mwc.cmap.media.natives.linux.x86_64</outputDirectory>
+              <overWriteReleases>true</overWriteReleases>
+              <artifactItems>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>javacpp</artifactId><classifier>linux-x86_64</classifier><destFileName>javacpp-natives.jar</destFileName></artifactItem>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>ffmpeg</artifactId><classifier>linux-x86_64</classifier><destFileName>ffmpeg-natives.jar</destFileName></artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+          <execution>
+            <id>org.mwc.cmap.media.natives.win32.x86_64</id>
+            <phase>generate-resources</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <outputDirectory>${project.basedir}/../org.mwc.cmap.media.natives.win32.x86_64</outputDirectory>
+              <overWriteReleases>true</overWriteReleases>
+              <artifactItems>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>javacpp</artifactId><classifier>windows-x86_64</classifier><destFileName>javacpp-natives.jar</destFileName></artifactItem>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>ffmpeg</artifactId><classifier>windows-x86_64</classifier><destFileName>ffmpeg-natives.jar</destFileName></artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+          <execution>
+            <id>org.mwc.cmap.media.natives.macosx.x86_64</id>
+            <phase>generate-resources</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <outputDirectory>${project.basedir}/../org.mwc.cmap.media.natives.macosx.x86_64</outputDirectory>
+              <overWriteReleases>true</overWriteReleases>
+              <artifactItems>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>javacpp</artifactId><classifier>macosx-x86_64</classifier><destFileName>javacpp-natives.jar</destFileName></artifactItem>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>ffmpeg</artifactId><classifier>macosx-x86_64</classifier><destFileName>ffmpeg-natives.jar</destFileName></artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+          <execution>
+            <id>org.mwc.cmap.media.natives.macosx.aarch64</id>
+            <phase>generate-resources</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <outputDirectory>${project.basedir}/../org.mwc.cmap.media.natives.macosx.aarch64</outputDirectory>
+              <overWriteReleases>true</overWriteReleases>
+              <artifactItems>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>javacpp</artifactId><classifier>macosx-arm64</classifier><destFileName>javacpp-natives.jar</destFileName></artifactItem>
+                <artifactItem><groupId>org.bytedeco</groupId><artifactId>ffmpeg</artifactId><classifier>macosx-arm64</classifier><destFileName>ffmpeg-natives.jar</destFileName></artifactItem>
               </artifactItems>
             </configuration>
           </execution>

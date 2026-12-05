@@ -86,3 +86,18 @@ For each item: open `sen_tracks.rep`, choose a track mode, then drag `sen_ssk_se
 - [ ] **Add sensor data.** **(automated: `SensorImportTest`, apart from the import wizard and the colours)** *Outline* shows `Track:Frigate/Sensors (5 items)`. The sensors take their default colours: blue `(R:0 G:100 B:189)` and red `(R:224 G:28 B:62)`.
 - [ ] **Format sensor data.** Change sensor colours in *Properties* (to red and to yellow); the plot follows.
 - [ ] **Plot lock.** *Make Primary* on one track and *Make Secondary* on the other; *Track Tote* shows both, with the same time value (78937) for Frigate and New_SSK.
+
+## Media Player (`sample.dpf`)
+
+The Media Player decodes with FFmpeg through JavaCV (#5366). Check it on each platform build: Windows, macOS (Intel and Apple Silicon) and Linux.
+
+- [ ] **Open from the plot.** **(automated: `MediaPlayerTest`)** Drop `other_formats/19951212_103415.avi` on the plot. *Media player: 19951212_103415.avi* opens, with no start-time dialog, and the Time Controller shows 10:34.
+- [ ] **Sync both ways.** **(automated: `MediaPlayerTest`)** Drag the slider: the plot follows. Step the Time Controller: the video follows and pauses. Play the Time Controller: the video plays along, and the player's button shows *Pause*.
+- [ ] **Play, pause, stop.** *Play* runs the video and the plot. *Stop* goes back to the video's start and moves the plot there too. At the end of the file the player rewinds and pauses.
+- [ ] **Sound.** Open `other_formats/AirborneSound.mp3` from the view's *Open* button. You are asked for a start time, the panel stays blank, and you hear the sound while the time labels count.
+- [ ] **Other ways to open.** Drop a file on the player view; right-click a video in *Navigator* and choose *View in media player*; and *Window → Show View → Media Player*. A new view opens empty.
+- [ ] **Start time.** *Edit Start time* changes the start; reopening that file offers the same start again.
+- [ ] **Display.** Untick *Stretch*: the picture keeps its shape, centred, and the panel repaints cleanly. Hover over the picture: the status line shows `(x,y)`, with y measured up from the bottom, and clears when the mouse leaves.
+- [ ] **Restart.** Close Debrief with the player open and restart: the player reopens the file at the same start time, position and *Stretch* setting.
+- [ ] **Unsupported file.** Open a text file renamed to `.avi`: a "This file format isn't supported." message appears.
+- [ ] **Installed product.** On Windows, run the MSI install from *Program Files* as a normal user: the player still opens a video (the FFmpeg libraries unpack into the workspace's `.metadata`, not the install folder).

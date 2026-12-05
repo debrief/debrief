@@ -389,7 +389,7 @@ Genetic Algorithm-based automated TMA (implemented in the
 
 ### 3.10 Media Synchronisation
 
-- **Video sync**: Time-synchronised video playback (AVI format)
+- **Video sync**: Time-synchronised video and audio playback (AVI, MP4, MOV, MPEG, VOB, FLV, WMV, MP3, WMA, WAV), decoded by FFmpeg 8 through JavaCV (#5366)
   - Filename-based DTG extraction for start time
   - Bidirectional control: video→time controller, time controller→video
   - Track position interpolation for smooth sub-second display
@@ -552,7 +552,7 @@ Genetic Algorithm-based automated TMA (implemented in the
 | Narrative Viewer | Time-stamped text event display |
 | XY Plot | Configurable time-variable graphs |
 | Unit Centric View | Relative position plot centred on primary track |
-| Media Player | Synchronised video playback |
+| Media Player | Synchronised video and audio playback (JavaCV/FFmpeg) |
 | Image Viewer | Time-synchronised photograph display |
 | Multipath Analysis | Target depth estimation from sound propagation |
 | SATC Maintain Contributions | SATC scenario management |

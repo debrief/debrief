@@ -26,4 +26,28 @@
   <artifactId>org.mwc.cmap.media</artifactId>
   <version>1.0.16</version>
   <packaging>eclipse-plugin</packaging>
+
+  <build>
+    <plugins>
+      <plugin>
+        <!-- the FFmpeg natives are in the platform fragments, which build
+             after this plugin: put their jars on the test classpath so the
+             decoder tests can run. JavaCPP picks this computer's platform. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <additionalClasspathElements>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.linux.x86_64/javacpp-natives.jar</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.linux.x86_64/ffmpeg-natives.jar</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.win32.x86_64/javacpp-natives.jar</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.win32.x86_64/ffmpeg-natives.jar</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.macosx.x86_64/javacpp-natives.jar</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.macosx.x86_64/ffmpeg-natives.jar</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.macosx.aarch64/javacpp-natives.jar</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../org.mwc.cmap.media.natives.macosx.aarch64/ffmpeg-natives.jar</additionalClasspathElement>
+          </additionalClasspathElements>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>

@@ -28,6 +28,7 @@ import java.util.function.BooleanSupplier;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IWorkspaceRoot;
 import org.eclipse.core.resources.ResourcesPlugin;
@@ -524,6 +525,9 @@ final class DebriefBot {
 		}
 		final File source = new File(dir, name);
 		final IFile target = ResourcesPlugin.getWorkspace().getRoot().getProject(PROJECT).getFile(name);
+		if (target.getParent() instanceof IFolder && !target.getParent().exists()) {
+			((IFolder) target.getParent()).create(true, true, null);
+		}
 		if (!target.exists()) {
 			try (InputStream in = new FileInputStream(source)) {
 				target.create(in, true, null);
