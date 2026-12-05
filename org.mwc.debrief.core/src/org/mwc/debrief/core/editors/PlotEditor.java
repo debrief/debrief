@@ -126,6 +126,7 @@ import org.mwc.cmap.core.interfaces.INamedItem;
 import org.mwc.cmap.core.interfaces.TimeControllerOperation.TimeControllerOperationStore;
 import org.mwc.cmap.core.property_support.EditableWrapper;
 import org.mwc.cmap.core.property_support.RightClickSupport;
+import org.mwc.cmap.media.utility.OpenVideoPlayerUtil;
 import org.mwc.cmap.plotViewer.actions.Pan;
 import org.mwc.cmap.plotViewer.actions.Pan.PanMode;
 import org.mwc.cmap.plotViewer.actions.RangeBearing;
@@ -1241,9 +1242,15 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		super.filesDropped(fileNames);
 
 		// ok, iterate through the files
-		for (int i = 0; i < fileNames.length; i++) {
-			final String thisFilename = fileNames[i];
-			loadThisFile(thisFilename);
+		if (fileNames.length == 1 && CorePlugin.isSupportedMediaFile(fileNames[0])) {
+			// get the current plot start-time
+			final Date startTime = _timeManager.getTime().getDate();
+			OpenVideoPlayerUtil.openVideoPlayer(fileNames[0], startTime);
+		} else {
+			for (int i = 0; i < fileNames.length; i++) {
+				final String thisFilename = fileNames[i];
+				loadThisFile(thisFilename);
+			}
 		}
 
 		// ok, we're probably done - fire the update

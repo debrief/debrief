@@ -32,7 +32,8 @@ public class PlanetmayoFormats {
 	private static SimpleDateFormat DATE_FORMAT = new GMTDateFormat(DATE_FORMAT_PATTERN);
 	private static SimpleDateFormat TIME_FORMAT = new GMTDateFormat(TIME_FORMAT_PATTERN);
 	private static SimpleDateFormat FILE_NAME_FORMAT = new GMTDateFormat(FILE_NAME_FORMAT_PATTERN);
-	private static DateTimeFormatter DATE_TIME_FORMATTER = new DateTimeFormatter(DATE_FORMAT_PATTERN);
+	/** made on first use: only the test harness view needs it */
+	private static DateTimeFormatter DATE_TIME_FORMATTER;
 
 	private static final String[] supportedImageFormats = { "png", "jpg", "jpeg", "tif", "tiff" };
 
@@ -63,7 +64,10 @@ public class PlanetmayoFormats {
 		return DATE_FORMAT;
 	}
 
-	public DateTimeFormatter getDateTimeFormatter() {
+	public synchronized DateTimeFormatter getDateTimeFormatter() {
+		if (DATE_TIME_FORMATTER == null) {
+			DATE_TIME_FORMATTER = new DateTimeFormatter(DATE_FORMAT_PATTERN);
+		}
 		return DATE_TIME_FORMATTER;
 	}
 
