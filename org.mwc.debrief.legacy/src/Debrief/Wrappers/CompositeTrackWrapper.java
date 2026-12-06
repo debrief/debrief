@@ -23,6 +23,7 @@ import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Vector;
 
 import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper;
@@ -42,6 +43,7 @@ import MWC.GUI.TimeStampedDataItem;
 import MWC.GUI.ToolParent;
 import MWC.GUI.Properties.PlanningLegCalcModelPropertyEditor;
 import MWC.GUI.Properties.TimeFrequencyPropertyEditor;
+import MWC.GUI.Shapes.HasDraggableComponents;
 import MWC.GenericData.Duration;
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.WorldDistance;
@@ -120,6 +122,120 @@ public class CompositeTrackWrapper extends TrackWrapper
 			}
 		}
 
+	}
+
+	/**
+	 * the end of a planning leg, as offered to the Drag Component tool. Dragging
+	 * it swings the leg round to a new course, snapped to the nearest
+	 * {@link #ANGLE_DELTA} degrees.
+	 */
+	public final class PlanningEndpointLocation extends WorldLocation {
+		private static final long serialVersionUID = 1L;
+
+		/**
+		 * the delta that we jump our dragged angles to
+		 */
+		private static final double ANGLE_DELTA = 5d;
+
+		private final transient PlanningSegment _segment;
+
+		PlanningEndpointLocation(final WorldLocation endLocation, final PlanningSegment segment) {
+			super(endLocation);
+			_segment = segment;
+		}
+
+		@Override
+		public void addToMe(final WorldVector delta) {
+			super.addToMe(delta);
+
+			// so, what's the bearing back to the leg start?
+			final double brgRads = super.bearingFrom(_segment.first().getBounds().getCentre());
+
+			// ok, off to degrees
+			double brgDegs = MWC.Algorithms.Conversions.Rads2Degs(brgRads);
+
+			// trim it to being positive
+			if (brgDegs < 0)
+				brgDegs += 360;
+
+			// limit the bearing to the nearest tidy angle
+			final int m = (int) Math.round(brgDegs / ANGLE_DELTA);
+			final double newBearing = m * ANGLE_DELTA;
+
+			// done
+			_segment.setCourse(newBearing);
+
+			// fire an update. We need to do this, because
+			// the course change actually resulted in new fixes
+			// being created. It's only the EXTENDED event
+			// that re-scans the positions
+			firePropertyChange(EXTENDED, null, CompositeTrackWrapper.this);
+		}
+
+		/**
+		 * @return the planning leg whose end this is
+		 */
+		public PlanningSegment getSegment() {
+			return _segment;
+		}
+	}
+
+	/**
+	 * collect the planning legs whose end the Drag Component tool can drag, from
+	 * every visible planning track in these layers. Ordinary tracks and other
+	 * draggable items are skipped, and hidden layers aren't searched, the same way
+	 * {@link MWC.GUI.Shapes.FindNearest} skips them.
+	 *
+	 * @param layers the plot's data
+	 * @return the eligible segments, possibly empty
+	 */
+	public static List<PlanningSegment> findDraggableEndSegments(final Layers layers) {
+		final List<PlanningSegment> res = new ArrayList<PlanningSegment>();
+		if (layers != null) {
+			final int num = layers.size();
+			for (int i = 0; i < num; i++) {
+				collectDraggableEndSegments(layers.elementAt(i), res);
+			}
+		}
+		return res;
+	}
+
+	private static void collectDraggableEndSegments(final Layer layer, final List<PlanningSegment> res) {
+		if (!layer.getVisible()) {
+			return;
+		}
+		if (layer instanceof CompositeTrackWrapper) {
+			res.addAll(((CompositeTrackWrapper) layer).getDraggableEndSegments());
+		} else if (!(layer instanceof HasDraggableComponents)) {
+			// FindNearest only looks inside layers that don't handle the search
+			// themselves
+			final Enumeration<Editable> items = layer.elements();
+			while (items.hasMoreElements()) {
+				final Editable item = items.nextElement();
+				if (item instanceof Layer) {
+					collectDraggableEndSegments((Layer) item, res);
+				}
+			}
+		}
+	}
+
+	/**
+	 * the fix the Drag Component tool drags for this planning leg: the last fix of
+	 * a visible leg. This is the one eligibility rule for both the hit test and
+	 * the endpoint handles.
+	 *
+	 * @param segment the planning leg
+	 * @return its last fix, or null if the leg is hidden or has no fixes
+	 */
+	public static FixWrapper getDraggableEndFix(final PlanningSegment segment) {
+		if (segment == null || !segment.getVisible() || segment.isEmpty()) {
+			return null;
+		}
+		final Editable last = segment.last();
+		if (last instanceof FixWrapper && ((FixWrapper) last).getLocation() != null) {
+			return (FixWrapper) last;
+		}
+		return null;
 	}
 
 	private static class FromRangeSpeed extends PlanningCalc {
@@ -503,61 +619,41 @@ public class CompositeTrackWrapper extends TrackWrapper
 		// initialise thisDist, since we're going to be over-writing it
 		WorldDistance thisDist = new WorldDistance(0, WorldDistance.DEGS);
 
-		final CompositeTrackWrapper thisTrack = this;
-
 		final Enumeration<Editable> numer = getSegments().elements();
 		while (numer.hasMoreElements()) {
 			final PlanningSegment thisSeg = (PlanningSegment) numer.nextElement();
-			if (thisSeg.getVisible()) {
-				// produce a location for the end
-				final FixWrapper endFix = (FixWrapper) thisSeg.last();
-				if (endFix != null) {
+			final FixWrapper endFix = getDraggableEndFix(thisSeg);
+			if (endFix != null) {
+				// how far away is it?
+				thisDist = endFix.getLocation().rangeFrom(cursorLoc, thisDist);
 
-					// how far away is it?
-					thisDist = endFix.getLocation().rangeFrom(cursorLoc, thisDist);
+				// try range
+				currentNearest.checkMe(this, thisDist, null, parentLayer,
+						new PlanningEndpointLocation(endFix.getLocation(), thisSeg));
+			}
+		}
+	}
 
-					final WorldLocation fixLocation = new WorldLocation(endFix.getLocation()) {
-						private static final long serialVersionUID = 1L;
-
-						/**
-						 * the delta that we jump our dragged angles to
-						 *
-						 */
-						private static final double ANGLE_DELTA = 5d;
-
-						@Override
-						public void addToMe(final WorldVector delta) {
-							super.addToMe(delta);
-
-							// so, what's the bearing back to the leg start?
-							final double brgRads = super.bearingFrom(thisSeg.first().getBounds().getCentre());
-
-							// ok, off to degrees
-							double brgDegs = MWC.Algorithms.Conversions.Rads2Degs(brgRads);
-
-							// trim it to being positive
-							if (brgDegs < 0)
-								brgDegs += 360;
-
-							// limit the bearing to the nearest tidy angle
-							final int m = (int) Math.round(brgDegs / ANGLE_DELTA);
-							final double newBearing = m * ANGLE_DELTA;
-
-							// done
-							thisSeg.setCourse(newBearing);
-
-							// fire an update. We need to do this, because
-							// the course change actually resulted in new fixes
-							// being created. It's only the EXTENDED event
-							// that re-scans the positions
-							firePropertyChange(EXTENDED, null, thisTrack);
-						}
-					};
-					// try range
-					currentNearest.checkMe(this, thisDist, null, parentLayer, fixLocation);
+	/**
+	 * the planning segments in this track whose end the Drag Component tool can
+	 * drag, in leg order. It uses the same rule as
+	 * {@link #findNearestHotSpotIn(Point, WorldLocation, ComponentConstruct, Layer)},
+	 * but doesn't depend on the cursor, so a chart can mark every one of them.
+	 *
+	 * @return the eligible segments (empty if the track is hidden)
+	 */
+	public List<PlanningSegment> getDraggableEndSegments() {
+		final List<PlanningSegment> res = new ArrayList<PlanningSegment>();
+		if (getVisible()) {
+			final Enumeration<Editable> numer = getSegments().elements();
+			while (numer.hasMoreElements()) {
+				final PlanningSegment thisSeg = (PlanningSegment) numer.nextElement();
+				if (getDraggableEndFix(thisSeg) != null) {
+					res.add(thisSeg);
 				}
 			}
 		}
+		return res;
 	}
 
 	@Override
