@@ -44,78 +44,82 @@ import MWC.TacticalData.temporal.TimeProvider;
 
 public class OpenVideoPlayerAction extends AbstractHandler {
 
+	/**
+	 * Finds an open player showing the file, or else an empty one.
+	 */
+	private static VideoPlayerView findPlayer(final IWorkbenchPage page, final String fileName) {
+		VideoPlayerView emptyVpv = null;
+		for (final IViewReference viewReference : page.getViewReferences()) {
+			final IViewPart view = viewReference.getView(false);
+			if (view instanceof VideoPlayerView) {
+				final VideoPlayerView vpv = (VideoPlayerView) view;
+				if (fileName.equals(vpv.getSelected())) {
+					return vpv;
+				}
+				if (vpv.getSelected() == null) {
+					emptyVpv = vpv;
+				}
+			}
+		}
+		return emptyVpv;
+	}
+
+	/**
+	 * The start time: the active plot's time, else the user's choice. Null if the
+	 * user cancels.
+	 */
+	private static Date chooseStartTime() {
+		final IEditorPart editor = CorePlugin.getActivePage().getActiveEditor();
+		if (editor != null) {
+			final TimeProvider timeC = editor.getAdapter(TimeProvider.class);
+			if (timeC != null) {
+				return timeC.getTime().getDate();
+			}
+		}
+		final VideoPlayerStartTimeDialog dialog = new VideoPlayerStartTimeDialog();
+		dialog.setStartTime(new Date());
+		dialog.setBlockOnOpen(true);
+		return dialog.open() == Window.OK ? dialog.getStartTime() : null;
+	}
+
+	private static File toLocalFile(final IFile file) throws CoreException {
+		final URI uri = file.isLinked() ? file.getRawLocationURI() : file.getLocationURI();
+		return EFS.getStore(uri).toLocalFile(0, new NullProgressMonitor());
+	}
+
+	private static void openFile(final IFile file) throws ExecutionException, CoreException {
+		final String fileName = toLocalFile(file).getAbsolutePath();
+		final IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+		final VideoPlayerView existing = findPlayer(page, fileName);
+		final Date startTime = chooseStartTime();
+		if (startTime == null) {
+			return;
+		}
+		if (existing != null) {
+			page.activate(existing);
+			if (existing.getSelected() == null) {
+				existing.open(fileName, startTime);
+			}
+		} else {
+			final Object o = new NewVideoPlayerAction().execute(null);
+			if (o instanceof VideoPlayerView) {
+				((VideoPlayerView) o).open(fileName, startTime);
+			}
+		}
+	}
+
 	@Override
 	public Object execute(final ExecutionEvent event) throws ExecutionException {
 		final ISelection sel = HandlerUtil.getCurrentSelectionChecked(event);
-		if (sel instanceof IStructuredSelection) {
-			final IStructuredSelection selection = (IStructuredSelection) sel;
-			final Object object = selection.getFirstElement();
-			if (object instanceof IFile) {
-				final IFile file = (IFile) object;
-				if (!file.exists()) {
-					return null;
-				}
-				URI uri = file.getLocationURI();
-				if (file.isLinked()) {
-					uri = file.getRawLocationURI();
-				}
-				try {
-					final File javaFile = EFS.getStore(uri).toLocalFile(0, new NullProgressMonitor());
-					final IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
-					final IViewReference[] viewReferences = page.getViewReferences();
-					VideoPlayerView emptyVpv = null;
-					VideoPlayerView foundVpv = null;
-					final String fileName = javaFile.getAbsolutePath();
-					for (final IViewReference viewReference : viewReferences) {
-						final IViewPart view = viewReference.getView(false);
-						if (view instanceof VideoPlayerView) {
-							final VideoPlayerView vpv = (VideoPlayerView) view;
-							if (fileName.equals(vpv.getSelected())) {
-								foundVpv = vpv;
-								break;
-							}
-							if (vpv.getSelected() == null) {
-								emptyVpv = vpv;
-							}
-						}
-					}
-
-					// see if we can get a start time for the current plot
-					Date startTime = null;
-					final IEditorPart editor = CorePlugin.getActivePage().getActiveEditor();
-					if (editor != null) {
-						final TimeProvider timeC = editor.getAdapter(TimeProvider.class);
-						if (timeC != null) {
-							startTime = timeC.getTime().getDate();
-						}
-					}
-
-					if (startTime == null) {
-						final VideoPlayerStartTimeDialog dialog = new VideoPlayerStartTimeDialog();
-						dialog.setStartTime(new Date());
-						dialog.setBlockOnOpen(true);
-						if (dialog.open() == Window.OK) {
-							startTime = dialog.getStartTime();
-						} else {
-							// ok, cancelled
-							return null;
-						}
-					}
-
-					if (foundVpv != null) {
-						page.activate(foundVpv);
-					} else if (emptyVpv != null) {
-						page.activate(emptyVpv);
-						emptyVpv.open(fileName, startTime);
-					} else {
-						final Object o = new NewVideoPlayerAction().execute(null);
-						if (o instanceof VideoPlayerView) {
-							((VideoPlayerView) o).open(fileName, startTime);
-						}
-					}
-				} catch (final CoreException e) {
-					Activator.log(e);
-				}
+		if (!(sel instanceof IStructuredSelection)) {
+			return null;
+		}
+		final Object object = ((IStructuredSelection) sel).getFirstElement();
+		if (object instanceof IFile && ((IFile) object).exists()) {
+			try {
+				openFile((IFile) object);
+			} catch (final CoreException e) {
+				Activator.log(e);
 			}
 		}
 		return null;
