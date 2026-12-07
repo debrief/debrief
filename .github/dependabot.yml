@@ -52,6 +52,9 @@ updates:
         patterns: ["org.apache.pdfbox:*"]
       slf4j:
         patterns: ["org.slf4j:*"]
+      # JavaCV, JavaCPP and the FFmpeg presets are released together
+      bytedeco:
+        patterns: ["org.bytedeco:*"]
       # Lite's Radiance modules share one version (radiance.version)
       radiance:
         patterns: ["org.pushing-pixels:*"]
