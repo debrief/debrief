@@ -37,6 +37,7 @@ public class CMAPPreferenceInitializer extends AbstractPreferenceInitializer {
 		store.setDefault(PreferenceConstants.REL_BEARING_FORMAT, relBearingCalc.UK_REL_BEARING_FORMAT);
 		store.setDefault(PreferenceConstants.RNG_UNITS, MWC.GUI.Properties.UnitsPropertyEditor.YDS_UNITS);
 		store.setDefault(PreferenceConstants.IMPORT_MODE, ImportReplay.ASK_THE_AUDIENCE);
+		store.setDefault(PreferenceConstants.DTG_FORMAT, MWC.GUI.Properties.DateFormatPropertyEditor.DATE_FORMAT);
 	}
 
 }

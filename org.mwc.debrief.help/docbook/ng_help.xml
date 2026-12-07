@@ -954,7 +954,7 @@ and so on....</programlisting></para>
                   </inlinemediaobject>
                 </guiicon>Drag Component</term>
               <listitem>
-                <para>Drag Component lets you drag a single point within a large feature. For example, after switching to Drag Component mode you can drag the corners of a rectangle or a single point within a vessel track.</para>
+                <para>Drag Component lets you drag a single point within a large feature. For example, after switching to Drag Component mode you can drag the corners of a rectangle or a single point within a vessel track. When a planning track is loaded, the end of each visible leg that you can drag is marked with a small white square with a black outline. When the cursor is over one of these ends, or while you drag it, its square grows and gains a black centre.</para>
               </listitem>
             </varlistentry>
             <varlistentry>
@@ -1132,6 +1132,12 @@ and so on....</programlisting></para>
             </indexterm>Track editing is performed on the Properties Window (see <xref linkend="g_property_window"/>), and is initiated by selecting the track either from the plot or the Outline View, as described in the <emphasis>Editing your data</emphasis> tutorial.<note>
               <para>Many of these editing operations can be performed without using the Properties Window, simply by right-clicking on a track either in the Outline View or on the plot</para>
             </note></para>
+        </sect2>
+
+        <sect2 xml:id="edit_unset_times">
+          <title>Entering times that were left unset</title>
+
+          <para>Some items, such as labels, have optional start and end times. When one of these is unset, the Properties view shows it as empty, and you can type a time straight into it. The field gives a hint of the expected format.</para>
         </sect2>
 
         <sect2 xml:id="sym_intervals">
@@ -2386,6 +2392,7 @@ and so on....</programlisting></para>
                     </mediaobject>
                   </screenshot>
                 </figure></para>
+              <para>Interpolated positions are generated at the smallest interval between the track&apos;s real positions, up to one minute, so high-rate data keeps its detail in time-variable (XY) plots. The real positions are always included at their own times. To keep plots responsive, a single request generates at most 10,000 points. Interpolation can also be switched on from a REP file, using the <code>;FORMAT_INTERPOLATE:</code> instruction (see <xref linkend="FormatParameters"/>).</para>
             </tip></para>
         </sect2>
       </sect1>
@@ -2577,7 +2584,7 @@ and so on....</programlisting></para>
                 <term>Symbol Highlight</term>
 
                 <listitem>
-                  <para>Shows the symbol (<xref linkend="symbol_sets"/>) currently assigned in the properties for each track. From the symbol highlight properties you are able to select the size at which the symbols should be plotted.</para>
+                  <para>Shows the symbol (<xref linkend="symbol_sets"/>) currently assigned in the properties for each track. From the symbol highlight properties you are able to select the size at which the symbols should be plotted. While the symbol&apos;s colour matches the track&apos;s colour, the symbol takes the colour of the track at the current time, so it changes colour when the track does. A symbol colour you set yourself is kept.</para>
                 </listitem>
               </varlistentry>
 
@@ -2655,6 +2662,8 @@ and so on....</programlisting></para>
           <para>The green digits of the time display are tied closely to the slider-bar immediately beneath them. Dragging the slider controls the current display time together with how the current data is displayed. Other Debrief views, such as the Narrative Viewer (<xref linkend="viewing_narratives"/>) and the Time-Variable (<xref linkend="show_time_vars"/> graphs) update in response to time changes from the time slider.</para>
 
           <para>A range of display formats are provided to make the displayed time more consistent with that in a supporting document, or of sufficient fidelity to support the current analysis.</para>
+
+          <para>The format used for new plots is set in <guimenu>Window</guimenu> / <guimenuitem>Preferences</guimenuitem> / <guimenuitem>Maritime Analysis</guimenuitem>, under <guilabel>Default time format for new plots</guilabel>. Choose a format such as <computeroutput>ddHHmm:ss</computeroutput> there once, rather than in every session. A plot saved with its own time format keeps that format when reopened.</para>
         </sect2>
 
         <sect2 xml:id="time_slider">
@@ -4202,7 +4211,7 @@ and so on....</programlisting></para>
                     <imageobject>
                       <imagedata fileref="figures/DragComponent.png"/>
                     </imageobject>
-                  </inlinemediaobject> and then drag an end of a track leg to rotate it.<note>
+                  </inlinemediaobject> and then drag an end of a track leg to rotate it. In Drag Component mode the end of each visible leg is marked with a white square with a black outline, so you can see which points can be dragged; ends of hidden legs and points on ordinary tracks aren&apos;t marked. The leg&apos;s course snaps to the nearest 5 degrees.<note>
                     <para>It isn&apos;t possible to drag to change the length of a leg - since it&apos;s unclear which of the two attributes in that segments calculation model the user intends to change. </para>
                   </note></para>
               </listitem>
@@ -5601,6 +5610,7 @@ track name, ellipse orientation (deg from north),  maxima (yds),
 ;FORMAT_FIX: 30_min_lab LABEL NULL NULL TRUE 1800000 
 ;FORMAT_FIX: 15_sec_arr ARROW NELSON NULL TRUE 900000 
 ;FORMAT_TRACK_NAME_AT_END: name_at_end
+;FORMAT_INTERPOLATE: interp_all
 ;FORMAT_LAYER_HIDE: hide_dis_6  DIS_6
               </programlisting> Use of these instructions will save effort re-applying formatting to each new model run. </para>
         </sect2>
@@ -7117,6 +7127,12 @@ YYYYMMDD HHMMSS.SSS "XYX XYX XYX" SY DD MM SS.SS H DDD MM SS.SS H CCC.C SS.S DDD
             <note>
               <para>In 2017 the Debrief symbology attributes were extended to allow the provision of some optional named parameters. The first of these is the specification of the layer into which the annotation should be inserted. Note: in the initial implementation spaces are not allowed in the entries. The second of these is the specification of the SVG Symbol to be used in the track.</para>
             </note>
+            <note xml:id="per_fix_line_style">
+              <para>A track&apos;s line style can change part-way along it, for example to mark tactical phases. The first position line for a track sets the track&apos;s line style. Any later position whose symbology gives a different line type (the third character) keeps that style, and the track is drawn in that style from that position until the style changes again. This works in Normal and Snail modes, and the per-position styles are saved in plot (DPF) files. In this example the track is solid, then dotted, then short-dashed:</para>
+              <programlisting>951212 050000.000 NELSON @C@ 22 11 10.63 N 21 41 52.37 W 269.7 2.0 0
+951212 052000.000 NELSON @CA 22 11 10.40 N 21 45 30.12 W 269.7 2.0 0
+951212 054000.000 NELSON @CC 22 11 10.20 N 21 49 07.90 W 269.7 2.0 0</programlisting>
+            </note>
             <table xml:id="debrief_NamedSym">
               <title>Debrief extended symbology data fields</title>
               <tgroup cols="2">
@@ -7465,6 +7481,12 @@ and entry type can be multi-word if surrounded by quotes (").
 ;SENSORARC: 951212 053000 951212 054000 NELSON @A 0 360 500 1000 CZ_Ring
 ;SENSORARC: 951212 054000 951212 055000 NELSON @B 0 360 600 1100 CZ_Ring
 ;SENSORARC: 951212 055000 951212 060000 NELSON @C 0 360 700 1200 CZ_Ring
+;; range rings that move with the track: full circles from zero range, unfilled
+;;   (the fifth symbology character is the fill: 0 none, 1 solid, 2 semi-transparent)
+;SENSORARC: NULL NULL NELSON @H@10 0 360 0 1000 0 360 0 2000 0 360 0 3000 range_rings
+;; probability of detection bands: semi-transparent arcs from zero range overlap,
+;;   so the inner (higher probability) bands show darker
+;SENSORARC: NULL NULL NELSON @A@12 -60 60 0 1000 -60 60 0 2000 -60 60 0 3000 Pd_bands
             </markup>
             </screen>
             <note>
@@ -7514,6 +7536,10 @@ and entry type can be multi-word if surrounded by quotes (").
 ;FORMAT_TRACK_NAME_AT_END: format_name track_names
 ;; name for this formatter, list of track names for which the name 
 ;;     should be shown at the end, or empty to apply to all tracks
+
+;FORMAT_INTERPOLATE: format_name track_names
+;; name for this formatter, list of track names for which interpolated
+;;     positions should be shown, or empty to apply to all tracks
 
 ;SPLIT_TRACK: One_Second 1000
 ;SPLIT_TRACK: One_Hour 3600000 TRACK_NAME TRACK_TWO ...
