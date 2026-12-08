@@ -189,7 +189,7 @@ Location: `org.mwc.debrief.legacy/src/Debrief/ReaderWriter/`
 
 ## Target Platform
 
-Eclipse target platform defined in `org.mwc.debrief.targetplatforms/eclipse-latest.target`. Based on Eclipse 2026-09 (platform 4.41) with GEF, EMF and WTP. EASE scripting was retired (debrief/debrief#5270): it had had no release since 0.9 and no longer resolved against current Eclipse without workarounds.
+Eclipse target platform defined in `org.mwc.debrief.targetplatforms/eclipse-latest.target`. Based on Eclipse 2026-12 (platform 4.42) with GEF, EMF and WTP. EASE scripting was retired (debrief/debrief#5270): it had had no release since 0.9 and no longer resolved against current Eclipse without workarounds.
 
 ## Architecture Notes
 

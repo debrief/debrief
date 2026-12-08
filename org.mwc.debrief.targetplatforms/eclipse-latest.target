@@ -33,15 +33,15 @@
       <unit id="org.eclipse.jpt.jpadiagrameditor.doc.user" version="0.0.0"/>
       <unit id="org.eclipse.jpt.jpadiagrameditor.ui" version="0.0.0"/>
       <unit id="org.eclipse.wtp.jee.capabilities" version="0.0.0"/>
-      <repository location="https://download.eclipse.org/releases/2026-09/202609091000/"/>
+      <repository location="https://download.eclipse.org/releases/2026-12/202611271001/"/>
     </location>
       <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
 	      <unit id="org.eclipse.wst.xml_ui.feature.feature.group" version="0.0.0"/>
 	      <unit id="org.eclipse.jdt.feature.group" version="0.0.0"/>
-	      <repository location="https://download.eclipse.org/releases/2026-09/202609091000/"/>
+	      <repository location="https://download.eclipse.org/releases/2026-12/202611271001/"/>
 	  </location>
 	  <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://download.eclipse.org/releases/2026-09/202609091000/"/>
+		  <repository location="https://download.eclipse.org/releases/2026-12/202611271001/"/>
 		  <unit id="org.eclipse.equinox.executable.feature.group" version="0.0.0"/>
 		  <unit id="org.eclipse.pde.feature.group" version="0.0.0"/>
 		  <unit id="org.eclipse.ecf.core.feature.feature.group" version="0.0.0"/>
@@ -68,10 +68,10 @@
       <unit id="com.google.protobuf" version="0.0.0"/>
       <unit id="org.objectweb.asm" version="0.0.0"/>
       <unit id="javax.activation" version="0.0.0"/>
-      <repository location="https://download.eclipse.org/releases/2026-09/202609091000/"/>
+      <repository location="https://download.eclipse.org/releases/2026-12/202611271001/"/>
     </location>
 	  <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://download.eclipse.org/releases/2026-09/202609091000/"/>
+		  <repository location="https://download.eclipse.org/releases/2026-12/202611271001/"/>
 		  <unit id="org.eclipse.jpt.common.eclipselink.feature.feature.group" version="0.0.0"/>
 		  <unit id="org.eclipse.jpt.common.feature.feature.group" version="0.0.0"/>
 		  <unit id="org.eclipse.jpt.jaxb.eclipselink.feature.feature.group" version="0.0.0"/>
@@ -120,7 +120,7 @@
     <!-- Bundles that Debrief's own features list by name. Planner mode only
          pulls in what something requires, so name them here too. -->
     <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://download.eclipse.org/releases/2026-09/202609091000/"/>
+      <repository location="https://download.eclipse.org/releases/2026-12/202611271001/"/>
       <unit id="javax.activation" version="0.0.0"/>
       <unit id="javax.xml" version="0.0.0"/>
       <unit id="org.apache.xerces" version="0.0.0"/>

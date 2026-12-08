@@ -5,7 +5,7 @@ target "eclipse-latest"
 
 with source requirements
 
-location "https://download.eclipse.org/releases/2026-09/202609091000/" {
+location "https://download.eclipse.org/releases/2026-12/202611271001/" {
 	// Dali (JPA tools) bundles
 	org.eclipse.jpt.common.branding
 	org.eclipse.jpt.common.core
