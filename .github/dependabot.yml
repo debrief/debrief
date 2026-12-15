@@ -44,7 +44,11 @@ updates:
       - dependency-name: "org.jfree:jfreechart"
         versions: [">= 1.5"]
     # Jars that must move together share a group, majors included, so one PR
-    # bumps the whole family. Dependabot uses the first group that matches.
+    # bumps the whole family. Dependabot does NOT use the first group that
+    # matches: it ranks a group with no patterns (third-party-jars below) as
+    # more specific and skips the family groups ("belongs to more specific
+    # group" in the job log). So third-party-jars excludes every family by
+    # name: keep its exclude-patterns in step with the groups above it.
     groups:
       poi:
         patterns: ["org.apache.poi:*", "org.apache.xmlbeans:*"]
@@ -67,6 +71,19 @@ updates:
       # Other major bumps arrive one per PR, because each can need code
       # changes.
       third-party-jars:
+        patterns: ["*"]
+        exclude-patterns:
+          - "org.apache.poi:*"
+          - "org.apache.xmlbeans:*"
+          - "org.apache.pdfbox:*"
+          - "org.slf4j:*"
+          - "org.bytedeco:*"
+          - "org.pushing-pixels:*"
+          - "com.fasterxml.jackson.core:*"
+          - "org.junit.jupiter:*"
+          - "org.junit.platform:*"
+          - "org.opentest4j:*"
+          - "org.apiguardian:*"
         update-types:
           - minor
           - patch
