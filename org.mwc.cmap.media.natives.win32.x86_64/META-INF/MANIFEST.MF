@@ -1,0 +1,11 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Media Player natives (Windows x86_64)
+Bundle-Vendor: MWC
+Bundle-SymbolicName: org.mwc.cmap.media.natives.win32.x86_64
+Bundle-Version: 1.0.0
+Fragment-Host: org.mwc.cmap.media
+Eclipse-PlatformFilter: (& (osgi.os=win32) (osgi.arch=x86_64))
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-ClassPath: javacpp-natives.jar,
+ ffmpeg-natives.jar

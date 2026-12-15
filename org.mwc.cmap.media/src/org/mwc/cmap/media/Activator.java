@@ -23,6 +23,7 @@ import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.mwc.cmap.media.time.ITimeProvider;
 import org.mwc.cmap.media.time.impl.TimeProvider;
+import org.mwc.cmap.media.player.NativeLibraries;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 
@@ -63,6 +64,7 @@ public class Activator extends AbstractUIPlugin {
 	public void start(final BundleContext context) throws Exception {
 		super.start(context);
 		context.registerService(ITimeProvider.class.getName(), new TimeProvider(), new Hashtable<String, Object>());
+		NativeLibraries.useCacheFolder(context.getDataFile("native"));
 		plugin = this;
 		this.context = context;
 	}

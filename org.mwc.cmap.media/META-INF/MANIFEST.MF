@@ -1,6 +1,6 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: Image Viewer
+Bundle-Name: Media Player
 Bundle-Vendor: MWC
 Bundle-SymbolicName: org.mwc.cmap.media;singleton:=true
 Bundle-Version: 1.0.16
@@ -16,8 +16,12 @@ Require-Bundle: org.eclipse.ui,
 Bundle-ActivationPolicy: lazy
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Bundle-ClassPath: .,
- jai_imageio.jar
+ jai_imageio.jar,
+ javacv.jar,
+ javacpp.jar,
+ ffmpeg.jar
 Export-Package: org.mwc.cmap.media,
  org.mwc.cmap.media.time,
+ org.mwc.cmap.media.player,
  org.mwc.cmap.media.utility,
  org.mwc.cmap.media.views

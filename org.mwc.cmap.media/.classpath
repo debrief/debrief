@@ -8,5 +8,8 @@
 	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="lib" path="jai_imageio.jar"/>
+	<classpathentry kind="lib" path="javacv.jar"/>
+	<classpathentry kind="lib" path="javacpp.jar"/>
+	<classpathentry kind="lib" path="ffmpeg.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

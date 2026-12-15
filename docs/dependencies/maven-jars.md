@@ -49,6 +49,8 @@ build fetches them instead.
 | `org.mwc.cmap.core` | xstream 1.4.21 (mockito-all was removed in Phase E) |
 | `org.mwc.cmap.jfreechart` | jfreechart 1.0.19; jcommon 1.0.23 |
 | `org.mwc.debrief.core` | JAXB 2 API: jaxb-api 2.3.1 (exported for the DIS plugin; the provider is EclipseLink MOXy, already in the plugin; `javax.activation` comes from the target platform) |
+| `org.mwc.cmap.media` | Media Player decoder (#5366): javacv, javacpp 1.5.14; ffmpeg 8.1.2-1.5.14 (Java classes) |
+| `org.mwc.cmap.media.natives.<os>.<arch>` | The platform's JavaCPP and FFmpeg natives (`javacpp-natives.jar`, `ffmpeg-natives.jar`), from the classifiers `linux-x86_64`, `windows-x86_64`, `macosx-x86_64` and `macosx-arm64`. These are the LGPL FFmpeg builds: never use the `-gpl` classifiers. Each fragment has an `Eclipse-PlatformFilter`, so each product carries only its own natives (about 27 MB). |
 
 Notes on `org.mwc.debrief.legacy`:
 
