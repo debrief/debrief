@@ -1,5 +1,7 @@
 # Dependabot keeps two things up to date. No PR is merged automatically:
 # each one runs the full CI (build, Lite UI tests, golden files, scan).
+# It runs monthly, on the 1st: all upgrades, CVE fixes included, are batched
+# monthly and triaged together the next day (policy in SECURITY.md).
 #
 # 1. The GitHub Actions used by the workflows.
 # 2. The third-party jars that org.mwc.debrief.thirdparty fetches from Maven
@@ -20,7 +22,9 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly   # 1st of the month: see SECURITY.md
+      time: "05:00"
+      timezone: Europe/London
     groups:
       github-actions:
         patterns:
@@ -30,7 +34,9 @@ updates:
     directory: /org.mwc.debrief.thirdparty
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly   # 1st of the month: see SECURITY.md
+      time: "05:00"
+      timezone: Europe/London
     open-pull-requests-limit: 10
     ignore:
       # build plugins live in the parent pom, which
@@ -67,7 +73,7 @@ updates:
       # the JUnit 6 jars (junit.version in the root pom) move together
       junit:
         patterns: ["org.junit.jupiter:*", "org.junit.platform:*", "org.opentest4j:*", "org.apiguardian:*"]
-      # everything else: minor and patch bumps together, in one weekly PR.
+      # everything else: minor and patch bumps together, in one monthly PR.
       # Other major bumps arrive one per PR, because each can need code
       # changes.
       third-party-jars:
@@ -92,7 +98,9 @@ updates:
     directory: /org.mwc.cmap.geotools.libs
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly   # 1st of the month: see SECURITY.md
+      time: "05:00"
+      timezone: Europe/London
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "org.apache.maven.plugins:*"
