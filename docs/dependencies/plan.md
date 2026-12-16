@@ -140,13 +140,13 @@ All of the following hold:
 - **Scan coverage.** The jars are no longer committed, but Syft reads their versions from the module's `pom.xml`, so the dependency scan still covers them.
 
 ## Phase C: automated updates (after Phase B)
-**Done** (owner's decision: Dependabot). `.github/dependabot.yml` now watches `org.mwc.debrief.thirdparty/pom.xml` weekly. Minor and patch bumps come grouped in one PR; each major bump gets its own PR. No PR is merged automatically. The weekly scan raises an issue for each new finding, and a weekly workflow opens a PR when a new Eclipse release goes GA.
+**Done** (owner's decision: Dependabot). `.github/dependabot.yml` watches `org.mwc.debrief.thirdparty/pom.xml` monthly (weekly until Dec 2026; the monthly batch policy is in [SECURITY.md](../../SECURITY.md)). Minor and patch bumps come grouped in one PR; each major bump gets its own PR. No PR is merged automatically. The weekly scan raises an issue for each new finding, and a weekly workflow opens a PR when a new Eclipse release goes GA.
 
 - **Target platform. Done.** The target has no Maven locations, only one pinned simultaneous-release build, so `tycho-version-bump-plugin:update-target` has nothing to bump. Instead `.github/workflows/eclipse-target-bump.yml` runs weekly: `.github/scripts/eclipse_target.py` reads EPP's `release.xml` for the newest GA release and that release's newest build, and if it differs, the workflow opens a PR to `develop` that updates `eclipse-latest.target`, `.tpd` and `CLAUDE.md`, then starts CI on the branch. It needs "Allow GitHub Actions to create and approve pull requests" in the repository settings.
 - **Dependabot**, not Renovate (owner's decision). It watches the GitHub Actions and `org.mwc.debrief.thirdparty/pom.xml`.
 - **Every bot PR** runs the full CI: build, Lite UI tests, golden files and scan. The target-platform PR gets the build only, which the bump workflow starts itself; the scan does not cover the target platform.
 - **No auto-merge.** We revisit this at Gate D.
-- **New CVEs. Done.** The weekly (and manual) run of `dependency-scan.yml` opens one issue per vulnerability and package in the shipped products, labelled `dependency-vulnerability` (`.github/scripts/scan_issues.py`). A finding with an open issue is not raised again; at most 20 new issues per run. Pull request runs only report. To accept a finding instead of fixing it, add an ignore rule to `.github/grype.yaml` naming the issue, then close it.
+- **New CVEs. Done.** The weekly (and manual) run of `dependency-scan.yml` opens one issue per vulnerability and package in the shipped products, labelled `dependency-vulnerability` (`.github/scripts/scan_issues.py`). A finding with an open issue is not raised again; at most 20 new issues per run. Pull request runs only report. To accept a finding instead of fixing it, add an ignore rule to `.github/grype.yaml` naming the issue, then close it. A Critical finding also gets the `critical` label, for the owner's decision (see [SECURITY.md](../../SECURITY.md)).
 
 ## Gate D: before the major migrations (passed)
 - Phase B is complete.

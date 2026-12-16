@@ -1,5 +1,7 @@
 # Dependabot keeps two things up to date. No PR is merged automatically:
 # each one runs the full CI (build, Lite UI tests, golden files, scan).
+# It runs monthly, on the 1st: all upgrades, CVE fixes included, are batched
+# monthly and triaged together the next day (policy in SECURITY.md).
 #
 # 1. The GitHub Actions used by the workflows.
 # 2. The third-party jars that org.mwc.debrief.thirdparty fetches from Maven
@@ -20,7 +22,9 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly   # 1st of the month: see SECURITY.md
+      time: "05:00"
+      timezone: Europe/London
     groups:
       github-actions:
         patterns:
@@ -30,7 +34,9 @@ updates:
     directory: /org.mwc.debrief.thirdparty
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly   # 1st of the month: see SECURITY.md
+      time: "05:00"
+      timezone: Europe/London
     open-pull-requests-limit: 10
     ignore:
       # build plugins live in the parent pom, which
@@ -44,7 +50,11 @@ updates:
       - dependency-name: "org.jfree:jfreechart"
         versions: [">= 1.5"]
     # Jars that must move together share a group, majors included, so one PR
-    # bumps the whole family. Dependabot uses the first group that matches.
+    # bumps the whole family. Dependabot does NOT use the first group that
+    # matches: it ranks a group with no patterns (third-party-jars below) as
+    # more specific and skips the family groups ("belongs to more specific
+    # group" in the job log). So third-party-jars excludes every family by
+    # name: keep its exclude-patterns in step with the groups above it.
     groups:
       poi:
         patterns: ["org.apache.poi:*", "org.apache.xmlbeans:*"]
@@ -63,10 +73,23 @@ updates:
       # the JUnit 6 jars (junit.version in the root pom) move together
       junit:
         patterns: ["org.junit.jupiter:*", "org.junit.platform:*", "org.opentest4j:*", "org.apiguardian:*"]
-      # everything else: minor and patch bumps together, in one weekly PR.
+      # everything else: minor and patch bumps together, in one monthly PR.
       # Other major bumps arrive one per PR, because each can need code
       # changes.
       third-party-jars:
+        patterns: ["*"]
+        exclude-patterns:
+          - "org.apache.poi:*"
+          - "org.apache.xmlbeans:*"
+          - "org.apache.pdfbox:*"
+          - "org.slf4j:*"
+          - "org.bytedeco:*"
+          - "org.pushing-pixels:*"
+          - "com.fasterxml.jackson.core:*"
+          - "org.junit.jupiter:*"
+          - "org.junit.platform:*"
+          - "org.opentest4j:*"
+          - "org.apiguardian:*"
         update-types:
           - minor
           - patch
@@ -75,7 +98,9 @@ updates:
     directory: /org.mwc.cmap.geotools.libs
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly   # 1st of the month: see SECURITY.md
+      time: "05:00"
+      timezone: Europe/London
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "org.apache.maven.plugins:*"
