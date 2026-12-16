@@ -23,8 +23,8 @@ every upgrade costs a full test cycle.
    `dependency-triage` with a recommendation for each PR: merge, close, or
    needs testing (with what to test). Claude only reads; the maintainer
    decides, and nothing is merged automatically. It needs the
-   `ANTHROPIC_API_KEY` repository secret and can be run by hand from the
-   Actions tab.
+   `CLAUDE_CODE_OAUTH_TOKEN` repository secret (from `claude setup-token`)
+   and can be run by hand from the Actions tab.
 3. **Critical CVEs go to the maintainer.** The weekly dependency scan
    (`.github/workflows/dependency-scan.yml`) opens an issue for each new
    finding. A Critical one also gets the `critical` label. It is not fixed

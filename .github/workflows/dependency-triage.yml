@@ -7,11 +7,13 @@
 # push, merge, close or comment. The report issue is opened by the last step,
 # with the workflow's own token.
 #
-# Needs the repository secret ANTHROPIC_API_KEY (a Claude Console API key). To
-# bill a Claude subscription instead, store a token from `claude setup-token`
-# as CLAUDE_CODE_OAUTH_TOKEN and swap the anthropic_api_key line below for
-#   claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-# Without a secret the run stops at the first step, saying so.
+# Needs the repository secret CLAUDE_CODE_OAUTH_TOKEN, a token from
+# `claude setup-token`, so runs bill the maintainer's Claude subscription, and
+# the Claude GitHub App on the repository. To bill a Claude Console API key
+# instead, store it as ANTHROPIC_API_KEY and swap the claude_code_oauth_token
+# line below for
+#   anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+# Without the secret the run stops at the first step, saying so.
 #
 # The instructions Claude follows are in .github/dependency-triage.md.
 
@@ -44,10 +46,10 @@ jobs:
     steps:
       - name: Check for the Claude secret
         env:
-          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           if [ -z "$KEY" ]; then
-            echo "::error::ANTHROPIC_API_KEY is not set: see the comment at the top of this workflow"
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN is not set: see the comment at the top of this workflow"
             exit 1
           fi
 
@@ -61,7 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: >-
             Follow the instructions in .github/dependency-triage.md for the
             repository ${{ github.repository }}. Write the report to
