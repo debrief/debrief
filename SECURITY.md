@@ -16,11 +16,15 @@ every upgrade costs a full test cycle.
    month (`.github/dependabot.yml`) and opens its version-update PRs then.
    Library and GitHub Actions upgrades, CVE fixes included, are merged as one
    monthly batch, not as they arrive.
-2. **Monthly triage.** On the 2nd, a scheduled Claude task reviews that
-   month's Dependabot PRs and the open `dependency-vulnerability` issues, and
-   reports to the maintainer with a recommendation for each: merge, close, or
-   needs testing (with what to test). The maintainer decides; nothing is
-   merged automatically.
+2. **Monthly triage.** On the 2nd, `.github/workflows/dependency-triage.yml`
+   has Claude review that month's Dependabot PRs and the open
+   `dependency-vulnerability` issues (instructions in
+   `.github/dependency-triage.md`). It opens one issue labelled
+   `dependency-triage` with a recommendation for each PR: merge, close, or
+   needs testing (with what to test). Claude only reads; the maintainer
+   decides, and nothing is merged automatically. It needs the
+   `ANTHROPIC_API_KEY` repository secret and can be run by hand from the
+   Actions tab.
 3. **Critical CVEs go to the maintainer.** The weekly dependency scan
    (`.github/workflows/dependency-scan.yml`) opens an issue for each new
    finding. A Critical one also gets the `critical` label. It is not fixed
