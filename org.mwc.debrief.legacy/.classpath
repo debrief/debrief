@@ -9,6 +9,7 @@
 	<classpathentry exported="true" kind="lib" path="fontbox.jar"/>
 	<classpathentry exported="true" kind="lib" path="commons-logging.jar"/>
 	<classpathentry exported="true" kind="lib" path="pdfbox.jar"/>
+	<classpathentry exported="true" kind="lib" path="pdfbox-io.jar"/>
 	<classpathentry exported="true" kind="lib" path="org.eclipse.january.jar"/>
 	<classpathentry kind="lib" path="slf4j-api.jar"/>
 	<classpathentry kind="lib" path="slf4j-simple.jar"/>

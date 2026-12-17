@@ -43,6 +43,16 @@ import org.junit.jupiter.api.Test;
 
 public class AbstractGeoPDFBuilderTest {
 
+	/**
+	 * a PDF number exactly as it is written in the file. PDFBox 3 holds numbers as
+	 * float, which loses the precision the geo-registration points are written with.
+	 */
+	private static double asWritten(final org.apache.pdfbox.cos.COSBase number) throws IOException {
+		final java.io.ByteArrayOutputStream text = new java.io.ByteArrayOutputStream();
+		((org.apache.pdfbox.cos.COSFloat) number).writePDF(text);
+		return Double.parseDouble(text.toString(java.nio.charset.StandardCharsets.US_ASCII));
+	}
+
 //		private final static String boat1rep = "../org.mwc.cmap.combined.feature/root_installs/sample_data/boat1.rep";
 //		private final static String boat2rep = "../org.mwc.cmap.combined.feature/root_installs/sample_data/boat2.rep";
 
@@ -80,7 +90,7 @@ public class AbstractGeoPDFBuilderTest {
 				final GeoPDF geoPdf = builder.build(layers, configuration);
 				builder.generatePDF(geoPdf, configuration);
 
-				try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.pdmodel.PDDocument.load(pdf)) {
+				try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.Loader.loadPDF(pdf)) {
 					assertEquals(1, doc.getNumberOfPages(), "one page");
 
 					// layers: two tracks, the interactive group, 14 half-hour steps, and
@@ -109,9 +119,9 @@ public class AbstractGeoPDFBuilderTest {
 					final org.apache.pdfbox.cos.COSArray gpts = (org.apache.pdfbox.cos.COSArray) measure
 							.getDictionaryObject(org.apache.pdfbox.cos.COSName.getPDFName("GPTS"));
 					final WorldArea area = layers.getBounds();
-					assertEquals(area.getBottomLeft().getLat(), ((org.apache.pdfbox.cos.COSNumber) gpts.getObject(0)).doubleValue(),
+					assertEquals(area.getBottomLeft().getLat(), asWritten(gpts.getObject(0)),
 							1e-9, "first point is the bottom-left latitude");
-					assertEquals(area.getBottomLeft().getLong(), ((org.apache.pdfbox.cos.COSNumber) gpts.getObject(1)).doubleValue(),
+					assertEquals(area.getBottomLeft().getLong(), asWritten(gpts.getObject(1)),
 							1e-9, "and longitude");
 
 					// the animation script, with its time steps filled in

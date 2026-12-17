@@ -8,6 +8,7 @@
 /jsoup.jar
 /org.eclipse.january.jar
 /pdfbox.jar
+/pdfbox-io.jar
 /slf4j-api.jar
 /slf4j-simple.jar
 /xmlunit-core.jar
