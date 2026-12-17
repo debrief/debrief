@@ -1194,7 +1194,7 @@ public class ImportNarrativeDocumentTest {
 
 	/**
 	 * A page tree whose /Kids contains the /Pages node itself. PDFBox 2.0.3 recursed
-	 * until StackOverflowError here (CR-022); current 2.0.x detects the loop.
+	 * until StackOverflowError here (CR-022); later 2.0.x and 3.x detect the loop.
 	 */
 	@Test
 	public void testImportFromPdfSelfReferencingPageTree() throws Exception {
