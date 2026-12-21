@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -165,7 +166,7 @@ public class PlotRenderingTest {
 			g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
 			g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
-			final ExtendedCanvasAdapter dest = new ExtendedCanvasAdapter(projection, g, Color.WHITE);
+			final ExtendedCanvasAdapter dest = new PinnedFontCanvas(projection, g);
 			dest.setLineWidth(2f);
 			dest.startDraw(g);
 			layers.paint(dest);
@@ -174,6 +175,59 @@ public class PlotRenderingTest {
 			g.dispose();
 		}
 		return image;
+	}
+
+	/**
+	 * the font every label is drawn in, whatever font the plot asks for: a
+	 * plot's "Arial" resolves to a different font on each machine (Inter,
+	 * DejaVu Sans, Helvetica...), and on CI that alone changed 0.1-0.9% of the
+	 * pixels, as much as a real regression. Liberation Sans, under the SIL Open
+	 * Font License (test_data/fonts/OFL.txt).
+	 */
+	private static final String PINNED_FONT = "test_data/fonts/LiberationSans-Regular.ttf";
+
+	private static Font _pinned;
+
+	private static synchronized Font pinnedFont() {
+		if (_pinned == null) {
+			try (InputStream is = new FileInputStream(PINNED_FONT)) {
+				_pinned = Font.createFont(Font.TRUETYPE_FONT, is);
+			} catch (final Exception e) {
+				throw new IllegalStateException("Can't load " + PINNED_FONT, e);
+			}
+		}
+		return _pinned;
+	}
+
+	/** the canvas, with every font replaced by the pinned one at the same size and style */
+	private static final class PinnedFontCanvas extends ExtendedCanvasAdapter {
+		PinnedFontCanvas(final FlatProjection projection, final Graphics2D g) {
+			super(projection, g, Color.WHITE);
+		}
+
+		private static Font pin(final Font font) {
+			return font == null ? null : pinnedFont().deriveFont(font.getStyle(), font.getSize2D());
+		}
+
+		@Override
+		public void drawText(final Font theFont, final String theStr, final int x, final int y) {
+			super.drawText(pin(theFont), theStr, x, y);
+		}
+
+		@Override
+		public int getStringHeight(final Font theFont) {
+			return super.getStringHeight(pin(theFont));
+		}
+
+		@Override
+		public int getStringWidth(final Font theFont, final String theString) {
+			return super.getStringWidth(pin(theFont), theString);
+		}
+
+		@Override
+		public void setFont(final Font theFont) {
+			super.setFont(pin(theFont));
+		}
 	}
 
 	private static void check(final String name, final Layers layers) throws Exception {
