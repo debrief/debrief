@@ -1,3 +1,12 @@
+# Debrief 3.3.0 (unreleased)
+
+### Behaviour changes
+
+- Two-digit REP years are now read as 1970–2069 (was 1950–2049), since no
+  Debrief data predates 1970. A file holding a two-digit year from 1950–1969
+  now loads as 2050–2069. XML plot files write four-digit years for dates
+  outside the window (#5248)
+
 # Debrief 3.2.0
 
 **Debrief now needs Java 21.** This release moves Debrief to a current Eclipse
@@ -49,10 +58,6 @@ Scripting perspective. See **Before you upgrade** below.
 - DIS multicast in the vendored NPS networking code now joins groups through
   the standard Java API; the old reflective workaround fails on Java 17 and
   later (#5268)
-- Two-digit REP years are now read as 1970–2069 (was 1950–2049), since no
-  Debrief data predates 1970. A file holding a two-digit year from 1950–1969
-  now loads as 2050–2069. XML plot files write four-digit years for dates
-  outside the window (#5248)
 
 ### Infrastructure
 
