@@ -6,6 +6,9 @@
   Debrief data predates 1970. A file holding a two-digit year from 1950–1969
   now loads as 2050–2069. XML plot files write four-digit years for dates
   outside the window (#5248)
+- GeoPDF export leaves out hidden positions, and its time range covers only
+  the visible positions of visible tracks, so hidden tracks and narratives no
+  longer add empty time steps (#4992, #4996)
 
 # Debrief 3.2.0
 
