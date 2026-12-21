@@ -126,6 +126,7 @@ import org.mwc.cmap.core.interfaces.INamedItem;
 import org.mwc.cmap.core.interfaces.TimeControllerOperation.TimeControllerOperationStore;
 import org.mwc.cmap.core.property_support.EditableWrapper;
 import org.mwc.cmap.core.property_support.RightClickSupport;
+import org.mwc.cmap.core.ui_support.BookmarkViewport;
 import org.mwc.cmap.media.PlanetmayoFormats;
 import org.mwc.cmap.media.utility.OpenVideoPlayerUtil;
 import org.mwc.cmap.plotViewer.actions.Pan;
@@ -190,6 +191,7 @@ import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
 import MWC.GenericData.Watchable;
 import MWC.GenericData.WatchableList;
+import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldDistance.ArrayLength;
 import MWC.GenericData.WorldLocation;
@@ -1305,6 +1307,14 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 						// right, convert to DTG
 						final HiResDate tNow = new HiResDate(0, Long.parseLong(lineNum));
 						_timeManager.setTime(this, tNow, true);
+
+						// and the viewport, if the bookmark stored one (#5148). Set it after
+						// the time, so it wins over any time-driven re-centring
+						final WorldArea viewport = BookmarkViewport.read(key -> marker.getAttribute(key, null));
+						if (viewport != null) {
+							setViewport(viewport);
+							update();
+						}
 					}
 				}
 			};
