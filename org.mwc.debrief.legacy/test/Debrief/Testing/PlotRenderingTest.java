@@ -242,7 +242,19 @@ public class PlotRenderingTest {
 			final File out = new File(GoldenImage.failureDir(), "plot_" + name + "-actual.png");
 			out.getParentFile().mkdirs();
 			ImageIO.write(image, "png", out);
-			Assumptions.abort("No macOS reference for " + path + " yet; actual image written to " + out);
+			// and say how far it is from the Linux reference, to show whether a macOS
+			// set is needed at all
+			final File linux = new File(GoldenFile.dir(), path);
+			String fromLinux = "";
+			if (linux.isFile()) {
+				final GoldenImage.Comparison c = GoldenImage.compare(ImageIO.read(linux), image, CHANNEL_TOLERANCE);
+				fromLinux = String.format("; %d pixels (%.3f%%) differ from the Linux reference", c.differentPixels,
+						100 * c.fraction());
+			}
+			final String message = "No macOS reference for " + path + " yet; actual image written to " + out
+					+ fromLinux;
+			System.out.println(message);
+			Assumptions.abort(message);
 		}
 		GoldenImage.assertMatches(path, image, CHANNEL_TOLERANCE, MAX_DIFFERENT);
 	}
