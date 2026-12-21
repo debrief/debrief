@@ -13,59 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: TimeStepPropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.5 $
-// $Log: TimeStepPropertyEditor.java,v $
-// Revision 1.5  2004/11/29 15:28:35  Ian.Mayo
-// Reflect fact that stepper freqs are actually passed as longs
-//
-// Revision 1.4  2004/11/26 11:32:52  Ian.Mayo
-// Moving closer, supporting checking for time resolution
-//
-// Revision 1.3  2004/11/24 16:05:29  Ian.Mayo
-// Switch to hi-res timers
-//
-// Revision 1.2  2004/05/25 15:29:14  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:19  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:24  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:25:41+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:44+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:01:46+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-01-29 07:56:49+00  administrator
-// Use MWC.Trace instead of System.out
-//
-// Revision 1.0  2001-07-17 08:43:53+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-01-19 15:23:36+00  novatech
-// added 30 second step size
-//
-// Revision 1.1  2001-01-03 13:42:50+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:45:22  ianmayo
-// initial version
-//
-// Revision 1.2  2000-12-01 10:14:02+00  ian_mayo
-// include smaller steps
-//
-// Revision 1.1  2000-09-26 10:53:10+01  ian_mayo
-// Initial revision
-//
-
 package MWC.GUI.Properties;
 
 import java.beans.PropertyEditorSupport;

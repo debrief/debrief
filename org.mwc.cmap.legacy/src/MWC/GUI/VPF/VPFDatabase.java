@@ -17,59 +17,6 @@ package MWC.GUI.VPF;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: VPFDatabase.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.5 $
-// $Log: VPFDatabase.java,v $
-// Revision 1.5  2006/05/17 08:44:08  Ian.Mayo
-// Eclipse tidying
-//
-// Revision 1.4  2004/10/07 14:23:16  Ian.Mayo
-// Reflect fact that enum is now keyword - change our usage to enumer
-//
-// Revision 1.3  2004/09/03 15:13:29  Ian.Mayo
-// Reflect refactored plottable getElements
-//
-// Revision 1.2  2004/05/25 15:37:27  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:27  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:49  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:26:03+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:13:59+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-05-23 13:15:56+01  ian
-// end of 3d development
-//
-// Revision 1.1  2002-04-11 13:03:31+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2001-07-23 11:54:38+01  administrator
-// handle problematic startups a bit more tidily
-//
-// Revision 1.0  2001-07-19 12:41:43+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-07-18 16:01:33+01  administrator
-// still plodding along
-//
-// Revision 1.1  2001-07-17 12:57:06+01  administrator
-// lots of tidying up
-//
-// Revision 1.0  2001-07-17 08:42:49+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-07-16 14:59:15+01  novatech
-// Initial revision
-//
-
 import java.util.Enumeration;
 import java.util.Iterator;
 

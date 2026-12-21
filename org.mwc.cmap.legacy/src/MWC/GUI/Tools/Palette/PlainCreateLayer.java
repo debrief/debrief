@@ -13,56 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: PlainCreateLayer.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: PlainCreateLayer.java,v $
-// Revision 1.2  2004/05/25 15:44:30  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:26  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:46  Ian.Mayo
-// Initial import
-//
-// Revision 1.1  2002-05-28 09:14:05+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2002-05-23 13:13:22+01  ian
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:36+01  ian_mayo
-// Initial revision
-//
-// Revision 1.3  2002-01-24 14:22:30+00  administrator
-// Reflect fact that Layers events for reformat and modified take a Layer parameter (which is possibly null).  These changes are a step towards implementing per-layer graphics updates
-//
-// Revision 1.2  2001-10-29 12:58:07+00  administrator
-// Check that shape creation was successful
-//
-// Revision 1.1  2001-08-23 13:27:56+01  administrator
-// Reflect new signature for PlainCreate class, to allow it to fireExtended()
-//
-// Revision 1.0  2001-07-17 08:42:52+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-07-16 15:38:07+01  novatech
-// add comments
-//
-// Revision 1.1  2001-01-03 13:41:41+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:51:58  ianmayo
-// initial version
-//
-// Revision 1.3  1999-11-26 15:51:40+00  ian_mayo
-// tidying up
-//
-// Revision 1.2  1999-11-11 18:23:03+00  ian_mayo
-// new classes, to allow creation of shapes from palette
-//
-
 package MWC.GUI.Tools.Palette;
 
 import MWC.GUI.Layer;

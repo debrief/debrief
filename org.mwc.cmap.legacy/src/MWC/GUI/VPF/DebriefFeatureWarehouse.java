@@ -16,46 +16,6 @@
 package MWC.GUI.VPF;
 
 // Copyright MWC 1999, Debrief 3 Project
-// $RCSfile: DebriefFeatureWarehouse.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.4 $
-// $Log: DebriefFeatureWarehouse.java,v $
-// Revision 1.4  2006/01/13 15:27:26  Ian.Mayo
-// Eclipse tidying, minor mods to improve serialization
-//
-// Revision 1.3  2004/10/07 14:23:15  Ian.Mayo
-// Reflect fact that enum is now keyword - change our usage to enumer
-//
-// Revision 1.2  2004/05/25 15:37:22  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:27  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:48  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:26:04+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:13:59+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:29+01  ian_mayo
-// Initial revision
-//
-// Revision 1.2  2001-07-20 09:27:45+01  administrator
-// more tidying up, together with rationalising new methods we're using for performance enhancement
-//
-// Revision 1.1  2001-07-18 16:01:33+01  administrator
-// still plodding along
-//
-// Revision 1.0  2001-07-17 08:42:50+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-07-16 14:59:15+01  novatech
-// Initial revision
-//
 
 import java.awt.Polygon;
 import java.io.Serializable;

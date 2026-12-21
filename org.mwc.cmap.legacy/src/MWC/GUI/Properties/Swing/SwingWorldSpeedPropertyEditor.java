@@ -17,44 +17,6 @@ package MWC.GUI.Properties.Swing;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: SwingWorldSpeedPropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.1 $
-// $Log: SwingWorldSpeedPropertyEditor.java,v $
-// Revision 1.1  2004/08/26 09:46:37  Ian.Mayo
-// Add world speed property editors, and setter for Area corners
-//
-// Revision 1.2  2004/05/25 15:29:42  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:20  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:27  Ian.Mayo
-// Initial import
-//
-// Revision 1.3  2002-10-11 08:34:47+01  ian_mayo
-// IntelliJ optimisations
-//
-// Revision 1.2  2002-05-28 09:25:47+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:34+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-05-23 13:15:56+01  ian
-// end of 3d development
-//
-// Revision 1.1  2002-04-11 14:01:27+01  ian_mayo
-// Initial revision
-//
-// Revision 1.2  2002-01-22 12:42:26+00  administrator
-// Reflect new way of reading in double values
-//
-// Revision 1.1  2002-01-17 20:41:12+00  administrator
-// Remove scrap lines
-//
-
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.event.ActionEvent;

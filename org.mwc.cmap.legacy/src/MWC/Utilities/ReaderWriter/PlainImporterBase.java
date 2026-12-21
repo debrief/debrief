@@ -13,62 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: PlainImporterBase.java,v $
-// @author $Author: ian.mayo $
-// @version $Revision: 1.7 $
-// $Log: PlainImporterBase.java,v $
-// Revision 1.7  2007/06/01 13:46:06  ian.mayo
-// Improve performance of export text to clipboard
-//
-// Revision 1.6  2006/05/24 14:46:02  Ian.Mayo
-// Reflect change in exportThis method (return string exported)
-//
-// Revision 1.5  2005/05/18 09:13:51  Ian.Mayo
-// Tidy javadoc
-//
-// Revision 1.4  2005/05/12 09:47:10  Ian.Mayo
-// Refactor, to make it easier to over-ride
-//
-// Revision 1.3  2005/05/12 08:12:46  Ian.Mayo
-// Lots of eclipse-style tidying, add handler for not able to find file in order to count lines
-//
-// Revision 1.2  2004/05/24 16:24:38  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:27  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:51  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:26:06+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:13:56+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:25+01  ian_mayo
-// Initial revision
-//
-// Revision 1.3  2001-08-17 07:55:46+01  administrator
-// Clear up memory leak
-//
-// Revision 1.2  2001-08-06 12:43:26+01  administrator
-// Add method to count lines in file (used in support of progress monitor)
-//
-// Revision 1.1  2001-08-01 20:09:03+01  administrator
-// Create object to return list of layers - hey, we may want to use it!
-//
-// Revision 1.0  2001-07-17 08:42:46+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:41:35+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:52:10  ianmayo
-// initial version
-//
-
 package MWC.Utilities.ReaderWriter;
 
 import java.awt.Toolkit;

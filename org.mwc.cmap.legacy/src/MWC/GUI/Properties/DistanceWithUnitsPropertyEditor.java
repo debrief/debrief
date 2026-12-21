@@ -17,25 +17,6 @@ package MWC.GUI.Properties;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: DistanceWithUnitsPropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.4 $
-// $Log: DistanceWithUnitsPropertyEditor.java,v $
-// Revision 1.4  2004/05/25 15:28:52  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:19  ian
-// no message
-//
-// Revision 1.3  2003/10/21 08:14:38  Ian.Mayo
-// Tidy up comment history
-//
-// Revision 1.2  2003/10/21 08:13:31  Ian.Mayo
-// Finish implementation
-//
-// Revision 1.1  2003/10/17 14:51:21  Ian.Mayo
-// First version
-
 import java.awt.Component;
 import java.beans.PropertyEditorSupport;
 import java.text.DecimalFormat;

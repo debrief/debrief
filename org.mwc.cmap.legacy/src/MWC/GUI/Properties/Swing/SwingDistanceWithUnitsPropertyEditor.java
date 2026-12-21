@@ -17,26 +17,6 @@ package MWC.GUI.Properties.Swing;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: SwingDistanceWithUnitsPropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.3 $
-// $Log: SwingDistanceWithUnitsPropertyEditor.java,v $
-// Revision 1.3  2004/05/25 15:29:40  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:20  ian
-// no message
-//
-// Revision 1.2  2003/10/21 08:14:37  Ian.Mayo
-// Tidy up comment history
-//
-// Revision 1.1  2003/10/17 14:51:29  Ian.Mayo
-// First version
-//
-// Revision 1.1.1.1  2003/07/17 10:07:26  Ian.Mayo
-// Initial import
-//
-
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.event.ActionEvent;

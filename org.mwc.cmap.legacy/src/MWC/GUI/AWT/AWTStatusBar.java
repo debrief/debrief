@@ -16,58 +16,6 @@
 package MWC.GUI.AWT;
 
 // Copyright MWC 1999, Debrief 3 Project
-// $RCSfile: AWTStatusBar.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: AWTStatusBar.java,v $
-// Revision 1.2  2004/05/24 16:29:22  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:14  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:05  Ian.Mayo
-// Initial import
-//
-// Revision 1.5  2002-12-16 15:39:05+00  ian_mayo
-// Reflect fact that location of units labels has changed
-//
-// Revision 1.4  2002-10-30 16:27:02+00  ian_mayo
-// tidy (shorten) up display names for editables
-//
-// Revision 1.3  2002-10-28 09:24:29+00  ian_mayo
-// minor tidying (from IntelliJ Idea)
-//
-// Revision 1.2  2002-05-28 09:25:37+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:15:10+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:02:22+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:46:33+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-06-14 11:58:52+01  novatech
-// include comments, support class to format range data, editable type and property editor for range units
-//
-// Revision 1.1  2001-01-03 13:43:04+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:43:03  ianmayo
-// initial version
-//
-// Revision 1.1  1999-10-12 15:37:04+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  1999-07-27 10:50:49+01  administrator
-// Initial revision
-//
-// Revision 1.1  1999-07-23 14:04:01+01  administrator
-// Initial revision
-//
 
 import java.awt.BorderLayout;
 import java.awt.Color;

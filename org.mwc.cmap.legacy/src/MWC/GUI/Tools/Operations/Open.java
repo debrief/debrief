@@ -17,55 +17,6 @@ package MWC.GUI.Tools.Operations;
 
 // Copyright MWC 1999
 
-// $RCSfile: Open.java,v $
-// $Author: Ian.Mayo $
-// $Log: Open.java,v $
-// Revision 1.2  2004/05/25 15:44:05  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:26  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:44  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:26:01+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:05+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:37+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:42:53+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:41:42+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:51:43  ianmayo
-// initial version
-//
-// Revision 1.9  2000-09-21 12:22:06+01  ian_mayo
-// allow children to access _lastDirectory
-//
-// Revision 1.8  2000-08-07 14:06:11+01  ian_mayo
-// remove d-lines
-//
-// Revision 1.7  2000-08-07 12:21:36+01  ian_mayo
-// tidy icon filename
-//
-// Revision 1.6  2000-03-14 09:54:52+00  ian_mayo
-// use icons for these tools
-//
-// Revision 1.5  2000-02-02 14:23:55+00  ian_mayo
-// Workarounds to allow use of original Swing fileChooser, because of problems experienced when using IBM jre (also so that both types of dialog [open/save] return File objects rather  than just pathnames)
-//
-// Revision 1.4  1999-11-25 16:23:11+00  ian_mayo
-// Handle user cancelling save operation
-//
-
 import java.io.File;
 
 import MWC.GUI.ToolParent;

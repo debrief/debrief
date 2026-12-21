@@ -13,68 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: CreateTOPO.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.5 $
-// $Log: CreateTOPO.java,v $
-// Revision 1.5  2005/09/08 10:59:38  Ian.Mayo
-// Lots of support for deferred instantiation
-//
-// Revision 1.4  2005/06/09 10:58:18  Ian.Mayo
-// Make more flexible - suited to Eclipse incorporation
-//
-// Revision 1.3  2004/12/10 15:57:02  Ian.Mayo
-// Handle problems encountered when reloading incomplete plot file.  Changes made in support of Debrief SWT
-//
-// Revision 1.2  2004/05/25 15:44:22  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:26  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:46  Ian.Mayo
-// Initial import
-//
-// Revision 1.4  2003-03-03 10:30:06+00  ian_mayo
-// Comment marker to remind about fix
-//
-// Revision 1.3  2002-11-27 11:44:27+00  ian_mayo
-// Match CreateETOPO more closely
-//
-// Revision 1.2  2002-11-25 14:41:35+00  ian_mayo
-// Select best TOPO dataset available
-//
-// Revision 1.1  2002-11-13 13:09:40+00  ian_mayo
-// Initial revision
-//
-// Revision 1.3  2002-07-09 15:29:38+01  ian_mayo
-// improve comments
-//
-// Revision 1.2  2002-05-29 10:06:32+01  ian_mayo
-// Tidy toolbar label
-//
-// Revision 1.1  2002-05-28 09:14:03+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2002-05-23 13:13:22+01  ian
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:35+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2001-08-23 13:27:55+01  administrator
-// Reflect new signature for PlainCreate class, to allow it to fireExtended()
-//
-// Revision 1.0  2001-07-17 08:42:52+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:41:40+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:51:58  ianmayo
-// initial version
-//
-
 package MWC.GUI.Tools.Palette;
 
 import java.io.File;

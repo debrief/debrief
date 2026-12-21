@@ -17,50 +17,6 @@ package MWC.GUI.Properties.AWT;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: AWTWorldLocationPropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: AWTWorldLocationPropertyEditor.java,v $
-// Revision 1.2  2004/05/25 15:29:28  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:20  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:26  Ian.Mayo
-// Initial import
-//
-// Revision 1.5  2002-07-08 11:52:51+01  ian_mayo
-// <>
-//
-// Revision 1.4  2002-06-05 12:56:26+01  ian_mayo
-// unnecessarily loaded
-//
-// Revision 1.3  2002-05-31 16:24:05+01  ian_mayo
-// Implement doClose method
-//
-// Revision 1.2  2002-05-28 09:25:44+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:38+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:01:34+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:43:46+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:42:45+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:45:32  ianmayo
-// initial version
-//
-// Revision 1.2  1999-11-23 11:12:48+00  ian_mayo
-// made into instantiations of generic editors
-//
-
 import java.awt.BorderLayout;
 import java.awt.Button;
 import java.awt.Label;

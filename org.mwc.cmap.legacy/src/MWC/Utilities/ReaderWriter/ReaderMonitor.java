@@ -13,35 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: ReaderMonitor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: ReaderMonitor.java,v $
-// Revision 1.2  2004/05/24 16:24:41  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:27  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:51  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:26:05+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:13:56+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-05-23 13:15:55+01  ian
-// end of 3d development
-//
-// Revision 1.1  2002-04-11 13:03:26+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-08-06 12:34:29+01  administrator
-// Initial revision
-//
-
 package MWC.Utilities.ReaderWriter;
 
 import java.io.BufferedReader;

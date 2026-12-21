@@ -13,50 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: Rubberband.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: Rubberband.java,v $
-// Revision 1.2  2004/05/25 15:45:49  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:14  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:04  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:25:34+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:15:14+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:02:31+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:46:37+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:43:09+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:43:00  ianmayo
-// initial version
-//
-// Revision 1.1  1999-10-12 15:37:10+01  ian_mayo
-// Initial revision
-//
-// Revision 1.2  1999-08-04 09:43:07+01  administrator
-// make tools serializable
-//
-// Revision 1.1  1999-07-27 10:50:51+01  administrator
-// Initial revision
-//
-// Revision 1.2  1999-07-23 14:03:52+01  administrator
-// Updating MWC utilities, & catching up on changes (removed deprecated code from PtPlot)
-//
-
 package MWC.GUI;
 
 import java.awt.Color;

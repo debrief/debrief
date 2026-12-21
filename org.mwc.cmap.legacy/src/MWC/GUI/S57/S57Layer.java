@@ -16,30 +16,6 @@
 package MWC.GUI.S57;
 
 // Copyright MWC 1999, Debrief 3 Project
-// $RCSfile: S57Layer.java,v $
-// @author $Author: ian.mayo $
-// @version $Revision: 1.6 $
-// $Log: S57Layer.java,v $
-// Revision 1.6  2007/05/11 10:52:10  ian.mayo
-// Add rudimentary S57 import support
-//
-// Revision 1.5  2007/05/08 08:07:42  ian.mayo
-// Lots of refactoring.  Plot lots of new feature types
-//
-// Revision 1.4  2007/05/04 08:30:16  ian.mayo
-// Changes from home
-//
-// Revision 1.3  2007/05/01 15:17:11  ian.mayo
-// Have series of points, called it a layer...
-//
-// Revision 1.2  2007/04/27 16:06:35  ian.mayo
-// Getting closer
-//
-// Revision 1.1  2007/04/27 13:45:42  ian.mayo
-// Getting closer.  Importing data
-//
-// Revision 1.1  2007/04/27 09:20:28  ian.mayo
-// initial import
 
 import java.awt.Color;
 import java.awt.Point;
