@@ -221,7 +221,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: golden-failures-build
-          path: org.mwc.debrief.lite/target/golden-failures/
+          path: |
+            org.mwc.debrief.lite/target/golden-failures/
+            org.mwc.debrief.legacy/target/golden-failures/
           if-no-files-found: ignore
 
       - name: Save Maven / Tycho cache
@@ -501,11 +503,15 @@ jobs:
       - name: Build and run tests
         run: bash .github/scripts/mvn-retry.sh ./mvnw -B clean verify -fae -pl '!org.mwc.debrief.product'
       - name: Upload golden image failures
-        if: failure()
+        # always: PlotRenderingTest skips on a Mac until its macOS references
+        # exist, and writes its images here for whoever adds them
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: golden-failures-macos
-          path: org.mwc.debrief.lite/target/golden-failures/
+          path: |
+            org.mwc.debrief.lite/target/golden-failures/
+            org.mwc.debrief.legacy/target/golden-failures/
           if-no-files-found: ignore
       - name: Upload test reports
         if: failure()
@@ -587,4 +593,5 @@ jobs:
           path: |
             org.mwc.debrief.ui.test/target/surefire-reports/
             org.mwc.debrief.ui.test/target/work/data/.metadata/.log
+            org.mwc.debrief.ui.test/target/golden-failures/
           if-no-files-found: ignore
