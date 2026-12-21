@@ -284,9 +284,9 @@ public class ImportReplay extends PlainImporterBase {
 			// this list so that we can use it as an exporter
 			_coreImporters.addElement(new ImportFix());
 			_coreImporters.addElement(new ImportPlanningLegOrigin());
-			_coreImporters.addElement(new ImportPlanningLegRangeSpeed());
-			_coreImporters.addElement(new ImportPlanningLegRangeTime());
-			_coreImporters.addElement(new ImportPlanningLegSpeedTime());
+			_coreImporters.addElement(ImportPlanningLeg.rangeSpeed());
+			_coreImporters.addElement(ImportPlanningLeg.rangeTime());
+			_coreImporters.addElement(ImportPlanningLeg.speedTime());
 
 			_coreImporters.addElement(new ImportDynamicRectangle());
 			_coreImporters.addElement(new ImportDynamicCircle());
