@@ -13,50 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: FormatTracks.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.4 $
-// $Log: FormatTracks.java,v $
-// Revision 1.4  2004/11/25 10:24:14  Ian.Mayo
-// Switch to Hi Res dates
-//
-// Revision 1.3  2004/11/22 13:40:55  Ian.Mayo
-// Replace old variable name used for stepping through enumeration, since it is now part of language (Jdk1.5)
-//
-// Revision 1.2  2004/09/09 10:22:57  Ian.Mayo
-// Reflect method name change in Layer interface
-//
-// Revision 1.1.1.2  2003/07/21 14:47:43  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.4  2003-03-25 15:52:23+00  ian_mayo
-// Make track formatting visible from the outside
-//
-// Revision 1.3  2003-03-19 15:37:44+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 12:28:11+01  ian_mayo
-// after update
-//
-// Revision 1.1  2002-05-28 09:12:13+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2002-04-30 09:14:52+01  ian
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:29:32+01  ian_mayo
-// Initial revision
-//
-// Revision 1.2  2001-09-14 09:42:42+01  administrator
-// Remembered to set time zone
-//
-// Revision 1.1  2001-08-13 12:52:32+01  administrator
-// check that plottable returned from track is actually a fix
-//
-// Revision 1.0  2001-08-01 20:07:50+01  administrator
-// Initial revision
-//
-
 package Debrief.ReaderWriter.Replay;
 
 import java.text.SimpleDateFormat;
