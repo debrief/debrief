@@ -13,6 +13,9 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Behaviour changes
 
+- DIS (Distributed Interactive Simulation) support is retired. It was added
+  for a brief trial. The DIS Listener view, its preferences page, "Run In
+  Simulator" for `.inp` files, and the sample sender scripts are gone
 - Two-digit REP years are now read as 1970–2069 (was 1950–2049), since no
   Debrief data predates 1970. A file holding a two-digit year from 1950–1969
   now loads as 2050–2069. XML plot files write four-digit years for dates
