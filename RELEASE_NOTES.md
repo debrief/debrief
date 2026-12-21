@@ -23,6 +23,13 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- REP and DSF import now says when TMA solutions, dynamic shapes or
+  planning legs were dropped because their track isn't in the plot, with a
+  count per track (#3562). TMA solutions for tracks with names of under six
+  characters no longer fail as unreadable lines
+- REP import warns about unusual gaps in a track's positions (more than
+  five times its usual interval, and at least 2 minutes), listing when they
+  start and end, so a missing period is noticed before DR analysis (#1362)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
