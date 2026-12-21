@@ -8,6 +8,9 @@ also needs Java 25, and says so if started on an older Java.
 
 ### New features
 
+- GPX 1.1 files whose track points carry GPX 1.0's `course` and `speed`
+  elements (as some aircraft and vessel systems write) now import those
+  values, instead of leaving every fix at course 0, speed 0 (#5046)
 - The Time Controller menu has "Add DTG and viewport as bookmark": going to
   that bookmark restores the plot area as well as the time (#5148)
 
