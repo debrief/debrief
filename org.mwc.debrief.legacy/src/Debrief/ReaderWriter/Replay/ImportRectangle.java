@@ -85,7 +85,6 @@ import MWC.GUI.Shapes.RectangleShape;
 import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldLocation;
 import MWC.Utilities.ReaderWriter.AbstractPlainLineImporter;
-import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
 
 /**
  * class to parse a label from a line of text
@@ -164,9 +163,6 @@ public final class ImportRectangle extends AbstractPlainLineImporter {
 
 		// declare local variables
 		WorldLocation TL, BR;
-		double latDeg, longDeg, latMin, longMin;
-		char latHem, longHem;
-		double latSec, longSec;
 		String theText = null;
 
 		// skip the comment identifier
@@ -176,59 +172,9 @@ public final class ImportRectangle extends AbstractPlainLineImporter {
 		symbology = st.nextToken();
 
 		try {
-			// now the location
-			latDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			latMin = MWCXMLReader.readThisDouble(st.nextToken());
-			latSec = MWCXMLReader.readThisDouble(st.nextToken());
-
-			/**
-			 * now, we may have trouble here, since there may not be a space between the
-			 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-			 */
-			String vDiff = st.nextToken();
-			if (vDiff.length() > 3) {
-				// hmm, they are combined
-				latHem = vDiff.charAt(0);
-				final String secondPart = vDiff.substring(1, vDiff.length());
-				longDeg = MWCXMLReader.readThisDouble(secondPart);
-			} else {
-				// they are separate, so only the hem is in this one
-				latHem = vDiff.charAt(0);
-				longDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			}
-			longMin = MWCXMLReader.readThisDouble(st.nextToken());
-			longSec = MWCXMLReader.readThisDouble(st.nextToken());
-			longHem = st.nextToken().charAt(0);
-
-			// we have our first location, create it
-			TL = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
-
-			// now the location
-			latDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			latMin = MWCXMLReader.readThisDouble(st.nextToken());
-			latSec = MWCXMLReader.readThisDouble(st.nextToken());
-
-			/**
-			 * now, we may have trouble here, since there may not be a space between the
-			 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-			 */
-			vDiff = st.nextToken();
-			if (vDiff.length() > 3) {
-				// hmm, they are combined
-				latHem = vDiff.charAt(0);
-				final String secondPart = vDiff.substring(1, vDiff.length());
-				longDeg = MWCXMLReader.readThisDouble(secondPart);
-			} else {
-				// they are separate, so only the hem is in this one
-				latHem = vDiff.charAt(0);
-				longDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			}
-			longMin = MWCXMLReader.readThisDouble(st.nextToken());
-			longSec = MWCXMLReader.readThisDouble(st.nextToken());
-			longHem = st.nextToken().charAt(0);
-
-			// we have our second location, create it
-			BR = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
+			// the top-left and bottom-right corners
+			TL = ReplayLocation.read(st);
+			BR = ReplayLocation.read(st);
 
 			// and lastly read in the message
 			if (st.hasMoreTokens()) {
