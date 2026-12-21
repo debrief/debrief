@@ -13,47 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: CreateBuoyPattern.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.1.1.2 $
-// $Log: CreateBuoyPattern.java,v $
-// Revision 1.1.1.2  2003/07/21 14:48:50  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.5  2003-03-19 15:37:18+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.4  2003-02-12 16:18:42+00  ian_mayo
-// Remove unused imports
-//
-// Revision 1.3  2003-02-11 08:37:37+00  ian_mayo
-// remove unnecessary toda statement
-//
-// Revision 1.2  2002-05-28 09:25:09+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:11:46+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:28:44+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-01-24 14:23:36+00  administrator
-// Reflect change in Layers reformat and modified events which take an indication of which layer has been modified - a step towards per-layer graphics repaints
-//
-// Revision 1.0  2001-07-17 08:41:15+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-17 13:20:31+00  novatech
-// Initial revision
-//
-// Revision 1.2  2001-01-05 10:32:04+00  novatech
-// Finishing off, adding undo functionality
-//
-// Revision 1.1  2001-01-03 16:02:38+00  novatech
-// Initial revision
-//
-
 package Debrief.Tools.Palette.BuoyPatterns;
 
 import MWC.GUI.Layers;

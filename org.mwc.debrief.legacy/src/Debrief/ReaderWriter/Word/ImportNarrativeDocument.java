@@ -46,6 +46,8 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPageTree;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -824,8 +826,7 @@ public class ImportNarrativeDocument {
 	public static ArrayList<String> importFromPdf(final String fileName, final InputStream inputStream) {
 		final ArrayList<String> strings = new ArrayList<String>();
 
-		try {
-			final PDDocument document = PDDocument.load(inputStream);
+		try (final PDDocument document = Loader.loadPDF(new RandomAccessReadBuffer(inputStream))) {
 
 			// clear the stored data in the importer
 			NarrEntry.reset();
@@ -839,7 +840,6 @@ public class ImportNarrativeDocument {
 				strings.addAll(Arrays.asList(split));
 
 			}
-			document.close();
 		} catch (final IOException e) {
 			e.printStackTrace();
 		}

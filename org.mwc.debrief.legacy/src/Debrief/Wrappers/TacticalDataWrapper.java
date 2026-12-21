@@ -13,17 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: TacticalDataWrapper.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: TacticalDataWrapper.java,v $
-// Revision 1.2  2005/06/07 08:38:31  Ian.Mayo
-// Provide efficiency to stop millions of popup menu items representing hidden tma solutions.
-//
-// Revision 1.1  2005/06/06 14:45:08  Ian.Mayo
-// Refactor how we support tma & sensor data
-//
-
 package Debrief.Wrappers;
 
 import java.util.Enumeration;

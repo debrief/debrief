@@ -33,9 +33,9 @@
 	     beside Tycho's placeholder JRE. -->
 	<repositories>
 		<repository>
-			<id>justj-21</id>
+			<id>justj-25</id>
 			<layout>p2</layout>
-			<url>https://download.eclipse.org/justj/jres/21/updates/release/21.0.13/</url>
+			<url>https://download.eclipse.org/justj/jres/25/updates/release/25.0.5/</url>
 		</repository>
 	</repositories>
 
@@ -125,5 +125,5 @@
 			</plugin>
 		</plugins>
 	</build>
-<version>3.1.46</version>
+<version>3.2.0</version>
 </project>

@@ -4,7 +4,7 @@ A walkthrough of Debrief Lite, for acceptance checks such as Phase D2's manual w
 
 Items marked **(automated)** are covered by Lite's UI tests (`org.mwc.debrief.lite/src/test/java/org/mwc/debrief/lite/tests/`), which CI runs on Linux under xvfb on every pull request. On Windows and macOS check them all; on Linux, a glance is enough. Items marked **Radiance 9** are where the new library behaves differently, or where the tests don't look.
 
-**Before you start:** take the Debrief Lite zip from a `develop` build (or a PR's *Review builds* comment), unzip it, and run `java -jar debrief_lite.jar` with Java 21. The sample files are in the zip's `data/tracks/` folder. When closing a plot, choose not to save.
+**Before you start:** take the Debrief Lite zip from a `develop` build (or a PR's *Review builds* comment), unzip it, and run `java -jar debrief_lite.jar` with Java 25. The sample files are in the zip's `data/tracks/` folder. When closing a plot, choose not to save.
 
 ## Start-up
 

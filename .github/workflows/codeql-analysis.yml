@@ -50,6 +50,15 @@ jobs:
         # Prefix the list here with "+" to use these queries and those in the config file.
         # queries: ./path/to/local/query, your-org/your-repo/queries@main
 
+    # Debrief NG compiles for Java 25, which the runner image's default JDK
+    # may not be
+    - name: Set up Java
+      if: matrix.language == 'java'
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '25'
+
     # Autobuild runs ./mvnw, which downloads the pinned Maven from Central and
     # doesn't retry: keep Maven in the cache and fetch it here with retries
     # first, as main.yml does, so a brief Central outage doesn't fail the scan

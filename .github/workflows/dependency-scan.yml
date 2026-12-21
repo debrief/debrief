@@ -58,15 +58,31 @@ jobs:
           path: ~/.m2/wrapper
           key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
 
+      # Restore the build's Maven cache (saved by main.yml on develop), so the
+      # plugins and GeoTools jars mostly come from it rather than from Central,
+      # which rate-limits CI runners
+      - name: Restore Maven / Tycho cache
+        uses: actions/cache/restore@v6
+        with:
+          # the same paths as the saved cache: a different list never matches
+          path: |
+            ~/.m2/repository
+            ~/.p2
+          key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
+          restore-keys: |
+            m2-tycho-
+      - name: Drop failed-download markers from the Maven cache
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+
       # GeoTools and its ~100 runtime jars are fetched, not committed: fetch
       # them so Syft sees each jar (the pom lists only the direct modules).
-      # Uses the runner's JDK 21 and the Maven wrapper's pinned Maven.
+      # Uses the runner's JDK 21 (enough for this plain Maven step) and the Maven wrapper's pinned Maven.
       - name: Fetch the GeoTools jars
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           # the first ./mvnw call downloads Maven, and the wrapper does not retry
           for n in 1 2 3 4 5; do ./mvnw --version && break; [ "$n" = 5 ] && exit 1; sleep $((15 * n)); done
-          ./mvnw -B -ntp -pl org.mwc.cmap.geotools.libs generate-resources
+          bash .github/scripts/mvn-retry.sh ./mvnw -B -ntp -pl org.mwc.cmap.geotools.libs generate-resources
 
       - name: Install Syft
         id: syft

@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Stacked Dots
 Bundle-SymbolicName: org.mwc.debrief.track_shift; singleton:=true
-Bundle-Version: 1.0.142
+Bundle-Version: 1.0.143
 Bundle-Activator: org.mwc.debrief.track_shift.TrackShiftActivator
 Bundle-Vendor: MWC
 Require-Bundle: org.eclipse.ui,
@@ -16,7 +16,7 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.ui.views
 Bundle-ClassPath: .,
  finmath-lib-3.1.9.jar
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Export-Package: org.mwc.debrief.track_shift,
  org.mwc.debrief.track_shift.ambiguity,
  org.mwc.debrief.track_shift.ambiguity.preferences,

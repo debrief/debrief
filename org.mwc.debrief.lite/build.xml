@@ -87,14 +87,14 @@
 		</path>
 		<!-- compile the source code -->
 		<!-- the jar's entry point: compiled for Java 8, so that on an older Java it can
-		     load and tell the user to install Java 21, instead of failing with
+		     load and tell the user to install Java 25, instead of failing with
 		     UnsupportedClassVersionError. It refers to the rest of Lite only by name. -->
 		<javac release="8" destdir="${temp.folder}/debrief_lite.jar.bin" failonerror="true" includeantruntime="false">
 			<src path="src/main/java"/>
 			<include name="org/mwc/debrief/lite/LiteLauncher.java"/>
 			<compilerarg value="-Xlint:-options"/>
 		</javac>
-		<javac release="21" destdir="${temp.folder}/debrief_lite.jar.bin" failonerror="true">
+		<javac release="25" destdir="${temp.folder}/debrief_lite.jar.bin" failonerror="true">
 			<!-- LiteLauncher, compiled above, is found in destdir -->
 			<classpath refid="debrief_lite.jar.classpath" />
 			<src path="src/main/java"/>
@@ -157,7 +157,7 @@
 		<property name="test.classes" value="${temp.folder}/test-classes"/>
 		<delete dir="${test.classes}"/>
 		<mkdir dir="${test.classes}"/>
-		<javac release="21" destdir="${test.classes}" failonerror="true" includeantruntime="false" encoding="UTF-8">
+		<javac release="25" destdir="${test.classes}" failonerror="true" includeantruntime="false" encoding="UTF-8">
 			<classpath refid="debrief_lite.test.classpath"/>
 			<src path="src/test/java"/>
 		</javac>

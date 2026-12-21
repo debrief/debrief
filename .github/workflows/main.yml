@@ -113,8 +113,8 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # Tycho 5 needs JDK 21, and Java 21 is also Debrief's runtime.
-          java-version: '21'
+          # Debrief NG and Lite run on Java 25 (Eclipse 2026-12 needs it).
+          java-version: '25'
 
       # The build uses the Maven wrapper's pinned version (.mvn/wrapper), not
       # the runner image's Maven, which changes without notice: 3.10.1 could not
@@ -154,37 +154,41 @@ jobs:
           key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
           restore-keys: |
             m2-tycho-
+      # A cache saved after a rate-limited run can hold *.lastUpdated markers,
+      # which stop Maven retrying those downloads for a day: drop them
+      - name: Drop failed-download markers from the Maven cache
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
 
       - name: Cache Windows JRE
         id: win-jre
         uses: actions/cache@v6
         with:
           path: ~/.cache/debrief-win-jre
-          key: win-jre-21.0.13-9
+          key: win-jre-25.0.5.1-2
 
       # The JRE is bundled into the shipped Windows zip and MSI, so it is pinned
       # to the SHA-256 published alongside the release
-      # (OpenJDK21U-jre_x64_windows_hotspot_21.0.13_9.zip.sha256.txt) and the
+      # (OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip.sha256.txt) and the
       # job fails on a mismatch. Keep WIN_JRE_SHA256 in step with
       # contribs/msi/make_x64msi.sh.
       - name: Download Windows JRE
         if: steps.win-jre.outputs.cache-hit != 'true'
         env:
-          WIN_JRE_SHA256: 2332c0b4cff6bed722da3567c91d5e47568bcba863fa4945d0a8d6fc76158628
+          WIN_JRE_SHA256: 3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25
         run: |
           mkdir -p ~/.cache/debrief-win-jre
           curl -fsSL --retry 3 -o /tmp/win-jre.zip \
-            https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.13_9.zip
+            https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip
           echo "${WIN_JRE_SHA256}  /tmp/win-jre.zip" | sha256sum -c -
           mv /tmp/win-jre.zip ~/.cache/debrief-win-jre/win-jre.zip
 
       # Bundle the Windows JRE into the product, so the Windows build runs
       # without a separate Java install. (macOS and Linux products still
-      # require Java 21 on the PATH - see the PR comment workflow.)
+      # require Java 25 on the PATH - see the PR comment workflow.)
       # The checksum is checked again here so a restored cache is verified too.
       - name: Stage Windows JRE into the product feature
         env:
-          WIN_JRE_SHA256: 2332c0b4cff6bed722da3567c91d5e47568bcba863fa4945d0a8d6fc76158628
+          WIN_JRE_SHA256: 3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25
         run: |
           echo "${WIN_JRE_SHA256}  ${HOME}/.cache/debrief-win-jre/win-jre.zip" | sha256sum -c -
           echo "root.win32.win32.x86_64 = win-64" >> org.mwc.debrief.combined.feature/build.properties
@@ -202,7 +206,7 @@ jobs:
         uses: GabrielBB/xvfb-action@v1
         with:
               working-directory: ./
-              run: ./mvnw clean verify -U -B -fae
+              run: bash .github/scripts/mvn-retry.sh ./mvnw clean verify -B -fae
 
       # org.mwc.cmap.geotools's manifest lists the GeoTools jars that
       # org.mwc.cmap.geotools.libs fetches: after the build has fetched them, fail if a version bump changed
@@ -398,7 +402,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       # The first ./mvnw call downloads the pinned Maven from Central; the
       # wrapper does not retry, so a network blip would fail the whole job
       # Keep the pinned Maven itself, so most jobs don't download it at all
@@ -426,6 +430,10 @@ jobs:
           key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
           restore-keys: |
             m2-tycho-
+      # A cache saved after a rate-limited run can hold *.lastUpdated markers,
+      # which stop Maven retrying those downloads for a day: drop them
+      - name: Drop failed-download markers from the Maven cache
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
       # Builds only Lite and the bundles it requires. They are listed by hand
       # because -am follows Maven dependencies, not OSGi Require-Bundle, and
       # misses the target definition and org.mwc.debrief.thirdparty (which
@@ -434,7 +442,7 @@ jobs:
       # the Ant junit run in org.mwc.debrief.lite/build.xml.
       - name: Build Lite and run its UI tests
         run: >-
-          xvfb-run -a ./mvnw -B verify -DliteUiTests=true -pl
+          xvfb-run -a bash .github/scripts/mvn-retry.sh ./mvnw -B verify -DliteUiTests=true -pl
           org.mwc.debrief.thirdparty,org.mwc.cmap.geotools.libs,org.mwc.debrief.targetplatforms,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy,org.mwc.debrief.legacy,org.mwc.cmap.geotools,org.mwc.debrief.lite
       - name: Upload golden image failures
         # the actual and diff images of a failed screenshot test
@@ -472,7 +480,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       # The first ./mvnw call downloads the pinned Maven from Central; the
       # wrapper does not retry, so a network blip would fail the whole job
       - name: Cache the pinned Maven
@@ -491,7 +499,7 @@ jobs:
           echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
           exit 1
       - name: Build and run tests
-        run: ./mvnw -B clean verify -fae -pl '!org.mwc.debrief.product'
+        run: bash .github/scripts/mvn-retry.sh ./mvnw -B clean verify -fae -pl '!org.mwc.debrief.product'
       - name: Upload golden image failures
         if: failure()
         uses: actions/upload-artifact@v7
@@ -530,7 +538,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       # The first ./mvnw call downloads the pinned Maven from Central; the
       # wrapper does not retry, so a network blip would fail the whole job
       # Keep the pinned Maven itself, so most jobs don't download it at all
@@ -558,14 +566,18 @@ jobs:
           key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
           restore-keys: |
             m2-tycho-
+      # A cache saved after a rate-limited run can hold *.lastUpdated markers,
+      # which stop Maven retrying those downloads for a day: drop them
+      - name: Drop failed-download markers from the Maven cache
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
       # The tests need every Debrief bundle (they run the whole product), so
       # build and install them first, without their unit tests (the main
       # build runs those), then run the UI test plugin against them.
       - name: Build Debrief NG
-        run: ./mvnw -B install -DskipTests -pl '!org.mwc.debrief.product'
+        run: bash .github/scripts/mvn-retry.sh ./mvnw -B install -DskipTests -pl '!org.mwc.debrief.product'
       - name: Run the Debrief NG UI tests
         run: >-
-          xvfb-run -a -s "-screen 0 1600x1200x24" ./mvnw -B verify -DrcpUiTests=true
+          xvfb-run -a -s "-screen 0 1600x1200x24" bash .github/scripts/mvn-retry.sh ./mvnw -B verify -DrcpUiTests=true
           -pl org.mwc.debrief.targetplatforms,org.mwc.debrief.ui.test
       - name: Upload Debrief NG UI test reports
         if: always()

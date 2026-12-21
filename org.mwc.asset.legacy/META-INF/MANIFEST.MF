@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Legacy Plug-in
 Bundle-SymbolicName: org.mwc.asset.legacy
-Bundle-Version: 1.0.90
+Bundle-Version: 1.0.91
 Require-Bundle: org.mwc.cmap.legacy,
  org.mwc.debrief.legacy
 Export-Package: ASSET;
@@ -434,4 +434,4 @@ Export-Package: ASSET;
 Bundle-ClassPath: .,
  jaxen-1.2.0.jar,
  resty-0.3.1.jar
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25

@@ -49,6 +49,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.graphics.color.PDDeviceGray;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
@@ -172,6 +173,11 @@ public class GeoPdfWriter {
 
 	/** GDAL draws symbols with a one-unit outline */
 	private static final float SYMBOL_OUTLINE_WIDTH = 1f;
+
+	/** the standard 14 Helvetica faces, which PDF viewers supply, so nothing is embedded */
+	private static final PDType1Font HELVETICA = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+
+	private static final PDType1Font HELVETICA_BOLD = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
 
 	/** Bezier control-point factor for drawing a circle with four curves */
 	private static final float CIRCLE_KAPPA = 0.5523f;
@@ -327,15 +333,14 @@ public class GeoPdfWriter {
 		if (text.isEmpty()) {
 			return;
 		}
-		final PDType1Font font = "1".equals(label.params.get("bo")) ? PDType1Font.HELVETICA_BOLD
-				: PDType1Font.HELVETICA;
+		final PDType1Font font = "1".equals(label.params.get("bo")) ? HELVETICA_BOLD : HELVETICA;
 		// GDAL sized text in map units through the page's lat/long scaling, so it is
 		// stretched vertically by the map's aspect ratio. Do the same.
 		final float sizeX = (float) (label.number("s", 12) * STYLE_SIZE_FACTOR);
 		final float sizeY = (float) (sizeX * map.yScale() / map.xScale());
 		// GDAL measured text with the regular Helvetica widths, bold or not. Measure
 		// the same way, so labels sit where they used to.
-		final float width = PDType1Font.HELVETICA.getStringWidth(text) / 1000f * sizeX;
+		final float width = HELVETICA.getStringWidth(text) / 1000f * sizeX;
 		final float capHeight = font.getFontDescriptor().getCapHeight() / 1000f * sizeX;
 		final int anchor = (int) label.number("p", 1);
 		final int column = (anchor - 1) % 3; // 0 left, 1 centre, 2 right

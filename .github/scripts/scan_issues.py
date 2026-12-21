@@ -11,7 +11,9 @@ One issue per vulnerability and package. Its title is
 
     Vulnerable dependency: <vulnerability id> in <package>
 
-and it carries the label `dependency-vulnerability`. A finding that already
+and it carries the label `dependency-vulnerability`; a Critical finding also
+carries `critical`, so it stands out for the owner's decision (SECURITY.md:
+Critical CVEs are not fixed automatically). A finding that already
 has an open issue with that title is skipped, so each finding is raised once.
 Close the issue when the library is upgraded or removed. If the finding is
 accepted rather than fixed, add an ignore rule to .github/grype.yaml (with
@@ -28,6 +30,9 @@ import sys
 LABEL = "dependency-vulnerability"
 LABEL_COLOUR = "b60205"
 LABEL_TEXT = "Raised by the weekly dependency scan"
+CRITICAL_LABEL = "critical"
+CRITICAL_COLOUR = "000000"
+CRITICAL_TEXT = "Critical CVE: needs the owner's decision (SECURITY.md)"
 SEVERITIES = ["Critical", "High", "Medium", "Low", "Negligible", "Unknown"]
 
 
@@ -91,6 +96,9 @@ def body_of(f):
         lines += ["", "> " + desc]
     lines += [
         "",
+        *(["**Critical.** Not fixed automatically: the owner decides whether "
+           "it waits for the monthly batch or is fixed now (SECURITY.md).", ""]
+          if f["severity"] == "Critical" else []),
         "**What to do.** Upgrade or remove the library, then close this issue. "
         "A jar fetched from Maven Central is bumped in "
         "`org.mwc.debrief.thirdparty/pom.xml` (Dependabot may already have a PR). "
@@ -134,14 +142,18 @@ def main():
     if new and not args.dry_run:
         gh("label", "create", LABEL, "--repo", args.repo, "--force",
            "--color", LABEL_COLOUR, "--description", LABEL_TEXT)
+        if any(f["severity"] == "Critical" for f in new[:args.max_new]):
+            gh("label", "create", CRITICAL_LABEL, "--repo", args.repo, "--force",
+               "--color", CRITICAL_COLOUR, "--description", CRITICAL_TEXT)
 
     for f in new[:args.max_new]:
         title = title_of(f["id"], f["package"])
+        labels = [LABEL] + ([CRITICAL_LABEL] if f["severity"] == "Critical" else [])
         if args.dry_run:
-            print(f"\n=== {title}\n{body_of(f)}")
+            print(f"\n=== {title} [{', '.join(labels)}]\n{body_of(f)}")
             continue
         url = gh("issue", "create", "--repo", args.repo, "--title", title,
-                 "--label", LABEL, "--body", body_of(f)).strip()
+                 "--label", ",".join(labels), "--body", body_of(f)).strip()
         print(f"opened {url}")
 
     if len(new) > args.max_new:

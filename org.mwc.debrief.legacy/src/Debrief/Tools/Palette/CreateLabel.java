@@ -13,65 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: CreateLabel.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.3 $
-// $Log: CreateLabel.java,v $
-// Revision 1.3  2005/12/13 09:04:52  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.2  2005/07/08 14:18:34  Ian.Mayo
-// Make utility methods more accessible
-//
-// Revision 1.1.1.2  2003/07/21 14:48:45  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.5  2003-03-19 15:37:25+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.4  2003-01-22 12:03:15+00  ian_mayo
-// Create default location (centre) at zero depth
-//
-// Revision 1.3  2002-05-28 09:25:09+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:11:48+01  ian_mayo
-// Initial revision
-//
-// Revision 1.2  2002-05-08 16:05:36+01  ian_mayo
-// Fire extended event after creation
-//
-// Revision 1.1  2002-04-23 12:28:49+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-01-24 14:23:37+00  administrator
-// Reflect change in Layers reformat and modified events which take an indication of which layer has been modified - a step towards per-layer graphics repaints
-//
-// Revision 1.0  2001-07-17 08:41:16+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:40:27+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 20:48:56  ianmayo
-// initial import of files
-//
-// Revision 1.6  2000-11-24 10:54:28+00  ian_mayo
-// handle the image for the button, and check that we have a working plot (with bounds) before we add shape
-//
-// Revision 1.5  2000-11-22 10:51:16+00  ian_mayo
-// stop it being abstract, make use of it
-//
-// Revision 1.4  2000-11-02 16:45:50+00  ian_mayo
-// changing Layer into Interface, replaced by BaseLayer, also changed TrackWrapper so that it implements Layer,  and as we read in files, we put them into track and add Track to Layers, not to Layer then Layers
-//
-// Revision 1.3  1999-11-26 15:51:40+00  ian_mayo
-// tidying up
-//
-// Revision 1.2  1999-11-11 18:23:03+00  ian_mayo
-// new classes, to allow creation of shapes from palette
-//
-
 package Debrief.Tools.Palette;
 
 import Debrief.Wrappers.LabelWrapper;

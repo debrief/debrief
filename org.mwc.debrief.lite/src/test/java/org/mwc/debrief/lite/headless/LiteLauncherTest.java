@@ -27,7 +27,7 @@ import org.mwc.debrief.lite.LiteLauncher;
 import org.junit.jupiter.api.Test;
 
 /**
- * The launcher that tells users on an old Java to install Java 21, instead of
+ * The launcher that tells users on an old Java to install Java 25, instead of
  * failing with UnsupportedClassVersionError.
  */
 public class LiteLauncherTest {

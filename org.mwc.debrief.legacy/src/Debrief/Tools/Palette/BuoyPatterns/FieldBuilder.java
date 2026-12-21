@@ -13,56 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: FieldBuilder.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: FieldBuilder.java,v $
-// Revision 1.2  2005/12/13 09:04:50  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.1.1.2  2003/07/21 14:48:50  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.4  2003-07-04 10:59:25+01  ian_mayo
-// reflect name change in parent testing class
-//
-// Revision 1.3  2003-03-19 15:37:08+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 09:25:10+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:11:46+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:28:44+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-01-17 20:21:29+00  administrator
-// Reflect use of WorldDistance and duration objects
-//
-// Revision 1.0  2001-07-17 08:41:15+01  administrator
-// Initial revision
-//
-// Revision 1.3  2001-01-22 12:30:03+00  novatech
-// added JUnit testing code
-//
-// Revision 1.2  2001-01-18 13:16:38+00  novatech
-// make first buoy a kingpin
-//
-// Revision 1.1  2001-01-17 13:21:02+00  novatech
-// Initial revision
-//
-// Revision 1.3  2001-01-11 15:36:32+00  novatech
-// time details have been passed to BuoyField
-//
-// Revision 1.2  2001-01-08 14:14:29+00  novatech
-// better numbering of buoys, improved tooltips
-//
-// Revision 1.1  2001-01-08 11:40:45+00  novatech
-// Initial revision
-//
-
 package Debrief.Tools.Palette.BuoyPatterns;
 
 import java.beans.IntrospectionException;

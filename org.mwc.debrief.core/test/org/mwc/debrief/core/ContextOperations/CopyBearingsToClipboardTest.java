@@ -257,6 +257,46 @@ public final class CopyBearingsToClipboardTest {
 	}
 
 	@Test
+	public void testPasteIgnoresForeignClipboardData() {
+		// CR-252 / #5250: bearings that another application put on the clipboard
+		// under our flavour must never be read back (deserialized)
+		final DataFlavor flavor = TransferableBearingList.FLAVOR;
+		final boolean[] dataRead = { false };
+		final Clipboard clip = java.awt.Toolkit.getDefaultToolkit().getSystemClipboard();
+		clip.setContents(new Transferable() {
+			@Override
+			public Object getTransferData(final DataFlavor f) {
+				dataRead[0] = true;
+				return null;
+			}
+
+			@Override
+			public DataFlavor[] getTransferDataFlavors() {
+				return new DataFlavor[] { flavor };
+			}
+
+			@Override
+			public boolean isDataFlavorSupported(final DataFlavor f) {
+				return f.equals(flavor);
+			}
+		}, null);
+		// we no longer own the clipboard
+		TransferableBearingList.copied(null);
+		// macOS exports clipboard contents eagerly in setContents, which reads the
+		// data once. Only count reads made from here on.
+		dataRead[0] = false;
+
+		final TrackWrapper host = new TrackWrapper();
+		host.setName("Host Track");
+		final IMenuManager menu = new MenuManager();
+		final boolean added = new CopyBearingsToClipboard().generatePasteAction(menu, new Layers(), host, false);
+
+		assertFalse(added, "no paste offered for data we didn't copy");
+		assertEquals(0, menu.getItems().length, "no paste items");
+		assertFalse(dataRead[0], "clipboard data must not be read");
+	}
+
+	@Test
 	public void testCopyTrackNoOverlap() throws ExecutionException {
 		doTestCopyBearings(0, 60);
 		doTestPasteBearings(20, 70, 0, 0);

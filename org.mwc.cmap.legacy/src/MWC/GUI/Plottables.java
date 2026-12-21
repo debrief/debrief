@@ -151,6 +151,9 @@ package MWC.GUI;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -249,7 +252,15 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 * the actual list of plottables
 	 */
 	// private TreeSet<Editable> _thePlottables;
-	private final ConcurrentSkipListSet<Editable> _thePlottables;
+	// it's transient because we serialise its contents ourselves: see
+	// writeObject() and readObject()
+	private transient ConcurrentSkipListSet<Editable> _thePlottables;
+
+	/**
+	 * items read back from a serialised stream (such as the clipboard) that
+	 * haven't been sorted into _thePlottables yet. See readObject()
+	 */
+	private transient Editable[] _pendingItems;
 
 	// //////////////////////////////////////////////////////////////
 	// member functions
@@ -293,7 +304,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 		clearCachedName();
 
 		// right, add it.
-		_thePlottables.add(thePlottable);
+		items().add(thePlottable);
 
 		// does it have info?
 		if (thePlottable.getInfo() != null) {
@@ -351,7 +362,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 * @return
 	 */
 	public boolean contains(final Editable other) {
-		return _thePlottables.contains(other);
+		return items().contains(other);
 	}
 
 	/**
@@ -359,14 +370,14 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 */
 	@Override
 	public Enumeration<Editable> elements() {
-		return new IteratorWrapper(_thePlottables.iterator());
+		return new IteratorWrapper(items().iterator());
 	}
 
 	/**
 	 * @return the first item in our list
 	 */
 	public Plottable first() {
-		return (Plottable) _thePlottables.first();
+		return (Plottable) items().first();
 	}
 
 	/**
@@ -384,7 +395,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 * @return
 	 */
 	public Collection<Editable> getData() {
-		return _thePlottables;
+		return items();
 	}
 
 	/**
@@ -423,7 +434,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 * @return all items in our list less than toElement
 	 */
 	public SortedSet<Editable> headSet(final Editable toElement) {
-		return _thePlottables.headSet(toElement);
+		return items().headSet(toElement);
 	}
 
 	/**
@@ -432,14 +443,14 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 * @return
 	 */
 	public boolean isEmpty() {
-		return _thePlottables.isEmpty();
+		return items().isEmpty();
 	}
 
 	/**
 	 * @return the last item in our list
 	 */
 	public Plottable last() {
-		return (Plottable) _thePlottables.last();
+		return (Plottable) items().last();
 	}
 
 	/**
@@ -464,8 +475,8 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 			wa = dest.getProjection().getVisibleDataArea();
 		}
 
-		synchronized (_thePlottables) {
-			final Iterator<Editable> enumer = _thePlottables.iterator();
+		synchronized (items()) {
+			final Iterator<Editable> enumer = items().iterator();
 
 			while (enumer.hasNext()) {
 				final Object next = enumer.next();
@@ -513,7 +524,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 		// so, step through the array, and calculate the area
 		WorldArea res = null;
 
-		final Iterator<Editable> enumer = _thePlottables.iterator();
+		final Iterator<Editable> enumer = items().iterator();
 		while (enumer.hasNext()) {
 			final Object nextOne = enumer.next();
 			if (nextOne instanceof Plottable) {
@@ -537,13 +548,13 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 		clearCachedName();
 
 		// undo all the moved listeners
-		final Iterator<Editable> iter = _thePlottables.iterator();
+		final Iterator<Editable> iter = items().iterator();
 		while (iter.hasNext()) {
 			final Editable editable = iter.next();
 			stopListeningTo(editable);
 		}
 
-		_thePlottables.clear();
+		items().clear();
 	}
 
 	/**
@@ -562,7 +573,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 			final ArrayList<Editable> items = new ArrayList<Editable>();
 
 			// add all the plottables
-			items.addAll(_thePlottables);
+			items.addAll(items());
 
 			// remove our one
 			worked = items.remove(p);
@@ -570,11 +581,11 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 			// did it work?
 			if (worked) {
 				// yes. Replace our editables with the trimmed list
-				_thePlottables.clear();
-				_thePlottables.addAll(items);
+				items().clear();
+				items().addAll(items);
 			}
 		} else {
-			worked = _thePlottables.remove(p);
+			worked = items().remove(p);
 		}
 
 		if (!worked) {
@@ -606,7 +617,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 */
 	@Override
 	public int size() {
-		return _thePlottables.size();
+		return items().size();
 	}
 
 	/**
@@ -625,7 +636,7 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 *         toElement
 	 */
 	public SortedSet<Editable> subSet(final Editable fromElement, final Editable toElement) {
-		return _thePlottables.subSet(fromElement, toElement);
+		return items().subSet(fromElement, toElement);
 	}
 
 	/**
@@ -634,14 +645,64 @@ public class Plottables implements Plottable, Serializable, PlottablesType, Prop
 	 */
 	public SortedSet<Editable> subSet(final Editable fromElement, final boolean fromInclusive, final Editable toElement,
 			final boolean toInclusive) {
-		return _thePlottables.subSet(fromElement, fromInclusive, toElement, toInclusive);
+		return items().subSet(fromElement, fromInclusive, toElement, toInclusive);
 	}
 
 	/**
 	 * @return all items in our list greater or equal to fromElement
 	 */
 	public SortedSet<Editable> tailSet(final Editable fromElement) {
-		return _thePlottables.tailSet(fromElement);
+		return items().tailSet(fromElement);
+	}
+
+	/**
+	 * the sorted items. If we've just been deserialised, sort the items we read
+	 * in now (see readObject())
+	 */
+	private ConcurrentSkipListSet<Editable> items() {
+		if (_pendingItems != null) {
+			sortPendingItems();
+		}
+		return _thePlottables;
+	}
+
+	private void sortPendingItems() {
+		synchronized (_thePlottables) {
+			final Editable[] pending = _pendingItems;
+			if (pending != null) {
+				// clear the marker first, in case sorting comes back to us
+				_pendingItems = null;
+				for (final Editable item : pending) {
+					_thePlottables.add(item);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Read our items back in as a plain array, and sort them once the whole
+	 * object graph has been read.
+	 *
+	 * We used to serialise the skip-list itself, but its readObject() sorts each
+	 * item as it arrives. When the stream holds a cycle (a fix refers to its
+	 * track, which holds that fix), some items are only part-read at that point,
+	 * so the fields compareTo() uses (times, names) are still empty and the list
+	 * throws "out of order" (issue #5254). Copy/paste of a single fix or segment
+	 * failed this way.
+	 */
+	private void readObject(final ObjectInputStream in) throws IOException, ClassNotFoundException {
+		in.defaultReadObject();
+		_thePlottables = new ConcurrentSkipListSet<>(new CompareEditables());
+		_pendingItems = (Editable[]) in.readObject();
+		// sort them once everything has been read. Anything that needs our items
+		// before then (such as a parent sorting us by our start time) gets them
+		// sorted on demand, via items()
+		in.registerValidation(this::sortPendingItems, 0);
+	}
+
+	private void writeObject(final ObjectOutputStream out) throws IOException {
+		out.defaultWriteObject();
+		out.writeObject(items().toArray(new Editable[0]));
 	}
 
 	/**

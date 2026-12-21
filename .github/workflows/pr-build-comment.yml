@@ -167,23 +167,23 @@ jobs:
             const rows = [
               row('DebriefNG-Windows-x64', {
                 platform: 'Windows x64',
-                note: 'Java 21 bundled — unzip and run `DebriefNG.exe`',
+                note: 'Java 25 bundled — unzip and run `DebriefNG.exe`',
               }),
               row('DebriefNG-macOS-arm64', {
                 platform: 'macOS Apple Silicon',
-                note: 'Java 21 bundled; native arm64 build',
+                note: 'Java 25 bundled; native arm64 build',
               }),
               row('DebriefNG-macOS-x64', {
                 platform: 'macOS Intel',
-                note: 'Java 21 bundled; Intel build (also runs under Rosetta 2)',
+                note: 'Java 25 bundled; Intel build (also runs under Rosetta 2)',
               }),
               row('DebriefNG-Linux-x64', {
                 platform: 'Linux x64',
-                note: '**Requires Java 21 on the PATH**',
+                note: '**Requires Java 25 on the PATH**',
               }),
               row('DebriefLite-', {
                 platform: 'Debrief Lite (any OS)',
-                note: '**Requires Java 21**; unzip and run `java -jar debrief_lite.jar`',
+                note: '**Requires Java 25**; unzip and run `java -jar debrief_lite.jar`',
               }),
             ].filter(Boolean);
 

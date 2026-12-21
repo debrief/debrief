@@ -13,60 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: ImportWheel.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.3 $
-// $Log: ImportWheel.java,v $
-// Revision 1.3  2005/12/13 09:04:40  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.2  2004/11/25 10:24:21  Ian.Mayo
-// Switch to Hi Res dates
-//
-// Revision 1.1.1.2  2003/07/21 14:47:55  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.3  2003-03-19 15:37:38+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 12:28:18+01  ian_mayo
-// after update
-//
-// Revision 1.1  2002-05-28 09:12:08+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:29:42+01  ian_mayo
-// Initial revision
-//
-// Revision 1.3  2002-03-13 08:56:35+00  administrator
-// reflect name changes in ShapeWrapper class
-//
-// Revision 1.2  2002-02-26 16:37:15+00  administrator
-// DateFormat object in ImportReplay isn't public, access via static method
-//
-// Revision 1.1  2002-01-17 20:21:30+00  administrator
-// Reflect use of WorldDistance and duration objects
-//
-// Revision 1.0  2001-07-17 08:41:32+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-01-17 13:23:44+00  novatech
-// reflect use of -1 as null time, rather than 0
-//
-// Revision 1.1  2001-01-03 13:40:46+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 20:47:27  ianmayo
-// initial import of files
-//
-// Revision 1.3  2000-10-09 13:37:34+01  ian_mayo
-// Switch stackTrace to go to file
-//
-// Revision 1.2  2000-10-03 14:18:38+01  ian_mayo
-// implement class
-//
-//
-//
 package Debrief.ReaderWriter.Replay;
 
 import java.awt.Color;
@@ -174,9 +120,6 @@ final class ImportWheel extends AbstractPlainLineImporter {
 
 		// declare local variables
 		WorldLocation theLoc;
-		double latDeg, longDeg, latMin, longMin;
-		char latHem, longHem;
-		double latSec, longSec;
 		double innerRadius, outerRadius;
 		String theText;
 		String scrap;
@@ -204,28 +147,7 @@ final class ImportWheel extends AbstractPlainLineImporter {
 
 		try {
 			// now the location
-			latDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			latMin = MWCXMLReader.readThisDouble(st.nextToken());
-			latSec = MWCXMLReader.readThisDouble(st.nextToken());
-
-			/**
-			 * now, we may have trouble here, since there may not be a space between the
-			 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-			 */
-			final String vDiff = st.nextToken();
-			if (vDiff.length() > 3) {
-				// hmm, they are combined
-				latHem = vDiff.charAt(0);
-				final String secondPart = vDiff.substring(1, vDiff.length());
-				longDeg = MWCXMLReader.readThisDouble(secondPart);
-			} else {
-				// they are separate, so only the hem is in this one
-				latHem = vDiff.charAt(0);
-				longDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			}
-			longMin = MWCXMLReader.readThisDouble(st.nextToken());
-			longSec = MWCXMLReader.readThisDouble(st.nextToken());
-			longHem = st.nextToken().charAt(0);
+			theLoc = ReplayLocation.read(st);
 
 			// now the radius of the circle
 			innerRadius = MWCXMLReader.readThisDouble(st.nextToken());
@@ -233,9 +155,6 @@ final class ImportWheel extends AbstractPlainLineImporter {
 
 			// and now read in the message
 			theText = st.nextToken("\r").trim();
-
-			// create the tactical data
-			theLoc = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
 
 			// create the circle object
 			final PlainShape wh = new WheelShape(theLoc, innerRadius, outerRadius);

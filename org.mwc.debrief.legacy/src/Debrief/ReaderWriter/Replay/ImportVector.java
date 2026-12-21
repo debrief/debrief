@@ -110,7 +110,7 @@ final class ImportVector extends AbstractPlainLineImporter {
 
 		try {
 			// now the start location
-			start = ImportLine.extractStart(st);
+			start = ReplayLocation.read(st);
 
 			final String range = st.nextToken();
 			final WorldDistance distance = new WorldDistance(Double.parseDouble(range), WorldDistance.YARDS);

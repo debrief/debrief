@@ -2,9 +2,10 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Legacy Plug-in
 Bundle-SymbolicName: org.mwc.debrief.legacy;singleton:=true
-Bundle-Version: 1.0.452
+Bundle-Version: 1.0.453
 Bundle-ClassPath: debrief_legacy.jar,
  pdfbox.jar,
+ pdfbox-io.jar,
  commons-logging.jar,
  fontbox.jar,
  org.eclipse.january.jar,
@@ -275,5 +276,5 @@ Export-Package:
    org.eclipse.january.io",
  org.eclipse.january.metadata;uses:="org.eclipse.january.dataset,org.eclipse.january.io"
 Require-Bundle: org.mwc.cmap.legacy
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: org.osgi.framework

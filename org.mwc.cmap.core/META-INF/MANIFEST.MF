@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: CMap Core
 Bundle-SymbolicName: org.mwc.cmap.core; singleton:=true
-Bundle-Version: 1.0.272
+Bundle-Version: 1.0.273
 Bundle-ClassPath: cmap_core.jar,
  WMFWriter.jar,
  xstream.jar,
@@ -135,4 +135,4 @@ Require-Bundle: org.mwc.cmap.legacy,
  org.eclipse.ui.ide,
  org.mwc.cmap.jfreechart
 Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
