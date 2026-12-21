@@ -30,10 +30,10 @@ package org.mwc.debrief.core.ContextOperations;
 
 import java.awt.Color;
 import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.ClipboardOwner;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
-import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -178,6 +178,7 @@ public class CopyBearingsToClipboard implements RightClickContextItemGenerator {
 		@Override
 		public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
 			// ok, just clear the clipboard
+			TransferableBearingList.copied(null);
 			_clip.setContents(new Transferable() {
 				@Override
 				public Object getTransferData(final DataFlavor flavor) throws UnsupportedFlavorException {
@@ -205,8 +206,10 @@ public class CopyBearingsToClipboard implements RightClickContextItemGenerator {
 			// store our data
 			final TransferableBearingList ourData = new TransferableBearingList(offsets);
 
-			// and put it on the clipboard
-			_clip.setContents(ourData, CorePlugin.getDefault());
+			// and put it on the clipboard. It owns the clipboard, so it learns when
+			// another application replaces it
+			TransferableBearingList.copied(ourData);
+			_clip.setContents(ourData, ourData);
 		}
 
 	}
@@ -324,8 +327,38 @@ public class CopyBearingsToClipboard implements RightClickContextItemGenerator {
 
 	}
 
-	private static class TransferableBearingList implements Transferable {
+	static class TransferableBearingList implements Transferable, ClipboardOwner {
 		public static DataFlavor FLAVOR = new DataFlavor(BearingList.class, "BearingListList");
+
+		/**
+		 * the bearings this Debrief last put on the clipboard, while it still owns
+		 * the clipboard. Paste uses this and never deserializes clipboard bytes.
+		 */
+		private static TransferableBearingList _current;
+
+		static synchronized void copied(final TransferableBearingList data) {
+			_current = data;
+		}
+
+		/**
+		 * @return the bearings we copied, if they are still what's on the clipboard,
+		 *         otherwise null. Never reads the clipboard's data.
+		 */
+		static synchronized BearingListList inProcessContents(final Clipboard clip) {
+			if (_current == null || !clip.isDataFlavorAvailable(FLAVOR)) {
+				return null;
+			}
+			return _current.list;
+		}
+
+		@Override
+		public void lostOwnership(final Clipboard clipboard, final Transferable contents) {
+			synchronized (TransferableBearingList.class) {
+				if (_current == this) {
+					_current = null;
+				}
+			}
+		}
 
 		private static DataFlavor[] FLAVORS = new DataFlavor[] { FLAVOR };
 
@@ -508,82 +541,77 @@ public class CopyBearingsToClipboard implements RightClickContextItemGenerator {
 		// ok, see if we have some bearing data on the clipboard
 		final Clipboard clip = java.awt.Toolkit.getDefaultToolkit().getSystemClipboard();
 
-		// and put it on the clipboard
-		if (clip.isDataFlavorAvailable(TransferableBearingList.FLAVOR)) {
+		// only use bearings this Debrief copied. We never read them back from the
+		// clipboard's bytes: another process could have put crafted serialized data
+		// there under our flavour (CR-252, issue #5250).
+		final BearingListList bearingList = TransferableBearingList.inProcessContents(clip);
+		if (bearingList != null) {
 			added = true;
 
-			try {
-				final Object contents = clip.getData(TransferableBearingList.FLAVOR);
-				if (contents != null) {
-					// ok, process it
-					final BearingListList bearingList = (BearingListList) contents;
-					boolean doIt = true;
+			boolean doIt = true;
 
-					if (bearingList != null) {
-						for (final BearingList bearings : bearingList) {
-							// ok, now check this track matches the bearings
-							final Object[] dates = bearings.keySet().toArray();
-							final TimePeriod listP = new TimePeriod.BaseTimePeriod((HiResDate) dates[0],
-									(HiResDate) dates[dates.length - 1]);
-							final TimePeriod trackP = new TimePeriod.BaseTimePeriod(track.getStartDTG(),
-									track.getEndDTG());
-							if (!listP.overlaps(trackP)) {
-								doIt = false;
-								break;
-							}
-						}
-
-						if (doIt) {
-							final String subject = bearingList.size() > 1 ? "tracks" : "track";
-
-							// ok, create the action
-							final String title = "Create new " + subject + " by adding clipboard bearings to "
-									+ track.getName();
-
-							final Action createNewTrack = new Action(title) {
-								@Override
-								public void run() {
-									// ok, go for it.
-									// sort it out as an operation
-									final IUndoableOperation copyBearings = new PasteBearingData(title, theLayers,
-											bearingList, track, false);
-
-									// ok, stick it on the buffer
-									runIt(copyBearings);
-								}
-							};
-							final Action createNewTrackWithColor = new Action(title + " (retain colours)") {
-								@Override
-								public void run() {
-									// ok, go for it.
-									// sort it out as an operation
-									final IUndoableOperation copyBearings = new PasteBearingData(
-											title + " (retain colours)", theLayers, bearingList, track, true);
-
-									// ok, stick it on the buffer
-									runIt(copyBearings);
-								}
-							};
-
-							// have we already generated an item
-							if (!copyAdded) {
-								// nope, insert a separator
-								parent.add(new Separator());
-							}
-
-							createNewTrack.setImageDescriptor(CorePlugin.getImageDescriptor("icons/16/paste.png"));
-							createNewTrackWithColor
-									.setImageDescriptor(CorePlugin.getImageDescriptor("icons/16/paste.png"));
-
-							// ok - flash up the menu item
-							parent.add(createNewTrack);
-							parent.add(createNewTrackWithColor);
-						}
+			if (bearingList != null) {
+				for (final BearingList bearings : bearingList) {
+					// ok, now check this track matches the bearings
+					final Object[] dates = bearings.keySet().toArray();
+					final TimePeriod listP = new TimePeriod.BaseTimePeriod((HiResDate) dates[0],
+							(HiResDate) dates[dates.length - 1]);
+					final TimePeriod trackP = new TimePeriod.BaseTimePeriod(track.getStartDTG(),
+							track.getEndDTG());
+					if (!listP.overlaps(trackP)) {
+						doIt = false;
+						break;
 					}
 				}
-			} catch (UnsupportedFlavorException | IOException e) {
-				CorePlugin.logError(IStatus.ERROR, "Problem creating new track from clipboard", e);
+
+				if (doIt) {
+					final String subject = bearingList.size() > 1 ? "tracks" : "track";
+
+					// ok, create the action
+					final String title = "Create new " + subject + " by adding clipboard bearings to "
+							+ track.getName();
+
+					final Action createNewTrack = new Action(title) {
+						@Override
+						public void run() {
+							// ok, go for it.
+							// sort it out as an operation
+							final IUndoableOperation copyBearings = new PasteBearingData(title, theLayers,
+									bearingList, track, false);
+
+							// ok, stick it on the buffer
+							runIt(copyBearings);
+						}
+					};
+					final Action createNewTrackWithColor = new Action(title + " (retain colours)") {
+						@Override
+						public void run() {
+							// ok, go for it.
+							// sort it out as an operation
+							final IUndoableOperation copyBearings = new PasteBearingData(
+									title + " (retain colours)", theLayers, bearingList, track, true);
+
+							// ok, stick it on the buffer
+							runIt(copyBearings);
+						}
+					};
+
+					// have we already generated an item
+					if (!copyAdded) {
+						// nope, insert a separator
+						parent.add(new Separator());
+					}
+
+					createNewTrack.setImageDescriptor(CorePlugin.getImageDescriptor("icons/16/paste.png"));
+					createNewTrackWithColor
+							.setImageDescriptor(CorePlugin.getImageDescriptor("icons/16/paste.png"));
+
+					// ok - flash up the menu item
+					parent.add(createNewTrack);
+					parent.add(createNewTrackWithColor);
+				}
 			}
+		}
 		} else {
 			added = false;
 		}
