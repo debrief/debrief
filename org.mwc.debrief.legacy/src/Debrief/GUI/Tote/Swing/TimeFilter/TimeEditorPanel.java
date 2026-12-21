@@ -13,11 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: TimeEditorPanel.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.10 $
-// $Log: TimeEditorPanel.java,v
-
 package Debrief.GUI.Tote.Swing.TimeFilter;
 
 import java.awt.BorderLayout;

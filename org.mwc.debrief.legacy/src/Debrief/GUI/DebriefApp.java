@@ -17,25 +17,6 @@ package Debrief.GUI;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: DebriefApp.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.3 $
-// $Log: DebriefApp.java,v $
-// Revision 1.3  2005/12/13 09:06:15  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.2  2004/07/06 09:17:26  Ian.Mayo
-// Intellij tidying
-//
-// Revision 1.1.1.2  2003/07/21 14:46:53  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.2  2002-05-29 10:05:04+01  ian_mayo
-// minor tidying
-//
-// Revision 1.1  2002-05-28 12:19:16+01  ian_mayo
-// Following file name change
-
 /**
  * This class can take a variable number of parameters on the command
  * line. Program execution begins with the main() method. The class

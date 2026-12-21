@@ -19,61 +19,6 @@ import org.w3c.dom.Element;
 import org.xml.sax.Attributes;
 
 // Copyright MWC 2001, Debrief 3 Project
-// $RCSfile: PatternHandler.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.4 $
-// $Log: PatternHandler.java,v $
-// Revision 1.4  2004/11/25 10:24:24  Ian.Mayo
-// Switch to Hi Res dates
-//
-// Revision 1.3  2004/11/22 13:40:58  Ian.Mayo
-// Replace old variable name used for stepping through enumeration, since it is now part of language (Jdk1.5)
-//
-// Revision 1.2  2004/09/09 10:23:02  Ian.Mayo
-// Reflect method name change in Layer interface
-//
-// Revision 1.1.1.2  2003/07/21 14:48:16  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.4  2003-06-04 10:18:42+01  ian_mayo
-// Convert labels to & from XML to allow multi-line labels
-//
-// Revision 1.3  2003-03-19 15:37:25+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 12:28:19+01  ian_mayo
-// after update
-//
-// Revision 1.1  2002-05-28 09:12:01+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:29:14+01  ian_mayo
-// Initial revision
-//
-// Revision 1.4  2002-01-22 12:43:33+00  administrator
-// Reflect new way of reading in doubles
-//
-// Revision 1.3  2002-01-15 09:14:51+00  administrator
-// correct mis-usage of Debrief Layer handler, switch to Debrief class which inherits LayerHandler
-//
-// Revision 1.2  2001-11-20 11:31:08+00  administrator
-// Switch boolean attribute handler
-//
-// Revision 1.1  2001-11-14 19:38:32+00  administrator
-// switch to new XML(SAX2) reader structure
-//
-// Revision 1.0  2001-07-17 08:41:24+01  administrator
-// Initial revision
-//
-// Revision 1.3  2001-01-26 11:21:17+00  novatech
-// store and remember the values of BuoySymbolType and BuoySymbolSize
-//
-// Revision 1.2  2001-01-18 13:18:28+00  novatech
-// remember the buoy colour
-//
-// Revision 1.1  2001-01-17 13:23:05+00  novatech
-// Initial revision
-//
 
 import Debrief.Wrappers.LabelWrapper;
 import MWC.GUI.Editable;
