@@ -37,8 +37,13 @@ public class GMTDateFormat extends SimpleDateFormat {
 	 */
 	private static final TimeZone GMT_ZONE = TimeZone.getTimeZone("GMT");
 
+	/**
+	 * English month and day names, whatever the machine's locale: Debrief's
+	 * file formats and DTG formats are written that way, so parsing "12 NOV 95"
+	 * must not depend on the analyst's regional settings (CR-143, #3133)
+	 */
 	public GMTDateFormat(final String format) {
-		super(format);
+		super(format, Locale.ENGLISH);
 
 		super.setTimeZone(GMT_ZONE);
 

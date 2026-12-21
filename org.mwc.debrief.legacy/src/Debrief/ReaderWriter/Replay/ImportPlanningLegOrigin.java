@@ -70,7 +70,7 @@ final public class ImportPlanningLegOrigin extends AbstractPlainLineImporter {
 	public final String exportThis(final MWC.GUI.Plottable theWrapper) {
 		final CompositeTrackWrapper track = (CompositeTrackWrapper) theWrapper;
 
-		final DecimalFormat sig6 = new DecimalFormat("0.######");
+		final DecimalFormat sig6 = new DecimalFormat("0.######", new java.text.DecimalFormatSymbols(java.util.Locale.UK));
 
 		// output the origin
 		String line = _myTypeOrigin + " ";

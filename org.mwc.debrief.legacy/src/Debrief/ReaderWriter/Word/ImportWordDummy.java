@@ -103,9 +103,10 @@ public class ImportWordDummy {
 				type = parts[ctr++].trim();
 				platform = parts[ctr++].trim();
 
-				@SuppressWarnings("deprecation")
-				final Date datePart = new Date(Integer.parseInt(yrStr) - 1900, Integer.parseInt(monStr) - 1,
-						Integer.parseInt(dayStr));
+				// midnight GMT, as the time part is: not the machine's zone (#3133)
+				final Date datePart = new Date(java.time.LocalDate
+						.of(Integer.parseInt(yrStr), Integer.parseInt(monStr), Integer.parseInt(dayStr))
+						.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli());
 
 				Date timePart = null;
 				try {

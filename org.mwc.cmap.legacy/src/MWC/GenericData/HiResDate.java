@@ -239,6 +239,9 @@ public class HiResDate implements Serializable, Comparable<HiResDate> {
 				+ super.toString();
 	}
 	
+	/** Debrief times are GMT: copy fields in GMT, not the machine's zone (CR-092) */
+	private static final java.util.TimeZone GMT = java.util.TimeZone.getTimeZone("GMT");
+
 	/**
 	 * Method that copies the Hours, Minute, Second and Millisecond from source to target
 	 * @param source
@@ -246,10 +249,10 @@ public class HiResDate implements Serializable, Comparable<HiResDate> {
 	 * @return
 	 */
 	public static HiResDate copyOnlyTime(final HiResDate source, final HiResDate target) {
-		final Calendar targetCalendar = Calendar.getInstance();
+		final Calendar targetCalendar = Calendar.getInstance(GMT);
 		targetCalendar.setTime(target.getDate());
 		
-		final Calendar sourceCalendar = Calendar.getInstance();
+		final Calendar sourceCalendar = Calendar.getInstance(GMT);
 		sourceCalendar.setTime(source.getDate());
 		
 		targetCalendar.set(Calendar.HOUR_OF_DAY, sourceCalendar.get(Calendar.HOUR_OF_DAY));
@@ -267,10 +270,10 @@ public class HiResDate implements Serializable, Comparable<HiResDate> {
 	 * @return
 	 */
 	public static HiResDate copyOnlyDate(final HiResDate source, final HiResDate target) {
-		final Calendar targetCalendar = Calendar.getInstance();
+		final Calendar targetCalendar = Calendar.getInstance(GMT);
 		targetCalendar.setTime(target.getDate());
 		
-		final Calendar sourceCalendar = Calendar.getInstance();
+		final Calendar sourceCalendar = Calendar.getInstance(GMT);
 		sourceCalendar.setTime(source.getDate());
 		
 		targetCalendar.set(Calendar.YEAR, sourceCalendar.get(Calendar.YEAR));

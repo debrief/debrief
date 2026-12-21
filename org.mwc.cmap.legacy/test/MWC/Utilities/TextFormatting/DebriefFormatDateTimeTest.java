@@ -35,48 +35,17 @@ public class DebriefFormatDateTimeTest {
 	static public final String TEST_ALL_TEST_TYPE = "CONV";
 
 
-	/**
-	 * todo - fix this. it fails on the CI server, since the server is in a
-	 * different time-zone or daylight savings mode
-	 *
-	 * @throws ParseException
-	 */
-	@SuppressWarnings("deprecation")
-	public void notTestPadding() throws ParseException {
-		HiResDate val = parseThis("700101", "010000");
-		assertEquals(new Date(70, 00, 01, 02, 00, 00), val.getDate(), "correct date");
-
-		val = parseThis("080101", "010000");
-		assertEquals(new Date(108, 00, 01, 01, 00, 00), val.getDate(), "correct date");
-
-		val = parseThis("080101", "010000.005");
-		// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-		// Date(70,00,01,01,00,00).getTime());
-		Date thisDate = new Date(108, 00, 01, 01, 00, 00);
-		thisDate = new Date(thisDate.getTime() + 5);
-		assertEquals(thisDate, val.getDate(), "correct date");
-
-		val = parseThis("080101", "010000.5");
-		// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-		// Date(70,00,01,01,00,00).getTime());
-		thisDate = new Date(108, 00, 01, 01, 00, 00);
-		thisDate = new Date(thisDate.getTime() + 500);
-		assertEquals(thisDate, val.getDate(), "correct date");
-
-		val = parseThis("80101", "10000");
-		// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-		// Date(70,00,01,01,00,00).getTime());
-		assertEquals(new Date(108, 00, 01, 01, 00, 00), val.getDate(), "correct date");
-
-		val = parseThis("20080101", "10000");
-		// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-		// Date(70,00,01,01,00,00).getTime());
-		assertEquals(new Date(108, 00, 01, 01, 00, 00), val.getDate(), "correct date");
-
-		val = parseThis("20080101", "200");
-		// System.out.println("1:" + val.getDate().getTime() + " 2:" + new
-		// Date(70,00,01,01,00,00).getTime());
-		assertEquals(new Date(108, 00, 01, 00, 02, 00), val.getDate(), "correct date");
+	/** short and padded dates and times parse to the same GMT time, in any zone (#3133) */
+	@Test
+	public void testPadding() throws ParseException {
+		final GMTDateFormat df = new GMTDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
+		assertEquals("1970-01-01 01:00:00.000", df.format(parseThis("700101", "010000").getDate()));
+		assertEquals("2008-01-01 01:00:00.000", df.format(parseThis("080101", "010000").getDate()));
+		assertEquals("2008-01-01 01:00:00.005", df.format(parseThis("080101", "010000.005").getDate()));
+		assertEquals("2008-01-01 01:00:00.500", df.format(parseThis("080101", "010000.5").getDate()));
+		assertEquals("2008-01-01 01:00:00.000", df.format(parseThis("80101", "10000").getDate()));
+		assertEquals("2008-01-01 01:00:00.000", df.format(parseThis("20080101", "10000").getDate()));
+		assertEquals("2008-01-01 00:02:00.000", df.format(parseThis("20080101", "200").getDate()));
 	}
 
 	/**

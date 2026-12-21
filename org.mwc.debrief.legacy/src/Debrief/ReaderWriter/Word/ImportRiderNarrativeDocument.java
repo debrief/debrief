@@ -396,7 +396,9 @@ public class ImportRiderNarrativeDocument {
 		// 09"
 		final Date date = dateFormat.parse(dateStr);
 
-		final Calendar calendar = Calendar.getInstance();
+		// GMT, like the DTG: in a half-hour zone (e.g. India) a local calendar
+		// would trim to the local hour (#3133)
+		final Calendar calendar = Calendar.getInstance(java.util.TimeZone.getTimeZone("GMT"));
 		calendar.setTime(date);
 		calendar.set(Calendar.MILLISECOND, 0);
 		calendar.set(Calendar.SECOND, 0);

@@ -23,6 +23,13 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- Importing and exporting no longer depends on the machine's regional
+  settings. On a PC set to a non-English language, dates with month names
+  (OTH-Gold, C-Log CSV, Word narratives such as "220000Z JUL 09") failed to
+  parse, and STRAND flat files and planning legs were written with comma
+  decimals. Outside GMT, Word narrative imports could put a time-only entry on
+  the wrong day (west of GMT) or the wrong hour (India and other half-hour
+  zones) (#3133)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number

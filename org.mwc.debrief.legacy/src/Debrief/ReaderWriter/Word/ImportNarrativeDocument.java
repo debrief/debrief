@@ -596,9 +596,13 @@ public class ImportNarrativeDocument {
 			final int mins = Integer.parseInt(parseStr.substring(2, 4));
 
 			// do some date fiddling
-			int daysToUse = lastDtg.getDate();
-			int monthToUse = lastDtg.getMonth();
-			int yearToUse = lastDtg.getYear();
+			// read the day in GMT, as it was written: the deprecated Date getters
+			// use the machine's zone, which moved the day west of GMT (#3133)
+			final Calendar lastCal = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
+			lastCal.setTime(lastDtg);
+			int daysToUse = lastCal.get(Calendar.DAY_OF_MONTH);
+			int monthToUse = lastCal.get(Calendar.MONTH);
+			int yearToUse = lastCal.get(Calendar.YEAR) - 1900;
 			if (theseDays != null) {
 				// ok, see if the day has changed
 				if (theseDays < daysToUse) {
