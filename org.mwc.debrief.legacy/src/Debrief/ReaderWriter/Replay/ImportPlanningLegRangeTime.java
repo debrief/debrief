@@ -186,7 +186,7 @@ final class ImportPlanningLegRangeTime extends AbstractPlainLineImporter {
 
 		res.setDuration(time);
 		res.setParentName(theTrack);
-		res.setCalculation(PlanningLegCalcModelPropertyEditor.RANGE_SPEED);
+		res.setCalculation(PlanningLegCalcModelPropertyEditor.RANGE_TIME);
 
 		return res;
 	}
