@@ -40,12 +40,15 @@ public class DebriefFormatDateTime {
 	private static DateFormat _dfMillisFourDigit = null;
 
 	/**
-	 * first year of the fixed window used for two-digit years: "50" to "99" are
-	 * read as 1950-1999, "00" to "49" as 2000-2049. This is fixed (rather than
+	 * first year of the fixed window used for two-digit years: "70" to "99" are
+	 * read as 1970-1999, "00" to "69" as 2000-2069. This is fixed (rather than
 	 * SimpleDateFormat's default of "80 years before today") so that a file reads
-	 * the same whatever the date on the analyst's machine.
+	 * the same whatever the date on the analyst's machine. 1970 is the earliest
+	 * year, since no recorded data predates it (#5248). The one exception is the
+	 * legacy null-date marker {@link #NULL_DATE_REP_STRING}, which still reads as
+	 * 1969-12-31 23:59:59.
 	 */
-	public static final int TWO_DIGIT_YEAR_START = 1950;
+	public static final int TWO_DIGIT_YEAR_START = 1970;
 
 	/**
 	 * last year that can be represented unambiguously with a two-digit year
@@ -84,6 +87,19 @@ public class DebriefFormatDateTime {
 	 * was to store a null string
 	 */
 	private static final String NULL_DATE_STRING = "691231 235959.999";
+
+	/**
+	 * how the legacy null date (HiResDate.NULL_DATE) is written with two-digit
+	 * years. "69" would otherwise be read as 2069, so this exact string is read
+	 * back as 1969-12-31 23:59:59, which HiResDate.isNotInitialized()
+	 * recognises.
+	 */
+	static final String NULL_DATE_REP_STRING = "691231 235959";
+
+	/**
+	 * millis of {@link #NULL_DATE_REP_STRING} as read back
+	 */
+	private static final long NULL_DATE_REP_MILLIS = -1000;
 
 	/**
 	 * millis value of the legacy null date (see HiResDate.NULL_DATE)
@@ -157,6 +173,9 @@ public class DebriefFormatDateTime {
 		if (theRawText.equals(NULL_DATE_STRING)) {
 			System.err.println("Invalid date read from xml file: " + theRawText);
 			res = null;
+		} else if (theRawText.equals(NULL_DATE_REP_STRING)) {
+			// legacy null date, outside the two-digit window (see TWO_DIGIT_YEAR_START)
+			res = new HiResDate(NULL_DATE_REP_MILLIS);
 		} else {
 
 			String secondPart = theRawText;
@@ -308,7 +327,9 @@ public class DebriefFormatDateTime {
 		cal.setTimeInMillis(millis);
 		final int year = cal.get(Calendar.YEAR);
 		final boolean fourDigits = year < TWO_DIGIT_YEAR_START || year > TWO_DIGIT_YEAR_END
-				|| cal.get(Calendar.ERA) != java.util.GregorianCalendar.AD;
+				|| cal.get(Calendar.ERA) != java.util.GregorianCalendar.AD
+				// 2069-12-31 23:59:59 would be read back as the null date
+				|| toStringHiRes(time, false).equals(NULL_DATE_REP_STRING);
 		return toStringHiRes(time, fourDigits);
 	}
 

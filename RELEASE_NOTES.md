@@ -47,8 +47,9 @@ analysis results change: see **Behaviour changes** below.
 - **Stricter number parsing.** Values with trailing text, `NaN`, and values
   such as `1,234` that could use either separator are rejected and reported.
   European decimals such as `22,5` still work.
-- **Two-digit REP years** are read in a fixed 1950–2049 window, no longer
-  depending on the machine's date.
+- **Two-digit REP years** are read in a fixed 1970–2069 window, no longer
+  depending on the machine's date (#5248). XML plot files write four-digit
+  years for dates outside it.
 - **Size limits:** PPTX templates 64 MB, KMZ files 64 MB, csv.gz files 1 GB.
 - In the Outline, items without a time now sort after timed items rather than
   being interleaved by name.

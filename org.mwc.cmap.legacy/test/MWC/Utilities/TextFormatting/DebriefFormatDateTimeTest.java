@@ -154,13 +154,15 @@ public class DebriefFormatDateTimeTest {
 	}
 
 	/**
-	 * two-digit years use a fixed 1950-2049 window, rather than SimpleDateFormat's
+	 * two-digit years use a fixed 1970-2069 window, rather than SimpleDateFormat's
 	 * moving (today - 80 years) window.
 	 */
 	@Test
 	public void testTwoDigitYearPivotIsFixed() throws ParseException {
-		assertEquals(utcMillis(1950, 1, 1), parseThis("500101 000000").getDate().getTime());
-		assertEquals(utcMillis(2049, 12, 31), parseThis("491231 000000").getDate().getTime());
+		assertEquals(utcMillis(1970, 1, 1), parseThis("700101 000000").getDate().getTime());
+		assertEquals(utcMillis(1999, 12, 31), parseThis("991231 000000").getDate().getTime());
+		assertEquals(utcMillis(2069, 12, 31), parseThis("691231 000000").getDate().getTime());
+		assertEquals(utcMillis(2050, 1, 1), parseThis("500101 000000").getDate().getTime());
 		// with the default moving window (seen from 2026-09) this becomes 1946
 		assertEquals(utcMillis(2046, 12, 31), parseThis("461231 000000").getDate().getTime());
 		assertEquals(utcMillis(2008, 1, 1), parseThis("080101", "000000").getDate().getTime());
@@ -170,7 +172,7 @@ public class DebriefFormatDateTimeTest {
 	}
 
 	/**
-	 * REP-style output keeps two-digit years, so a date outside 1950-2049 can't
+	 * REP-style output keeps two-digit years, so a date outside 1970-2069 can't
 	 * round-trip through it. The result is now deterministic (always read back
 	 * inside the window), not dependent on the machine date.
 	 */
@@ -181,9 +183,13 @@ public class DebriefFormatDateTimeTest {
 		assertEquals("450101 000000", rep);
 		assertEquals(utcMillis(2045, 1, 1), parseThis(rep).getDate().getTime());
 
-		final HiResDate future = new HiResDate(utcMillis(2050, 1, 1));
-		assertEquals("500101 000000", toStringHiRes(future));
-		assertEquals(utcMillis(1950, 1, 1), parseThis(toStringHiRes(future)).getDate().getTime());
+		final HiResDate sixties = new HiResDate(utcMillis(1965, 6, 1));
+		assertEquals("650601 000000", toStringHiRes(sixties));
+		assertEquals(utcMillis(2065, 6, 1), parseThis(toStringHiRes(sixties)).getDate().getTime());
+
+		final HiResDate future = new HiResDate(utcMillis(2070, 1, 1));
+		assertEquals("700101 000000", toStringHiRes(future));
+		assertEquals(utcMillis(1970, 1, 1), parseThis(toStringHiRes(future)).getDate().getTime());
 	}
 
 	/**
@@ -196,8 +202,8 @@ public class DebriefFormatDateTimeTest {
 		assertEquals("19450101 000000.000500", toStringHiResXML(ww2));
 		assertEquals(ww2, parseThis(toStringHiResXML(ww2)));
 
-		final HiResDate future = new HiResDate(utcMillis(2050, 6, 30) + 250);
-		assertEquals("20500630 000000.250", toStringHiResXML(future));
+		final HiResDate future = new HiResDate(utcMillis(2070, 6, 30) + 250);
+		assertEquals("20700630 000000.250", toStringHiResXML(future));
 		assertEquals(future, parseThis(toStringHiResXML(future)));
 
 		// dates inside the window are written exactly as before
@@ -206,11 +212,31 @@ public class DebriefFormatDateTimeTest {
 		assertEquals(toStringHiRes(normal), toStringHiResXML(normal));
 		assertEquals(normal, parseThis(toStringHiResXML(normal)));
 
-		final HiResDate edge = new HiResDate(utcMillis(1950, 1, 1));
-		assertEquals("500101 000000", toStringHiResXML(edge));
-		final HiResDate lastBefore = new HiResDate(utcMillis(1950, 1, 1) - 1000);
-		assertEquals("19491231 235959", toStringHiResXML(lastBefore));
+		final HiResDate edge = new HiResDate(utcMillis(1970, 1, 1));
+		assertEquals("700101 000000", toStringHiResXML(edge));
+		final HiResDate lastBefore = new HiResDate(utcMillis(1970, 1, 1) - 1000);
+		assertEquals("19691231 235959", toStringHiResXML(lastBefore));
 		assertEquals(lastBefore, parseThis(toStringHiResXML(lastBefore)));
+
+		final HiResDate lastInWindow = new HiResDate(utcMillis(2069, 12, 31) + 86399000L);
+		// "691231 235959" is the null-date marker, so this needs four digits
+		assertEquals("20691231 235959", toStringHiResXML(lastInWindow));
+		assertEquals(lastInWindow, parseThis(toStringHiResXML(lastInWindow)));
+		final HiResDate nearlyLast = new HiResDate(utcMillis(2069, 12, 31) + 86398000L);
+		assertEquals("691231 235958", toStringHiResXML(nearlyLast));
+		assertEquals(nearlyLast, parseThis(toStringHiResXML(nearlyLast)));
+	}
+
+	/**
+	 * the null-date marker keeps its meaning, although "69" is now read as 2069
+	 */
+	@Test
+	public void testNullDateMarker() throws ParseException {
+		assertTrue(HiResDate.isNotInitialized(parseThis("691231 235959")));
+		assertTrue(HiResDate.isNotInitialized(parseThis("691231", "235959")));
+		assertEquals("19691231 235959", toStringHiResXML(HiResDate.NULL_DATE));
+		assertTrue(HiResDate.isNotInitialized(parseThis(toStringHiResXML(HiResDate.NULL_DATE))));
+		assertNull(parseThis("691231 235959.999"));
 	}
 
 	/**
@@ -222,18 +248,19 @@ public class DebriefFormatDateTimeTest {
 		assertEquals("691231 235959.500", DebriefFormatDateTime.toString(-500));
 		HiResDate hi = new HiResDate(-500);
 		assertEquals("691231 235959.500", toStringHiRes(hi));
-		assertEquals(hi, parseThis(toStringHiRes(hi)));
+		assertEquals("19691231 235959.500", toStringHiResXML(hi));
+		assertEquals(hi, parseThis(toStringHiResXML(hi)));
 
 		// 1969-12-31 23:59:59.999999
 		hi = new HiResDate(0, -1);
 		assertEquals("691231 235959.999999", toStringHiRes(hi));
-		assertEquals(hi, parseThis(toStringHiRes(hi)));
+		assertEquals(hi, parseThis(toStringHiResXML(hi)));
 		assertEquals("999999", formatMicros(hi));
 
 		// 1965-06-01 12:00:00.250
 		hi = new HiResDate(utcMillis(1965, 6, 1) + 12 * 3600000L + 250);
 		assertEquals("650601 120000.250", toStringHiRes(hi));
-		assertEquals(hi, parseThis(toStringHiRes(hi)));
+		assertEquals(hi, parseThis(toStringHiResXML(hi)));
 
 		// the legacy "null date" marker is written as whole seconds, which
 		// isNotInitialized() recognises when read back (not as ".999", which
