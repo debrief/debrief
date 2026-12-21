@@ -13,11 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: SwingCompositeTimeEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.7 $
-// $Log: SwingCompositeTimeEditor.java,v
-
 /*
 * SwingCompositeTimeEditor.java
 *

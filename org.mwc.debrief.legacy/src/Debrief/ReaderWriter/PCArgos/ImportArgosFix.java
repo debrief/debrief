@@ -13,46 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: ImportArgosFix.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.3 $
-// $Log: ImportArgosFix.java,v $
-// Revision 1.3  2005/12/13 09:04:32  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.2  2004/11/25 10:24:11  Ian.Mayo
-// Switch to Hi Res dates
-//
-// Revision 1.1.1.2  2003/07/21 14:47:38  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.3  2003-03-19 15:37:43+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 12:28:08+01  ian_mayo
-// after update
-//
-// Revision 1.1  2002-05-28 09:12:14+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:29:43+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:41:34+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:40:47+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 20:46:41  ianmayo
-// initial import of files
-//
-// Revision 1.2  2000-06-06 12:43:10+01  ian_mayo
-// handle passing through midnight
-//
-// Revision 1.1  2000-06-05 14:20:33+01  ian_mayo
-// Initial revision
-//
 package Debrief.ReaderWriter.PCArgos;
 
 import java.text.ParseException;

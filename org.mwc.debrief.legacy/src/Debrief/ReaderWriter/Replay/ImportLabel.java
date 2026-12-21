@@ -13,68 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: ImportLabel.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: ImportLabel.java,v $
-// Revision 1.2  2005/12/13 09:04:35  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.1.1.2  2003/07/21 14:47:47  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.3  2003-03-19 15:37:31+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 12:27:47+01  ian_mayo
-// after update
-//
-// Revision 1.1  2002-05-28 09:12:11+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:29:36+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:41:30+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-01-24 11:36:57+00  novatech
-// setString has changed to setLabel in label
-//
-// Revision 1.1  2001-01-03 13:40:45+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 20:47:10  ianmayo
-// initial import of files
-//
-// Revision 1.4  2000-04-19 11:25:10+01  ian_mayo
-// only white space
-//
-// Revision 1.3  2000-02-22 13:49:21+00  ian_mayo
-// ImportManager location changed, and export now receives Plottable, not PlainWrapper
-//
-// Revision 1.2  1999-11-12 14:36:12+00  ian_mayo
-// made them export aswell as import
-//
-// Revision 1.1  1999-10-12 15:34:12+01  ian_mayo
-// Initial revision
-//
-// Revision 1.2  1999-07-27 09:27:29+01  administrator
-// added more error handlign
-//
-// Revision 1.1  1999-07-07 11:10:16+01  administrator
-// Initial revision
-//
-// Revision 1.1  1999-06-16 15:38:06+01  sm11td
-// Initial revision
-//
-// Revision 1.2  1999-06-16 15:24:21+01  sm11td
-// before move around/ end of phase 1
-//
-// Revision 1.1  1999-01-31 13:33:04+00  sm11td
-// Initial revision
-//
-
 package Debrief.ReaderWriter.Replay;
 
 import java.text.ParseException;
