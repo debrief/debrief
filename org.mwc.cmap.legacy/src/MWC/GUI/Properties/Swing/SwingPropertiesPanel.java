@@ -132,7 +132,6 @@ import MWC.GUI.Editable;
 import MWC.GUI.Layer;
 import MWC.GUI.Layers;
 import MWC.GUI.ToolParent;
-import MWC.GUI.Properties.PlainPropertyEditor;
 import MWC.GUI.Properties.PropertiesPanel;
 import MWC.GUI.TabPanel.SwingTabPanel;
 import MWC.GUI.Tools.Swing.MyMetalToolBarUI;
