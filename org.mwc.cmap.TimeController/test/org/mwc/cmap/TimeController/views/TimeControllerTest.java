@@ -206,4 +206,26 @@ public class TimeControllerTest {
 
 	}
 
+
+	/** #5133: a narrowed (e.g. restored) selection survives more data arriving */
+	@Test
+	public void testSelectionAfterPeriodChange() {
+		final TimePeriod all = period(0, 100);
+		final TimePeriod chosen = period(20, 40);
+
+		// nothing set yet, or everything selected: follow the data
+		assertEquals(period(0, 200), selectionAfterPeriodChange(null, null, period(0, 200)));
+		assertEquals(period(0, 200), selectionAfterPeriodChange(all, period(0, 100), period(0, 200)));
+
+		// narrowed: keep it
+		assertEquals(chosen, selectionAfterPeriodChange(all, chosen, period(0, 200)));
+		// trimmed to the new data
+		assertEquals(period(30, 40), selectionAfterPeriodChange(all, chosen, period(30, 200)));
+		// no overlap left: follow the data
+		assertEquals(period(50, 200), selectionAfterPeriodChange(all, chosen, period(50, 200)));
+	}
+
+	private static TimePeriod period(final long startSecs, final long endSecs) {
+		return new TimePeriod.BaseTimePeriod(new HiResDate(startSecs * 1000), new HiResDate(endSecs * 1000));
+	}
 }

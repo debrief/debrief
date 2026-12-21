@@ -228,6 +228,16 @@ public class DTGBiSlider {
 		// repaint();
 	}
 
+	/**
+	 * the whole range the slider covers (or null before it's been set)
+	 */
+	public TimePeriod getOuterPeriod() {
+		if (_minVal == null || _maxVal == null) {
+			return null;
+		}
+		return new TimePeriod.BaseTimePeriod(_minVal, _maxVal);
+	}
+
 	public void updateOuterRanges(final TimePeriod period) {
 
 		_minVal = period.getStartDTG();
