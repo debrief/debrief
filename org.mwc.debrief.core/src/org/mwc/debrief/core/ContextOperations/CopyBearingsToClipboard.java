@@ -611,7 +611,6 @@ public class CopyBearingsToClipboard implements RightClickContextItemGenerator {
 					parent.add(createNewTrackWithColor);
 				}
 			}
-		}
 		} else {
 			added = false;
 		}
