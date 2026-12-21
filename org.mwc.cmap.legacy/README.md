@@ -25,7 +25,6 @@ flowchart TD
         EARTH[EarthModel]
         subgraph Projections
             FLAT[FlatProjection]
-            MERC[Mercator2/3]
         end
     end
 
@@ -65,7 +64,7 @@ flowchart TD
 |---------|---------|
 | `MWC.GenericData` | Core data types: WorldLocation, WorldSpeed, WorldDistance, WorldVector, HiResDate |
 | `MWC.Algorithms` | Conversions, projections, earth models |
-| `MWC.Algorithms.Projections` | FlatProjection, Mercator implementations |
+| `MWC.Algorithms.Projections` | FlatProjection |
 | `MWC.GUI.Canvas` | Canvas implementations: SwingCanvas, MetafileCanvas |
 | `MWC.GUI.Shapes` | Shape hierarchy: PlainShape, CircleShape, VectorShape |
 | `MWC.TacticalData` | Tactical primitives: Fix, Track |
@@ -104,7 +103,6 @@ CONVERSIONS (Key Constants)
 **Key Classes**:
 - `PlainProjection` - Abstract base
 - `FlatProjection` - Flat-earth approximation (default)
-- `Mercator2`, `Mercator3` - Mercator projections
 
 ```text
 PROJECTION ALGORITHM (FlatProjection)

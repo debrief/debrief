@@ -53,7 +53,7 @@ abstract public class WorldDistanceHandler extends MWCXMLReader {
 			theTopL = (Element) list.item(0);
 			final String unitsVal = theTopL.getAttribute(UNITS);
 			final int units = WorldDistance.getUnitIndexFor(unitsVal);
-			final double value = Integer.parseInt(theTopL.getAttribute(VALUE));
+			final double value = Double.parseDouble(theTopL.getAttribute(VALUE));
 
 			myDist = new WorldDistance(value, units);
 		}

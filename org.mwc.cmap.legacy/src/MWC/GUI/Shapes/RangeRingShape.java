@@ -15,15 +15,8 @@
 
 package MWC.GUI.Shapes;
 
-import static MWC.GUI.Properties.LabelLocationPropertyEditor.ALL;
-import static MWC.GUI.Properties.LabelLocationPropertyEditor.BOTTOM;
-import static MWC.GUI.Properties.LabelLocationPropertyEditor.LEFT;
-import static MWC.GUI.Properties.LabelLocationPropertyEditor.RIGHT;
-import static MWC.GUI.Properties.LabelLocationPropertyEditor.TOP;
-
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.Point;
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;
 
@@ -147,26 +140,13 @@ public class RangeRingShape extends PlainShape implements Editable {
 	 * calculate some convenience values based on the radius and centre of the Wheel
 	 */
 	protected void calcPoints() {
-		// create our area
-		_theArea = new WorldArea(_theCentre, _theCentre);
-
 		final WorldDistance ringWidth = getRingWidth();
 		if (ringWidth == null) {
+			// create our area
+			_theArea = new WorldArea(_theCentre, _theCentre);
 			Trace.trace("Range Rings must have non-null width");
 		} else {
-			// create & extend to top left
-			WorldLocation other = _theCentre
-					.add(new WorldVector(0, getRingWidth().getValueIn(WorldDistance.DEGS) * _numRings, 0));
-			other.addToMe(new WorldVector(MWC.Algorithms.Conversions.Degs2Rads(270),
-					getRingWidth().getValueIn(WorldDistance.DEGS) * _numRings, 0));
-			_theArea.extend(other);
-
-			// create & extend to bottom right
-			other = _theCentre.add(new WorldVector(MWC.Algorithms.Conversions.Degs2Rads(180),
-					getRingWidth().getValueIn(WorldDistance.DEGS) * _numRings, 0));
-			other.addToMe(new WorldVector(MWC.Algorithms.Conversions.Degs2Rads(90),
-					getRingWidth().getValueIn(WorldDistance.DEGS) * _numRings, 0));
-			_theArea.extend(other);
+			_theArea = RangeRings.bounds(_theCentre, ringWidth, _numRings);
 		}
 	}
 
@@ -236,64 +216,13 @@ public class RangeRingShape extends PlainShape implements Editable {
 
 		dest.setColor(getColor());
 
-		final MWC.Algorithms.PlainProjection _proj = dest.getProjection();
-
-		// sort out the centre in screen coords
-		final Point centre = new Point(_proj.toScreen(_theCentre));
-
-		// sort out the range in screen coords
-		final WorldLocation outerEdge = _theCentre.add(new WorldVector(MWC.Algorithms.Conversions.Degs2Rads(0),
-				getRingWidth().getValueIn(WorldDistance.DEGS), 0));
-		final Point screenOuterEdge = new Point(_proj.toScreen(outerEdge));
-		final int dx = screenOuterEdge.x - centre.x;
-		final int dy = screenOuterEdge.y - centre.y;
-		final int ringRadius = (int) Math.sqrt(dx * dx + dy * dy);
-
-		int thisRadius = ringRadius;
-
-		// now the inner and outer range rings
-		final Point origin = new Point();
-
-		final int lLoc = _rangeLabelLocation;
-
-		// draw the ovals
-		for (int i = 0; i < _numRings; i++) {
-			origin.setLocation(centre);
-
-			// shift the centre point to the TL corner of the area
-			origin.translate(-thisRadius, -thisRadius);
-
-			// draw in the arc itself
-			dest.drawOval(origin.x, origin.y, thisRadius * 2, thisRadius * 2);
-
-			// sort out the labels
-			final double ringWidth = getRingWidth().getValue();
-
+		final WorldDistance ringWidth = getRingWidth();
+		final double width = ringWidth.getValue();
+		RangeRings.paint(dest, _theCentre, ringWidth, _numRings, _rangeLabelLocation, null, i -> {
 			// if the width is an integer, we don't need the decimal place
-			final String widthStr = ringWidth == (int) ringWidth ? "" + (int) ringWidth * (i + 1)
-					: "" + ringWidth * (i + 1);
-
-			final String thisLabel = widthStr + " " + getRingWidth().getUnitsLabel();
-
-			final int strWidth = dest.getStringWidth(null, thisLabel);
-			final int strHeight = dest.getStringHeight(null);
-
-			if ((lLoc == ALL) || (lLoc == TOP))
-				dest.drawText(_theFont, thisLabel, (int) (centre.x - strWidth / 2.3),
-						(int) (centre.y - thisRadius - strHeight * 0.4));
-			if ((lLoc == ALL) || (lLoc == BOTTOM))
-				dest.drawText(_theFont, thisLabel, (int) (centre.x - strWidth / 2.3),
-						(int) (centre.y + thisRadius + strHeight * 1.2));
-			if ((lLoc == ALL) || (lLoc == LEFT))
-				dest.drawText(_theFont, thisLabel, centre.x - strWidth - thisRadius, centre.y + strHeight / 2);
-			if ((lLoc == ALL) || (lLoc == RIGHT))
-				dest.drawText(_theFont, thisLabel, (int) (centre.x + thisRadius + strWidth / 15d),
-						centre.y + strHeight / 2);
-
-			// move on to the next radius
-			thisRadius += ringRadius;
-		}
-
+			final String widthStr = width == (int) width ? "" + (int) width * (i + 1) : "" + width * (i + 1);
+			return widthStr + " " + ringWidth.getUnitsLabel();
+		}, (canvas, label, x, y) -> canvas.drawText(_theFont, label, x, y));
 	}
 
 	/**
@@ -302,17 +231,7 @@ public class RangeRingShape extends PlainShape implements Editable {
 	 */
 	@Override
 	public double rangeFrom(final WorldLocation point) {
-		final double thisRes = _theCentre.rangeFrom(point);
-		double res = thisRes;
-
-		// sort out the range from each radius
-		for (int i = 0; i <= _numRings; i++) {
-			final double thisR = i * _ringWidth.getValueIn(WorldDistance.DEGS);
-
-			res = Math.min(Math.abs(thisR - thisRes), res);
-		}
-
-		return res;
+		return RangeRings.rangeFrom(_theCentre, _ringWidth, _numRings, point);
 	}
 
 	/**

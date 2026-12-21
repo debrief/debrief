@@ -121,7 +121,7 @@ org.mwc.cmap.legacy/src/
 ├── MWC/
 │   ├── GenericData/          # WorldLocation, WorldSpeed, etc.
 │   ├── Algorithms/           # Conversions, projections
-│   │   └── Projections/      # FlatProjection, Mercator
+│   │   └── Projections/      # FlatProjection
 │   ├── GUI/
 │   │   ├── Canvas/           # CanvasAdaptor, SwingCanvas
 │   │   ├── Shapes/           # PlainShape, CircleShape
@@ -243,7 +243,6 @@ flowchart LR
     subgraph Projection
         PROJ[PlainProjection]
         FLAT[FlatProjection]
-        MERC[Mercator2/3]
     end
 
     subgraph Output
@@ -253,7 +252,6 @@ flowchart LR
     WL --> PROJ
     PROJ --> SP
     FLAT -.-> PROJ
-    MERC -.-> PROJ
 ```
 
 **Default**: `FlatProjection` for local area approximation (most maritime operations). **[VERIFIED]**

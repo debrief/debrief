@@ -21,8 +21,11 @@ also needs Java 25, and says so if started on an older Java.
   the visible positions of visible tracks, so hidden tracks and narratives no
   longer add empty time steps (#4992, #4996)
 
-### Fixes
+### Bug fixes
 
+- ASSET Monte Carlo `LocationOffset` variances now read decimal offset
+  distances, such as those Debrief writes itself ("2.5000000"). They used to
+  fail with a number-format error unless the value was a whole number
 - The Media Player's clock no longer jumps back to the start at the end of
   some sound-only files (seen with WMA): the last chunk of sound, which
   FFmpeg gives no timestamp, now carries on from the one before (#3400)

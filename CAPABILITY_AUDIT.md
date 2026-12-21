@@ -567,7 +567,6 @@ Projection classes under [`MWC/Algorithms/Projections/`](org.mwc.cmap.legacy/src
 | Projection | Description |
 |-----------|-------------|
 | [`FlatProjection`](org.mwc.cmap.legacy/src/MWC/Algorithms/Projections/FlatProjection.java) | Flat-earth approximation for local tactical operations (default) |
-| [`Mercator2`](org.mwc.cmap.legacy/src/MWC/Algorithms/Projections/Mercator2.java) / [`Mercator3`](org.mwc.cmap.legacy/src/MWC/Algorithms/Projections/Mercator3.java) | Mercator projections for larger-area display |
 | [`GtProjection`](org.mwc.cmap.geotools/src/org/mwc/cmap/geotools/gt2plot/GtProjection.java) | GeoTools bridge: EPSG:4326 ↔ EPSG:3395 for GIS integration |
 
 ## Appendix C: Domain Data Types
