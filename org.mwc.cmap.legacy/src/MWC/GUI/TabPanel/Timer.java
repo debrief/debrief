@@ -81,6 +81,17 @@ public class Timer implements Runnable, java.io.Serializable {
 
 	transient protected Thread thread;
 
+	/**
+	 * Parks and wakes the timer thread. Java 23 removed Thread.suspend() and
+	 * resume(), which this class used: {@link #park()} and {@link #unpark()}
+	 * keep their behaviour, so a wake-up is lost if the thread isn't parked.
+	 */
+	private transient Object monitor = new Object();
+
+	private transient boolean parked;
+
+	private transient boolean released;
+
 	private final VetoableChangeSupport vetos = new VetoableChangeSupport(this);
 
 	private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
@@ -250,7 +261,39 @@ public class Timer implements Runnable, java.io.Serializable {
 		in.defaultReadObject();
 
 		execute = false;
+		monitor = new Object();
 		thread = new Thread(this);
+	}
+
+	/**
+	 * Blocks the timer thread until {@link #unpark()} is called.
+	 *
+	 * @throws InterruptedException if the thread is interrupted while parked
+	 */
+	private void park() throws InterruptedException {
+		synchronized (monitor) {
+			parked = true;
+			released = false;
+			try {
+				while (!released) {
+					monitor.wait();
+				}
+			} finally {
+				parked = false;
+			}
+		}
+	}
+
+	/**
+	 * Wakes the timer thread if it is parked; otherwise does nothing.
+	 */
+	private void unpark() {
+		synchronized (monitor) {
+			if (parked) {
+				released = true;
+				monitor.notifyAll();
+			}
+		}
 	}
 
 	/**
@@ -293,11 +336,10 @@ public class Timer implements Runnable, java.io.Serializable {
 	 * @see #start
 	 * @see #stop
 	 */
-	@SuppressWarnings("deprecation")
 	public void resume() {
 		if (execute != true) {
 			execute = true;
-			thread.resume();
+			unpark();
 		}
 	}
 
@@ -312,11 +354,10 @@ public class Timer implements Runnable, java.io.Serializable {
 	 * @see #stop
 	 */
 	@Override
-	@SuppressWarnings({ "deprecation" })
 	public void run() {
-		if (!execute)
-			thread.suspend();
 		try {
+			if (!execute)
+				park();
 			while (live) {
 				do {
 					repeating = repeat;
@@ -327,7 +368,7 @@ public class Timer implements Runnable, java.io.Serializable {
 				} while (repeating && live);
 
 				if ((!execute && live) || !repeating)
-					thread.suspend();
+					park();
 			}
 		} catch (final InterruptedException e) {
 			// stopped: the thread ends
@@ -411,12 +452,11 @@ public class Timer implements Runnable, java.io.Serializable {
 	 * @see #stop
 	 * @see #run
 	 */
-	@SuppressWarnings("deprecation")
 	public void start() {
 		execute = true;
 		live = true;
 		if (thread.isAlive()) {
-			thread.resume();
+			unpark();
 		} else {
 			thread = new Thread(this);
 			thread.start();
@@ -484,11 +524,10 @@ public class Timer implements Runnable, java.io.Serializable {
 	 *
 	 * @see #start
 	 */
-	@SuppressWarnings("deprecation")
 	public void stop() {
 		execute = false;
 		repeating = false;
 		live = false;
-		thread.resume();
+		unpark();
 	}
 }

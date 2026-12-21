@@ -102,7 +102,7 @@
 	<classpathentry exported="true" kind="lib" path="tech.units.indriya.jar"/>
 	<classpathentry exported="true" kind="lib" path="tech.uom.lib.uom-lib-common.jar"/>
 	<classpathentry exported="true" kind="lib" path="tools.jackson.core.jackson-core.jar"/>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21">
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-25">
 		<attributes>
 			<attribute name="module" value="true"/>
 		</attributes>

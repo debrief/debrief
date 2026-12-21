@@ -4,7 +4,7 @@ Bundle-Name: Debrief NG UI Tests
 Bundle-SymbolicName: org.mwc.debrief.ui.test
 Bundle-Version: 1.0.0
 Bundle-Vendor: MWC
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Require-Bundle: org.eclipse.ui,
  org.eclipse.ui.ide,
  org.eclipse.core.runtime,
