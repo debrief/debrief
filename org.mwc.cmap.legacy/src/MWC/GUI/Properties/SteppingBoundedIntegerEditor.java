@@ -17,44 +17,6 @@ package MWC.GUI.Properties;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: SteppingBoundedIntegerEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: SteppingBoundedIntegerEditor.java,v $
-// Revision 1.2  2004/05/25 15:29:09  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:19  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:24  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:25:42+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:43+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:01:44+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:43:52+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:42:49+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:45:21  ianmayo
-// initial version
-//
-// Revision 1.1  2000-10-03 09:39:37+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2000-09-26 10:51:56+01  ian_mayo
-// Initial revision
-//
-
 import java.beans.PropertyEditorSupport;
 
 public abstract class SteppingBoundedIntegerEditor extends PropertyEditorSupport {

@@ -16,60 +16,6 @@
 package MWC.GUI;
 
 // Copyright MWC 1999
-// $RCSfile: ToolParent.java,v $
-// $Author: Ian.Mayo $
-// $Log: ToolParent.java,v $
-// Revision 1.3  2005/09/07 15:35:42  Ian.Mayo
-// Refactor ToolParent so we can log errors through it
-//
-// Revision 1.2  2004/05/25 15:45:54  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:14  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:05  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:25:34+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:15:15+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:02:33+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2001-07-18 16:00:46+01  administrator
-// add method to give pattern matching from properties
-//
-// Revision 1.0  2001-07-17 08:46:39+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:43:10+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:43:03  ianmayo
-// initial version
-//
-// Revision 1.3  2000-09-21 12:21:47+01  ian_mayo
-// provide "setProperty" method in interface
-//
-// Revision 1.2  2000-08-30 14:48:02+01  ian_mayo
-// added getProperty method
-//
-// Revision 1.1  1999-10-12 15:37:13+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  1999-07-27 10:50:52+01  administrator
-// Initial revision
-//
-// Revision 1.2  1999-07-16 10:01:47+01  administrator
-// Nearing end of phase 2
-//
-// Revision 1.1  1999-07-07 11:10:10+01  administrator
-// Initial revision
-//
 import MWC.GUI.Tools.Action;
 
 /**

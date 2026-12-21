@@ -13,53 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: TimePeriod.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.4 $
-// $Log: TimePeriod.java,v $
-// Revision 1.4  2005/05/18 10:48:47  Ian.Mayo
-// Fix serialisation warning
-//
-// Revision 1.3  2004/11/24 16:05:33  Ian.Mayo
-// Switch to hi-res timers
-//
-// Revision 1.2  2004/05/24 16:27:33  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:13  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:00  Ian.Mayo
-// Initial import
-//
-// Revision 1.6  2002-10-11 08:34:48+01  ian_mayo
-// IntelliJ optimisations
-//
-// Revision 1.5  2002-07-12 15:46:36+01  ian_mayo
-// Use constant to represent error value
-//
-// Revision 1.4  2002-05-28 09:25:34+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:15:15+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-05-23 13:15:51+01  ian
-// end of 3d development
-//
-// Revision 1.3  2002-05-08 16:06:05+01  ian_mayo
-// Modify Contains method so true is returned if data is empty
-//
-// Revision 1.2  2002-04-22 13:28:01+01  ian_mayo
-// Add "contains" method interface, and change to that contains is inclusive, rather than exclusive
-//
-// Revision 1.1  2002-04-11 14:02:34+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:46:40+01  administrator
-// Initial revision
-//
-
 package MWC.GenericData;
 
 

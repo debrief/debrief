@@ -13,38 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: MoveDirection.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: MoveDirection.java,v $
-// Revision 1.2  2004/05/25 15:43:48  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:25  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:42  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:25:59+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:08+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:42+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:42:56+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:41:50+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:51:19  ianmayo
-// initial version
-//
-
 //
 
 package MWC.GUI.Tools.Chart;

@@ -17,44 +17,6 @@ package MWC.GUI.Properties;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: DistancePropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: DistancePropertyEditor.java,v $
-// Revision 1.2  2004/05/25 15:28:51  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:19  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:23  Ian.Mayo
-// Initial import
-//
-// Revision 1.3  2002-10-11 08:32:55+01  ian_mayo
-// make "unitsFor" method public, so we can use it from elsewhere
-//
-// Revision 1.2  2002-05-28 09:25:43+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:40+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-05-23 13:15:54+01  ian
-// end of 3d development
-//
-// Revision 1.1  2002-04-11 14:01:38+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-01-22 12:42:27+00  administrator
-// Reflect new way of reading in double values
-//
-// Revision 1.0  2002-01-17 14:45:10+00  administrator
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:43:51+01  administrator
-// Initial revision
-//
-
 import java.awt.Component;
 import java.beans.PropertyEditorSupport;
 

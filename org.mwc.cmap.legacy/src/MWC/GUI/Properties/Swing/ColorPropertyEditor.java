@@ -17,56 +17,6 @@ package MWC.GUI.Properties.Swing;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: ColorPropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: ColorPropertyEditor.java,v $
-// Revision 1.2  2004/05/25 15:29:30  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:20  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:26  Ian.Mayo
-// Initial import
-//
-// Revision 1.4  2003-05-08 13:49:26+01  ian_mayo
-// Override parent hasCustomEditor method
-//
-// Revision 1.3  2003-03-03 14:06:15+00  ian_mayo
-// Implement custom color editors
-//
-// Revision 1.2  2002-05-28 09:25:48+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:32+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:01:24+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2001-08-10 13:22:51+01  administrator
-// handle instance where we don't have an existing value
-//
-// Revision 1.0  2001-07-17 08:43:29+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-01-24 11:38:47+00  novatech
-// highlight current value in drop-down combo lists
-//
-// Revision 1.1  2001-01-03 13:42:37+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:45:35  ianmayo
-// initial version
-//
-// Revision 1.2  2000-08-15 15:43:11+01  ian_mayo
-// try to make control smaller
-//
-// Revision 1.1  2000-08-15 11:43:26+01  ian_mayo
-// Initial revision
-//
-
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;

@@ -17,60 +17,6 @@ package MWC.GUI.Canvas.Metafile;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: WMF.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.3 $
-// $Log: WMF.java,v $
-// Revision 1.3  2004/12/06 09:09:36  Ian.Mayo
-// Optimise to reduce object creation
-//
-// Revision 1.2  2004/05/25 14:44:05  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:15  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:10  Ian.Mayo
-// Initial import
-//
-// Revision 1.4  2002-11-28 09:56:46+00  ian_mayo
-// Tidying up (mostly variable renaming)
-//
-// Revision 1.3  2002-11-25 14:43:47+00  ian_mayo
-// Improve parameter naming
-//
-// Revision 1.2  2002-05-28 09:25:39+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:15:08+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:02:17+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:46:30+01  administrator
-// Initial revision
-//
-// Revision 1.2  2001-06-04 09:38:49+01  novatech
-// general tidying up of white space
-//
-// Revision 1.1  2001-01-03 13:43:01+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:43:30  ianmayo
-// initial version
-//
-// Revision 1.5  2000-04-05 09:51:18+01  ian_mayo
-// Corrected version MAKE SURE YOU USE THE DEPRECATED API
-//
-// Revision 1.3  2000-02-16 16:27:59+00  ian_mayo
-// more corrections for formatting, since metafiles not currently working
-//
-// Revision 1.2  2000-02-03 15:07:53+00  ian_mayo
-// First issue to Devron (modified files are mostly related to WMF)
-//
-//
-
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Polygon;

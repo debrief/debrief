@@ -13,41 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: SwingMenuItem.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.2 $
-// $Log: SwingMenuItem.java,v $
-// Revision 1.2  2004/05/25 15:44:34  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:26  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:47  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:26:03+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:14:02+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:33+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:42:51+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:41:37+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 21:51:58  ianmayo
-// initial version
-//
-// Revision 1.1  1999-11-18 11:13:38+00  ian_mayo
-// new Swing versions
-//
-
 //
 package MWC.GUI.Tools.Swing;
 

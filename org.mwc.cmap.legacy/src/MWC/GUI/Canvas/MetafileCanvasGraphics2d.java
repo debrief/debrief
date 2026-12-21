@@ -13,37 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: MetafileCanvasGraphics2d.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.5 $
-// $Log: MetafileCanvasGraphics2d.java,v $
-// Revision 1.5  2006/01/20 14:07:34  Ian.Mayo
-// Use valid suffix for tmp file
-//
-// Revision 1.4  2006/01/20 14:05:54  Ian.Mayo
-// Allow writing to temp file
-//
-// Revision 1.3  2006/01/19 13:01:35  Ian.Mayo
-// Provide accessors to help us copy WMFs to clipboard
-//
-// Revision 1.2  2004/05/25 14:43:56  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:15  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:07  Ian.Mayo
-// Initial import
-//
-// Revision 1.3  2003-01-28 09:44:16+00  ian_mayo
-// comment out d-lines
-//
-// Revision 1.2  2003-01-14 14:17:41+00  ian_mayo
-// Handle more graphics calls, improve d-lines
-//
-// Revision 1.1  2003-01-14 11:58:00+00  ian_mayo
-// Initial revision
-//
 package MWC.GUI.Canvas;
 
 import java.awt.AWTPermission;

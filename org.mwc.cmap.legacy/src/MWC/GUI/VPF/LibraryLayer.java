@@ -21,56 +21,6 @@ import com.bbn.openmap.layer.vpf.LibrarySelectionTable;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: LibraryLayer.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.4 $
-// $Log: LibraryLayer.java,v $
-// Revision 1.4  2006/05/17 08:43:40  Ian.Mayo
-// Eclipse tidying
-//
-// Revision 1.3  2006/01/13 15:27:27  Ian.Mayo
-// Eclipse tidying, minor mods to improve serialization
-//
-// Revision 1.2  2004/05/25 15:37:25  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:27  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:48  Ian.Mayo
-// Initial import
-//
-// Revision 1.2  2002-05-28 09:26:03+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:13:59+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:30+01  ian_mayo
-// Initial revision
-//
-// Revision 1.5  2001-07-23 11:55:21+01  administrator
-// Take out duff code, improve comments
-//
-// Revision 1.4  2001-07-20 09:28:00+01  administrator
-// Corrections
-//
-// Revision 1.3  2001-07-19 12:41:02+01  administrator
-// tidying up, and moving some code to VPFDatabase class
-//
-// Revision 1.2  2001-07-18 16:01:33+01  administrator
-// still plodding along
-//
-// Revision 1.1  2001-07-17 12:57:06+01  administrator
-// lots of tidying up
-//
-// Revision 1.0  2001-07-17 08:42:49+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-07-16 14:59:15+01  novatech
-// Initial revision
-//
-
 import MWC.GUI.CanvasType;
 
 public class LibraryLayer extends MWC.GUI.BaseLayer {

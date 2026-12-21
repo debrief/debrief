@@ -16,17 +16,6 @@
 package MWC.GUI.Properties;
 
 // Copyright MWC 1999, Debrief 3 Project
-// $RCSfile: WorldAccelerationPropertyEditor.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.1 $
-// $Log: WorldAccelerationPropertyEditor.java,v $
-// Revision 1.1  2004/08/26 16:47:35  Ian.Mayo
-// Implement more editable properties, add Acceleration property editor
-//
-// Revision 1.1  2004/08/26 09:46:38  Ian.Mayo
-// Add world speed property editors, and setter for Area corners
-//
-//
 
 import java.awt.Component;
 import java.beans.PropertyEditorSupport;

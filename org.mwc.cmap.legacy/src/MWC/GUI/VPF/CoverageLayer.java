@@ -17,65 +17,6 @@ package MWC.GUI.VPF;
 
 // Copyright MWC 1999, Debrief 3 Project
 
-// $RCSfile: CoverageLayer.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.6 $
-// $Log: CoverageLayer.java,v $
-// Revision 1.6  2006/05/17 08:43:07  Ian.Mayo
-// Minor tidying
-//
-// Revision 1.5  2006/01/13 15:26:39  Ian.Mayo
-// Eclipse tidying
-//
-// Revision 1.4  2004/10/07 14:23:15  Ian.Mayo
-// Reflect fact that enum is now keyword - change our usage to enumer
-//
-// Revision 1.3  2004/09/03 15:13:28  Ian.Mayo
-// Reflect refactored plottable getElements
-//
-// Revision 1.2  2004/05/25 15:37:20  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:27  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:07:48  Ian.Mayo
-// Initial import
-//
-// Revision 1.6  2003-03-17 09:30:23+00  ian_mayo
-// Decide whether to plot feature depending on if it's in the visible data area, not just the selected data area
-//
-// Revision 1.5  2002-11-01 14:44:00+00  ian_mayo
-// minor tidying
-//
-// Revision 1.4  2002-10-30 16:27:00+00  ian_mayo
-// tidy (shorten) up display names for editables
-//
-// Revision 1.3  2002-07-12 15:46:04+01  ian_mayo
-// Insert minor error trapping
-//
-// Revision 1.2  2002-05-28 09:26:04+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:13:59+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 13:03:29+01  ian_mayo
-// Initial revision
-//
-// Revision 1.2  2001-07-18 16:01:33+01  administrator
-// still plodding along
-//
-// Revision 1.1  2001-07-17 12:57:34+01  administrator
-// simplify, remove need to store Canvas object
-//
-// Revision 1.0  2001-07-17 08:42:50+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-07-16 14:59:19+01  novatech
-// Initial revision
-//
-
 import java.awt.Dimension;
 import java.awt.Point;
 import java.beans.IntrospectionException;

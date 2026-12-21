@@ -17,48 +17,6 @@ package MWC.Algorithms.EarthModels;
  *******************************************************************************/
 
 // Copyright MWC 1999
-// $RCSfile: CompletelyFlatEarth.java,v $
-// $Author: Ian.Mayo $
-// $Log: CompletelyFlatEarth.java,v $
-// Revision 1.4  2004/08/31 09:38:00  Ian.Mayo
-// Rename inner static tests to match signature **Test to make automated testing more consistent
-//
-// Revision 1.3  2004/08/25 11:22:07  Ian.Mayo
-// Remove main methods which just run junit tests
-//
-// Revision 1.2  2004/05/24 16:28:15  Ian.Mayo
-// Commit updates from home
-//
-// Revision 1.1.1.1  2004/03/04 20:31:13  ian
-// no message
-//
-// Revision 1.1.1.1  2003/07/17 10:06:59  Ian.Mayo
-// Initial import
-//
-// Revision 1.4  2003-03-14 08:35:00+00  ian_mayo
-// provide subtract methods which re-use single WorldVector object, to reduce object creation
-//
-// Revision 1.3  2003-02-14 10:17:42+00  ian_mayo
-// Allow "add" operation when zero lat/long delta, but with non-zero depth change
-//
-// Revision 1.2  2002-05-28 09:25:33+01  ian_mayo
-// after switch to new system
-//
-// Revision 1.1  2002-05-28 09:15:17+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-11 14:02:38+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2001-09-19 09:15:25+01  administrator
-// Fix bug
-//
-// Revision 1.0  2001-07-17 08:47:01+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-06-04 09:28:34+01  novatech
-// Initial revision
-//
 
 import MWC.Algorithms.EarthModel;
 import MWC.GenericData.WorldLocation;
