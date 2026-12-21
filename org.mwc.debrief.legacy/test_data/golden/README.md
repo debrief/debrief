@@ -11,7 +11,7 @@ Committed output that tests compare against, so that a library upgrade which cha
 | `rendering/*.png` | `org.mwc.debrief.lite` `MapRenderingTest` | Map rendering, headless: the coastline shapefile (GeoTools), `uk_track.rep` over it, `sample.dpf` at two sizes and `shapes.rep`, drawn as Lite's map pane draws them. Compared with `Debrief.Testing.GoldenImage`, with a per-pixel tolerance |
 | `lite-window/*.png` | `org.mwc.debrief.lite` `TestMainWindowScreenshots` (Lite UI tests: only with `-DliteUiTests=true`, under a display) | Lite's main window at 1280x800: at startup, on each ribbon tab, and with `boat1.rep` loaded on the Time tab. Up to 0.5% of pixels may differ |
 | `rcp/*.png` | `org.mwc.debrief.ui.test` `MapScreenshotTest` (Debrief NG UI tests: only with `-DrcpUiTests=true`, under a display) | The RCP plot editor's chart canvas at 1400x900, with `sample.dpf` and with `boat1.rep` imported over the ground, each fitted to the window. Same tolerances as `rendering/` |
-| `plot/*.png` | `org.mwc.debrief.legacy` `PlotRenderingTest` (every build, headless) | Debrief NG's plot drawing without Eclipse or GeoTools: the legacy importers, `FlatProjection` fitted to the window and `ExtendedCanvasAdapter` at 800x600. REP tracks (`boat1.rep` and `boat2.rep`), sensor bearings (`sen_tracks.rep` with two DSF files), planning legs from REP and DPF, the AEUK REP features, `shapes.rep`, and the sensors plot filtered to a 20-minute period. Every label is drawn in Liberation Sans from `test_data/fonts/`, whatever font the plot names, so the images don't depend on the machine's fonts. Up to 0.01% of pixels may differ (see below). Skipped on a Mac until a `plot/macos/` set is committed |
+| `plot/*.png` | `org.mwc.debrief.legacy` `PlotRenderingTest` (every build, headless) | Debrief NG's plot drawing without Eclipse or GeoTools: the legacy importers, `FlatProjection` fitted to the window and `ExtendedCanvasAdapter` at 800x600. REP tracks (`boat1.rep` and `boat2.rep`), sensor bearings (`sen_tracks.rep` with two DSF files), planning legs from REP and DPF, the AEUK REP features, `shapes.rep`, and the sensors plot filtered to a 20-minute period. Every label is drawn in Liberation Sans from `test_data/fonts/`, whatever font the plot names, so the images don't depend on the machine's fonts. Up to 0.01% of pixels may differ (see below). On a Mac it uses the Linux references unless a `plot/macos/` one exists |
 
 Fields that change from run to run are replaced with `MASKED`: the plot's `Created` time and the version date in its details note.
 
@@ -33,7 +33,7 @@ macOS rasterises text differently enough to fail those references, so on a Mac `
 2. For each failed image, look at `<name>-diff.png` (changes in red) and `<name>-actual.png`. Decide whether the change is intended.
 3. If it is, copy `<name>-actual.png` over the reference: `plot_sen_tracks_sensors-actual.png` becomes `plot/sen_tracks_sensors.png` (the first `_` stands for the folder). A failure in the macOS job goes in that folder's `macos/` set.
 4. Commit the images in the same pull request as the change that caused them, and say in its description which images changed and why.
-5. A new test has no reference: its first run fails with "is missing" and writes the actual image, which you approve the same way. On a Mac, `PlotRenderingTest` skips instead and writes its images to the `golden-failures-macos` artifact.
+5. A new test has no reference: its first run fails with "is missing" and writes the actual image, which you approve the same way.
 
 ## Regenerating
 

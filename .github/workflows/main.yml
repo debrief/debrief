@@ -503,9 +503,7 @@ jobs:
       - name: Build and run tests
         run: bash .github/scripts/mvn-retry.sh ./mvnw -B clean verify -fae -pl '!org.mwc.debrief.product'
       - name: Upload golden image failures
-        # always: PlotRenderingTest skips on a Mac until its macOS references
-        # exist, and writes its images here for whoever adds them
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: golden-failures-macos

@@ -37,7 +37,6 @@ import java.util.TimeZone;
 import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -73,9 +72,8 @@ import MWC.GenericData.WorldArea;
  * <p>
  * The per-pixel colour tolerance is Lite's {@code MapRenderingTest}'s, but
  * fewer pixels may differ (see {@link #MAX_DIFFERENT}). References are made on
- * CI's Linux runner (fonts differ between machines). macOS needs its own set;
- * until one is committed these tests are skipped on a Mac, and write their
- * images to the failure folder so the set can be made from CI's artifact. See
+ * CI's Linux runner. On a Mac, a {@code plot/macos/} reference is used where
+ * one exists, and otherwise the Linux one. See
  * {@code test_data/golden/README.md}.
  */
 public class PlotRenderingTest {
@@ -238,23 +236,21 @@ public class PlotRenderingTest {
 		final String path = "plot/" + name + ".png";
 		if (!GoldenFile.isRegenerating() && System.getProperty("os.name", "").toLowerCase().startsWith("mac")
 				&& !GoldenImage.goldenFile(path).isFile()) {
-			// no macOS reference yet: keep the image for whoever adds one, and skip
-			final File out = new File(GoldenImage.failureDir(), "plot_" + name + "-actual.png");
-			out.getParentFile().mkdirs();
-			ImageIO.write(image, "png", out);
-			// and say how far it is from the Linux reference, to show whether a macOS
-			// set is needed at all
+			// no macOS reference: with the labels in a bundled font, the Linux one
+			// may do, so compare with that
 			final File linux = new File(GoldenFile.dir(), path);
-			String fromLinux = "";
-			if (linux.isFile()) {
-				final GoldenImage.Comparison c = GoldenImage.compare(ImageIO.read(linux), image, CHANNEL_TOLERANCE);
-				fromLinux = String.format("; %d pixels (%.3f%%) differ from the Linux reference", c.differentPixels,
-						100 * c.fraction());
+			final GoldenImage.Comparison c = GoldenImage.compare(ImageIO.read(linux), image, CHANNEL_TOLERANCE);
+			if (c.fraction() > MAX_DIFFERENT) {
+				final File out = new File(GoldenImage.failureDir(), "plot_" + name + "-actual.png");
+				out.getParentFile().mkdirs();
+				ImageIO.write(image, "png", out);
+				ImageIO.write(c.diff, "png", new File(GoldenImage.failureDir(), "plot_" + name + "-diff.png"));
+				throw new AssertionError(String.format(
+						"No macOS reference for %s, and %d pixels (%.3f%%) differ from the Linux one. Actual image"
+								+ " written to %s: if it is right, commit it as the macOS reference.",
+						path, c.differentPixels, 100 * c.fraction(), out));
 			}
-			final String message = "No macOS reference for " + path + " yet; actual image written to " + out
-					+ fromLinux;
-			System.out.println(message);
-			Assumptions.abort(message);
+			return;
 		}
 		GoldenImage.assertMatches(path, image, CHANNEL_TOLERANCE, MAX_DIFFERENT);
 	}
