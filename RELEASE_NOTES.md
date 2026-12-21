@@ -21,6 +21,12 @@ also needs Java 25, and says so if started on an older Java.
   the visible positions of visible tracks, so hidden tracks and narratives no
   longer add empty time steps (#4992, #4996)
 
+### Fixes
+
+- The Media Player's clock no longer jumps back to the start at the end of
+  some sound-only files (seen with WMA): the last chunk of sound, which
+  FFmpeg gives no timestamp, now carries on from the one before (#3400)
+
 # Debrief 3.2.0
 
 **Debrief now needs Java 21.** This release moves Debrief to a current Eclipse
