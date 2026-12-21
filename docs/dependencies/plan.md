@@ -1,7 +1,7 @@
 # Debrief / Debrief-Lite dependencies: baseline, then security patches
 
 ## Context
-Debrief and Debrief-Lite are in the same repo (`debrief/debrief`; Lite is `org.mwc.debrief.lite`, built with Ant). The platform itself is up to date (Java 21, Tycho 5.0.4, Eclipse 2026-12). The libraries are not: 1,184 jars are committed to the repo, Maven doesn't manage them, and several have known CVE families. Nothing scans them. CodeQL is on `@v1`, there is no SBOM, and no test compares output against golden files.
+Debrief and Debrief-Lite are in the same repo (`debrief/debrief`; Lite is `org.mwc.debrief.lite`, built with Ant). The platform itself is up to date (Java 25, Tycho 5.0.4, Eclipse 2026-12). The libraries are not: 1,184 jars are committed to the repo, Maven doesn't manage them, and several have known CVE families. Nothing scans them. CodeQL is on `@v1`, there is no SBOM, and no test compares output against golden files.
 
 **Status (21 November 2026): every phase is done.** The owner accepted D2, the last one, after a manual walkthrough on Windows, Linux and macOS.
 
