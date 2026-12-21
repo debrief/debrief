@@ -220,37 +220,6 @@ public class MADLookupSensor extends LookupSensor {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: MADLookupSensor.java,v $
-	 * Revision 1.2  2006/09/21 12:20:44  Ian.Mayo
-	 * Reflect introduction of default names
-	 *
-	 * Revision 1.1  2006/08/08 14:21:57  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:26:05  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.5  2004/11/05 15:29:19  Ian.Mayo
-	 * Correct tests to reflect new structure of test-read file
-	 *
-	 * Revision 1.4  2004/11/04 09:30:22  Ian.Mayo
-	 * Handle sensors which can't provide range/bearing
-	 * <p/>
-	 * Revision 1.3  2004/11/03 15:57:34  Ian.Mayo
-	 * More MAD testing, & only produce bearing from sensor capable of it.
-	 * <p/>
-	 * Revision 1.2  2004/11/03 15:42:10  Ian.Mayo
-	 * More support for MAD sensors, better use of canDetectThis method
-	 * <p/>
-	 * Revision 1.1  2004/11/02 20:51:46  ian
-	 * Implement MAD sensors
-	 * <p/>
-	 * Revision 1.21  2004/10/27 15:13:51  Ian.Mayo
-	 * Reflect changed structure of MADEnvironment
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

@@ -464,59 +464,6 @@ public class OnTopWaypoint extends WaypointVisitor {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: OnTopWaypoint.java,v $
-	 * Revision 1.1  2006/08/08 14:21:50  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:58  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.32  2005/04/15 14:11:59  Ian.Mayo
-	 * Update tests to reflect new scenario step cycle
-	 *
-	 * Revision 1.31  2004/08/31 09:36:48  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.30  2004/08/25 11:21:01  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.29  2004/08/20 13:32:44  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.28  2004/08/16 09:16:19  Ian.Mayo
-	 * Respect changed processing of tester recording to file (it needed a valid scenario object)
-	 * <p/>
-	 * Revision 1.27  2004/08/09 15:50:42  Ian.Mayo
-	 * Refactor category types into Force, Environment, Type sub-classes
-	 * <p/>
-	 * Revision 1.26  2004/08/06 12:56:25  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.25  2004/08/06 11:14:39  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.24  2004/08/06 10:21:24  Ian.Mayo
-	 * Manage investigate height
-	 * <p/>
-	 * Revision 1.23  2004/05/24 15:09:08  Ian.Mayo
-	 * Commit changes conducted at home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:53  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.22  2004/02/16 13:38:55  Ian.Mayo
-	 * General improvements
-	 * <p/>
-	 * Revision 1.20  2003/12/10 16:16:14  Ian.Mayo
-	 * Minor tidying
-	 * <p/>
-	 * Revision 1.19  2003/12/08 13:17:05  Ian.Mayo
-	 * Implement OnTop alg
-	 * <p/>
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

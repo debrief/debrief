@@ -42,49 +42,6 @@ public class CoreMovement implements MovementType, java.io.Serializable {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: CoreMovement.java,v $
-	 * Revision 1.2  2006/09/14 14:11:10  Ian.Mayo
-	 * Source tidying
-	 *
-	 * Revision 1.1  2006/08/08 14:21:46  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:54  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.19  2004/11/01 15:54:57  Ian.Mayo
-	 * Reflect new signature of Track Plot Observer
-	 *
-	 * Revision 1.18  2004/08/31 09:36:40  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 *
-	 * Revision 1.17  2004/08/25 11:20:54  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.16  2004/08/16 10:10:36  Ian.Mayo
-	 * Correctly set dummy scenario for track plot observer
-	 * <p/>
-	 * Revision 1.15  2004/08/16 09:32:53  Ian.Mayo
-	 * Respect changed processing of tester recording to file (it needed a valid scenario object)
-	 * <p/>
-	 * Revision 1.14  2004/08/09 15:50:38  Ian.Mayo
-	 * Refactor category types into Force, Environment, Type sub-classes
-	 * <p/>
-	 * Revision 1.13  2004/05/24 15:09:00  Ian.Mayo
-	 * Commit changes conducted at home
-	 * <p/>
-	 * Revision 1.2  2004/04/08 20:27:18  ian
-	 * Restructured contructor for CoreObserver
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:53  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.12  2003/11/05 09:19:18  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {
