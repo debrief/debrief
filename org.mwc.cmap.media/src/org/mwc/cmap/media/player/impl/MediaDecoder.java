@@ -155,6 +155,14 @@ public class MediaDecoder implements AutoCloseable {
 	/** FFmpeg's container start time: frame timestamps include it */
 	private final long startMicros;
 
+	/**
+	 * where the sound read so far ends, in milliseconds, or -1 after opening or
+	 * seeking. Some decoders give the last chunk of a file no timestamp, which
+	 * reads as 0 (seen with WMA): such a chunk carries on from here instead, so
+	 * the player's clock doesn't jump back to the start (#3400).
+	 */
+	private long audioEnd = -1;
+
 	private MediaDecoder(final FFmpegFrameGrabber grabber, final boolean video, final boolean audio) {
 		this.grabber = grabber;
 		this.video = video;
@@ -181,7 +189,14 @@ public class MediaDecoder implements AutoCloseable {
 			pcm[2 * i] = (byte) s;
 			pcm[2 * i + 1] = (byte) (s >> 8);
 		}
-		return new AudioChunk(toPosition(frame.timestamp), pcm);
+		long position = toPosition(frame.timestamp);
+		if (audioEnd >= 0 && position < audioEnd - 1) {
+			position = audioEnd;
+		}
+		final int channels = Math.max(1, grabber.getAudioChannels());
+		final int rate = grabber.getSampleRate();
+		audioEnd = rate > 0 ? position + count * 1000L / channels / rate : position;
+		return new AudioChunk(position, pcm);
 	}
 
 	private VideoFrame copyVideo(final Frame frame) {
@@ -286,6 +301,7 @@ public class MediaDecoder implements AutoCloseable {
 	 * @throws IOException if FFmpeg fails
 	 */
 	public VideoFrame seek(final long millis) throws IOException {
+		audioEnd = -1;
 		final long target = Math.max(0, Math.min(millis, getDuration())) * 1000;
 		try {
 			if (video) {
