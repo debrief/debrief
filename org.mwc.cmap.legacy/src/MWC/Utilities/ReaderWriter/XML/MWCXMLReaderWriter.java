@@ -127,6 +127,12 @@ public class MWCXMLReaderWriter extends MWCXMLReader implements PlainImporter {
 	private String _sourceName;
 
 	/**
+	 * the cleaning reader for the import in progress, if any, so its repairs can
+	 * be reported
+	 */
+	private XmlCleaningReader _cleaningReader;
+
+	/**
 	 * @return the problems (malformed attributes, which were skipped) found during
 	 *         the last import
 	 */
@@ -182,6 +188,12 @@ public class MWCXMLReaderWriter extends MWCXMLReader implements PlainImporter {
 				spf.parse(is, theHandler);
 			} finally {
 				MWCXMLReader.stopCollectingProblems();
+			}
+
+			if (_cleaningReader != null && _cleaningReader.getRepairs() > 0) {
+				_importProblems.add("Repaired " + _cleaningReader.getRepairs()
+						+ " characters that XML does not allow (control characters, stray '&', or text saved in"
+						+ " another encoding). Save the plot to keep the repaired version.");
 			}
 
 			// the rest of the data loaded, but let the user know what was skipped
@@ -305,9 +317,22 @@ public class MWCXMLReaderWriter extends MWCXMLReader implements PlainImporter {
 		// initialise cancelled flag
 		_importCancelled = false;
 
-		// import the datafile into this set of layers
+		// import the datafile into this set of layers. Read it through a cleaning
+		// reader, so characters that XML forbids don't stop the plot opening
+		// (#5112, #5012)
 		_sourceName = fName;
-		doImport(new InputSource(po), reader);
+		final XmlCleaningReader cleaned;
+		try {
+			cleaned = new XmlCleaningReader(po);
+		} catch (final IOException e) {
+			throw new ImportException("Parse Error: " + e.getMessage(), e);
+		}
+		_cleaningReader = cleaned;
+		try {
+			doImport(new InputSource(cleaned), reader);
+		} finally {
+			_cleaningReader = null;
+		}
 
 	}
 
