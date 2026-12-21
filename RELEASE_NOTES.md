@@ -21,6 +21,12 @@ also needs Java 25, and says so if started on an older Java.
   the visible positions of visible tracks, so hidden tracks and narratives no
   longer add empty time steps (#4992, #4996)
 
+### Bug fixes
+
+- ASSET Monte Carlo `LocationOffset` variances now read decimal offset
+  distances, such as those Debrief writes itself ("2.5000000"). They used to
+  fail with a number-format error unless the value was a whole number
+
 # Debrief 3.2.0
 
 **Debrief now needs Java 21.** This release moves Debrief to a current Eclipse
