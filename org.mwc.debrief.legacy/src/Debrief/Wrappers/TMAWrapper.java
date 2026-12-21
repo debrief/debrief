@@ -13,65 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: TMAWrapper.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.14 $
-// $Log: TMAWrapper.java,v $
-// Revision 1.14  2006/09/25 14:51:16  Ian.Mayo
-// Respect new "has children" property of Layers
-//
-// Revision 1.13  2005/06/08 08:49:37  Ian.Mayo
-// Correctly reflect user preference for showing bearing lines
-//
-// Revision 1.12  2005/06/06 14:45:08  Ian.Mayo
-// Refactor how we support tma & sensor data
-//
-// Revision 1.11  2005/06/06 14:00:42  Ian.Mayo
-// Tidy how we calculate TMA sensor-click range
-//
-// Revision 1.10  2005/05/06 15:16:23  Ian.Mayo
-// Allow user to hide all labels for track
-//
-// Revision 1.9  2005/02/28 14:57:07  Ian.Mayo
-// Handle situation when we have sensor & TUA data outside track period.
-//
-// Revision 1.8  2005/02/22 09:31:59  Ian.Mayo
-// Refactor snail plotting sensor & tma data - so that getting & managing valid data points are handled in generic fashion.  We did have two very similar implementations, tracking errors introduced after hi-res-date changes was proving expensive/unreliable.  All fine now though.
-//
-// Revision 1.7  2005/01/28 10:52:59  Ian.Mayo
-// Fix problems where last data point not shown.
-//
-// Revision 1.6  2004/11/25 10:24:51  Ian.Mayo
-// Switch to Hi Res dates
-//
-// Revision 1.5  2004/11/22 13:41:06  Ian.Mayo
-// Replace old variable name used for stepping through enumeration, since it is now part of language (Jdk1.5)
-//
-// Revision 1.4  2004/09/10 09:11:29  Ian.Mayo
-// Correct prior mistaken implementation of add(Editable) - we should have just changed the signature of add(Plottable) et al
-//
-// Revision 1.3  2004/09/09 10:51:57  Ian.Mayo
-// Provide missing methods from Layers structure.  Don't know why they had been missing for so long.  Poss disconnect between ASSET/Debrief development trees
-//
-// Revision 1.2  2004/09/09 10:23:15  Ian.Mayo
-// Reflect method name change in Layer interface
-//
-// Revision 1.1.1.2  2003/07/21 14:49:29  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.4  2003-06-25 08:49:12+01  ian_mayo
-// More implementation detail
-//
-// Revision 1.3  2003-06-23 13:40:30+01  ian_mayo
-// Handle line widths, etc.
-//
-// Revision 1.2  2003-06-23 08:39:17+01  ian_mayo
-// Changed method signature & testing
-//
-// Revision 1.1  2003-06-19 16:17:47+01  ian_mayo
-// Initial revision
-//
-
 package Debrief.Wrappers;
 
 import java.awt.Color;

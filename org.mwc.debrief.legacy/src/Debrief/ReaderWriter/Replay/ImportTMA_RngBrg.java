@@ -13,38 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: ImportTMA_RngBrg.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.4 $
-// $Log: ImportTMA_RngBrg.java,v $
-// Revision 1.4  2005/12/13 09:04:39  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.3  2004/11/25 10:24:20  Ian.Mayo
-// Switch to Hi Res dates
-//
-// Revision 1.2  2004/08/19 14:12:50  Ian.Mayo
-// Allow multi-word track names (using quote character)
-//
-// Revision 1.1.1.2  2003/07/21 14:47:55  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.5  2003-06-25 08:49:26+01  ian_mayo
-// Method name changes
-//
-// Revision 1.4  2003-06-23 13:39:52+01  ian_mayo
-// Finish testing
-//
-// Revision 1.3  2003-06-23 08:40:31+01  ian_mayo
-// Now in testing
-//
-// Revision 1.2  2003-06-19 11:19:54+01  ian_mayo
-// <>
-//
-// Revision 1.1  2003-06-19 11:19:34+01  ian_mayo
-// Initial revision
-//
-
 package Debrief.ReaderWriter.Replay;
 
 import java.awt.Color;

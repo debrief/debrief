@@ -13,66 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: ImportRectangle.java,v $
-// @author $Author: Ian.Mayo $
-// @version $Revision: 1.3 $
-// $Log: ImportRectangle.java,v $
-// Revision 1.3  2006/03/22 10:56:46  Ian.Mayo
-// Reflect property name changes
-//
-// Revision 1.2  2005/12/13 09:04:37  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.1.1.2  2003/07/21 14:47:50  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.3  2003-03-19 15:37:39+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 12:28:16+01  ian_mayo
-// after update
-//
-// Revision 1.1  2002-05-28 09:12:09+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:29:39+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2001-10-29 12:56:49+00  administrator
-// Reflect renamed setBottomRight method to put editable properties in correct order
-//
-// Revision 1.0  2001-07-17 08:41:32+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:40:45+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 20:47:16  ianmayo
-// initial import of files
-//
-// Revision 1.7  2000-08-15 08:58:12+01  ian_mayo
-// reflect Bean name changes
-//
-// Revision 1.6  2000-02-22 13:49:20+00  ian_mayo
-// ImportManager location changed, and export now receives Plottable, not PlainWrapper
-//
-// Revision 1.5  1999-11-12 14:36:11+00  ian_mayo
-// made them export aswell as import
-//
-// Revision 1.4  1999-11-11 18:21:35+00  ian_mayo
-// format of ShapeWrapper changed
-//
-// Revision 1.3  1999-11-11 10:34:09+00  ian_mayo
-// changed signature of ShapeWrapper constructor
-//
-// Revision 1.2  1999-10-13 17:23:24+01  ian_mayo
-// now working
-//
-// Revision 1.1  1999-10-12 15:34:11+01  ian_mayo
-// Initial revision
-//
-//
-
 package Debrief.ReaderWriter.Replay;
 
 import java.awt.Color;
@@ -85,7 +25,6 @@ import MWC.GUI.Shapes.RectangleShape;
 import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldLocation;
 import MWC.Utilities.ReaderWriter.AbstractPlainLineImporter;
-import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
 
 /**
  * class to parse a label from a line of text
@@ -164,9 +103,6 @@ public final class ImportRectangle extends AbstractPlainLineImporter {
 
 		// declare local variables
 		WorldLocation TL, BR;
-		double latDeg, longDeg, latMin, longMin;
-		char latHem, longHem;
-		double latSec, longSec;
 		String theText = null;
 
 		// skip the comment identifier
@@ -176,59 +112,9 @@ public final class ImportRectangle extends AbstractPlainLineImporter {
 		symbology = st.nextToken();
 
 		try {
-			// now the location
-			latDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			latMin = MWCXMLReader.readThisDouble(st.nextToken());
-			latSec = MWCXMLReader.readThisDouble(st.nextToken());
-
-			/**
-			 * now, we may have trouble here, since there may not be a space between the
-			 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-			 */
-			String vDiff = st.nextToken();
-			if (vDiff.length() > 3) {
-				// hmm, they are combined
-				latHem = vDiff.charAt(0);
-				final String secondPart = vDiff.substring(1, vDiff.length());
-				longDeg = MWCXMLReader.readThisDouble(secondPart);
-			} else {
-				// they are separate, so only the hem is in this one
-				latHem = vDiff.charAt(0);
-				longDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			}
-			longMin = MWCXMLReader.readThisDouble(st.nextToken());
-			longSec = MWCXMLReader.readThisDouble(st.nextToken());
-			longHem = st.nextToken().charAt(0);
-
-			// we have our first location, create it
-			TL = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
-
-			// now the location
-			latDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			latMin = MWCXMLReader.readThisDouble(st.nextToken());
-			latSec = MWCXMLReader.readThisDouble(st.nextToken());
-
-			/**
-			 * now, we may have trouble here, since there may not be a space between the
-			 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-			 */
-			vDiff = st.nextToken();
-			if (vDiff.length() > 3) {
-				// hmm, they are combined
-				latHem = vDiff.charAt(0);
-				final String secondPart = vDiff.substring(1, vDiff.length());
-				longDeg = MWCXMLReader.readThisDouble(secondPart);
-			} else {
-				// they are separate, so only the hem is in this one
-				latHem = vDiff.charAt(0);
-				longDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			}
-			longMin = MWCXMLReader.readThisDouble(st.nextToken());
-			longSec = MWCXMLReader.readThisDouble(st.nextToken());
-			longHem = st.nextToken().charAt(0);
-
-			// we have our second location, create it
-			BR = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
+			// the top-left and bottom-right corners
+			TL = ReplayLocation.read(st);
+			BR = ReplayLocation.read(st);
 
 			// and lastly read in the message
 			if (st.hasMoreTokens()) {

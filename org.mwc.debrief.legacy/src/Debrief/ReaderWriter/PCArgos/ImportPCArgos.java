@@ -13,61 +13,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *******************************************************************************/
 
-// $RCSfile: ImportPCArgos.java,v $
-// @author $Author: ian.mayo $
-// @version $Revision: 1.5 $
-// $Log: ImportPCArgos.java,v $
-// Revision 1.5  2007/06/01 13:46:07  ian.mayo
-// Improve performance of export text to clipboard
-//
-// Revision 1.4  2006/05/24 15:01:28  Ian.Mayo
-// Reflect change in exportThis method
-//
-// Revision 1.3  2005/12/13 09:04:32  Ian.Mayo
-// Tidying - as recommended by Eclipse
-//
-// Revision 1.2  2004/11/25 10:24:12  Ian.Mayo
-// Switch to Hi Res dates
-//
-// Revision 1.1.1.2  2003/07/21 14:47:39  Ian.Mayo
-// Re-import Java files to keep correct line spacing
-//
-// Revision 1.4  2003-06-16 11:49:41+01  ian_mayo
-// Output completed message which was failing ANT built
-//
-// Revision 1.3  2003-03-19 15:37:40+00  ian_mayo
-// improvements according to IntelliJ inspector
-//
-// Revision 1.2  2002-05-28 12:28:07+01  ian_mayo
-// after update
-//
-// Revision 1.1  2002-05-28 09:12:14+01  ian_mayo
-// Initial revision
-//
-// Revision 1.1  2002-04-23 12:29:44+01  ian_mayo
-// Initial revision
-//
-// Revision 1.0  2001-07-17 08:41:34+01  administrator
-// Initial revision
-//
-// Revision 1.1  2001-01-03 13:40:47+00  novatech
-// Initial revision
-//
-// Revision 1.1.1.1  2000/12/12 20:46:44  ianmayo
-// initial import of files
-//
-// Revision 1.4  2000-11-17 09:10:21+00  ian_mayo
-// change parent hierarchy
-//
-// Revision 1.3  2000-11-03 12:07:12+00  ian_mayo
-// reflect change in status of TrackWrapper from plottable to Layer
-//
-// Revision 1.2  2000-10-09 13:37:38+01  ian_mayo
-// Switch stackTrace to go to file
-//
-// Revision 1.1  2000-06-05 14:20:32+01  ian_mayo
-// Initial revision
-//
 package Debrief.ReaderWriter.PCArgos;
 
 import java.awt.Color;
