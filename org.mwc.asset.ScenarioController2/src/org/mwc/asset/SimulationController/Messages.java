@@ -25,9 +25,6 @@ public final class Messages extends NLS {
 
 	public static String SimControllerPlugin_2;
 
-	public static String SimControllerUI_0;
-
-	public static String SimControllerUI_1;
 	static {
 		// initialize resource bundle
 		NLS.initializeMessages(BUNDLE_NAME, Messages.class);
