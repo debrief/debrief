@@ -282,6 +282,9 @@ public final class CopyBearingsToClipboardTest {
 		}, null);
 		// we no longer own the clipboard
 		TransferableBearingList.copied(null);
+		// macOS exports clipboard contents eagerly in setContents, which reads the
+		// data once. Only count reads made from here on.
+		dataRead[0] = false;
 
 		final TrackWrapper host = new TrackWrapper();
 		host.setName("Host Track");
