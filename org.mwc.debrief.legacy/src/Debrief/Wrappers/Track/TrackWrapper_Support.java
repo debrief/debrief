@@ -35,6 +35,7 @@ import MWC.GUI.FireReformatted;
 import MWC.GUI.Layer;
 import MWC.GUI.Plottables;
 import MWC.GUI.SupportsPropertyListeners;
+import MWC.GenericData.WorldLocation;
 
 public class TrackWrapper_Support {
 
@@ -295,6 +296,11 @@ public class TrackWrapper_Support {
 
 			super.add(segment);
 
+			// check it got stored
+			if (!getData().contains(segment)) {
+				MWC.Utilities.Errors.Trace.trace("Failed to add leg " + segment.getName() + " to " + getName(), false);
+			}
+
 			// if we've just got the one, set it's name to positions
 			if (this.size() == 1) {
 				final TrackSegment first = (TrackSegment) getData().iterator().next();
@@ -370,6 +376,10 @@ public class TrackWrapper_Support {
 
 		@Override
 		public void removeElement(final Editable p) {
+			// segment start times can change after they're stored, so make sure the
+			// list is still in order before we search it
+			resortIfNeeded();
+
 			super.removeElement(p);
 
 			// if it's a dynamic infill, we've got to clear it
@@ -381,6 +391,38 @@ public class TrackWrapper_Support {
 			final TrackSegment seg = (TrackSegment) p;
 			seg.setWrapper(null);
 
+		}
+
+		/**
+		 * re-sort the segments, if their order no longer matches their start times.
+		 * The sort key (start time) of a segment can change after it has been stored
+		 * (e.g. adding an earlier fix, or trimming it), so call this after doing so.
+		 * The set is only rebuilt when it is out of order, since rebuilding it
+		 * disturbs any loop that is currently iterating through the segments.
+		 */
+		public void resortIfNeeded() {
+			final Collection<Editable> data = getData();
+			if (data.size() > 1 && !isSorted(data)) {
+				final List<Editable> items = new ArrayList<Editable>(data);
+				data.clear();
+				data.addAll(items);
+			}
+		}
+
+		private static boolean isSorted(final Collection<Editable> data) {
+			TrackSegment previous = null;
+			for (final Editable item : data) {
+				if (!(item instanceof TrackSegment)) {
+					// we only know how to check segments
+					return true;
+				}
+				final TrackSegment seg = (TrackSegment) item;
+				if (previous != null && previous.compareTo(seg) >= 0) {
+					return false;
+				}
+				previous = seg;
+			}
+			return true;
 		}
 
 		/**
@@ -462,4 +504,59 @@ public class TrackWrapper_Support {
 		return newSegments;
 	}
 
+	
+	public static List<TrackSegment> splitTrackAtSpatialJumps(final TrackWrapper track, final double factor) {
+		final Enumeration<Editable> segs = track.getSegments().elements();
+		final List<FixWrapper> jumps = new ArrayList<FixWrapper>();
+		final List<TrackSegment> newSegments = new ArrayList<TrackSegment>();
+
+		// find the jumps
+		while (segs.hasMoreElements()) {
+			final TrackSegment segment = (TrackSegment) segs.nextElement();
+			final Enumeration<Editable> posits = segment.elements();
+			WorldLocation lastLoc = null;
+			double lastDistDegs = Double.MIN_NORMAL;
+			while (posits.hasMoreElements()) {
+				final FixWrapper next = (FixWrapper) posits.nextElement();
+				final WorldLocation loc = next.getLocation();
+				if (lastLoc != null) {
+					// get this distance
+					final double dist = loc.subtract(lastLoc).getRange();
+					
+					// do we have a previous distance?
+					if (lastDistDegs != Double.MIN_NORMAL && lastDistDegs != 0d) {
+						final double ratio = dist / lastDistDegs;						
+						if (Math.abs(ratio) > factor) {
+							jumps.add(next);
+							lastLoc = null;
+							lastDistDegs = Double.MIN_NORMAL;
+									
+						}
+					}
+					
+					lastDistDegs = dist;
+				}
+				lastLoc = loc;				
+			}
+		}
+
+		// now split on the jumps
+		for (final FixWrapper jump : jumps) {
+			// what's the old segment for this fix
+			final TrackSegment oldSegment = jump.getSegment();
+			final Vector<TrackSegment> newSegs = track.splitTrack(jump, true);
+
+			// the old segment has been replaced by two new ones, so delete it
+			newSegments.remove(oldSegment);
+
+			// now put in the two new segments
+			for (final TrackSegment seg : newSegs) {
+				if (!newSegments.contains(seg)) {
+					newSegments.add(seg);
+				}
+			}
+		}
+
+		return newSegments;
+	}
 }

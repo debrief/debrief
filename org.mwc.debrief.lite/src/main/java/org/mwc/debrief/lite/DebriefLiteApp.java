@@ -82,6 +82,7 @@ import org.mwc.debrief.lite.map.ContextMenu;
 import org.mwc.debrief.lite.map.GeoToolMapRenderer;
 import org.mwc.debrief.lite.map.GeoToolMapRenderer.MapRenderer;
 import org.mwc.debrief.lite.map.LiteMapPane;
+import org.mwc.debrief.lite.map.MouseWheelHandler;
 import org.mwc.debrief.lite.menu.DebriefRibbon;
 import org.mwc.debrief.lite.menu.DebriefRibbonFile;
 import org.mwc.debrief.lite.menu.DebriefRibbonInsert;
@@ -90,12 +91,13 @@ import org.mwc.debrief.lite.menu.DebriefRibbonView;
 import org.mwc.debrief.lite.menu.MenuUtils;
 import org.mwc.debrief.lite.outline.OutlinePanelView;
 import org.mwc.debrief.lite.util.DoSaveAs;
+import org.mwc.debrief.lite.util.PlotFiles;
 import org.mwc.debrief.lite.util.ResizableIconFactory;
 import org.opengis.geometry.MismatchedDimensionException;
 import org.opengis.referencing.operation.MathTransform;
 import org.opengis.referencing.operation.NoninvertibleTransformException;
 import org.opengis.referencing.operation.TransformException;
-import org.pushingpixels.flamingo.api.common.icon.ImageWrapperResizableIcon;
+import org.mwc.debrief.lite.util.ScaledImageIcon;
 import org.pushingpixels.flamingo.api.ribbon.JRibbonFrame;
 import org.pushingpixels.substance.api.SubstanceCortex;
 import org.pushingpixels.substance.api.skin.BusinessBlueSteelSkin;
@@ -105,12 +107,10 @@ import Debrief.GUI.Tote.Painters.PainterManager;
 import Debrief.GUI.Tote.Painters.SnailPainter2;
 import Debrief.GUI.Tote.Painters.TotePainter;
 import Debrief.ReaderWriter.Antares.ImportAntares;
-import Debrief.ReaderWriter.NMEA.ImportNMEA;
 import Debrief.ReaderWriter.Nisida.ImportNisida;
 import Debrief.ReaderWriter.Replay.ImportReplay;
 import Debrief.ReaderWriter.XML.DebriefXMLReaderWriter;
 import Debrief.ReaderWriter.XML.SessionHandler;
-import Debrief.ReaderWriter.XML.dummy.SATCHandler_Mock;
 import Debrief.ReaderWriter.XML.dynamic.DynamicLayerHandler;
 import Debrief.ReaderWriter.XML.dynamic.DynamicShapeLayerHandler;
 import Debrief.Wrappers.SensorContactWrapper;
@@ -713,6 +713,14 @@ public class DebriefLiteApp implements FileDropListener {
 		mapPane = (LiteMapPane) geoMapRenderer.getMap();
 		createContextMenu(mapPane, geoMapRenderer.getTransform());
 
+		// wheel steps the time, ctrl-wheel zooms
+		mapPane.addMouseListener(new MouseWheelHandler(_stepControl, new Runnable() {
+			@Override
+			public void run() {
+				updateProjectionArea();
+			}
+		}));
+
 		dropSupport.addComponent(mapPane);
 
 		setInitialArea(mapPane, geoMapRenderer.getTransform());
@@ -814,7 +822,6 @@ public class DebriefLiteApp implements FileDropListener {
 		// tell the Session handler about the optional dynamic layer handlers
 		SessionHandler.addAdditionalHandler(new DynamicLayerHandler());
 		SessionHandler.addAdditionalHandler(new DynamicShapeLayerHandler());
-		SessionHandler.addAdditionalHandler(new SATCHandler_Mock());
 
 		_theLayers.addDataExtendedListener(_listenForMods);
 		_theLayers.addDataModifiedListener(_listenForMods);
@@ -823,7 +830,7 @@ public class DebriefLiteApp implements FileDropListener {
 		// lastly give us some backdrop data
 		loadBackdropdata(_theLayers);
 		theFrame.setApplicationIcon(ResizableIconFactory.factory(
-				ImageWrapperResizableIcon.getIcon(MenuUtils.createImage("icons/d_lite.png"), MenuUtils.ICON_SIZE_32)));
+				ScaledImageIcon.getIcon(MenuUtils.createImage("icons/d_lite.png"), MenuUtils.ICON_SIZE_32)));
 		theFrame.setIconImage(new ImageIcon(ClassLoader.getSystemResource("icons/d_lite.png")).getImage());
 		theFrame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		theFrame.setVisible(true);
@@ -1171,18 +1178,8 @@ public class DebriefLiteApp implements FileDropListener {
 	private void handleImportDPF(final File file) {
 		boolean success = true;
 
-		final DebriefXMLReaderWriter reader = new DebriefXMLReaderWriter(app);
 		try {
-			final FileInputStream is = new FileInputStream(file);
-			try {
-				reader.importThis(file.getName(), is, session);
-			} finally {
-				try {
-					is.close();
-				} catch (final IOException e) {
-					getDefault().logError(ToolParent.ERROR, "Failed to close DPF file", e);
-				}
-			}
+			PlotFiles.importPlot(file, session, app);
 			// update the time panel
 			final TimePeriod period = _theLayers.getTimePeriod();
 			_myOperations.setPeriod(period);
@@ -1200,7 +1197,7 @@ public class DebriefLiteApp implements FileDropListener {
 
 			// and the spatial bounds
 			new FitToWindow(_theLayers, mapPane, projection, null).actionPerformed(null);
-		} catch (final FileNotFoundException e) {
+		} catch (final IOException e) {
 			app.logError(ToolParent.ERROR, "Failed to read DPF File", e);
 			MWC.GUI.Dialogs.DialogFactory.showMessage("Open Debrief file", "Failed to read DPF File" + e.getMessage());
 			success = false;
@@ -1243,21 +1240,8 @@ public class DebriefLiteApp implements FileDropListener {
 		
 	}
 
-	private void handleImportNMEAFile(final File file) throws FileNotFoundException {
-		// show the dialog first, then import the file
-
-		final ImportNMEA importer = new ImportNMEA(_theLayers);
-
-		final FileInputStream fis = new FileInputStream(file);
-		try {
-			importer.importThis(file.getName(), fis, 60000, 60000, false);
-		} finally {
-			try {
-				fis.close();
-			} catch (final IOException e) {
-				getDefault().logError(ToolParent.ERROR, "Failed to close NMEA file", e);
-			}
-		}
+	private void handleImportNMEAFile(final File file) throws IOException {
+		PlotFiles.importNmea(file, _theLayers);
 
 		final TimePeriod period = _theLayers.getTimePeriod();
 		_myOperations.setPeriod(period);

@@ -9,10 +9,7 @@
   <packaging>pom</packaging>
 
   <properties>
-    <tycho.version>2.7.0</tycho.version>
-    <tycho-extras.version>2.7.0</tycho-extras.version>
-
-    <tycho-repo.url>https://oss.sonatype.org/content/groups/public/</tycho-repo.url>
+    <tycho.version>5.0.4</tycho.version>
 
     <!-- Signing jars. keystore example has been created using
 
@@ -33,10 +30,10 @@
     <module>org.freehep</module>
     <!--
     <module>info.limpet</module>
-    -->
     <module>info.limpet.libs</module>
     <module>info.limpet.stackedcharts.model</module>
     <module>info.limpet.stackedcharts.ui</module>
+    -->
 
     <module>org.mwc.asset.NetAsset2</module>
     <module>org.mwc.asset.NetCore</module>
@@ -83,13 +80,12 @@
     <module>org.mwc.debrief.data_feed</module>
     <module>org.mwc.debrief.data_feed_dummy</module>
     <module>org.mwc.debrief.legacy</module>
-    <module>org.mwc.debrief.pepys</module>
     <module>org.mwc.debrief.lite</module>
+    <module>org.mwc.debrief.pepys</module>
     <module>org.mwc.debrief.multipath2</module>
     <module>org.mwc.debrief.track_shift</module>
     <module>org.mwc.gnd.demonstrator</module>
     <module>org.qinetiq.data_feed</module>
-    <module>org.mwc.debrief.scripting</module>
     <module>org.mwc.debrief.test2</module>
     <module>org.mwc.debrief.editable.test</module>
     
@@ -98,9 +94,11 @@
     <module>org.mwc.debrief.site</module>
 -->
     <module>org.mwc.debrief.product</module>
+    <!--
     <module>org.mwc.debrief.satc.core</module>
     <module>org.mwc.debrief.satc.integration</module>
     <module>org.mwc.debrief.limpet_integration</module>
+    -->
 <!--
     <module>org.mwc.debrief.ui_test</module>
 -->
@@ -164,7 +162,7 @@
 	<configuration>
   	  <useUIHarness>true</useUIHarness>
 	  <useUIThread>true</useUIThread>
-	  <argLine>-Xms512m -Xmx1024m -XX:PermSize=256m -XX:MaxPermSize=256m -Dorg.eclipse.ui.testsDisableWorkbenchAutoSave=true -DbuildMode=true</argLine>
+	  <argLine>-Xms512m -Xmx1024m -Dorg.eclipse.ui.testsDisableWorkbenchAutoSave=true -DbuildMode=true</argLine>
 	<!-- https://docs.sonatype.org/display/TYCHO/How+to+run+SWTBot+tests+with+Tycho -->
 	<!-- set useUIThread=true for regular ui tests -->
 	<!-- set useUIThread=false for swtbot tests -->
@@ -203,8 +201,7 @@
 		<version>${tycho.version}</version>
 		<configuration>
 			<encoding>UTF-8</encoding>
-			<source>11</source>
-			<target>11</target>
+			<release>21</release>
 			<compilerArgument>-warn:+discouraged,forbidden</compilerArgument>
 		</configuration>
 	</plugin>
@@ -241,7 +238,7 @@
             <artifactId>tycho-surefire-plugin</artifactId>
             <version>${tycho.version}</version>
             <configuration>
-	      <argLine>-Xms512m -Xmx1024m -XX:PermSize=256m -XX:MaxPermSize=256m -Dorg.eclipse.ui.testsDisableWorkbenchAutoSave=true -XstartOnFirstThread</argLine>
+	      <argLine>-Xms512m -Xmx1024m -Dorg.eclipse.ui.testsDisableWorkbenchAutoSave=true -XstartOnFirstThread</argLine>
             </configuration>
           </plugin>
         </plugins>

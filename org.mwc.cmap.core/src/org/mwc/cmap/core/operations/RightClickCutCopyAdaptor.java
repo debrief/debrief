@@ -18,6 +18,7 @@ package org.mwc.cmap.core.operations;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InvalidClassException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.ObjectStreamClass;
@@ -55,6 +56,7 @@ import Debrief.Wrappers.SensorWrapper;
 import Debrief.Wrappers.TMAContactWrapper;
 import Debrief.Wrappers.TMAWrapper;
 import Debrief.Wrappers.TrackWrapper;
+import Debrief.Wrappers.Track.CoreTMASegment;
 import Debrief.Wrappers.Track.DynamicInfillSegment;
 import MWC.GUI.Editable;
 import MWC.GUI.HasEditables;
@@ -69,6 +71,7 @@ import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldLocation;
 import MWC.GenericData.WorldVector;
 import MWC.TacticalData.Fix;
+import MWC.Utilities.ReaderWriter.ClipboardInputFilter;
 
 public class RightClickCutCopyAdaptor {
 
@@ -601,9 +604,19 @@ public class RightClickCutCopyAdaptor {
 				Editable[] myData = null;
 				try {
 					final ByteArrayInputStream in = new ByteArrayInputStream(buffer);
-					final ObjectInputStream readIn = new ObjectInputStream(in);
-					myData = (Editable[]) readIn.readObject();
+					// the clipboard may hold data from another process, so only
+					// accept Debrief data (see ClipboardInputFilter)
+					final ObjectInputStream readIn = ClipboardInputFilter.createStream(in);
+					final Object read = readIn.readObject();
 					readIn.close();
+					if (read instanceof Editable[]) {
+						myData = (Editable[]) read;
+					} else {
+						CorePlugin.logError(IStatus.WARNING, "Ignoring unexpected clipboard contents", null);
+					}
+				} catch (final InvalidClassException ex) {
+					CorePlugin.logError(IStatus.WARNING, "Clipboard contents rejected: " + ex.getMessage(), null);
+					return null;
 				} catch (final IOException ex) {
 					CorePlugin.logError(IStatus.ERROR, "Problem converting object to clipboard format", null);
 					return null;
@@ -985,6 +998,34 @@ public class RightClickCutCopyAdaptor {
 	// /////////////////////////////////
 	// member functions
 	// ////////////////////////////////
+	static boolean isTryingToDeleteAllLegItems(final Editable[] selection, final HasEditables[] parents) {
+		boolean sameParent = true;
+		HasEditables firstParent = parents[0];
+		for (int i = 1; i < parents.length; i++) {
+			if (parents[i] != firstParent) {
+				sameParent = false;
+				break;
+			}
+		}
+
+		final HasEditables[] firstArray = {firstParent};
+		final HasEditables[] safeParents = (sameParent) ? firstArray : parents;		
+		
+		// if it's a single parent, check we're not trying to delete
+		// all children
+		if(safeParents.length == 1) {
+			HasEditables parent = safeParents[0];
+			if (parent instanceof CoreTMASegment) {
+				CoreTMASegment segment = (CoreTMASegment) parent;
+				if (segment.size() == selection.length ) {
+					System.err.println("Cannot delete all items from TMA Leg");
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+	
 	static public void getDropdownListFor(final IMenuManager manager, final Editable[] editables,
 			final Layer[] updateLayers, final HasEditables[] parentLayers, final Layers theLayers,
 			final Clipboard _clipboard) {
@@ -1015,17 +1056,23 @@ public class RightClickCutCopyAdaptor {
 			deleter = new DeleteItem(editables, parentLayers, theLayers, updateLayers);
 
 			// create the menu items
+			final boolean skipIt = isTryingToDeleteAllLegItems(editables, parentLayers);	
 
 			// add to the menu
 			manager.add(new Separator());
-			manager.add(cutter);
+			
+			if (!skipIt) {
+				manager.add(cutter);
+			}
 
 			// try the copier
 			if (copier != null) {
 				manager.add(copier);
 			}
-
-			manager.add(deleter);
+			
+			if (!skipIt) {
+				manager.add(deleter);				
+			}
 		}
 
 	}

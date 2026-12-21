@@ -37,7 +37,6 @@
             <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.DebriefPlot"/>
             <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.DebriefPlotGPX"/>
             <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.OTH_G_Log"/>
-            <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.CLog"/>
         </editor>
     </extension>
 
@@ -55,8 +54,8 @@
             <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.NisidaLogFile"/>
             <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.AntaresFile"/>
             <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.CSV_GZ_LogFile"/>
-            <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.SATCTrackFile"/>
-            <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.SATCSampleTrackFile"/>
+            <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.CLog"/>
+            <contentTypeBinding contentTypeId="org.mwc.debrief.contenttype.NMEA_Radar"/>
         </editor>
     </extension>
 
@@ -106,6 +105,10 @@
             name="CLog file" priority="high"> 
             <describer class="org.mwc.debrief.core.contenttype.CLog_ContentDescriber"/>
         </content-type>
+        <content-type id="org.mwc.debrief.contenttype.NMEA_Radar" file-extensions="txt"
+            name="CLog file" priority="high"> 
+            <describer class="org.mwc.debrief.core.contenttype.NMEA_Radar_ContentDescriber"/>
+        </content-type>
         <content-type id="org.mwc.debrief.contenttype.LogTrackFile" file-extensions="csv"
             name="S2087 Context Track File (Log)" priority="normal"> </content-type>
         <content-type id="org.mwc.debrief.contenttype.AISTrackFile"
@@ -132,16 +135,6 @@
             file-extensions="gz"
             name="Compressed CSV C-Log file" priority="high">
             <describer class="org.mwc.debrief.core.contenttype.CSV_GZ_ContentDescriber"/>
-        </content-type>
-        <content-type id="org.mwc.debrief.contenttype.SATCTrackFile"
-            file-extensions="txt"
-            name="SATC export file" priority="high">
-            <describer class="org.mwc.debrief.core.contenttype.SATCContentDescriber"/>
-        </content-type>
-        <content-type id="org.mwc.debrief.contenttype.SATCSampleTrackFile"
-            file-extensions="cs2"
-            name="SATC Sample file" priority="high">
-            <describer class="org.mwc.debrief.core.contenttype.SATCSampleContentDescriber"/>
         </content-type>
         <content-type base-type="org.eclipse.core.runtime.text"
             id="org.mwc.debrief.contenttype.BRTSensorFile" file-extensions="brt"
@@ -208,19 +201,15 @@
         />
     </extension>
     <extension point="org.mwc.debrief.core.DebriefPlotLoader">
+        <loader class="org.mwc.debrief.core.loaders.NMEA_Radar_Loader" extensions="txt" name="NMEA Radar File"        
+        />
+    </extension>
+    <extension point="org.mwc.debrief.core.DebriefPlotLoader">
         <loader class="org.mwc.debrief.core.loaders.CSV_GZ_Loader" extensions="gz"  name="Compressed CLog File"        
         />
     </extension>
     <extension point="org.mwc.debrief.core.DebriefPlotLoader">
         <loader class="org.mwc.debrief.core.loaders.AISLoader" extensions="txt" first_line="!AIVDM" name="AIS Track File"        
-        />
-    </extension>
-    <extension point="org.mwc.debrief.core.DebriefPlotLoader">
-        <loader class="org.mwc.debrief.core.loaders.SATCLoader" extensions="txt" first_line="//X, Y, Time"  name="SATC Track File"        
-        />
-    </extension>
-    <extension point="org.mwc.debrief.core.DebriefPlotLoader">
-        <loader class="org.mwc.debrief.core.loaders.SATCSampleLoader" extensions="cs2" first_line="#Time of Validity,"  name="SATC Sample Track File"        
         />
     </extension>
     <extension point="org.mwc.debrief.core.DebriefPlotLoader">

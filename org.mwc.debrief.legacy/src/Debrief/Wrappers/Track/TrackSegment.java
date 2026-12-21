@@ -21,7 +21,10 @@ import java.beans.IntrospectionException;
 import java.beans.MethodDescriptor;
 import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
@@ -30,6 +33,7 @@ import java.util.SortedSet;
 import java.util.Vector;
 
 import Debrief.GUI.Frames.Application;
+import Debrief.Wrappers.CreationOrder;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.TrackWrapper;
 import Debrief.Wrappers.Track.TrackWrapper_Support.BaseItemLayer;
@@ -150,6 +154,143 @@ public class TrackSegment extends BaseItemLayer
 			final FixWrapper res = new FixWrapper(theFix);
 
 			return res;
+		}
+
+		/**
+		 * check that the supplied comparator obeys the Comparator contract (sign
+		 * symmetry and transitivity) for every triple of the supplied items. A breach
+		 * is what makes the JDK sort throw
+		 * "Comparison method violates its general contract!" (see issue #5199).
+		 */
+		private static <T> void assertComparatorContract(final Comparator<T> comp, final List<T> items) {
+			for (final T a : items) {
+				for (final T b : items) {
+					final int ab = Integer.signum(comp.compare(a, b));
+					final int ba = Integer.signum(comp.compare(b, a));
+					assertEquals("sign symmetry broken for " + a + " / " + b, -ba, ab);
+					for (final T c : items) {
+						final int bc = Integer.signum(comp.compare(b, c));
+						final int ac = Integer.signum(comp.compare(a, c));
+						if (ab > 0 && bc > 0) {
+							assertTrue("transitivity broken: " + a + " > " + b + " > " + c + ", but " + a + " > " + c
+									+ " is false", ac > 0);
+						}
+						if (ab == 0) {
+							assertEquals("equal items " + a + " / " + b + " compare differently against " + c, bc, ac);
+						}
+					}
+				}
+			}
+		}
+
+		private static TrackSegment segmentStarting(final long dtg, final String name) {
+			final TrackSegment seg = new TrackSegment(false);
+			seg.addFix(new FixWrapper(new Fix(new HiResDate(dtg), new WorldLocation(1, 1, 0), 0, 0)));
+			// name it last, since adding the first fix relabels the segment with its date
+			seg.setName(name);
+			return seg;
+		}
+
+		public void testCompareToWithEmptySegment() {
+			// segments named so that name order contradicts time order
+			final TrackSegment early = segmentStarting(10000, "leg_b");
+			final TrackSegment late = segmentStarting(20000, "leg_a");
+
+			// an empty segment (such as an infill that couldn't be generated) has no
+			// start time, so it can only be compared by name
+			final TrackSegment empty = new TrackSegment(false);
+			empty.setName("leg_aa");
+			assertNull("empty segment has no start time", empty.startDTG());
+
+			final Comparator<TrackSegment> comp = (a, b) -> a.compareTo(b);
+			assertComparatorContract(comp, Arrays.asList(early, late, empty));
+
+			// timed segments come first, in time order, then the untimed ones
+			final List<TrackSegment> segs = new ArrayList<>(Arrays.asList(empty, late, early));
+			Collections.sort(segs, comp);
+			assertEquals("early first", early, segs.get(0));
+			assertEquals("late second", late, segs.get(1));
+			assertEquals("empty last", empty, segs.get(2));
+		}
+
+		/**
+		 * two legs that start at the same time must both be stored, and each must be
+		 * removable
+		 */
+		public void testEqualStartSegments() {
+			final TrackWrapper tw = new TrackWrapper();
+			tw.setName("track");
+			final TrackSegment early = segmentStarting(5000, "early");
+			final TrackSegment first = segmentStarting(10000, "first");
+			final TrackSegment second = segmentStarting(10000, "second");
+			tw.add(early);
+			tw.add(first);
+			tw.add(second);
+
+			final TrackWrapper_Support.SegmentList segs = tw.getSegments();
+			assertEquals("all legs stored", 3, segs.size());
+
+			final Comparator<TrackSegment> comp = (a, b) -> a.compareTo(b);
+			assertComparatorContract(comp, Arrays.asList(early, first, second));
+			assertTrue("equal start legs distinct", first.compareTo(second) != 0);
+
+			segs.removeElement(first);
+			assertEquals("one removed", 2, segs.size());
+			assertFalse("right one removed", segs.getData().stream().anyMatch(s -> s == first));
+			segs.removeElement(second);
+			assertEquals("two removed", 1, segs.size());
+			assertSame("early remains", early, segs.first());
+		}
+
+		/**
+		 * a leg whose start time changes after it has been stored is re-sorted
+		 */
+		public void testSegmentStartChanges() {
+			final TrackWrapper tw = new TrackWrapper();
+			tw.setName("track");
+			final TrackSegment early = segmentStarting(5000, "early");
+			final TrackSegment late = segmentStarting(10000, "late");
+			tw.add(early);
+			tw.add(late);
+			assertSame("late is last", late, tw.getSegments().last());
+
+			// the track appends new fixes to its last leg. Give it one that's
+			// earlier than the first leg
+			tw.addFix(new FixWrapper(new Fix(new HiResDate(1000), new WorldLocation(1, 1, 0), 0, 0)));
+			assertEquals("late now starts first", 1000, late.startDTG().getDate().getTime());
+
+			final TrackWrapper_Support.SegmentList segs = tw.getSegments();
+			assertSame("re-sorted: late now first", late, segs.first());
+			assertSame("re-sorted: early now last", early, segs.last());
+
+			segs.removeElement(early);
+			assertEquals("removed", 1, segs.size());
+			assertSame("right one left", late, segs.first());
+		}
+
+		/**
+		 * removing (and re-adding) segments whilst looping through them, as
+		 * TrackWrapper.tidyUpOnPaste does, must still visit every segment
+		 */
+		public void testRemoveWhilstLooping() {
+			final TrackWrapper tw = new TrackWrapper();
+			tw.setName("track");
+			for (int i = 1; i <= 4; i++) {
+				tw.add(segmentStarting(i * 5000, "leg" + i));
+			}
+			final TrackWrapper_Support.SegmentList segs = tw.getSegments();
+			assertEquals("four legs", 4, segs.size());
+
+			int visited = 0;
+			final Enumeration<Editable> iter = segs.elements();
+			while (iter.hasMoreElements()) {
+				final TrackSegment seg = (TrackSegment) iter.nextElement();
+				segs.removeElement(seg);
+				segs.addSegment(seg);
+				visited++;
+			}
+			assertEquals("all legs visited", 4, visited);
+			assertEquals("all legs still present", 4, segs.size());
 		}
 
 		public void testDeleteNotVisible() {
@@ -305,6 +446,12 @@ public class TrackSegment extends BaseItemLayer
 		 *
 		 */
 	private static final long serialVersionUID = 1L;
+
+	/**
+	 * our position in the creation sequence, used to give a stable order to
+	 * segments that start at the same time (see {@link CreationOrder})
+	 */
+	private final long _creationSeq = CreationOrder.next();
 
 	public static final String TMA_LEADER = "TMA_";
 
@@ -573,13 +720,31 @@ public class TrackSegment extends BaseItemLayer
 	@Override
 	public int compareTo(final Plottable arg0) {
 		int res = 0;
-		if (arg0 instanceof TrackSegment) {
-			// sort them in dtg order
+		if (arg0 == this) {
+			res = 0;
+		} else if (arg0 instanceof TrackSegment) {
+			// sort them in dtg order. Segments without a start time (empty ones)
+			// go after those with one, and are ordered by name among themselves.
+			// Note: we must not compare an empty segment by name against a timed one,
+			// since the name order can contradict the time order, which breaks the
+			// Comparator contract (transitivity) and makes the JDK sort throw.
 			final TrackSegment other = (TrackSegment) arg0;
-			if ((startDTG() != null) && (other.startDTG() != null)) {
-				res = startDTG().compareTo(other.startDTG());
+			final HiResDate myStart = startDTG();
+			final HiResDate otherStart = other.startDTG();
+			if ((myStart != null) && (otherStart != null)) {
+				res = myStart.compareTo(otherStart);
+			} else if (myStart != null) {
+				res = -1;
+			} else if (otherStart != null) {
+				res = 1;
 			} else {
 				res = getName().compareTo(arg0.getName());
+			}
+
+			// segments that start at the same time (or have the same name) are still
+			// different segments. Break the tie, so the list doesn't drop one
+			if (res == 0) {
+				res = CreationOrder.compare(this, _creationSeq, other, other._creationSeq);
 			}
 		} else {
 			// just use string comparison
@@ -591,7 +756,8 @@ public class TrackSegment extends BaseItemLayer
 	/**
 	 * switch the sample rate of this track to the supplied frequency
 	 *
-	 * @param theVal
+	 * @param theVal    the resample interval
+	 * @param startTime the start time (millis, not micros)
 	 */
 	public void decimate(final HiResDate theVal, final TrackWrapper parentTrack, final long startTime) {
 		final Vector<FixWrapper> newItems = new Vector<FixWrapper>();
@@ -654,6 +820,13 @@ public class TrackSegment extends BaseItemLayer
 		}
 	}
 
+	/**
+	 * resample a TMA leg
+	 *
+	 * @param theVal       the resample interval
+	 * @param newItems     where to put the new positions
+	 * @param theStartTime the start time (millis, not micros)
+	 */
 	private void decimateRelativeTMA(final HiResDate theVal, final Vector<FixWrapper> newItems,
 			final long theStartTime) {
 		long tNow;
@@ -687,7 +860,8 @@ public class TrackSegment extends BaseItemLayer
 		if (tma instanceof RelativeTMASegment) {
 			final FixWrapper myStarter = (FixWrapper) tma.first();
 			final FixWrapper myEnder = (FixWrapper) tma.last();
-			final HiResDate startDTG = new HiResDate(0, theStartTime);
+			// note: theStartTime is in millis
+			final HiResDate startDTG = new HiResDate(theStartTime);
 			final FixWrapper newStarter = FixWrapper.interpolateFix(myStarter, myEnder, startDTG);
 			final WorldLocation newStartLoc = newStarter.getLocation();
 
