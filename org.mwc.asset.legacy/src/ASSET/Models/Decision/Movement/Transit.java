@@ -19,78 +19,6 @@ package ASSET.Models.Decision.Movement;
  * PlanetMayo Ltd.  2003
  * User: Ian Mayo
  * Date: 2003
- * Log:
- *  $Log: Transit.java,v $
- *  Revision 1.1  2006/08/08 14:21:28  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:25:37  Ian.Mayo
- *  First versions
- *
- *  Revision 1.22  2004/10/29 09:23:07  Ian.Mayo
- *  Correct tests
- *
- *  Revision 1.21  2004/10/28 14:52:55  ian
- *  Insert couple of more comments
- *
- *  Revision 1.20  2004/09/02 13:17:27  Ian.Mayo
- *  Reflect CoreDecision handling the toString method
- *
- *  Revision 1.19  2004/08/31 09:36:06  Ian.Mayo
- *  Rename inner static tests to match signature **Test to make automated testing more consistent
- *
- *  Revision 1.18  2004/08/26 16:26:52  Ian.Mayo
- *  Implement editable properties
- *
- *  Revision 1.17  2004/08/25 11:20:19  Ian.Mayo
- *  Remove main methods which just run junit tests
- *
- *  Revision 1.16  2004/08/20 15:08:18  Ian.Mayo
- *  Part way through changing detection cycle so that it doesn't start afresh each time - each sensor removes it's previous calls the next time it is called (to allow for TBDO)
- *
- *  Revision 1.15  2004/08/20 13:32:19  Ian.Mayo
- *  Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
- *
- *  Revision 1.14  2004/08/17 14:21:58  Ian.Mayo
- *  Refactor to introduce parent class capable of storing name & isActive flag
- *
- *  Revision 1.13  2004/08/06 12:51:55  Ian.Mayo
- *  Include current status when firing interruption
- *
- *  Revision 1.12  2004/08/06 11:14:17  Ian.Mayo
- *  Introduce interruptable behaviours, and recalc waypoint route after interruption
- *
- *  Revision 1.11  2004/05/24 15:46:37  Ian.Mayo
- *  Commit updates from home
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:51  ian
- *  no message
- *
- *  Revision 1.10  2003/11/05 09:20:10  Ian.Mayo
- *  Include MWC Model support
- *
- *  Revision 1.9  2003/09/19 13:37:59  Ian.Mayo
- *  Switch to Speed and Distance objects instead of just doubles
- *
- *  Revision 1.8  2003/09/18 14:11:53  Ian.Mayo
- *  Make tests work with new World Speed class
- *
- *  Revision 1.7  2003/09/18 12:12:38  Ian.Mayo
- *  Reflect introduction of World Speed
- *
- *  Revision 1.6  2003/09/11 10:15:04  Ian.Mayo
- *  Change finish time following updated movement cycle
- *
- *  Revision 1.5  2003/09/09 15:55:29  Ian.Mayo
- *  Change signature of decision model
- *
- *  Revision 1.4  2003/09/08 13:08:09  Ian.Mayo
- *  provide is finished accessor
- *
- *  Revision 1.3  2003/09/04 14:41:02  Ian.Mayo
- *  Implement modelling guide tests
- *
- *
  */
 
 import ASSET.Models.Decision.CoreDecision;
@@ -489,58 +417,6 @@ public class Transit extends CoreDecision implements java.io.Serializable {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: Transit.java,v $
-	 * Revision 1.1  2006/08/08 14:21:28  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:37  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.22  2004/10/29 09:23:07  Ian.Mayo
-	 * Correct tests
-	 *
-	 * Revision 1.21  2004/10/28 14:52:55  ian
-	 * Insert couple of more comments
-	 *
-	 * Revision 1.20  2004/09/02 13:17:27  Ian.Mayo
-	 * Reflect CoreDecision handling the toString method
-	 * <p/>
-	 * Revision 1.19  2004/08/31 09:36:06  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.18  2004/08/26 16:26:52  Ian.Mayo
-	 * Implement editable properties
-	 * <p/>
-	 * Revision 1.17  2004/08/25 11:20:19  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.16  2004/08/20 15:08:18  Ian.Mayo
-	 * Part way through changing detection cycle so that it doesn't start afresh each time - each sensor removes it's previous calls the next time it is called (to allow for TBDO)
-	 * <p/>
-	 * Revision 1.15  2004/08/20 13:32:19  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.14  2004/08/17 14:21:58  Ian.Mayo
-	 * Refactor to introduce parent class capable of storing name & isActive flag
-	 * <p/>
-	 * Revision 1.13  2004/08/06 12:51:55  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.12  2004/08/06 11:14:17  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.11  2004/05/24 15:46:37  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:51  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.10  2003/11/05 09:20:10  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

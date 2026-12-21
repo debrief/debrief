@@ -20,57 +20,6 @@ package ASSET.Models.Decision.Tactical;
  * User: Ian Mayo
  * Date: Spring 03
  * Time: ${TIME}
- * Log:
- *  $Log: CircularDatumSearch.java,v $
- *  Revision 1.1  2006/08/08 14:21:32  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:25:40  Ian.Mayo
- *  First versions
- *
- *  Revision 1.9  2004/09/24 11:08:09  Ian.Mayo
- *  Tidy test names
- *
- *  Revision 1.8  2004/09/02 08:13:12  Ian.Mayo
- *  Reflect improved DetectionList utility functions
- *
- *  Revision 1.7  2004/08/31 09:36:17  Ian.Mayo
- *  Rename inner static tests to match signature **Test to make automated testing more consistent
- *
- *  Revision 1.6  2004/08/26 16:27:00  Ian.Mayo
- *  Implement editable properties
- *
- *  Revision 1.5  2004/08/25 11:20:31  Ian.Mayo
- *  Remove main methods which just run junit tests
- *
- *  Revision 1.4  2004/05/24 15:57:05  Ian.Mayo
- *  Commit updates from home
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:52  ian
- *  no message
- *
- *  Revision 1.3  2003/11/05 09:19:52  Ian.Mayo
- *  Include MWC Model support
- *
- *  Revision 1.2  2003/09/19 13:37:56  Ian.Mayo
- *  Switch to Speed and Distance objects instead of just doubles
- *
- *  Revision 1.1  2003/09/11 13:40:40  Ian.Mayo
- *  Classes moved around
- *
- *  Revision 1.8  2003/09/09 15:55:12  Ian.Mayo
- *  Change signature of decision model
- *
- *  Revision 1.7  2003/09/04 15:17:15  Ian.Mayo
- *  Switch to optional parameter values for Move
- *
- *  Revision 1.6  2003/09/04 14:33:11  Ian.Mayo
- *  Reflect new speed type for Transit
- *
- *  Revision 1.5  2003/09/04 13:28:25  Ian.Mayo
- *  minor reformatting, reflect new Wander getters/setters
- *
- *
  */
 
 import ASSET.Models.Decision.Composite;
@@ -338,40 +287,6 @@ public class CircularDatumSearch extends Sequence {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: CircularDatumSearch.java,v $
-	 * Revision 1.1  2006/08/08 14:21:32  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:40  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.9  2004/09/24 11:08:09  Ian.Mayo
-	 * Tidy test names
-	 *
-	 * Revision 1.8  2004/09/02 08:13:12  Ian.Mayo
-	 * Reflect improved DetectionList utility functions
-	 * <p/>
-	 * Revision 1.7  2004/08/31 09:36:17  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.6  2004/08/26 16:27:00  Ian.Mayo
-	 * Implement editable properties
-	 * <p/>
-	 * Revision 1.5  2004/08/25 11:20:31  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.4  2004/05/24 15:57:05  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:52  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.3  2003/11/05 09:19:52  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

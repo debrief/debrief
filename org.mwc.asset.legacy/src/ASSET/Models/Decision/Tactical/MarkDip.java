@@ -23,75 +23,6 @@ import java.io.Serializable;
  * PlanetMayo Ltd.  2003
  * User: Ian Mayo
  * Date: August 2003
- * Log:
- *  $Log: MarkDip.java,v $
- *  Revision 1.1  2006/08/08 14:21:36  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:25:45  Ian.Mayo
- *  First versions
- *
- *  Revision 1.24  2004/11/01 15:54:55  Ian.Mayo
- *  Reflect new signature of Track Plot Observer
- *
- *  Revision 1.23  2004/08/31 09:36:26  Ian.Mayo
- *  Rename inner static tests to match signature **Test to make automated testing more consistent
- *
- *  Revision 1.22  2004/08/26 16:27:07  Ian.Mayo
- *  Implement editable properties
- *
- *  Revision 1.21  2004/08/25 11:20:42  Ian.Mayo
- *  Remove main methods which just run junit tests
- *
- *  Revision 1.20  2004/08/20 13:32:33  Ian.Mayo
- *  Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
- *
- *  Revision 1.19  2004/08/17 14:22:09  Ian.Mayo
- *  Refactor to introduce parent class capable of storing name & isActive flag
- *
- *  Revision 1.18  2004/08/12 11:09:25  Ian.Mayo
- *  Respect observer classes refactored into tidy directories
- *
- *  Revision 1.17  2004/08/09 15:50:34  Ian.Mayo
- *  Refactor category types into Force, Environment, Type sub-classes
- *
- *  Revision 1.16  2004/08/06 12:52:06  Ian.Mayo
- *  Include current status when firing interruption
- *
- *  Revision 1.15  2004/08/06 11:14:28  Ian.Mayo
- *  Introduce interruptable behaviours, and recalc waypoint route after interruption
- *
- *  Revision 1.14  2004/05/24 15:57:14  Ian.Mayo
- *  Commit updates from home
- *
- *  Revision 1.2  2004/04/08 20:27:17  ian
- *  Restructured contructor for CoreObserver
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:52  ian
- *  no message
- *
- *  Revision 1.13  2004/02/18 08:48:11  Ian.Mayo
- *  Sync from home
- *
- *  Revision 1.11  2003/11/05 09:19:55  Ian.Mayo
- *  Include MWC Model support
- *
- *  Revision 1.10  2003/09/19 13:37:54  Ian.Mayo
- *  Switch to Speed and Distance objects instead of just doubles
- *
- *  Revision 1.9  2003/09/18 14:11:51  Ian.Mayo
- *  Make tests work with new World Speed class
- *
- *  Revision 1.8  2003/09/11 13:40:42  Ian.Mayo
- *  Classes moved around
- *
- *  Revision 1.7  2003/09/09 15:55:46  Ian.Mayo
- *  Change signature of decision model
- *
- *  Revision 1.6  2003/09/04 15:17:59  Ian.Mayo
- *  Switch to optional parameter values for Move
- *
- *
  */
 
 import ASSET.Models.Decision.CoreDecision;
@@ -234,61 +165,6 @@ public class MarkDip extends CoreDecision implements Serializable {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: MarkDip.java,v $
-	 * Revision 1.1  2006/08/08 14:21:36  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:45  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.24  2004/11/01 15:54:55  Ian.Mayo
-	 * Reflect new signature of Track Plot Observer
-	 *
-	 * Revision 1.23  2004/08/31 09:36:26  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 *
-	 * Revision 1.22  2004/08/26 16:27:07  Ian.Mayo
-	 * Implement editable properties
-	 * <p/>
-	 * Revision 1.21  2004/08/25 11:20:42  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.20  2004/08/20 13:32:33  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.19  2004/08/17 14:22:09  Ian.Mayo
-	 * Refactor to introduce parent class capable of storing name & isActive flag
-	 * <p/>
-	 * Revision 1.18  2004/08/12 11:09:25  Ian.Mayo
-	 * Respect observer classes refactored into tidy directories
-	 * <p/>
-	 * Revision 1.17  2004/08/09 15:50:34  Ian.Mayo
-	 * Refactor category types into Force, Environment, Type sub-classes
-	 * <p/>
-	 * Revision 1.16  2004/08/06 12:52:06  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.15  2004/08/06 11:14:28  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.14  2004/05/24 15:57:14  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.2  2004/04/08 20:27:17  ian
-	 * Restructured contructor for CoreObserver
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:52  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.13  2004/02/18 08:48:11  Ian.Mayo
-	 * Sync from home
-	 * <p/>
-	 * Revision 1.11  2003/11/05 09:19:55  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

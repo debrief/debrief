@@ -30,28 +30,6 @@ public class Helo extends ASSET.Participants.CoreParticipant {
 
 		/**
 		 * get the version details for this model.
-		 *
-		 * <pre>
-		 * $Log: Helo.java,v $
-		 * Revision 1.2  2006/09/21 15:27:51  Ian.Mayo
-		 * Eclipse tidying
-		 *
-		 * Revision 1.1  2006/08/08 14:22:01  Ian.Mayo
-		 * Second import
-		 *
-		 * Revision 1.1  2006/08/07 12:26:10  Ian.Mayo
-		 * First versions
-		 *
-		 * Revision 1.9  2004/05/24 16:03:23  Ian.Mayo
-		 * Commit updates from home
-		 *
-		 * Revision 1.1.1.1  2004/03/04 20:30:55  ian
-		 * no message
-		 *
-		 * Revision 1.8  2003/11/05 09:18:44  Ian.Mayo
-		 * Include MWC Model support
-		 *
-		 * </pre>
 		 */
 		@Override
 		public String getVersion() {

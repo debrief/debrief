@@ -20,58 +20,6 @@ package ASSET.Util.XML.Control.Observers;
  * User: Ian.Mayo
  * Date: 03-Sep-2003
  * Time: 09:55:35
- * Log:
- *  $Log: ObserverListHandler.java,v $
- *  Revision 1.1  2006/08/08 14:22:37  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:26:47  Ian.Mayo
- *  First versions
- *
- *  Revision 1.14  2004/08/20 13:32:58  Ian.Mayo
- *  Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
- *
- *  Revision 1.13  2004/08/18 15:45:31  Ian.Mayo
- *  Tidying some batch store algorithms, observer which can record Final State
- *
- *  Revision 1.12  2004/08/18 10:42:59  Ian.Mayo
- *  Finish StopOnProximityDetectionObserver
- *
- *  Revision 1.11  2004/08/17 10:41:48  Ian.Mayo
- *  Remove DetectionAchieved observer, since it's processing is now covered by the DetectionObserver (which includes optional batch processing)
- *
- *  Revision 1.10  2004/08/16 12:40:09  Ian.Mayo
- *  Batch collation changes
- *
- *  Revision 1.9  2004/08/13 09:54:06  Ian.Mayo
- *  More batch collation implementation
- *
- *  Revision 1.8  2004/08/12 11:09:34  Ian.Mayo
- *  Respect observer classes refactored into tidy directories
- *
- *  Revision 1.7  2004/08/10 14:00:36  Ian.Mayo
- *  Ditch the narrative observer, it was absorbed into Debrief Replay observer
- *
- *  Revision 1.6  2004/05/24 15:18:58  Ian.Mayo
- *  Commit changes conducted at home
- *
- *  Revision 1.3  2004/05/05 20:00:05  ian
- *  Include narrative observer handler
- *
- *  Revision 1.2  2004/04/03 21:54:48  ian
- *  Add new handler
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:59  ian
- *  no message
- *
- *  Revision 1.5  2003/11/07 10:32:32  Ian.Mayo
- *  Add new observer (detection achieved)
- *
- *  Revision 1.4  2003/09/03 14:11:00  Ian.Mayo
- *  Tidying, add new observer (record dipping sensor location to file)
- *
- *
- *
  */
 
 import java.util.Iterator;

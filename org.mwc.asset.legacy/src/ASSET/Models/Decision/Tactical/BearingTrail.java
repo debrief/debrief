@@ -219,46 +219,6 @@ public class BearingTrail extends Trail {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: BearingTrail.java,v $
-	 * Revision 1.1  2006/08/08 14:21:31  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:40  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.12  2004/08/31 09:36:16  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 *
-	 * Revision 1.11  2004/08/26 16:26:58  Ian.Mayo
-	 * Implement editable properties
-	 * <p/>
-	 * Revision 1.10  2004/08/26 14:09:49  Ian.Mayo
-	 * Start switching to automated property editor testing.  Correct property editor bugs where they arise.
-	 * <p/>
-	 * Revision 1.9  2004/08/25 11:20:29  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.8  2004/08/20 13:32:24  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.7  2004/08/09 15:50:28  Ian.Mayo
-	 * Refactor category types into Force, Environment, Type sub-classes
-	 * <p/>
-	 * Revision 1.6  2004/05/24 15:57:03  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:52  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.5  2004/02/18 08:48:08  Ian.Mayo
-	 * Sync from home
-	 * <p/>
-	 * Revision 1.3  2003/11/05 09:19:51  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

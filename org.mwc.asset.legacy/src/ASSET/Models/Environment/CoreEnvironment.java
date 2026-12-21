@@ -210,47 +210,6 @@ abstract public class CoreEnvironment implements EnvironmentType, java.io.Serial
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: CoreEnvironment.java,v $
-	 * Revision 1.2  2006/09/11 15:15:01  Ian.Mayo
-	 * Give environments a name
-	 *
-	 * Revision 1.1  2006/08/08 14:21:43  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:51  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.9  2004/11/02 20:51:43  ian
-	 * Implement MAD sensors
-	 *
-	 * Revision 1.8  2004/10/27 15:06:06  Ian.Mayo
-	 * Reflect changed signature of lookup environments
-	 *
-	 * Revision 1.7  2004/10/26 14:45:39  Ian.Mayo
-	 * Store lookup tables here.
-	 *
-	 * Revision 1.6  2004/10/20 15:14:48  Ian.Mayo
-	 * Switch to array of mediums, instead of inefficient HashMap
-	 *
-	 * Revision 1.5  2004/05/24 16:01:06  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.2  2004/03/25 22:47:16  ian
-	 * Reflect new simple environment constructor
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:53  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.4  2004/02/18 08:49:23  Ian.Mayo
-	 * Sync from home
-	 * <p/>
-	 * Revision 1.2  2003/11/07 14:40:31  Ian.Mayo
-	 * Include templated javadoc
-	 * <p/>
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

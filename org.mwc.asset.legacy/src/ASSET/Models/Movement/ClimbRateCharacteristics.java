@@ -22,27 +22,6 @@ import MWC.GenericData.WorldSpeed;
  * User: Ian.Mayo
  * Date: 11-Sep-2003
  * Time: 15:10:50
- * Log:
- *  $Log: ClimbRateCharacteristics.java,v $
- *  Revision 1.1  2006/08/08 14:21:46  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:25:54  Ian.Mayo
- *  First versions
- *
- *  Revision 1.3  2004/05/24 15:08:58  Ian.Mayo
- *  Commit changes conducted at home
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:53  ian
- *  no message
- *
- *  Revision 1.2  2003/09/19 07:39:39  Ian.Mayo
- *  New manoeuvering characteristics
- *
- *  Revision 1.1  2003/09/12 07:39:51  Ian.Mayo
- *  Initial implementation
- *
- *
  */
 
 /**

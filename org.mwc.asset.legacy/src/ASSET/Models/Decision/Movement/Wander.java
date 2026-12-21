@@ -278,62 +278,6 @@ public class Wander extends CoreDecision implements Response, java.io.Serializab
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: Wander.java,v $
-	 * Revision 1.2  2006/08/29 13:12:38  Ian.Mayo
-	 * Debugging, tidying, fix getter for BottomRight corner
-	 * Revision 1.1  2006/08/08 14:21:29  Ian.Mayo
-	 * Second import
-	 * Revision 1.1  2006/08/07 12:25:38  Ian.Mayo
-	 * First versions
-	 * Revision 1.17  2004/10/20 14:05:03  Ian.Mayo
-	 * Optimisations to reduce String creation
-	 * Revision 1.16  2004/09/02 13:17:30  Ian.Mayo
-	 * Reflect CoreDecision handling the toString method
-	 * Revision 1.15  2004/08/31 09:36:09  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.14  2004/08/26 11:05:08  Ian.Mayo
-	 * Refactor editable testing
-	 * <p/>
-	 * Revision 1.13  2004/08/26 11:01:43  Ian.Mayo
-	 * Implement core editable property testing
-	 * <p/>
-	 * Revision 1.12  2004/08/26 09:40:47  Ian.Mayo
-	 * Add speed property editor, add property editors for RectWander behaviour, add TL & BR setters for WorldArea
-	 * <p/>
-	 * Revision 1.11  2004/08/25 11:20:23  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.10  2004/08/20 13:32:22  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.9  2004/08/17 14:22:01  Ian.Mayo
-	 * Refactor to introduce parent class capable of storing name & isActive flag
-	 * <p/>
-	 * Revision 1.8  2004/08/06 12:51:58  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.7  2004/08/06 11:14:20  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.6  2004/05/24 15:46:41  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.2  2004/03/04 22:31:50  ian
-	 * Refactored to allow sub-classing
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:51  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.5  2003/11/19 15:49:08  Ian.Mayo
-	 * Sort out for when we haven't got simple status
-	 * <p/>
-	 * Revision 1.4  2003/11/05 09:20:12  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

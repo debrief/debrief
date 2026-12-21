@@ -24,18 +24,6 @@ import MWC.GenericData.WorldSpeed;
  * User: Ian.Mayo
  * Date: 03-Sep-2003
  * Time: 09:55:35
- * Log:
- *  $Log: FixedWingMovementCharacteristics.java,v $
- *  Revision 1.1  2006/08/08 14:21:47  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:25:56  Ian.Mayo
- *  First versions
- *
- *  Revision 1.1  2004/11/09 09:27:44  Ian.Mayo
- *  Add fixed wing support
- *
-
  */
 
 /**

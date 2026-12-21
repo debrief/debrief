@@ -240,43 +240,6 @@ public class MakeWaypoint extends OnTopWaypoint {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: MakeWaypoint.java,v $
-	 * Revision 1.1  2006/08/08 14:21:49  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:57  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.12  2004/08/31 09:36:45  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 *
-	 * Revision 1.11  2004/08/16 09:16:18  Ian.Mayo
-	 * Respect changed processing of tester recording to file (it needed a valid scenario object)
-	 * <p/>
-	 * Revision 1.10  2004/08/09 15:50:40  Ian.Mayo
-	 * Refactor category types into Force, Environment, Type sub-classes
-	 * <p/>
-	 * Revision 1.9  2004/05/24 15:09:06  Ian.Mayo
-	 * Commit changes conducted at home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:53  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.8  2004/02/18 08:50:10  Ian.Mayo
-	 * Tidy up, remove unnecessary variables
-	 * <p/>
-	 * Revision 1.6  2003/12/10 16:15:58  Ian.Mayo
-	 * Still getting there
-	 * <p/>
-	 * Revision 1.5  2003/12/08 13:17:04  Ian.Mayo
-	 * Implement OnTop alg
-	 * <p/>
-	 * Revision 1.4  2003/11/05 09:19:20  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {
