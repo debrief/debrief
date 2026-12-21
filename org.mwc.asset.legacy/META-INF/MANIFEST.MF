@@ -29,7 +29,6 @@ Export-Package: ASSET;
    MWC.GUI.DragDrop,
    MWC.GUI,
    MWC.GUI.Tools",
- ASSET.GUI.DigiClock;uses:="javax.swing",
  ASSET.GUI.Editors;
   uses:="ASSET,
    MWC.GUI.Tools.Swing,
@@ -65,12 +64,6 @@ Export-Package: ASSET;
    MWC.GUI.DragDrop,
    ASSET.Scenario.Genetic,
    ASSET.Scenario",
- ASSET.GUI.MonteCarlo;
-  uses:="javax.swing,
-   MWC.GUI.Properties,
-   MWC.GUI.Properties.Swing,
-   MWC.GUI,
-   ASSET.Scenario",
  ASSET.GUI.Painters;
   uses:="MWC.GenericData,
    ASSET.Util,
@@ -85,13 +78,6 @@ Export-Package: ASSET;
    MWC.GenericData,
    ASSET.Util,
    MWC.GUI",
- ASSET.GUI.SuperSearch;
-  uses:="ASSET.GUI.Core,
-   ASSET.GUI.SuperSearch.Plotters,
-   javax.swing,
-   MWC.GUI.DragDrop,
-   MWC.GUI,
-   ASSET.Scenario",
  ASSET.GUI.SuperSearch.Plotters;
   uses:="ASSET,
    ASSET.Participants,
@@ -99,32 +85,6 @@ Export-Package: ASSET;
    ASSET.Util,
    ASSET.Scenario,
    MWC.GUI",
- ASSET.GUI.Tools;
-  uses:="ASSET.GUI.Core,
-   ASSET,
-   ASSET.GUI.MonteCarlo,
-   MWC.GenericData,
-   ASSET.GUI.Painters,
-   ASSET.Models.Environment,
-   MWC.GUI.Tools.Palette,
-   ASSET.Scenario,
-   javax.swing,
-   MWC.GUI.Properties,
-   MWC.GUI.Java3d,
-   MWC.GUI,
-   MWC.GUI.Properties.Swing,
-   MWC.GUI.Tools",
- ASSET.GUI.Util;
-  uses:="ASSET,
-   javax.swing,
-   MWC.GUI.DragDrop,
-   MWC.GUI",
- ASSET.GUI.Workbench;
-  uses:="ASSET.GUI.Core,
-   javax.swing,
-   ASSET.GUI.Painters,
-   ASSET.GUI.Workbench.Plotters,
-   ASSET.Scenario",
  ASSET.GUI.Workbench.Plotters;
   uses:="ASSET,
    ASSET.Models.Sensor,
@@ -203,7 +163,6 @@ Export-Package: ASSET;
    ASSET.Util,
    ASSET.Models,
    ASSET.Models.Decision",
- ASSET.Models.Detection.Lookup,
  ASSET.Models.Environment;
   uses:="ASSET.Models.Sensor.Lookup,
    MWC.GenericData,
@@ -251,7 +210,6 @@ Export-Package: ASSET;
    ASSET.Util,
    ASSET.Models.Environment,
    MWC.GUI",
- ASSET.Models.TMA;uses:="MWC.GenericData,ASSET.Participants",
  ASSET.Models.Vessels;uses:="ASSET.Models.Movement,ASSET.Participants,ASSET.Models",
  ASSET.Models.Vessels.Radiated;
   uses:="ASSET.Participants,
@@ -393,11 +351,6 @@ Export-Package: ASSET;
    MWC.GenericData,
    ASSET.Models,
    org.w3c.dom",
- ASSET.Util.XML.Tools;
-  uses:="ASSET,
-   MWC.GUI.Tools.Operations,
-   MWC.GUI,
-   MWC.GUI.Tools",
  ASSET.Util.XML.Utils;
   uses:="ASSET.Models.Sensor.Lookup,
    MWC.GenericData,
@@ -427,10 +380,7 @@ Export-Package: ASSET;
   uses:="MWC.GenericData,
    MWC.Utilities.ReaderWriter.XML,
    ASSET.Models.Vessels.Radiated,
-   org.w3c.dom",
- ASSET.Util.XMLFactory;uses:="org.w3c.dom",
- ASSET.Util.jip.rmi,
- ASSET.Util.jip.tools
+   org.w3c.dom"
 Bundle-ClassPath: .,
  jaxen-1.2.0.jar,
  resty-0.3.1.jar
