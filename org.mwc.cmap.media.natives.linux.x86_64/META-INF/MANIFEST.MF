@@ -6,6 +6,6 @@ Bundle-SymbolicName: org.mwc.cmap.media.natives.linux.x86_64
 Bundle-Version: 1.0.0
 Fragment-Host: org.mwc.cmap.media
 Eclipse-PlatformFilter: (& (osgi.os=linux) (osgi.arch=x86_64))
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ClassPath: javacpp-natives.jar,
  ffmpeg-natives.jar

@@ -10,9 +10,9 @@ RESOURCESDIR=contribs/msi/resources/
 #Path to the wixl working folder
 WORKDIR=contribs/msi/
 #URL of the jre to use
-JRE_URL=https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.13_9.zip
+JRE_URL=https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip
 #SHA-256 of that zip, as published in its .sha256.txt (keep in step with .github/workflows/main.yml)
-JRE_SHA256=2332c0b4cff6bed722da3567c91d5e47568bcba863fa4945d0a8d6fc76158628
+JRE_SHA256=3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25
 
 echo "Cleaning source directory"
 rm -rf ${SOURCEDIR}*
