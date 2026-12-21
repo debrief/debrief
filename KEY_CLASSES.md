@@ -311,7 +311,7 @@ These classes are fundamental—the codebase cannot function without them.
 - `setScreenArea(Dimension)` - set viewport
 - `setDataArea(WorldArea)` - set data bounds
 
-**Implementations**: FlatProjection, Mercator2, Mercator3
+**Implementations**: FlatProjection
 
 **Location**: `org.mwc.cmap.legacy/src/MWC/Algorithms/PlainProjection.java` (388 lines)
 
