@@ -183,7 +183,7 @@ jobs:
               }),
               row('DebriefLite-', {
                 platform: 'Debrief Lite (any OS)',
-                note: '**Requires Java 21**; unzip and run `java -jar debrief_lite.jar`',
+                note: '**Requires Java 25**; unzip and run `java -jar debrief_lite.jar`',
               }),
             ].filter(Boolean);
 

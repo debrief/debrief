@@ -1,10 +1,10 @@
 # Debrief 3.3.0 (unreleased)
 
-**Debrief NG now needs Java 25** (was Java 21), ready for Eclipse 2026-12.
+**Debrief now needs Java 25** (was Java 21), ready for Eclipse 2026-12.
 The Windows installer and zip bundle Temurin 25.0.5.1. On macOS and Linux,
 install a Java 25 runtime, for example
 [Temurin 25](https://adoptium.net/temurin/releases/?version=25). Debrief Lite
-still runs on Java 21.
+also needs Java 25, and says so if started on an older Java.
 
 ### Behaviour changes
 

@@ -27,19 +27,19 @@ import javax.swing.JOptionPane;
  * Debrief Lite's entry point. It checks the Java version, then starts
  * {@link DebriefLiteApp}.
  * <p>
- * The rest of Lite is compiled for Java 21, so an older Java cannot even load
+ * The rest of Lite is compiled for Java 25, so an older Java cannot even load
  * it, and fails with a bare {@code UnsupportedClassVersionError}. This class
  * alone is compiled for Java 8 (see build.xml), so it loads on any Java from 8
  * up and can tell the user what to do instead. It refers to
- * {@link DebriefLiteApp} only by name, so nothing compiled for Java 21 is loaded
+ * {@link DebriefLiteApp} only by name, so nothing compiled for Java 25 is loaded
  * until the check has passed.
  */
 public final class LiteLauncher {
 
 	/** the oldest Java that Debrief Lite runs on */
-	static final int REQUIRED_JAVA = 21;
+	static final int REQUIRED_JAVA = 25;
 
-	static final String DOWNLOAD_URL = "https://adoptium.net/temurin/releases/?version=21";
+	static final String DOWNLOAD_URL = "https://adoptium.net/temurin/releases/?version=25";
 
 	private static final String APP_CLASS = "org.mwc.debrief.lite.DebriefLiteApp";
 

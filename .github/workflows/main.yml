@@ -113,8 +113,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # Debrief NG runs on Java 25 (Eclipse 2026-12 needs it). Lite is still
-          # compiled for Java 21 (Ant release="21"), so it runs on 21 or later.
+          # Debrief NG and Lite run on Java 25 (Eclipse 2026-12 needs it).
           java-version: '25'
 
       # The build uses the Maven wrapper's pinned version (.mvn/wrapper), not

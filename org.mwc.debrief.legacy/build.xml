@@ -68,7 +68,7 @@
 			<fileset dir="." includes="*.jar" excludes="cmap_legacy.jar,debrief_legacy.jar"></fileset>
 		</path>
 		<!-- compile the source code -->
-		<javac release="21" destdir="${temp.folder}/debrief_legacy.jar.bin" failonerror="true">
+		<javac release="25" destdir="${temp.folder}/debrief_legacy.jar.bin" failonerror="true">
 			<classpath refid="debrief_legacy.jar.classpath" />
 			<src path="src/"			/>
 		</javac>

@@ -59,7 +59,7 @@
 			<fileset dir="." includes="*.jar" excludes="cmap_legacy.jar"></fileset>
 		</path>
 		<!-- compile the source code -->
-		<javac release="21" destdir="${temp.folder}/cmap_legacy.jar.bin" 
+		<javac release="25" destdir="${temp.folder}/cmap_legacy.jar.bin" 
 			failonerror="true"  includeAntRuntime="no" >
 			<classpath refid="cmap_legacy.jar.classpath" />
 			<src path="src/"			/>

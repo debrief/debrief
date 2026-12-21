@@ -86,7 +86,7 @@
 			<fileset dir="." includes="*.jar"/>
 		</path>
 		<!-- compile the source code -->
-		<javac release="21" destdir="${build.result.folder}/@dot" failonerror="true" includeAntRuntime="no"
+		<javac release="25" destdir="${build.result.folder}/@dot" failonerror="true" includeAntRuntime="no"
 			verbose="${javacVerbose}" >
 			<classpath refid="@dot.classpath" />
 			<src path="src/"			/>

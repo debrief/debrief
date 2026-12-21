@@ -45,7 +45,7 @@ flowchart TD
 
 ## Project Overview
 
-Debrief is an Eclipse RCP (Rich Client Platform) maritime analysis application. Built with Tycho/Maven for building Eclipse plugins and features. Debrief NG builds and runs on Java 25; Debrief Lite is compiled for Java 21 and runs on 21 or later. Built with Tycho 5.
+Debrief is an Eclipse RCP (Rich Client Platform) maritime analysis application. Built with Tycho/Maven for building Eclipse plugins and features. Java 25 for build and runtime (Debrief NG and Lite), built with Tycho 5.
 
 ### Two-Layer Architecture
 
@@ -89,7 +89,7 @@ Third-party jars that are on Maven Central are not committed: `org.mwc.debrief.t
 
 Keep library jars named on a plugin's `Bundle-ClassPath` at the bundle root, not in a subfolder such as `libs/`. Tycho turns each one into a dependency whose classifier is its path, and Maven 3.10 rejects a classifier containing `/` (`Invalid Collect Request: null`).
 
-Build with **JDK 25** and **Maven 3.9 or later**: Tycho 5 needs Maven 3.9 and JDK 21 or later, and Eclipse 2026-12 bundles need Java 25. CI uses the Maven wrapper (`./mvnw`, pinned to 3.9.11 in `.mvn/wrapper/maven-wrapper.properties`, with a checksum) rather than the runner image's Maven: Maven 3.10.1 fails to resolve `tycho-maven-plugin` and some version ranges from Central. `./mvnw` works locally too. Maven Central rate-limits CI runners (HTTP 429), and Maven then reports artifacts that exist as "Could not find artifact": `.mvn/maven.config` makes Maven retry 429/503 responses longer (6 tries, backing off from 10 s), and CI runs each Maven build through `.github/scripts/mvn-retry.sh`, which re-runs it (3 attempts) only when it failed on a download. Bundles declare `JavaSE-25` and Tycho compiles with `<release>25</release>`. The Ant `<javac>` tasks (the legacy jars and Lite) keep `release="21"`, so Lite still runs on Java 21: don't use Java 22+ APIs in `org.mwc.cmap.legacy`, `org.mwc.debrief.legacy`, `org.mwc.cmap.geotools` or Lite.
+Build with **JDK 25** and **Maven 3.9 or later**: Tycho 5 needs Maven 3.9 and JDK 21 or later, and Eclipse 2026-12 bundles need Java 25. CI uses the Maven wrapper (`./mvnw`, pinned to 3.9.11 in `.mvn/wrapper/maven-wrapper.properties`, with a checksum) rather than the runner image's Maven: Maven 3.10.1 fails to resolve `tycho-maven-plugin` and some version ranges from Central. `./mvnw` works locally too. Maven Central rate-limits CI runners (HTTP 429), and Maven then reports artifacts that exist as "Could not find artifact": `.mvn/maven.config` makes Maven retry 429/503 responses longer (6 tries, backing off from 10 s), and CI runs each Maven build through `.github/scripts/mvn-retry.sh`, which re-runs it (3 attempts) only when it failed on a download. Bundles declare `JavaSE-25`; Tycho compiles with `<release>25</release>` and the Ant `<javac>` tasks set `release="25"`.
 
 ## Test Architecture
 
