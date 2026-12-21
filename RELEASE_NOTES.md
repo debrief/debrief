@@ -23,6 +23,9 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- A REP file whose fixes run newest first now loads all of them. Only the
+  first fix used to load, because the import's resampling treated every
+  earlier time as too close to the last one (#5095)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
