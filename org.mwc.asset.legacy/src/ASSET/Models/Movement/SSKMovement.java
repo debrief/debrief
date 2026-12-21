@@ -40,25 +40,6 @@ public class SSKMovement extends CoreMovement {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: SSKMovement.java,v $
-	 * Revision 1.1  2006/08/08 14:21:50  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:59  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.4  2004/05/24 15:09:12  Ian.Mayo
-	 * Commit changes conducted at home
-	 *
-	 * Revision 1.1.1.1  2004/03/04 20:30:53  ian
-	 * no message
-	 *
-	 * Revision 1.3  2003/11/05 09:19:21  Ian.Mayo
-	 * Include MWC Model support
-	 *
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

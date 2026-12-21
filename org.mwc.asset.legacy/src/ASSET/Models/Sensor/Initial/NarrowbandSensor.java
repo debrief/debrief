@@ -339,67 +339,6 @@ public class NarrowbandSensor extends InitialSensor {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: NarrowbandSensor.java,v $
-	 * Revision 1.3  2006/09/21 12:20:42  Ian.Mayo
-	 * Reflect introduction of default names
-	 *
-	 * Revision 1.2  2006/08/31 14:34:08  Ian.Mayo
-	 * Undeprecate old models = we'll no longer rely on lookup sensors
-	 *
-	 * Revision 1.1  2006/08/08 14:21:55  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:26:03  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.5  2004/11/03 15:42:08  Ian.Mayo
-	 * More support for MAD sensors, better use of canDetectThis method
-	 *
-	 * Revision 1.4  2004/10/18 19:06:27  ian
-	 * Fire array steady messages
-	 * <p/>
-	 * Revision 1.3  2004/10/18 15:09:57  Ian.Mayo
-	 * Handle array steadying
-	 * <p/>
-	 * Revision 1.2  2004/10/18 15:08:48  Ian.Mayo
-	 * Test steady time stuff
-	 * <p/>
-	 * Revision 1.1  2004/10/18 14:58:22  Ian.Mayo
-	 * Implementation complete.  In testing
-	 * <p/>
-	 * Revision 1.7  2004/10/14 13:38:51  Ian.Mayo
-	 * Refactor listening to sensors - so that we can listen to a sensor & it's detections in the same way that we can listen to a participant
-	 * <p/>
-	 * Revision 1.6  2004/09/06 14:20:05  Ian.Mayo
-	 * Provide default icons & properties for sensors
-	 * <p/>
-	 * Revision 1.5  2004/08/31 09:36:55  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.4  2004/08/26 17:05:35  Ian.Mayo
-	 * Implement more editable properties
-	 * <p/>
-	 * Revision 1.3  2004/08/25 11:21:08  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.2  2004/05/24 15:06:19  Ian.Mayo
-	 * Commit changes conducted at home
-	 * <p/>
-	 * Revision 1.2  2004/03/25 22:46:55  ian
-	 * Reflect new simple environment constructor
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:54  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.1  2004/02/16 13:41:39  Ian.Mayo
-	 * Renamed class structure
-	 * <p/>
-	 * Revision 1.4  2003/11/05 09:19:07  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

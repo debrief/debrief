@@ -215,49 +215,6 @@ public class UserControl extends CoreDecision implements java.io.Serializable {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: UserControl.java,v $
-	 * Revision 1.1  2006/08/08 14:21:41  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:49  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.14  2004/09/02 13:17:41  Ian.Mayo
-	 * Reflect CoreDecision handling the toString method
-	 *
-	 * Revision 1.13  2004/08/31 15:28:04  Ian.Mayo
-	 * Polish off test refactoring, start Intercept behaviour
-	 * <p/>
-	 * Revision 1.12  2004/08/31 09:36:34  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.11  2004/08/26 14:54:22  Ian.Mayo
-	 * Start switching to automated property editor testing.  Correct property editor bugs where they arise.
-	 * <p/>
-	 * Revision 1.10  2004/08/20 13:32:41  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.9  2004/08/17 14:22:17  Ian.Mayo
-	 * Refactor to introduce parent class capable of storing name & isActive flag
-	 * <p/>
-	 * Revision 1.8  2004/08/06 12:55:51  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.7  2004/08/06 11:14:36  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.6  2004/05/24 15:59:44  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:51  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.5  2003/11/05 09:19:40  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

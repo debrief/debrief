@@ -6,12 +6,20 @@ products bundle Eclipse JustJ 25.0.5. On Linux, install a Java 25 runtime, for e
 [Temurin 25](https://adoptium.net/temurin/releases/?version=25). Debrief Lite
 also needs Java 25, and says so if started on an older Java.
 
+### New features
+
+- The Time Controller menu has "Add DTG and viewport as bookmark": going to
+  that bookmark restores the plot area as well as the time (#5148)
+
 ### Behaviour changes
 
 - Two-digit REP years are now read as 1970–2069 (was 1950–2049), since no
   Debrief data predates 1970. A file holding a two-digit year from 1950–1969
   now loads as 2050–2069. XML plot files write four-digit years for dates
   outside the window (#5248)
+- GeoPDF export leaves out hidden positions, and its time range covers only
+  the visible positions of visible tracks, so hidden tracks and narratives no
+  longer add empty time steps (#4992, #4996)
 
 # Debrief 3.2.0
 

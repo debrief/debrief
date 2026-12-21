@@ -309,52 +309,6 @@ public class Move extends CoreDecision implements java.io.Serializable {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: Move.java,v $
-	 * Revision 1.1  2006/08/08 14:21:27  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:35  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.16  2004/09/02 13:17:25  Ian.Mayo
-	 * Reflect CoreDecision handling the toString method
-	 *
-	 * Revision 1.15  2004/08/31 09:36:03  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.14  2004/08/26 16:26:50  Ian.Mayo
-	 * Implement editable properties
-	 * <p/>
-	 * Revision 1.13  2004/08/25 11:20:14  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.12  2004/08/20 13:32:15  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.11  2004/08/17 14:21:55  Ian.Mayo
-	 * Refactor to introduce parent class capable of storing name & isActive flag
-	 * <p/>
-	 * Revision 1.10  2004/08/06 12:51:53  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.9  2004/08/06 11:14:15  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.8  2004/05/24 15:46:34  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:51  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.7  2003/11/06 12:17:59  Ian.Mayo
-	 * Introduce convenience variable to aid debugging
-	 * <p/>
-	 * Revision 1.6  2003/11/05 09:20:09  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

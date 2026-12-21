@@ -510,61 +510,6 @@ public class Evade extends CoreDecision implements java.io.Serializable {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 *             $Log: Evade.java,v $
-	 *             Revision 1.2  2006/11/06 16:11:36  Ian.Mayo
-	 *             Introduce UK CQD manoeuvre
-	 *
-	 *             Revision 1.1  2006/08/08 14:21:27  Ian.Mayo
-	 *             Second import
-	 *
-	 *             Revision 1.1  2006/08/07 12:25:35  Ian.Mayo
-	 *             First versions
-	 *
-	 *             Revision 1.16  2004/10/21 10:27:53  Ian.Mayo
-	 *             Reinstate fleeing target for a set period
-	 *
-	 *             Revision 1.15  2004/09/07 15:14:16  Ian.Mayo
-	 *             Part way through refresh to incorporate avoid behaviour
-	 *             &lt;p/&gt;
-	 *             Revision 1.14  2004/09/02 13:17:23  Ian.Mayo
-	 *             Reflect CoreDecision handling the toString method
-	 *             &lt;p/&gt;
-	 *             Revision 1.13  2004/08/31 15:27:57  Ian.Mayo
-	 *             Polish off test refactoring, start Intercept behaviour
-	 *             &lt;p/&gt;
-	 *             Revision 1.12  2004/08/31 09:36:02  Ian.Mayo
-	 *             Rename inner static tests to match signature **Test to make automated testing more consistent
-	 *             &lt;p/&gt;
-	 *             Revision 1.11  2004/08/26 16:26:49  Ian.Mayo
-	 *             Implement editable properties
-	 *             &lt;p/&gt;
-	 *             Revision 1.10  2004/08/20 13:32:14  Ian.Mayo
-	 *             Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 *             &lt;p/&gt;
-	 *             Revision 1.9  2004/08/17 14:21:54  Ian.Mayo
-	 *             Refactor to introduce parent class capable of storing name &amp; isActive flag
-	 *             &lt;p/&gt;
-	 *             Revision 1.8  2004/08/06 12:51:52  Ian.Mayo
-	 *             Include current status when firing interruption
-	 *             &lt;p/&gt;
-	 *             Revision 1.7  2004/08/06 11:14:14  Ian.Mayo
-	 *             Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 *             &lt;p/&gt;
-	 *             Revision 1.6  2004/05/24 15:46:31  Ian.Mayo
-	 *             Commit updates from home
-	 *             &lt;p/&gt;
-	 *             Revision 1.1.1.1  2004/03/04 20:30:51  ian
-	 *             no message
-	 *             &lt;p/&gt;
-	 *             Revision 1.5  2004/02/18 08:47:12  Ian.Mayo
-	 *             Sync from home
-	 *             &lt;p/&gt;
-	 *             Revision 1.3  2003/11/05 09:20:08  Ian.Mayo
-	 *             Include MWC Model support
-	 *             &lt;p/&gt;
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

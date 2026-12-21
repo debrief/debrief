@@ -19,39 +19,6 @@ package ASSET.Util.XML.Decisions;
  * PlanetMayo Ltd.  2003
  * User: Ian Mayo
  * Date: 2003
- * Log:
- *  $Log: TransitHandler.java,v $
- *  Revision 1.1  2006/08/08 14:22:50  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:26:59  Ian.Mayo
- *  First versions
- *
- *  Revision 1.9  2004/10/29 13:41:48  Ian.Mayo
- *  Implement WorkingTransit handler
- *
- *  Revision 1.8  2004/08/20 13:33:30  Ian.Mayo
- *  Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
- *
- *  Revision 1.7  2004/08/17 14:54:49  Ian.Mayo
- *  Refactor to introduce parent handler class capable of storing name & isActive flag
- *
- *  Revision 1.6  2004/05/24 16:14:39  Ian.Mayo
- *  Commit updates from home
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:59  ian
- *  no message
- *
- *  Revision 1.5  2003/09/19 13:38:47  Ian.Mayo
- *  Switch to Speed and Distance objects instead of just doubles
- *
- *  Revision 1.4  2003/09/18 10:36:19  Ian.Mayo
- *  Reflect new location stucture
- *
- *  Revision 1.3  2003/09/04 14:32:35  Ian.Mayo
- *  Reflect new speed type for Transit
- *
- *
  */
 
 import ASSET.Models.Decision.Movement.Transit;

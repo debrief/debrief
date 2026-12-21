@@ -411,58 +411,6 @@ public class Trail extends CoreDecision implements java.io.Serializable {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: Trail.java,v $
-	 * Revision 1.1  2006/08/08 14:21:28  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:36  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.18  2004/09/02 13:17:26  Ian.Mayo
-	 * Reflect CoreDecision handling the toString method
-	 *
-	 * Revision 1.17  2004/09/01 10:42:24  Ian.Mayo
-	 * Better javadoc
-	 * <p/>
-	 * Revision 1.16  2004/08/31 09:36:05  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.15  2004/08/26 13:22:21  Ian.Mayo
-	 * Correct properties description, add property editing
-	 * <p/>
-	 * Revision 1.14  2004/08/25 11:20:17  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.13  2004/08/20 13:32:18  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.12  2004/08/17 14:21:57  Ian.Mayo
-	 * Refactor to introduce parent class capable of storing name & isActive flag
-	 * <p/>
-	 * Revision 1.11  2004/08/09 15:50:26  Ian.Mayo
-	 * Refactor category types into Force, Environment, Type sub-classes
-	 * <p/>
-	 * Revision 1.10  2004/08/06 12:51:54  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.9  2004/08/06 11:14:16  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.8  2004/05/24 15:46:35  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:51  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.7  2004/02/18 08:47:12  Ian.Mayo
-	 * Sync from home
-	 * <p/>
-	 * Revision 1.5  2003/11/05 09:20:10  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

@@ -104,41 +104,6 @@ public class SimpleEnvironment extends CoreEnvironment {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: SimpleEnvironment.java,v $
-	 * Revision 1.2  2006/09/11 15:14:42  Ian.Mayo
-	 * Minor tidying
-	 *
-	 * Revision 1.1  2006/08/08 14:21:44  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:52  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.5  2004/10/26 14:16:57  Ian.Mayo
-	 * Ditch gash
-	 *
-	 * Revision 1.4  2004/10/25 15:30:21  Ian.Mayo
-	 * Start incorporating lookup data tables in environment
-	 *
-	 * Revision 1.3  2004/05/24 16:01:09  Ian.Mayo
-	 * Commit updates from home
-	 *
-	 * Revision 1.2  2004/03/25 22:48:03  ian
-	 * Do light level aswell
-	 *
-	 * Revision 1.1.1.1  2004/03/04 20:30:53  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.2  2004/02/18 08:49:23  Ian.Mayo
-	 * Sync from home
-	 * <p/>
-	 * Revision 1.2  2003/11/07 14:40:31  Ian.Mayo
-	 * Include templated javadoc
-	 * <p/>
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

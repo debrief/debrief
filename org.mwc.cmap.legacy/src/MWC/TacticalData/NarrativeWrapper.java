@@ -117,7 +117,6 @@ import java.util.concurrent.ConcurrentSkipListSet;
 import MWC.GUI.Editable;
 import MWC.GUI.GriddableSeriesMarker;
 import MWC.GUI.Layer;
-import MWC.GUI.Layers;
 import MWC.GUI.Plottable;
 import MWC.GUI.TimeStampedDataItem;
 import MWC.GenericData.HiResDate;

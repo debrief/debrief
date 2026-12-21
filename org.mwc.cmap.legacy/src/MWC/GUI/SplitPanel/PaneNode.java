@@ -23,7 +23,6 @@ package MWC.GUI.SplitPanel;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.LayoutManager2;
 import java.awt.Point;
 import java.awt.Rectangle;
 

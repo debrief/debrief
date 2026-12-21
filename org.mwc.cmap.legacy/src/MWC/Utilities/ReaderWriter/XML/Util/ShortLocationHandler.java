@@ -20,7 +20,6 @@ package MWC.Utilities.ReaderWriter.XML.Util;
 import org.w3c.dom.Element;
 import org.xml.sax.Attributes;
 
-import MWC.GenericData.WorldLocation;
 import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
 
 abstract public class ShortLocationHandler extends MWCXMLReader {

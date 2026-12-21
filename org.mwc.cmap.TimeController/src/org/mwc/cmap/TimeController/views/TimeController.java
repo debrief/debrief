@@ -88,6 +88,8 @@ import org.mwc.cmap.core.DataTypes.Temporal.TimeControlProperties;
 import org.mwc.cmap.core.interfaces.TimeControllerOperation;
 import org.mwc.cmap.core.interfaces.TimeControllerOperation.TimeControllerOperationStore;
 import org.mwc.cmap.core.property_support.EditableWrapper;
+import org.mwc.cmap.core.interfaces.IControllableViewport;
+import org.mwc.cmap.core.ui_support.BookmarkViewport;
 import org.mwc.cmap.core.ui_support.PartMonitor;
 import org.mwc.cmap.plotViewer.editors.CorePlotEditor;
 import org.mwc.debrief.core.editors.PlotEditor;
@@ -103,6 +105,7 @@ import MWC.GenericData.Duration;
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
 import MWC.GenericData.WatchableList;
+import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldLocation;
 import MWC.TacticalData.TrackDataProvider;
 import MWC.TacticalData.temporal.ControllablePeriod;
@@ -800,7 +803,13 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 		}
 	}
 
-	protected void addMarker() {
+	/**
+	 * add a bookmark at the current DTG
+	 *
+	 * @param withViewport also store the plot's current viewport, so that going
+	 *                     to the bookmark restores it
+	 */
+	protected void addMarker(final boolean withViewport) {
 		try {
 			// right, do we have an editor with a file?
 			final IEditorInput input = _currentEditor.getEditorInput();
@@ -810,9 +819,18 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 				final IResource file = ife.getFile();
 				final String currentText = _timeLabel.getText();
 				final long tNow = _myTemporalDataset.getTime().getMicros();
+				// note the viewport now, before the dialog takes the focus
+				final WorldArea viewport;
+				if (withViewport && _currentEditor instanceof IControllableViewport) {
+					final WorldArea area = ((IControllableViewport) _currentEditor).getViewport();
+					viewport = area == null ? null : new WorldArea(area);
+				} else {
+					viewport = null;
+				}
 				if (file != null) {
 					// yup, get the description
-					final InputDialog inputD = new InputDialog(getViewSite().getShell(), "Add bookmark at this DTG",
+					final InputDialog inputD = new InputDialog(getViewSite().getShell(),
+							viewport == null ? "Add bookmark at this DTG" : "Add bookmark at this DTG and viewport",
 							"Enter description of this bookmark", currentText, null);
 					inputD.open();
 
@@ -824,6 +842,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 						attributes.put(IMarker.LOCATION, currentText);
 						attributes.put(IMarker.LINE_NUMBER, "" + tNow);
 						attributes.put(IMarker.USER_EDITABLE, Boolean.FALSE);
+						BookmarkViewport.write(viewport, attributes);
 						marker.setAttributes(attributes);
 					}
 				}
@@ -2655,7 +2674,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			final Action _setAsBookmarkAction = new Action("Add DTG as bookmark", IAction.AS_PUSH_BUTTON) {
 				@Override
 				public void runWithEvent(final Event event) {
-					addMarker();
+					addMarker(false);
 				}
 			};
 			_setAsBookmarkAction.setImageDescriptor(CorePlugin.getImageDescriptor(ICON_BKMRK_NAV));
@@ -2664,6 +2683,19 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			// give it an id, so we can
 			// refer to this later on.
 			menuManager.add(_setAsBookmarkAction);
+
+			// and one that also stores the viewport
+			final Action _setAsViewportBookmarkAction = new Action("Add DTG and viewport as bookmark",
+					IAction.AS_PUSH_BUTTON) {
+				@Override
+				public void runWithEvent(final Event event) {
+					addMarker(true);
+				}
+			};
+			_setAsViewportBookmarkAction.setImageDescriptor(CorePlugin.getImageDescriptor(ICON_BKMRK_NAV));
+			_setAsViewportBookmarkAction
+					.setToolTipText("Add this DTG and the current plot area to the list of bookmarks");
+			menuManager.add(_setAsViewportBookmarkAction);
 
 			// and another separator
 			menuManager.add(new Separator());
