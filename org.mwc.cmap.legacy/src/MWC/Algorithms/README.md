@@ -23,7 +23,6 @@ flowchart TD
     subgraph Projections
         PP[PlainProjection]
         FP[FlatProjection]
-        M3[Mercator3]
     end
 
     subgraph Frequency
@@ -34,7 +33,6 @@ flowchart TD
     EM --> FE
     EM --> CFE
     PP --> FP
-    PP --> M3
     FP --> FE
 
     WL[WorldLocation] --> EM
@@ -50,7 +48,6 @@ flowchart TD
 | `FlatEarth` | Short-sailing earth model | `MWC.Algorithms.EarthModels.FlatEarth` |
 | `PlainProjection` | Base projection class | `MWC.Algorithms.PlainProjection` |
 | `FlatProjection` | Default screen projection | `MWC.Algorithms.Projections.FlatProjection` |
-| `Mercator3` | Ellipsoidal Mercator | `MWC.Algorithms.Projections.Mercator3` |
 | `FrequencyCalcs` | Doppler shift calculations | `MWC.Algorithms.FrequencyCalcs` |
 
 ## Key Packages
@@ -58,7 +55,7 @@ flowchart TD
 | Package | Purpose |
 |---------|---------|
 | `EarthModels/` | FlatEarth, CompletelyFlatEarth implementations |
-| `Projections/` | FlatProjection, Mercator2, Mercator3 |
+| `Projections/` | FlatProjection |
 | `LiveData/` | Real-time attribute tracking |
 
 ## Algorithms
@@ -210,60 +207,6 @@ OUTPUT: WorldLocation
 
 ---
 
-### Mercator Projection
-
-**Purpose**: Accurate projection for larger geographic scales.
-
-**Location**: `Projections/Mercator3.java`
-
-**Earth Parameters (WGS84)**:
-```java
-Equatorial radius: 6,378,137 metres
-Eccentricity: 0.0818191908
-```
-
-```text
-TO SCREEN (Mercator Transform)
-INPUT: WorldLocation (lat, lon)
-
-1. Normalize longitude around central meridian
-2. Calculate easting:
-   easting = (lon - centralMeridian) × 0.01745329 × earth_radius
-
-3. Calculate Mercator conformal latitude:
-   ratio = (1 - e×sin(lat)) / (1 + e×sin(lat))
-   transform = ratio^(e/2)
-
-4. Calculate northing:
-   northing = ln(tan(45° + lat/2) × transform) × earth_radius
-
-OUTPUT: Point(easting, northing)
-```
-
-```text
-TO WORLD (Inverse Mercator)
-INPUT: Point (easting, northing)
-
-1. Calculate longitude from easting
-2. Initial latitude estimate:
-   lat = 90° - 2 × atan(e^(-northing)) × (180/π)
-
-3. Iterative refinement (up to 100 iterations):
-   sin_lat = sin(lat_radians)
-   ratio = (1 - e×sin_lat) / (1 + e×sin_lat)
-   new_lat = 90° - 2 × atan(e^(-northing) × ratio^(e/2)) × (180/π)
-   IF |new_lat - lat| < 0.00001°: break
-   lat = new_lat
-
-OUTPUT: WorldLocation(lat, lon)
-```
-
-**Tolerance**: 0.00001° latitude (~1 metre)
-
-**[VERIFIED]**
-
----
-
 ### Doppler Shift Calculation
 
 **Purpose**: Calculate observed frequency due to relative motion.
@@ -340,17 +283,9 @@ classDiagram
         +zoom()
     }
 
-    class Mercator3 {
-        -_e: double
-        -_er: double
-        +toScreen()
-        +toWorld()
-    }
-
     EarthModel <|.. FlatEarth
     EarthModel <|.. CompletelyFlatEarth
     PlainProjection <|-- FlatProjection
-    PlainProjection <|-- Mercator3
 ```
 
 ## Projection Selection
@@ -358,7 +293,6 @@ classDiagram
 | Projection | Range | Accuracy | Speed | Best For |
 |-----------|-------|----------|-------|----------|
 | FlatProjection | <100 nm | High | Very Fast | Tactical displays |
-| Mercator3 | Global | High | Fast | Large area charts |
 
 ## Design Patterns
 

@@ -52,10 +52,6 @@ final public class AWTChart extends PlainChart {
 		super(theLayers);
 		_theCanvas = new AWTCanvas();
 		_theCanvas.setProjection(new MWC.Algorithms.Projections.FlatProjection());
-//    _theCanvas.setProjection(new MWC.Algorithms.Projections.Mercator2());
-//    _theCanvas.setProjection(new MWC.Algorithms.Projections.JMapTransformMercator());
-//    _theCanvas.setProjection(new MWC.Algorithms.Projections.SysMercator());
-//    _theCanvas.setProjection(new MWC.Algorithms.Projections.OpenMercator());
 
 		// add us as a painter to the canvas
 		_theCanvas.addPainter(this);
