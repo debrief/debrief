@@ -59,7 +59,7 @@ jobs:
           fetch-depth: 1
 
       - name: Triage with Claude
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@v1.0.298
         env:
           GH_TOKEN: ${{ github.token }}
         with:
