@@ -249,55 +249,6 @@ public class Sequence extends Waterfall {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: Sequence.java,v $
-	 * Revision 1.2  2006/11/02 10:33:19  Ian.Mayo
-	 * Restart sequence properly
-	 *
-	 * Revision 1.1  2006/08/08 14:21:40  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:48  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.18  2004/10/28 14:52:30  ian
-	 * Correct the restart implementation
-	 *
-	 * Revision 1.17  2004/08/31 09:36:33  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * Revision 1.16  2004/08/26 16:27:12  Ian.Mayo
-	 * Implement editable properties
-	 * <p/>
-	 * Revision 1.15  2004/08/26 14:09:52  Ian.Mayo
-	 * Start switching to automated property editor testing.  Correct property editor bugs where they arise.
-	 * <p/>
-	 * Revision 1.14  2004/08/25 11:20:52  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.13  2004/08/20 13:32:40  Ian.Mayo
-	 * Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
-	 * <p/>
-	 * Revision 1.12  2004/08/17 14:22:16  Ian.Mayo
-	 * Refactor to introduce parent class capable of storing name & isActive flag
-	 * <p/>
-	 * Revision 1.11  2004/08/06 12:55:41  Ian.Mayo
-	 * Include current status when firing interruption
-	 * <p/>
-	 * Revision 1.10  2004/08/06 11:14:34  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.9  2004/05/24 15:59:42  Ian.Mayo
-	 * Commit updates from home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:51  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.8  2003/11/05 09:19:39  Ian.Mayo
-	 * Include MWC Model support
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

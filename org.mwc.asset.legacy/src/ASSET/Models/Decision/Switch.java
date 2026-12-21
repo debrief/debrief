@@ -204,22 +204,6 @@ public class Switch extends Waterfall {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: Switch.java,v $
-	 * Revision 1.1  2006/08/08 14:21:40  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:48  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.1  2004/10/21 13:35:23  Ian.Mayo
-	 * First version
-	 *
-	 * Revision 1.17  2004/08/31 09:36:33  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

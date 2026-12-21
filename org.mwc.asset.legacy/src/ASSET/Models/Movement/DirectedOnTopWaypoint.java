@@ -643,62 +643,6 @@ public class DirectedOnTopWaypoint extends WaypointVisitor {
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: DirectedOnTopWaypoint.java,v $
-	 * Revision 1.1  2006/08/08 14:21:46  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:55  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.19  2004/08/31 09:36:41  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 *
-	 * Revision 1.18  2004/08/25 11:20:56  Ian.Mayo
-	 * Remove main methods which just run junit tests
-	 * <p/>
-	 * Revision 1.17  2004/08/16 09:16:16  Ian.Mayo
-	 * Respect changed processing of tester recording to file (it needed a valid scenario object)
-	 * <p/>
-	 * Revision 1.16  2004/08/09 15:50:39  Ian.Mayo
-	 * Refactor category types into Force, Environment, Type sub-classes
-	 * <p/>
-	 * Revision 1.15  2004/08/06 12:27:51  Ian.Mayo
-	 * Make interruptable, handle missing demanded speed
-	 * <p/>
-	 * Revision 1.14  2004/08/06 11:14:38  Ian.Mayo
-	 * Introduce interruptable behaviours, and recalc waypoint route after interruption
-	 * <p/>
-	 * Revision 1.13  2004/05/24 15:09:02  Ian.Mayo
-	 * Commit changes conducted at home
-	 * <p/>
-	 * Revision 1.1.1.1  2004/03/04 20:30:53  ian
-	 * no message
-	 * <p/>
-	 * Revision 1.12  2004/02/16 13:41:02  Ian.Mayo
-	 * Minor improvements
-	 * <p/>
-	 * Revision 1.10  2003/12/08 13:17:03  Ian.Mayo
-	 * Implement OnTop alg
-	 * <p/>
-	 * Revision 1.9  2003/11/21 14:59:00  Ian.Mayo
-	 * part way through better handling of speed changes
-	 * <p/>
-	 * Revision 1.8  2003/11/21 13:37:38  Ian.Mayo
-	 * Correctly handle height change in route
-	 * <p/>
-	 * Revision 1.7  2003/11/21 08:48:29  Ian.Mayo
-	 * more testing, minor corrections
-	 * <p/>
-	 * Revision 1.6  2003/11/19 15:49:58  Ian.Mayo
-	 * tidying up test comments
-	 * <p/>
-	 * Revision 1.5  2003/11/19 10:10:40  Ian.Mayo
-	 * Initial implementation
-	 * <p/>
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

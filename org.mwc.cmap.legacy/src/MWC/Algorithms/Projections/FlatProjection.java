@@ -19,7 +19,6 @@
 
 package MWC.Algorithms.Projections;
 
-import java.awt.Dimension;
 import java.awt.Point;
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;

@@ -24,46 +24,6 @@ import MWC.GenericData.WorldSpeed;
  * User: Ian.Mayo
  * Date: 03-Sep-2003
  * Time: 09:55:35
- * Log:
- *  $Log: HeloMovementCharacteristics.java,v $
- *  Revision 1.1  2006/08/08 14:21:48  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:25:56  Ian.Mayo
- *  First versions
- *
- *  Revision 1.15  2004/08/31 09:36:43  Ian.Mayo
- *  Rename inner static tests to match signature **Test to make automated testing more consistent
- *
- *  Revision 1.14  2004/08/26 16:27:17  Ian.Mayo
- *  Implement editable properties
- *
- *  Revision 1.13  2004/08/25 11:20:58  Ian.Mayo
- *  Remove main methods which just run junit tests
- *
- *  Revision 1.12  2004/05/24 15:09:04  Ian.Mayo
- *  Commit changes conducted at home
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:53  ian
- *  no message
- *
- *  Revision 1.11  2004/02/16 13:40:27  Ian.Mayo
- *  General improvements
- *
- *  Revision 1.10  2003/09/19 13:38:17  Ian.Mayo
- *  Switch to Speed and Distance objects instead of just doubles
- *
- *  Revision 1.9  2003/09/19 07:39:40  Ian.Mayo
- *  New manoeuvering characteristics
- *
- *  Revision 1.8  2003/09/12 07:33:56  Ian.Mayo
- *  Correct name of get turn rate accessor, switch
- *  to implementation of ClimbRateCharacteristics class
- *
- *  Revision 1.7  2003/09/03 14:06:08  Ian.Mayo
- *  correct tests, refine error message display
- *
- *
  */
 
 /**

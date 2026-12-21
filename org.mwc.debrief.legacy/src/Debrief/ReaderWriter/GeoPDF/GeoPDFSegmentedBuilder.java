@@ -87,6 +87,43 @@ public class GeoPDFSegmentedBuilder extends AbstractGeoPDFBuilder {
 	}
 
 	/**
+	 * the period to export: the visible fixes of the visible tracks (#4996).
+	 * Hidden tracks, hidden fixes and other layers (narratives, for instance) no
+	 * longer stretch it.
+	 *
+	 * @return a new period, or null if no visible track has a visible fix
+	 */
+	public static TimePeriod exportPeriod(final Layers layers) {
+		TimePeriod res = null;
+		for (final TrackWrapper track : visibleTracks(layers)) {
+			final TimePeriod trackPeriod = track.getVisiblePeriod();
+			if (trackPeriod == null) {
+				continue;
+			}
+			if (res == null) {
+				// copy it: getVisiblePeriod() returns the track's cached period, which
+				// extend() would otherwise change
+				res = new TimePeriod.BaseTimePeriod(trackPeriod.getStartDTG(), trackPeriod.getEndDTG());
+			} else {
+				res.extend(trackPeriod.getStartDTG());
+				res.extend(trackPeriod.getEndDTG());
+			}
+		}
+		return res;
+	}
+
+	/** the fixes to export: hidden fixes aren't drawn on the plot, so leave them out */
+	private static FixWrapper[] visibleFixes(final TrackWrapper track) {
+		final List<FixWrapper> res = new ArrayList<>();
+		for (final FixWrapper fix : track.getFixes()) {
+			if (fix.getVisible()) {
+				res.add(fix);
+			}
+		}
+		return res.toArray(new FixWrapper[0]);
+	}
+
+	/**
 	 * a track's line, time ticks, time labels and name, for the whole track (null
 	 * period) or one time step
 	 */
@@ -198,7 +235,7 @@ public class GeoPDFSegmentedBuilder extends AbstractGeoPDFBuilder {
 			final TrackWrapper currentTrack, final GeoPDFLayerTrack newTrackLayer, final TimePeriod period)
 			throws FileNotFoundException, JsonProcessingException {
 
-		final FixWrapper[] fixes = currentTrack.getFixes();
+		final FixWrapper[] fixes = visibleFixes(currentTrack);
 		for (int i = 0; i < fixes.length; i++) {
 			if ((period == null || period.contains(fixes[i].getDTG())) && fixes[i].getLabelShowing()) {
 				final String vectorName = sanitizeFilename(
@@ -240,7 +277,7 @@ public class GeoPDFSegmentedBuilder extends AbstractGeoPDFBuilder {
 			final TrackWrapper currentTrack, final GeoPDFLayerTrack newTrackLayer, final TimePeriod period)
 			throws FileNotFoundException, JsonProcessingException {
 
-		final FixWrapper[] fixes = currentTrack.getFixes();
+		final FixWrapper[] fixes = visibleFixes(currentTrack);
 		for (int i = 0; i < fixes.length; i++) {
 			if ((period == null || period.contains(fixes[i].getDTG())) && fixes[i].getSymbolShowing()) {
 				final String vectorName = sanitizeFilename(
@@ -281,7 +318,8 @@ public class GeoPDFSegmentedBuilder extends AbstractGeoPDFBuilder {
 	protected void createTrackLine(final GeoPDFConfiguration configuration, final ArrayList<File> filesToDelete,
 			final TrackWrapper currentTrack, final GeoPDFLayerTrack newTrackLayer, final TimePeriod period)
 			throws FileNotFoundException, JsonProcessingException {
-		final FixWrapper[] fixes = currentTrack.getFixes();
+		// join the visible fixes, as the plot does
+		final FixWrapper[] fixes = visibleFixes(currentTrack);
 		for (int i = 0; i < fixes.length - 1; i++) {
 			if (period == null || period.contains(fixes[i].getDTG())) {
 				final String vectorName = sanitizeFilename(
@@ -319,7 +357,11 @@ public class GeoPDFSegmentedBuilder extends AbstractGeoPDFBuilder {
 	protected void createTrackNameLayer(final GeoPDFConfiguration configuration, final ArrayList<File> filesToDelete,
 			final TrackWrapper currentTrack, final GeoPDFLayerTrack newTrackLayer, final TimePeriod period)
 			throws FileNotFoundException, JsonProcessingException {
-		final FixWrapper fix = currentTrack.getFixes()[0];
+		final FixWrapper[] fixes = visibleFixes(currentTrack);
+		if (fixes.length == 0) {
+			return;
+		}
+		final FixWrapper fix = fixes[0];
 		if ((period == null || period.contains(fix.getDTG()))) {
 			final String vectorName = sanitizeFilename(currentTrack.getName() + "_FIRST_POINT");
 			final SegmentedGeoJSONConfiguration segmentConfiguration = new SegmentedGeoJSONConfiguration(vectorName,

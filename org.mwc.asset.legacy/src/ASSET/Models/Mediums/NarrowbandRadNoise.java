@@ -127,22 +127,6 @@ public class NarrowbandRadNoise
 
 	/**
 	 * get the version details for this model.
-	 *
-	 * <pre>
-	 * $Log: NarrowbandRadNoise.java,v $
-	 * Revision 1.1  2006/08/08 14:21:45  Ian.Mayo
-	 * Second import
-	 *
-	 * Revision 1.1  2006/08/07 12:25:53  Ian.Mayo
-	 * First versions
-	 *
-	 * Revision 1.1  2004/10/18 14:58:10  Ian.Mayo
-	 * First version.  Working fine
-	 *
-	 * Revision 1.6  2004/08/31 09:36:37  Ian.Mayo
-	 * Rename inner static tests to match signature **Test to make automated testing more consistent
-	 * <p/>
-	 * </pre>
 	 */
 	@Override
 	public String getVersion() {

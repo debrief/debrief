@@ -20,45 +20,6 @@ package ASSET.Util.XML.Control.Observers;
  * User: Ian.Mayo
  * Date: 03-Sep-2003
  * Time: 09:55:35
- * Log:
- *  $Log: DebriefReplayObserverHandler.java,v $
- *  Revision 1.1  2006/08/08 14:22:36  Ian.Mayo
- *  Second import
- *
- *  Revision 1.1  2006/08/07 12:26:46  Ian.Mayo
- *  First versions
- *
- *  Revision 1.11  2004/08/20 13:32:54  Ian.Mayo
- *  Implement inspection recommendations to overcome hidden parent objects, let CoreDecision handle the activity bits.
- *
- *  Revision 1.10  2004/08/19 16:15:32  Ian.Mayo
- *  Refactor outputting file-related XML attributes, minor changes to tests.
- *
- *  Revision 1.9  2004/08/12 11:09:33  Ian.Mayo
- *  Respect observer classes refactored into tidy directories
- *
- *  Revision 1.8  2004/08/10 08:50:13  Ian.Mayo
- *  Change functionality of Debrief replay observer so that it can record decisions & detections aswell.  Also include ability to track particular type of target
- *
- *  Revision 1.7  2004/05/24 16:11:21  Ian.Mayo
- *  Commit updates from home
- *
- *  Revision 1.2  2004/04/08 20:27:44  ian
- *  Restructured contructor for CoreObserver
- *
- *  Revision 1.1.1.1  2004/03/04 20:30:59  ian
- *  no message
- *
- *  Revision 1.6  2004/02/18 09:27:50  Ian.Mayo
- *  Add record_detections attribute
- *
- *  Revision 1.5  2003/10/30 08:52:34  Ian.Mayo
- *  Minor refactoring
- *
- *  Revision 1.4  2003/09/03 14:04:06  Ian.Mayo
- *  Refactor to help getting over-ridden
- *
- *
  */
 
 import java.util.ArrayList;

@@ -60,7 +60,14 @@ public class ExportAsGeoPDFHandler extends CoreEditorAction {
 		try {
 			final PlainChart theChart = getChart();
 			final Layers theLayers = theChart.getLayers();
-			final TimePeriod period = theLayers.getTimePeriod();
+			final TimePeriod period = GeoPDFSegmentedBuilder.exportPeriod(theLayers);
+			if (period == null) {
+				final MessageBox dialog = new MessageBox(getShell(), SWT.ICON_INFORMATION | SWT.OK);
+				dialog.setText("GeoPDF Export");
+				dialog.setMessage("There are no visible track positions to export.");
+				dialog.open();
+				return;
+			}
 			final GeoPDFConfiguration configuration = new GeoPDFConfiguration();
 			configuration.setBackgroundProvider(new GeoTiffBackgroundProvider());
 			final IChartBasedEditor editorBasedEditor = getEditor();
