@@ -38,4 +38,15 @@ public class UnreadableFileTest {
 		assertTrue(UnreadableFile.messageFor("/tmp/README").contains("no file extension"));
 		assertTrue(UnreadableFile.messageFor("/tmp/trailing.").contains("no file extension"));
 	}
+
+	/** #2863: a REP file Notepad saved as .rep.txt */
+	@Test
+	public void testHiddenTxtSuffix() {
+		final String msg = UnreadableFile.messageFor("C:\\data\\sensor_data.rep.txt");
+		assertTrue(msg.startsWith("sensor_data.rep.txt looks like a .rep file"), msg);
+		assertTrue(msg.contains("Rename it to sensor_data.rep "), msg);
+		assertTrue(UnreadableFile.messageFor("/x/cuts.DSF.TXT").contains("Rename it to cuts.DSF "));
+		final String other = UnreadableFile.messageFor("/x/log.txt");
+		assertTrue(other.contains("none of its text-file importers"), other);
+	}
 }
