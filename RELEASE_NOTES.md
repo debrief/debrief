@@ -1,5 +1,10 @@
 # Debrief 3.3.0 (unreleased)
 
+### New features
+
+- The Time Controller menu has "Add DTG and viewport as bookmark": going to
+  that bookmark restores the plot area as well as the time (#5148)
+
 ### Behaviour changes
 
 - Two-digit REP years are now read as 1970–2069 (was 1950–2049), since no
