@@ -68,7 +68,9 @@ location "https://download.eclipse.org/releases/2026-12/202612091000/" {
 	com.google.gson
 	com.google.protobuf
 	org.objectweb.asm
-	javax.activation
+	// 1.2.x exports the javax.activation package that JAXB 2 needs;
+	// 2.x moved it to jakarta.activation.
+	jakarta.activation-api [1.2.2,1.2.2]
 
 	// Web Tools Platform features
 	org.eclipse.jpt.common.eclipselink.feature.feature.group
@@ -117,7 +119,6 @@ location "https://download.eclipse.org/releases/2026-12/202612091000/" {
 
 	// Bundles that Debrief's own features list by name. Planner mode only
 	// pulls in what something requires, so name them here too.
-	javax.xml
 	org.apache.xerces
 	org.apache.xml.resolver
 	org.apache.xml.serializer
