@@ -15,8 +15,6 @@
 
 package org.mwc.cmap.NarrativeViewer2;
 
-import java.util.List;
-
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
@@ -26,10 +24,6 @@ import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.ToolBarManager;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.resource.JFaceResources;
-import org.eclipse.jface.viewers.ISelection;
-import org.eclipse.nebula.jface.gridviewer.GridTableViewer;
-import org.eclipse.nebula.jface.gridviewer.internal.SelectionWithFocusRow;
-import org.eclipse.nebula.widgets.grid.Grid;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.DisposeEvent;
 import org.eclipse.swt.events.DisposeListener;
@@ -607,41 +601,6 @@ public abstract class FilteredNatTable extends Composite {
 			return new Text(parent, SWT.SINGLE | SWT.BORDER | SWT.SEARCH | SWT.ICON_CANCEL);
 		}
 		return new Text(parent, SWT.SINGLE);
-	}
-
-	/**
-	 * Creates the grid viewer. Subclasses may override.
-	 *
-	 * @param parent the parent composite
-	 * @param style  SWT style bits used to create the grid viewer
-	 * @return the grid viewer
-	 *
-	 * @since 3.3
-	 */
-	protected GridTableViewer doCreateGridViewer(final Composite parent, final int style) {
-		return new GridTableViewer(parent, style) {
-
-			/**
-			 * override getSelection in GridTableViewer to avoid bug with
-			 * ILazyContentProvider and GridTableViewer as it need to check
-			 * grid.getFocusItem() before access getData()
-			 */
-			@Override
-			public ISelection getSelection() {
-				final Grid grid = getGrid();
-				if (!grid.isCellSelectionEnabled()) {
-					final List<?> list = getSelectionFromWidget();
-					Object el = null;
-					if (grid.getFocusItem() != null && !grid.getFocusItem().isDisposed()) {
-						el = grid.getFocusItem().getData();
-					}
-					return new SelectionWithFocusRow(list, el, getComparer());
-				} else {
-					return super.getSelection();
-				}
-			}
-
-		};
 	}
 
 	/**
