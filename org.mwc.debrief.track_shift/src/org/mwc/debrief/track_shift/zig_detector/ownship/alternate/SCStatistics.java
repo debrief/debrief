@@ -17,7 +17,6 @@ package org.mwc.debrief.track_shift.zig_detector.ownship.alternate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -909,20 +908,37 @@ public class SCStatistics {
 
 	// -------------------------------------------------------------------------
 	/**
+	 * throws if istart is negative or iend is beyond the end of the data
+	 */
+	private static void checkRange(final String method, final int length, final int istart, final int iend) {
+		if (0 > istart)
+			throw new IndexOutOfBoundsException(
+					"Calling ScStatistics." + method + " - 'istart' index (" + istart + ") is less than 0.");
+
+		if (length < iend)
+			throw new IndexOutOfBoundsException(
+					"Calling ScStatistics." + method + " - 'iend' index (" + iend + ") is greater than array length.");
+	}
+
+	// -------------------------------------------------------------------------
+	/**
+	 * throws if istart is after iend
+	 */
+	private static void checkOrder(final String method, final int istart, final int iend) {
+		if (istart > iend)
+			throw new NegativeArraySizeException("Calling ScStatistics." + method + " - 'istart' (" + istart
+					+ ") is less than 'iend' (" + iend + ").");
+	}
+
+	// -------------------------------------------------------------------------
+	/**
 	 * Creates a double array of heading values from an List of totes
 	 *
 	 * @param totes given List of Tote objects
 	 * @return double[] - array of headings extracted form totes
 	 */
 	public static double[] getHeadings(final List<Tote> totes) {
-
-		final double[] dl = new double[totes.size()];
-		int index = 0;
-		final Iterator<Tote> iter = totes.iterator();
-		while (iter.hasNext())
-			dl[index++] = iter.next().dheading;
-
-		return dl;
+		return getHeadings(totes, 0, totes.size());
 	}
 
 	// -------------------------------------------------------------------------
@@ -939,17 +955,8 @@ public class SCStatistics {
 	 */
 	public static double[] getHeadings(final List<Tote> totes, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.getHeadings - 'istart' index (" + istart + ") is less than 0.");
-
-		if (totes.size() < iend)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.getHeadings - 'iend' index (" + iend + ") is greater than array length.");
-
-		if (istart > iend)
-			throw new NegativeArraySizeException(
-					"Calling ScStatistics.getHeadings - 'istart' (" + istart + ") is less than 'iend' (" + iend + ").");
+		checkRange("getHeadings", totes.size(), istart, iend);
+		checkOrder("getHeadings", istart, iend);
 
 		int index = 0;
 		final double[] da = new double[iend - istart];
@@ -987,17 +994,8 @@ public class SCStatistics {
 	 */
 	public static double[] getRelativeTimes(final List<Tote> totes, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.getRelativeTimes - 'istart' index (" + istart + ") is less than 0.");
-
-		if (totes.size() < iend)
-			throw new IndexOutOfBoundsException("Calling ScStatistics.getRelativeTimes - 'iend' index (" + iend
-					+ ") is greater than array length.");
-
-		if (istart > iend)
-			throw new NegativeArraySizeException("Calling ScStatistics.getRelativeTimes - 'istart' (" + istart
-					+ ") is less than 'iend' (" + iend + ").");
+		checkRange("getRelativeTimes", totes.size(), istart, iend);
+		checkOrder("getRelativeTimes", istart, iend);
 
 		int index = 0;
 		final double dreduce = totes.get(istart).dabsolute_time;
@@ -1016,14 +1014,7 @@ public class SCStatistics {
 	 * @return double[] - array of speeds extracted form totes
 	 */
 	public static double[] getSpeeds(final List<Tote> totes) {
-
-		int index = 0;
-		final double[] da = new double[totes.size()];
-		final Iterator<Tote> iter = totes.iterator();
-		while (iter.hasNext())
-			da[index++] = iter.next().dspeed;
-
-		return da;
+		return getSpeeds(totes, 0, totes.size());
 	}
 
 	// -------------------------------------------------------------------------
@@ -1040,17 +1031,8 @@ public class SCStatistics {
 	 */
 	public static double[] getSpeeds(final List<Tote> totes, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.getSpeeds - 'istart' index (" + istart + ") is less than 0.");
-
-		if (totes.size() < iend)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.getSpeeds - 'iend' index (" + iend + ") is greater than array length.");
-
-		if (istart > iend)
-			throw new NegativeArraySizeException(
-					"Calling ScStatistics.getSpeeds - 'istart' (" + istart + ") is less than 'iend' (" + iend + ").");
+		checkRange("getSpeeds", totes.size(), istart, iend);
+		checkOrder("getSpeeds", istart, iend);
 
 		int index = 0;
 		final double[] da = new double[iend - istart];
@@ -1085,17 +1067,8 @@ public class SCStatistics {
 	 */
 	public static double[] getTimes(final List<Tote> totes, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.getTimes - 'istart' index (" + istart + ") is less than 0.");
-
-		if (totes.size() < iend)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.getTimes - 'iend' index (" + iend + ") is greater than array length.");
-
-		if (istart > iend)
-			throw new NegativeArraySizeException(
-					"Calling ScStatistics.getTimes - 'istart' (" + istart + ") is less than 'iend' (" + iend + ").");
+		checkRange("getTimes", totes.size(), istart, iend);
+		checkOrder("getTimes", istart, iend);
 
 		int index = 0;
 		final double[] da = new double[iend - istart];
@@ -1414,12 +1387,7 @@ public class SCStatistics {
 	 * @return double - max value within the array
 	 */
 	public static double max(final double[] ardoubles) {
-
-		double dmax = -Double.MAX_VALUE;
-		for (int ii = 0; ii < ardoubles.length; ii++)
-			dmax = Double.max(dmax, ardoubles[ii]);
-
-		return dmax;
+		return max(ardoubles, 0, ardoubles.length);
 	}
 
 	// -------------------------------------------------------------------------
@@ -1433,13 +1401,7 @@ public class SCStatistics {
 	 */
 	public static double max(final double[] ardoubles, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.max - 'istart' index (" + istart + ") is less than 0.");
-
-		if (ardoubles.length < iend)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.max - 'iend' index (" + iend + ") is greater than array length.");
+		checkRange("max", ardoubles.length, istart, iend);
 
 		double dmax = -Double.MAX_VALUE;
 		for (int ii = istart; ii < iend; ii++)
@@ -1456,12 +1418,7 @@ public class SCStatistics {
 	 * @return double - mean value (calculated as simple arithmetic mean)
 	 */
 	public static double mean(final double[] ardoubles) {
-
-		double dsum = 0.0;
-		for (int ii = 0; ii < ardoubles.length; ii++)
-			dsum += ardoubles[ii];
-
-		return dsum / ardoubles.length;
+		return mean(ardoubles, 0, ardoubles.length);
 	}
 
 	// -------------------------------------------------------------------------
@@ -1475,13 +1432,7 @@ public class SCStatistics {
 	 */
 	public static double mean(final double[] ardoubles, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.mean - 'istart' index (" + istart + ") is less than 0.");
-
-		if (ardoubles.length < iend)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.mean - 'iend' index (" + iend + ") is greater than array length.");
+		checkRange("mean", ardoubles.length, istart, iend);
 
 		double dsum = 0.0;
 		for (int ii = istart; ii < iend; ii++)
@@ -1498,12 +1449,7 @@ public class SCStatistics {
 	 * @return double - min value within the array
 	 */
 	public static double min(final double[] ardoubles) {
-
-		double dmin = Double.MAX_VALUE;
-		for (int ii = 0; ii < ardoubles.length; ii++)
-			dmin = Double.min(dmin, ardoubles[ii]);
-
-		return dmin;
+		return min(ardoubles, 0, ardoubles.length);
 	}
 
 	// -------------------------------------------------------------------------
@@ -1517,13 +1463,7 @@ public class SCStatistics {
 	 */
 	public static double min(final double[] ardoubles, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.min - 'istart' index (" + istart + ") is less than 0.");
-
-		if (ardoubles.length < iend)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.min - 'iend' index (" + iend + ") is greater than array length.");
+		checkRange("min", ardoubles.length, istart, iend);
 
 		double dmin = Double.MAX_VALUE;
 		for (int ii = istart; ii < iend; ii++)
@@ -1541,22 +1481,7 @@ public class SCStatistics {
 	 * @return double - standard deviation (calculated as simple arithmetic mean)
 	 */
 	public static double stdev(final double[] ardoubles) {
-
-		double dsum = 0.0;
-		double dsum_squares = 0.0;
-		for (int ii = 0; ii < ardoubles.length; ii++) {
-			dsum += ardoubles[ii];
-			dsum_squares += ardoubles[ii] * ardoubles[ii];
-		}
-
-		final double dmean = dsum / ardoubles.length;
-		final double d1 = dsum_squares - dmean * dmean * ardoubles.length;
-		if (d1 < 1e-9)
-			return 0.0;
-		final double d2 = d1 / (ardoubles.length - 1);
-		final double d3 = Math.sqrt(d2);
-
-		return d3;
+		return stdev(ardoubles, 0, ardoubles.length);
 	}
 
 	// -------------------------------------------------------------------------
@@ -1571,13 +1496,7 @@ public class SCStatistics {
 	 */
 	public static double stdev(final double[] ardoubles, final int istart, final int iend) {
 
-		if (0 > istart)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.stdev - 'istart' index (" + istart + ") is less than 0.");
-
-		if (ardoubles.length < iend)
-			throw new IndexOutOfBoundsException(
-					"Calling ScStatistics.stdev - 'iend' index (" + iend + ") is greater than array length.");
+		checkRange("stdev", ardoubles.length, istart, iend);
 
 		final int numelemets = iend - istart;
 		double dsum = 0.0;
