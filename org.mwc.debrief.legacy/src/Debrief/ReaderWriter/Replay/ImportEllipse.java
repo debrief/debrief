@@ -135,9 +135,6 @@ class ImportEllipse extends AbstractPlainLineImporter {
 
 		// declare local variables
 		WorldLocation theLoc;
-		double latDeg, longDeg, latMin, longMin;
-		char latHem, longHem;
-		double latSec, longSec;
 		double maxima, minima, orient;
 		String theText;
 
@@ -163,28 +160,7 @@ class ImportEllipse extends AbstractPlainLineImporter {
 
 		try {
 			// now the location
-			latDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			latMin = MWCXMLReader.readThisDouble(st.nextToken());
-			latSec = MWCXMLReader.readThisDouble(st.nextToken());
-
-			/**
-			 * now, we may have trouble here, since there may not be a space between the
-			 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-			 */
-			final String vDiff = st.nextToken();
-			if (vDiff.length() > 3) {
-				// hmm, they are combined
-				latHem = vDiff.charAt(0);
-				final String secondPart = vDiff.substring(1, vDiff.length());
-				longDeg = MWCXMLReader.readThisDouble(secondPart);
-			} else {
-				// they are separate, so only the hem is in this one
-				latHem = vDiff.charAt(0);
-				longDeg = MWCXMLReader.readThisDouble(st.nextToken());
-			}
-			longMin = MWCXMLReader.readThisDouble(st.nextToken());
-			longSec = MWCXMLReader.readThisDouble(st.nextToken());
-			longHem = st.nextToken().charAt(0);
+			theLoc = ReplayLocation.read(st);
 
 			// now the radius of the circle
 			orient = MWCXMLReader.readThisDouble(st.nextToken());
@@ -193,9 +169,6 @@ class ImportEllipse extends AbstractPlainLineImporter {
 
 			// and now read in the message
 			theText = st.nextToken("\r").trim();
-
-			// create the tactical data
-			theLoc = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
 
 			// create the circle object
 			final PlainShape sp = new EllipseShape(theLoc, orient, new WorldDistance(maxima, WorldDistance.DEGS),

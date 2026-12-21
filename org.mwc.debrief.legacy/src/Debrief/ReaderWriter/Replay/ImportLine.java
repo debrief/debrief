@@ -25,49 +25,11 @@ import MWC.GUI.Shapes.PlainShape;
 import MWC.GenericData.WorldArea;
 import MWC.GenericData.WorldLocation;
 import MWC.Utilities.ReaderWriter.AbstractPlainLineImporter;
-import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
 
 /**
  * class to parse a label from a line of text
  */
 final class ImportLine extends AbstractPlainLineImporter {
-	public static WorldLocation extractStart(final StringTokenizer st) throws ParseException {
-		WorldLocation start;
-		double latDeg;
-		double longDeg;
-		double latMin;
-		double longMin;
-		char latHem;
-		char longHem;
-		double latSec;
-		double longSec;
-		latDeg = MWCXMLReader.readThisDouble(st.nextToken());
-		latMin = MWCXMLReader.readThisDouble(st.nextToken());
-		latSec = MWCXMLReader.readThisDouble(st.nextToken());
-		/**
-		 * now, we may have trouble here, since there may not be a space between the
-		 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-		 */
-		final String vDiff = st.nextToken();
-		if (vDiff.length() > 3) {
-			// hmm, they are combined
-			latHem = vDiff.charAt(0);
-			final String secondPart = vDiff.substring(1, vDiff.length());
-			longDeg = MWCXMLReader.readThisDouble(secondPart);
-		} else {
-			// they are separate, so only the hem is in this one
-			latHem = vDiff.charAt(0);
-			longDeg = MWCXMLReader.readThisDouble(st.nextToken());
-		}
-		longMin = MWCXMLReader.readThisDouble(st.nextToken());
-		longSec = MWCXMLReader.readThisDouble(st.nextToken());
-		longHem = st.nextToken().charAt(0);
-
-		// we have our first location, create it
-		start = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
-		return start;
-	}
-
 	/**
 	 * the type for this string
 	 */
@@ -139,9 +101,6 @@ final class ImportLine extends AbstractPlainLineImporter {
 
 		// declare local variables
 		WorldLocation start, end;
-		double latDeg, longDeg, latMin, longMin;
-		char latHem, longHem;
-		double latSec, longSec;
 
 		// skip the comment identifier
 		st.nextToken();
@@ -149,37 +108,11 @@ final class ImportLine extends AbstractPlainLineImporter {
 		// start with the symbology
 		symbology = st.nextToken();
 
-		// now the start location
-		String vDiff;
-
 		try {
-			start = extractStart(st);
+			start = ReplayLocation.read(st);
+
 			// now the end location
-			latDeg = Integer.parseInt(st.nextToken());
-			latMin = Integer.parseInt(st.nextToken());
-			latSec = MWCXMLReader.readThisDouble(st.nextToken());
-
-			/**
-			 * now, we may have trouble here, since there may not be a space between the
-			 * hemisphere character and a 3-digit latitude value - so BE CAREFUL
-			 */
-			vDiff = st.nextToken();
-			if (vDiff.length() > 3) {
-				// hmm, they are combined
-				latHem = vDiff.charAt(0);
-				final String secondPart = vDiff.substring(1, vDiff.length());
-				longDeg = Integer.parseInt(secondPart);
-			} else {
-				// they are separate, so only the hem is in this one
-				latHem = vDiff.charAt(0);
-				longDeg = Integer.parseInt(st.nextToken());
-			}
-			longMin = Integer.parseInt(st.nextToken());
-			longSec = MWCXMLReader.readThisDouble(st.nextToken());
-			longHem = st.nextToken().charAt(0);
-
-			// we have our second location, create it
-			end = new WorldLocation(latDeg, latMin, latSec, latHem, longDeg, longMin, longSec, longHem, 0);
+			end = ReplayLocation.read(st);
 
 			String theText = "";
 			// see if there are any more tokens waiting,
