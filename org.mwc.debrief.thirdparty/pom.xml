@@ -334,7 +334,8 @@
     <!-- JAXB 2 (javax.xml.bind) for org.mwc.debrief.core's GPX code (with
          EclipseLink MOXy as the provider) and the DIS plugin, which imports
          it from org.mwc.debrief.core. GeoTools 35 uses JAXB 4 (jakarta.*).
-         javax.activation comes from the target platform's bundle. -->
+         javax.activation comes from the target platform's jakarta.activation-api
+         1.2.x bundle (2.x exports jakarta.activation instead). -->
     <dependency>
       <groupId>javax.xml.bind</groupId>
       <artifactId>jaxb-api</artifactId>
