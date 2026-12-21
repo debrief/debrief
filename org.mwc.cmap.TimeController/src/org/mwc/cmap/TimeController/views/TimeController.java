@@ -153,28 +153,6 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 		}
 	}
 
-	/**
-	 * the selected period to show once the data's period changes from
-	 * {@code oldOuter} to {@code newPeriod}. If the analyst had narrowed the
-	 * selection, keep it (trimmed to the new data); if they had everything
-	 * selected, or it no longer overlaps the data, select all of it (#5133).
-	 */
-	static TimePeriod selectionAfterPeriodChange(final TimePeriod oldOuter, final TimePeriod oldSelection,
-			final TimePeriod newPeriod) {
-		if (oldOuter == null || oldSelection == null || oldSelection.equals(oldOuter)) {
-			return newPeriod;
-		}
-		final HiResDate start = oldSelection.getStartDTG().greaterThan(newPeriod.getStartDTG())
-				? oldSelection.getStartDTG()
-				: newPeriod.getStartDTG();
-		final HiResDate end = oldSelection.getEndDTG().lessThan(newPeriod.getEndDTG()) ? oldSelection.getEndDTG()
-				: newPeriod.getEndDTG();
-		if (!end.greaterThan(start)) {
-			return newPeriod;
-		}
-		return new TimePeriod.BaseTimePeriod(start, end);
-	}
-
 	protected final class NewTimeListener implements PropertyChangeListener {
 		@Override
 		public void propertyChange(final PropertyChangeEvent event) {
@@ -211,7 +189,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 						// keep the period the analyst chose (or that was restored from
 						// the plot file), rather than expanding it to all the data
 						// (#5133)
-						final TimePeriod selection = selectionAfterPeriodChange(existingRange,
+						final TimePeriod selection = PeriodSelection.afterPeriodChange(existingRange,
 								_dtgRangeSlider.getPeriod(), newPeriod);
 
 						// the time slider covers the selection when we're filtering to it
