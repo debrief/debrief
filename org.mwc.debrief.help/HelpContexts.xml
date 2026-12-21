@@ -52,12 +52,6 @@
 		<topic href="html/legacy/analysing_data.html#the_tote_area" label="Analysing track data"/>
 		<topic href="html/legacy/analysing_data.html#assigning_tracks" label="Assigning tracks to the tote"/>
 	</context>		
-	<context id="SATC">
-		<description>The Maintain Contributions view is used in support of Semi-Automated Track Construction (SATC)</description>
-		<topic href="html/legacy/satc.html#satc_intro" label="An overview of the process"/>
-		<topic href="html/legacy/satc.html#satc_concepts" label="A glossary of terms used in SATC"/>
-		<topic href="html/legacy/satc.html#satc_ui" label="Navigating around the Maintain Contributions View"/>
-	</context>		
 	<context id="Narrative">
 		<description>Displays narrative data, allowing you to quickly move to a particular event</description>
 		<topic href="html/legacy/viewing_narratives.html" label="An overview of narrative data"/>
