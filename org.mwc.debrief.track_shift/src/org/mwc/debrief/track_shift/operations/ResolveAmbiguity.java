@@ -14,8 +14,10 @@
  *******************************************************************************/
 package org.mwc.debrief.track_shift.operations;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -58,6 +60,12 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 		final private IOperator _operator;
 		final private Layers _layers;
 
+		/** the hosts of the sensors we changed */
+		final private Set<TrackWrapper> _tracks = new HashSet<TrackWrapper>();
+
+		/** how the cuts were, last change first */
+		final private Deque<Runnable> _undoSteps = new ArrayDeque<Runnable>();
+
 		public OperateOnSourceSensor(final Layers layers, final String title, final List<RelativeTMASegment> segments,
 				final IOperator operator) {
 			super(title);
@@ -73,17 +81,18 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 
 		@Override
 		public boolean canRedo() {
-			return false;
+			return true;
 		}
 
 		@Override
 		public boolean canUndo() {
-			return false;
+			return true;
 		}
 
 		@Override
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			final Set<TrackWrapper> tracks = new HashSet<TrackWrapper>();
+			_undoSteps.clear();
+			_tracks.clear();
 			for (final RelativeTMASegment t : _segments) {
 				final SensorWrapper sensor = t.getReferenceSensor();
 
@@ -91,28 +100,37 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 					// get the contacts
 					final Collection<Editable> items = sensor.getItemsBetween(t.getDTG_Start(), t.getDTG_End());
 					for (final Editable contact : items) {
-						_operator.operate((SensorContactWrapper) contact);
+						final SensorContactWrapper cut = (SensorContactWrapper) contact;
+						_undoSteps.push(cut.recordState());
+						_operator.operate(cut);
 					}
+					_tracks.add(sensor.getHost());
 				}
-
-				tracks.add(sensor.getHost());
 			}
 
-			// and fire updates (probably just the one)
-			for (final TrackWrapper t : tracks) {
-				_layers.fireReformatted(t);
-			}
+			fireUpdates();
 
 			return Status.OK_STATUS;
+		}
+
+		private void fireUpdates() {
+			// (probably just the one)
+			for (final TrackWrapper t : _tracks) {
+				_layers.fireReformatted(t);
+			}
 		}
 
 		@Override
 		public IStatus redo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			return Status.OK_STATUS;
+			return execute(monitor, info);
 		}
 
 		@Override
 		public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
+			while (!_undoSteps.isEmpty()) {
+				_undoSteps.pop().run();
+			}
+			fireUpdates();
 			return Status.OK_STATUS;
 		}
 

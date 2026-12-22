@@ -21,6 +21,8 @@ import java.awt.Point;
 import java.beans.IntrospectionException;
 import java.beans.MethodDescriptor;
 import java.beans.PropertyDescriptor;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 import Debrief.GUI.Frames.Application;
 import Debrief.GUI.Tote.Painters.SnailDrawTMAContact;
@@ -61,6 +63,9 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 		private final boolean _keepPort;
 		private final String _title;
 
+		/** how each subject was, for undo */
+		private final Map<Editable, Runnable> _previous = new IdentityHashMap<Editable, Runnable>();
+
 		/**
 		 * create an instance of this operation
 		 *
@@ -80,6 +85,8 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 		@Override
 		public void execute(final Editable subject) {
 			final SensorContactWrapper contact = (SensorContactWrapper) subject;
+			_previous.put(subject, contact.recordState());
+
 			// go for it
 			contact.ditchBearing(_keepPort);
 		}
@@ -106,8 +113,10 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 
 		@Override
 		public void undo(final Editable subject) {
-			final SensorContactWrapper _contact = (SensorContactWrapper) subject;
-			_contact.setHasAmbiguousBearing(true);
+			final Runnable previous = _previous.remove(subject);
+			if (previous != null) {
+				previous.run();
+			}
 		}
 
 	}
@@ -509,6 +518,25 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 
 		return res;
 
+	}
+
+	/**
+	 * record the bearings and colour, for operations that may be undone
+	 *
+	 * @return puts them back
+	 */
+	public Runnable recordState() {
+		final double bearing = _bearing;
+		final double ambiguous = _bearingAmbig;
+		final boolean hasAmbiguous = _hasAmbiguous;
+		final Color color = getActualColor();
+		return () -> {
+			_bearing = bearing;
+			_bearingAmbig = ambiguous;
+			_hasAmbiguous = hasAmbiguous;
+			setColor(color);
+			clearCachedPortBearing();
+		};
 	}
 
 	private final void ditchBearing(final boolean isPort) {

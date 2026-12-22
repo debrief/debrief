@@ -18,6 +18,7 @@ package Debrief.Wrappers;
 import java.awt.Color;
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Enumeration;
@@ -45,6 +46,7 @@ import MWC.GUI.Layer;
 import MWC.GUI.Layers;
 import MWC.GUI.MessageProvider;
 import MWC.GUI.PlainWrapper;
+import MWC.GUI.RestorableSettings;
 import MWC.GUI.SupportsPropertyListeners;
 import MWC.GUI.TimeStampedDataItem;
 import MWC.GUI.Properties.TimeFrequencyPropertyEditor;
@@ -57,7 +59,8 @@ import MWC.TacticalData.Fix;
 import MWC.Utilities.TextFormatting.FullFormatDateTime;
 
 public class SensorWrapper extends TacticalDataWrapper
-		implements GriddableSeriesMarker, Cloneable, AdditionalProvider, ExistingChildrenMayNeedToBeWrapped {
+		implements GriddableSeriesMarker, Cloneable, AdditionalProvider, ExistingChildrenMayNeedToBeWrapped,
+		RestorableSettings {
 
 	// //////////////////////////////////////////////////////////////////////////
 	// embedded class, used for editing the projection
@@ -872,6 +875,19 @@ public class SensorWrapper extends TacticalDataWrapper
 		} else {
 			decimate(theVal, startTime);
 		}
+	}
+
+	@Override
+	public Runnable recordForUndo(final Method method) {
+		if (!"setResampleDataAt".equals(method.getName())) {
+			return null;
+		}
+		final HiResDate frequency = _lastDataFrequency;
+		final Runnable items = recordItems();
+		return () -> {
+			items.run();
+			_lastDataFrequency = frequency;
+		};
 	}
 
 	public void setSensorOffset(final WorldDistance.ArrayLength sensorOffset) {

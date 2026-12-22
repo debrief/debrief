@@ -50,6 +50,11 @@ public class WormInHoleOffset {
 		double offsetM = -arrayOffset.getValueIn(WorldDistance.METRES);
 		// double offsetM = Math.abs(arrayOffset.getValueIn(WorldDistance.METRES));
 
+		// the track may have lost all of its positions
+		if (track.getStartDTG() == null || track.getEndDTG() == null) {
+			return res;
+		}
+
 		// check we're in period
 		if (dtg.lessThan(track.getStartDTG()) || dtg.greaterThan(track.getEndDTG()))
 			return res;

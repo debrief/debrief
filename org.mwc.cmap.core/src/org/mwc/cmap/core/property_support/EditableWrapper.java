@@ -104,6 +104,9 @@ public class EditableWrapper implements IPropertySource {
 		 */
 		private final Layer _topLevelLayer;
 
+		/** undoes the change, if setting the old value isn't enough (or null) */
+		private Runnable _restore;
+
 		/**
 		 * setup the change details
 		 *
@@ -133,6 +136,8 @@ public class EditableWrapper implements IPropertySource {
 		@Override
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
 			final Object oldValue = _property.getValue();
+
+			_restore = _property.recordForUndo();
 
 			// get the value, if it worked
 			_property.setValue(_newValue);
@@ -177,8 +182,11 @@ public class EditableWrapper implements IPropertySource {
 
 		@Override
 		public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			// get the value, if it worked
-			_property.setValue(_oldValue);
+			if (_restore != null) {
+				_restore.run();
+			} else {
+				_property.setValue(_oldValue);
+			}
 
 			// ok, and tell any listeners that want to know...
 			_property._subject.getInfo().fireChanged(_property.getValue(), _property.getDisplayName(), _newValue,
