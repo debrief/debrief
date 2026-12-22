@@ -78,25 +78,19 @@ public class DirectorySelectorWizardPage extends WizardPage {
 		final String filenameKey = super.getName();
 
 		final String title = "Output directory:";
-		_fileFieldEditor = new DirectoryFieldEditor(filenameKey, title, container) {
-			@Override
-			protected void fireValueChanged(final String property, final Object oldValue, final Object newValue) {
-				super.fireValueChanged(property, oldValue, newValue);
-
-				if (property.equals("field_editor_value")) {
-					// tell the ui to update itself
-					_filePath = (String) newValue;
-				}
-				dialogChanged();
-
-			}
-		};
+		_fileFieldEditor = new DirectoryFieldEditor(filenameKey, title, container);
 		_fileFieldEditor.fillIntoGrid(container, 3);
 		_fileFieldEditor.setPreferenceStore(getPreferenceStore());
 		_fileFieldEditor.load();
 
 		// store the current editor value
 		_filePath = _fileFieldEditor.getStringValue();
+
+		// check it as it's typed. The editor only tells us once it loses the focus
+		_fileFieldEditor.getTextControl(container).addModifyListener(e -> {
+			_filePath = _fileFieldEditor.getStringValue();
+			dialogChanged();
+		});
 
 		final GridLayout urlLayout = (GridLayout) container.getLayout();
 		urlLayout.numColumns = 3;
