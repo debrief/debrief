@@ -53,7 +53,8 @@ public class CloneUtil {
 				@Override
 				protected Class<?> resolveClass(final ObjectStreamClass desc)
 						throws IOException, ClassNotFoundException {
-					return item.getClass().getClassLoader().loadClass(desc.getName());
+					// not loadClass(), which can't load arrays: layers hold their items in one
+					return Class.forName(desc.getName(), false, item.getClass().getClassLoader());
 				}
 			};
 

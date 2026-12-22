@@ -87,6 +87,7 @@ Claude can't use the native folder chooser behind *Browse* in the *Create a proj
 | [unreadable-files.md](unreadable-files.md) | #5425 | passed on `fc7179c` (the build of its fix, #5437), 22 Dec 2026. Failed on `e635b98`: no dialog for either file |
 | [import-warnings.md](import-warnings.md) | #5426 | passed on `e635b98`, 22 Dec 2026 |
 | [filtered-period.md](filtered-period.md) | #5427 | passed on `e635b98`, 22 Dec 2026 |
+| [paste-tracks.md](paste-tracks.md) | #5440 | not yet run on a `develop` build |
 
 ## Template
 

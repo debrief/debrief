@@ -594,7 +594,8 @@ public class RightClickCutCopyAdaptor {
 					final ByteArrayInputStream in = new ByteArrayInputStream(buffer);
 					// the clipboard may hold data from another process, so only
 					// accept Debrief data (see ClipboardInputFilter)
-					final ObjectInputStream readIn = ClipboardInputFilter.createStream(in);
+					final ObjectInputStream readIn = ClipboardInputFilter.createStream(in,
+							RightClickCutCopyAdaptor.class.getClassLoader());
 					final Object read = readIn.readObject();
 					readIn.close();
 					if (read instanceof Editable[]) {
