@@ -17,11 +17,11 @@ package MWC.Utilities.ReaderWriter.Word;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Enumeration;
+import java.util.Collections;
+import java.util.List;
 
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
-import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 
 import MWC.GUI.Editable;
@@ -33,83 +33,65 @@ import MWC.TacticalData.NarrativeWrapper;
  *
  */
 public class NarrativeWriter {
-	
-	public void write(NarrativeWrapper narratives, boolean showSource, boolean showType, File targetDirectory) {
-		NarrativeEntry currentEntry = null;
-		Enumeration<Editable> editableItems = narratives.elements();
-		if(editableItems.hasMoreElements()) {
-			currentEntry = (NarrativeEntry)editableItems.nextElement();
+
+	/** the first unused file name, so that an earlier export isn't overwritten */
+	private static File unusedFile(final File directory, final String name) {
+		File res = new File(directory, name + ".docx");
+		for (int i = 2; res.exists(); i++) {
+			res = new File(directory, name + " (" + i + ").docx");
 		}
-		if(currentEntry!=null) {
-			final String fileName = targetDirectory+File.separator+currentEntry.getDTGString()+".docx";
-			FileOutputStream outStream = null;
-			XWPFDocument document = null;
-			try {
-				document = new XWPFDocument();
-				int rows = 0;
-				int cols=2;
-				if(showSource) {
-					cols++;
-				}
-				if(showType) {
-					cols++;
-				}
-				final XWPFTable narrativesTable = document.createTable(rows+1,cols);
-				final XWPFTableRow row = narrativesTable.getRow(rows);
-				int colCount=0;
-				row.getCell(colCount++).setText("Time");
-				if(showSource) {
-					row.getCell(colCount++).setText("Source");
-				}
-				if(showType) {
-					row.getCell(colCount++).setText("Type");
-				}
-				row.getCell(colCount).setText("Entry");
-				NarrativeEntry nextEntry = currentEntry;
-				
-				document.insertTable(1, narrativesTable);
-				
-				while(nextEntry!=null) {
-					int cellCount=0;
-					final XWPFTableRow dataRow = narrativesTable.createRow();
-					currentEntry = nextEntry;
-					XWPFTableCell cell1 = dataRow.getCell(cellCount++);
-					String dtgString = currentEntry.getDTGString();
-					cell1.setText(dtgString);
-					if(showSource) {
-						XWPFTableCell sourceCell = dataRow.getCell(cellCount++);
-						sourceCell.setText(currentEntry.getSource());
-					}
-					if(showType) {
-						XWPFTableCell typeCell;
-						typeCell = dataRow.getCell(cellCount++);
-						typeCell.setText(currentEntry.getType());	
-					}
-					XWPFTableCell cell2 = dataRow.getCell(cellCount++);
-					cell2.setText(currentEntry.getEntry());
-					nextEntry = editableItems.hasMoreElements()?(NarrativeEntry)editableItems.nextElement():null;
-				}
-				outStream = new FileOutputStream(fileName);
+		return res;
+	}
+
+	/**
+	 * write the entries to a Word document, named after the time of the first one
+	 *
+	 * @return the new file, or null if there are no entries to write
+	 * @throws IOException if the document can't be written
+	 */
+	public File write(final NarrativeWrapper narratives, final boolean showSource, final boolean showType,
+			final File targetDirectory) throws IOException {
+		final List<Editable> entries = Collections.list(narratives.elements());
+		if (entries.isEmpty()) {
+			return null;
+		}
+
+		final File res = unusedFile(targetDirectory, ((NarrativeEntry) entries.get(0)).getDTGString());
+		try (XWPFDocument document = new XWPFDocument()) {
+			int cols = 2;
+			if (showSource) {
+				cols++;
+			}
+			if (showType) {
+				cols++;
+			}
+			final XWPFTable table = document.createTable(1, cols);
+			setRow(table.getRow(0), showSource, showType, "Time", "Source", "Type", "Entry");
+			document.insertTable(1, table);
+
+			for (final Editable item : entries) {
+				final NarrativeEntry entry = (NarrativeEntry) item;
+				setRow(table.createRow(), showSource, showType, entry.getDTGString(), entry.getSource(),
+						entry.getType(), entry.getEntry());
+			}
+
+			try (FileOutputStream outStream = new FileOutputStream(res)) {
 				document.write(outStream);
-			} catch (IOException e) {
-				e.printStackTrace();
-			}finally {
-				try {
-					if(document!=null) {
-						document.close();
-					}
-					if(outStream!=null) {
-						outStream.close();
-					}
-				} catch (IOException e) {
-					//ignore
-					System.err.println("error closing file");
-				}
 			}
 		}
-		else {
-			//log empty file
-		}
+		return res;
 	}
-	
+
+	private static void setRow(final XWPFTableRow row, final boolean showSource, final boolean showType,
+			final String time, final String source, final String type, final String entry) {
+		int col = 0;
+		row.getCell(col++).setText(time);
+		if (showSource) {
+			row.getCell(col++).setText(source);
+		}
+		if (showType) {
+			row.getCell(col++).setText(type);
+		}
+		row.getCell(col).setText(entry);
+	}
 }

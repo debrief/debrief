@@ -563,12 +563,15 @@ public class NatNarrativeViewer {
 
 	}
 	
+	/**
+	 * the entries that are listed: visible ones that pass the filters
+	 */
 	public NarrativeWrapper getVisibleNarratives() {
 		NarrativeWrapper retVal = new NarrativeWrapper("Narratives");
-		if(input!=null) {
-			NarrativeEntry[] entries = input.getNarrativeHistory(new String[] {});
-			for(NarrativeEntry entry:entries) {
-				if(entry.getVisible()) {
+		if (input != null && bodyLayer != null) {
+			for (final INatEntry item : bodyLayer.getFilterList()) {
+				final NarrativeEntry entry = ((NatEntryProxy) item).getEntry();
+				if (entry.getVisible()) {
 					retVal.add(entry);
 				}
 			}
