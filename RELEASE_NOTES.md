@@ -55,6 +55,9 @@ also needs Java 25, and says so if started on an older Java.
 - A REP file whose fixes run newest first now loads all of them. Only the
   first fix used to load, because the import's resampling treated every
   earlier time as too close to the last one (#5095)
+- Multipath analysis uses the right sound speed when both depths are in the
+  same layer of the sound velocity profile. It averaged to the bottom of that
+  layer, which changed the time delays by 4 to 14% in our checks
 - Dragging tracks and other items on the map works while Grid Editor is
   open. It used to do nothing, as Grid Editor moved the focus to Outline
 - A plot whose narrative holds text pasted from Word or other tools (line
