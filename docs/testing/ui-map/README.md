@@ -1,8 +1,22 @@
-# Debrief NG UI map: import, tracks and time
+# Debrief NG UI map
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen. Not yet compared with macOS or Windows. TMA, sensors in depth, drawing, chart backdrops and exports are not mapped yet.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen. Not yet compared with macOS or Windows, except where it says so.
+
+| Section | What it covers |
+|---|---|
+| [Getting started](#getting-started) | First launch, creating a project, opening and saving a plot |
+| [Import](#import), [Tracks](#tracks), [Time](#time) | Loading data, editing tracks, stepping through time |
+| [Repairing a track](#repairing-a-track) | Splitting, aligning and merging |
+| [TMA](#tma) | Sensor cuts to target legs, residuals, infill |
+| [Exports](#exports) | Every route out, and what each file holds |
+| [Drawing and chart features](#drawing-and-chart-features) | Shapes, dynamic shapes, time displays, chart backdrops |
+| [Sensors](#sensors) | Sensor and cut operations, the Bulk Sensor Manager |
+| [Other views](#other-views) | Narrative Viewer, Multipath Analysis, Unit Centric View, images, audio and video |
+| [Preferences](#preferences) | What each page sets |
+
+Not mapped yet: VPF and ETOPO charts (they need data files), recording to PowerPoint, and most of the ASSET plugins.
 
 ## Choosing evidence
 
@@ -20,6 +34,7 @@ Prefer the first that fits:
 | XY plot | Its toolbar: *Copies the graph as a text matrix to the clipboard* | Time and value for each track plotted |
 | Track length | Right-click a track > *Calculate track length* > *Copy to clipboard* | One length, visible positions only |
 | Time Controller | View menu > *Export calculated data to clipboard* | Tote values for each time step in the period |
+| Flat file (SAM) | Time Controller's view menu > *Export to flat file (SAM Format)* | One row a second: ownship, sensor and target position, speed and heading, and the sensor bearing. The fullest text there is for TMA |
 | Track Tote | Read from the view | Nine values at the current time |
 | Hover on the map | Rest the pointer on a position | Track, time, course, speed, depth |
 
@@ -44,9 +59,60 @@ Sample files are in the product's `sample_data` folder.
 | Track properties | `boat1.rep` saved as DPF | Change it in *Properties*, save, diff | Only that attribute differs. Undo and save removes the difference |
 | Resample | `boat1.rep` | Right-click > *Resample position data* > *At 5 Mins interval* | 81 rows in the Grid Editor. Undo gives the original 402 exactly |
 | Split | `boat1.rep` | Right-click a position > *Split track before...* | *Positions (2 legs)*. Undo gives one |
-| Dragging | `boat1.rep` | Close *Grid Editor*. *View > Drag Whole Feature*, drag the track | Undo entry gives direction and distance. Grid Editor locations move |
+| Dragging | `boat1.rep` | *View > Drag Whole Feature*, drag the track | Undo entry gives direction and distance. Grid Editor locations move |
+| Generating a TMA leg | `S2R/nonsuch.rep`, `S2R/sensor.dsf` | [The TMA steps](#tma), as far as *Finish* | A new `Track:TMA_...` with one position for each cut selected, and both tracks on the tote |
+| Bearing residuals | the same | Export calculated data to the clipboard, and take each bearing from the bearing in the `.dsf` | The differences match the dots in the *Error* plot |
+| TMA drag modes | the same | Drag the end of the leg in each mode | Speed and course printed under the leg: *Rotate* keeps the speed, *Stretch* keeps the course, *Shear* changes both |
+| Infill and merge | the same, with two legs | *Generate infill segment*, then *Merge track segments - into new track* | A third segment, dotted. 14 + 20 + 20 positions merge into 54 |
+| Frequency residuals | `S2R/freq/MultiTonalFreqPlot.dpf` | *Window > Show View > Frequency Residuals* | Measured, predicted and base frequency, and an error plot |
+| Exports | `sen_tracks.rep`, `sen_frig_sensor.dsf` | See [Exports](#exports) | Rows against the source file |
+| Shapes | any plot | [Draw one](#drawing-and-chart-features), save, close, reopen, save again | The two files match. Right-click > *Export Shape* gives the same shape as a REP line |
+| Any editable property | a plot holding that kind of item | Change it in *Properties*, save, close, reopen | The value in the reopened plot, not only in the file: some are written and never read back |
+| Any undoable operation | any | Save, do it, undo, save, diff | No difference apart from `Created`. An enabled *Undo* doesn't prove that the data came back |
+| Bulk Sensor Manager | `sample_lots_of_sensors.dpf` | Press a toolbar button, save, diff | Count `sensor` and `sensor_contact`: 13 and 13,310 at the start |
+| Unit Centric View | `sample.dpf` | Go to 06:00 and press its zoom button | COLLINGWOOD's 0600 point is 29 km to port and 18 km ahead of NELSON (the view is heading up) |
+| Images and media | `sample.dpf`, `other_formats/TimedImages`, `AirborneSound.mp3` | [Open them](#other-views) and click an image or play | The Time Controller moves to the image's time |
 | Measuring | any | *View > Measure range bearing*, drag | Range and bearing drawn by the line, only while the button is down |
 | Cut, copy, paste | `boat1.rep` | See [the paste check](../gui-checks/paste-tracks.md) | *Copy of...* in *Outline* |
+
+## Getting started
+
+### First launch
+
+Debrief opens on the *Welcome* page with the **Create Project** dialog over it. The dialog appears at start only while the workspace has no project.
+
+1. Press *Browse* and choose a folder. The box can't be typed in, and *Finish* stays grey until a folder is chosen.
+2. Leave *Add Debrief Samples* ticked to copy the sample files into `<folder>/sample_data`.
+3. Press *Finish*. The project takes the folder's name.
+4. Leave the *Welcome* page by its *Hide* icon (Linux) or the *Workbench* arrow (Mac). Its pages are *Overview*, *Tutorials*, *First Steps* and *What's New*. The status bar has icons to bring it back.
+
+**Evidence:** the project in *Project Explorer*, and a `.project` file in the folder.
+
+### Creating a project later
+
+| Route | Notes |
+|---|---|
+| *File > New > Debrief Project* | The same dialog |
+| Toolbar: *Create folders to contain your Debrief working files* | The same dialog |
+| *File > Open Projects from File System...* | The folder path can be typed. Untick *Search for nested projects*, because `sample_data` has a project file of its own |
+
+After *Cancel*, *Project Explorer* is empty and offers links to add a project.
+
+**On a Mac, Claude can't use the folder chooser behind *Browse*.** Cancel the dialog and use the third route. The [GUI checks guide](../gui-checks/README.md#starting-debrief-without-help) has the full Mac steps.
+
+**Choosing a folder that already has a project file** changes the dialog to *Import Project*, but *Add Debrief Samples* stays ticked. Untick it, or the samples are copied in again.
+
+### Workspace
+
+The workspace holds settings, the window layout and the error log. It is `~/.DebriefNG` unless started with `-data <folder>`, or changed by *File > Switch Workspace*. Use a new one for each check. Debrief reopens the plots and layout it had when it closed.
+
+### Opening and saving a plot
+
+- **Open:** double-click a file in *Project Explorer*. *File > Open File...* opens one outside the project.
+- **REP files** ask for *Select track mode* once for each new track. Tick *Automatically use this mode next time* to answer it once.
+- **Fit the plot** with *View > Fit to window*. A new REP plot can run off the edge.
+- **Save:** *File > Save* on a plot opened from REP shows a notice, then *Save As* with no folder chosen. Pick the folder and press *OK*. The editor is then the new `.dpf`, and later saves ask nothing.
+- **New, empty plot:** *File > New > Debrief Plot* asks for a name, then offers Natural Earth, scale, coastline and grid.
 
 ## Import
 
@@ -62,11 +128,9 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 | `.txt` | The contents choose the importer. Nisida and AIS ask nothing. Antares asks name, month and year. C-Log asks the track name. OTH-Gold asks about ellipses | All but NMEA radar |
 | `.csv` | Nothing | UK exchange format only |
 | `.docx`, `.doc`, `.pdf` | Which narrative types to import, and whether to trim to the tracks' period. Nothing is ticked at first | Word loaded. The others as far as the dialog |
-| `.kml`, `.kmz`, `.gz`, `.tif`, `.shp`, `.brt` | | No |
-
-*File > New > Debrief Plot* asks for a name, then offers Natural Earth, scale, coastline and grid. On the scale and grid pages, choose a value in every list or untick *Include*. Otherwise *Next* and *Finish* stay grey.
-
-*File > Save* on a plot opened from REP shows a notice, then *Save As* with no folder chosen. Afterwards the editor is the new DPF.
+| `.csv.gz` (compressed C-Log) | Nothing. The name chooses what is read: `_OSD_` ownship, `_SystemTrack` other tracks, `SensorTrack` bearings. The part before the first `_` names the host track, which must already be there for bearings | All three samples in `other_formats/csv_gz` |
+| `.shp`, `.tif` | Nothing. Each becomes a layer, and the plot stores only the file's full path | Yes |
+| `.kml`, `.kmz`, `.brt` | | No |
 
 ## Tracks
 
@@ -78,7 +142,7 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 
 **Properties:** a text value such as *Name* opens a small editor with its own *OK*. *Return* adds a line and doesn't finish the edit.
 
-**No undo:** trimming a track (it warns only afterwards), generating a TUA ellipse.
+**No undo:** trimming a track (it warns only afterwards), generating a TUA ellipse, grouping tracks, merging segments.
 
 **View** holds the mouse modes, one at a time: *Drag TMA Segment*, *Drag Component*, *Drag Whole Feature*, *Measure*, *Pan*, *Zoom In* (Alt+1 to Alt+6). *Fit to window* and *Pan* are undoable, so an extra undo moves the map.
 
@@ -90,27 +154,163 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 
 **Bookmarks:** double-click one to return to its time. **Time Bar:** a bar for each track and its contents, with zoom, fit and collapse.
 
-Not tried: play, record, bookmarks that hold the viewport.
+**To add a bookmark:** Time Controller's view menu > *Add DTG as bookmark*, or *Add DTG and viewport as bookmark*. It then shows in the *Bookmarks* view.
+
+Not tried: record.
+
+## Repairing a track
+
+`S2R/dodgy_track.rep` has a 9 minute gap, which the import reports, and three jumps near 0326 to 0337.
+
+1. In *Outline*, right-click the position after a jump > *Split track before 0337*. The track now shows *Positions (2 legs)*.
+2. *View > Drag TMA Segment*. In *Bearing Residuals*, set *Mouse Drag Mode* to *Translate*.
+3. Drag the later leg by its first position until it meets the earlier one. **Evidence:** *Undo Drag 030337.25:-42° 2802 m*.
+4. Right-click *Positions (2 legs)* > *Merge all track segments*. All 156 positions are back in one segment.
+
+Don't use undo after a merge. The merge itself stays, and undo reverses the drag before it, so the jump comes back in one piece.
+
+## TMA
+
+Follows chapter 6 of the *Advanced Analysis with Debrief* tutorial. Its chapter 7, *Semi-Automatic TMA*, describes a feature that is no longer in Debrief.
+
+### From cuts to a leg
+
+1. Open `S2R/nonsuch.rep` (Dead Reckoning), drop `S2R/sensor.dsf` on it and press *Finish*. SENSOR_A arrives with 52 cuts, hidden. Select it and press *Reveal selected items*.
+2. Right-click the sensor > *Select all Children*, then right-click a cut > *Keep starboard bearing*. The first cut keeps 300.8, not 59.3.
+3. Select a steady run of cuts: 041522 to 044127 by shift-click. Right-click > *Generate TMA solution from selected cuts*.
+4. Give the range (*Next* is grey while it is 0) and bearing, then course and speed, then a colour. *Finish* adds `Track:TMA_220415.22`, and puts both tracks on the tote.
+
+The second leg uses 050326 to 052549, 220°, 6 kts.
+
+### Refining it
+
+*View > Drag TMA Segment* opens **Bearing Residuals**: measured and calculated bearings, the error, and target course and speed. *Mouse Drag Mode* sets what a drag does, and it must start on the leg's first or last position. A drag from the middle does nothing:
+
+| Mode | Drag | Changes |
+|---|---|---|
+| Translate | either end | The whole leg moves |
+| Rotate | an end | Course |
+| Stretch | an end | Speed |
+| Shear (default) | an end | Both |
+
+The course and speed under the leg, the residuals and any infill all update. *Undo* reverses the drag.
+
+### Joining legs
+
+1. Select both tracks > *Group tracks into TMA_220415.22*. The other track goes, and so does the secondary on the tote. Set it again.
+2. Select both segments > *Generate infill segment*. A dotted curve joins them, and refits when either leg is dragged.
+3. *Merge track segments - into new track* keeps the original beside the merged copy. *In place* is offered only with several tracks or segments selected.
+
+### Frequency
+
+**Frequency Residuals** does the same for frequency. It predicts only for a **TMA** target. With an ordinary track as secondary, both the prediction and the measured curve vanish, with no message. *Calculate the base frequency* fits the visible cuts. *Acoustic Source* picks a transmitter for multistatics.
+
+Neither residuals view exports text. Work the residuals out from the exports.
+
+Not tried: slicing into legs, multistatics, *Resolve Bearing Ambiguity*, TMA from ownship positions, calculating the base frequency.
+
+## Exports
+
+*File > Export...* holds only Eclipse's own exports. Debrief's are elsewhere:
+
+| Export | Where | What comes out | Watch for |
+|---|---|---|---|
+| Calculated data | Time Controller's view menu | Clipboard text: tote values for each step | |
+| Flat file, SAM | the same | `<primary>_<ddHHmm>.txt`, a row a second. 46 of 47 cuts matched the `.dsf`; the last falls on the final second of the period, which isn't written | Needs exactly one visible sensor on the primary and one secondary. Positions are in yards |
+| Flat file, SAM twin sensor | the same | A row for each ownship position, with depths and Doppler | One or two visible sensors |
+| Doppler shift | the same | `.csv` of measured and predicted frequency | `NaN` where the cuts have no frequency. No message on success |
+| GPX | *File > Export GPX*, or right-click a track | `debrief_export.gpx`: 328 points for two tracks of 164 | Asks for a folder, not a name |
+| UK exchange format | Right-click a track > *Export Track to CSV Text format* | `.csv`, a row for each position | First tick it in *Preferences > Maritime Analysis > CSV Export Wizard*, and give it a lists file such as `other_formats/ExportWizard.csv` |
+| Bearings | Right-click the secondary > *Copy track to clipboard as offsets from...* | Debrief's own format, not text | Paste by right-clicking a track > *Create new track by adding clipboard bearings* |
+| WMF | *File > Export WMF* | A vector picture of the plot | Goes to your home folder, as `d3_<date>_<time>.wmf`, unless *Preferences > Maritime Analysis > WMF Export directory* names another. No message on success |
+| RTF | *File > Export image as WMF embedded in RTF* | The same picture on the clipboard, for Word | |
+| GeoPDF | *File > Export to GeoPDF* | A PDF with map coordinates, a layer for each track and one for each time step | Warns above 100 steps. No message on success |
+
+The flat file and Doppler exports overwrite a file of the same name without asking.
+
+| Shapes | Right-click a shape or a whole layer > *Export Shape* | REP lines on the clipboard | Range rings and furthest-on circles have no REP form, so they are left out, with no message |
+| Narrative to Word | *Narrative Viewer* toolbar | `<first entry's time>.docx` in the folder you choose | Holds every entry, not only those the filter shows. No message on success |
+
+*File > Print...* is greyed out for a plot: use GeoPDF or WMF.
+
+Not tried: recording to PowerPoint.
+
+## Drawing and chart features
+
+**Drawing** menu: ellipse, polygon, line, rectangle, wheel, circle, arc, label, furthest-on circles, range rings, vector, track segment, and *Dynamic Shapes*. Each new shape appears in the middle of the map with default sizes. Set the rest in *Properties*.
+
+- Every command first asks which layer to use. Choose one, or *[Add new layer...]*. Turn off *Manually select target layer* to skip the question.
+- **Track Segment** asks for a track, a name, a start time and a leg name.
+- **Dynamic Shapes** open a wizard: *Timings*, then *Bounds*, then *Styling*. *Next* stays grey until there is a start or an end time. A *Sensor Arc* also needs a track. They show only when the plot's time is inside their period.
+
+**Chart Features** menu: scale, grids, coastline and Natural Earth go to the *Chart Features* layer, and the two *Time Displays* to *Dynamic Features*. *Chart Library* needs a folder in *Preferences > Chart backdrops*. ETOPO needs its data file, and says so only in the error log.
+
+## Sensors
+
+**Right-click a sensor:** resample, cut, copy, delete, merge with others, and the array centre mode. **Right-click a cut:** keep the port or starboard bearing, restore both, delete. *Keep port bearing* needs a host position at the time of the cut.
+
+**Bulk Sensor Manager** (*Window > Show View*) plots the bearing of every cut on the primary track against time, with the bearing to each secondary as a thick line. It needs a primary track with sensors. Its toolbar:
+
+| Button | What it does | Undo |
+|---|---|---|
+| Auto-split sensor segments | Breaks a sensor wherever there is a gap in time | No |
+| Trim to track period | Removes sensors that lie wholly outside the track's period. It doesn't shorten one that overlaps | Yes |
+| Remove sensor data unrelated to Secondary Tracks | Removes each sensor with no cut within 45 degrees of a secondary track | Yes |
+
+## Other views
+
+**Narrative Viewer:** new entry, search, highlight phrases, clip text, font size, export to Word. *Create new narrative entry* asks for track, time, type and text, one page each. Double-click an entry to go to its time.
+
+**Multipath Analysis:** needs a primary and exactly one secondary. Drag a sound speed profile and an interval file (`.csv`) from *Project Explorer* onto its two labels. The slider sets the target's depth, and the wand finds the best one.
+
+**Unit Centric View:** the secondaries as seen from the primary, heading up, with range rings, a grid and a snail mode. It is blank until you press *Zoom the selected plot out*. While it is showing, any plot without a primary track opens a message box, so close it when driving by script.
+
+**Image Viewer:** right-click a folder in *Project Explorer* > *Load in image viewer*. Files must be named by time, such as `19951212_093600.jpg`. Clicking an image moves the plot to its time, and stepping the plot picks the nearest image.
+
+**Media Player:** drop a video or sound file on the plot. It takes the start time from the file's name, or asks for it.
+
+**Chart overview:** the whole plot, with a box for the part on the map.
+
+## Preferences
+
+*Window > Preferences > Maritime Analysis*:
+
+| Page | What it sets |
+|---|---|
+| Maritime Analysis | DR or OTG for new tracks, range units, relative bearing format, time format |
+| Debrief-specific settings | Slant range in the tote, whether REP sensors open a wizard, reuse of the narrative trimming answer, default background, PowerPoint template, NMEA radar origin |
+| Formatting | Location format, default font, sensor cut transparency |
+| Resolve Bearing Ambiguity | The limits used to slice ownship and target legs |
+| TMA operations | Speed of sound for Doppler, acceptable bearing and frequency errors, infill colours, the leg slicer |
+| Narrative Viewer | Phrases to highlight, font |
+| Standard array offsets | A file of named sensor offsets |
+| CSV Export Wizard | Turns on the UK exchange export |
+| Chart backdrops, Natural Earth, Coastline, ETOPO, VPF, WMF | Data and output folders, transparency |
 
 ## Traps
 
-- **Only the active part responds.** Object drags do nothing unless the plot is the active editor. With *Grid Editor* open, the plot can't stay active.
+- **Only the active part responds.** Object drags do nothing unless the plot is the active editor.
+- **Undo belongs to the active part.** In *Outline* or *Bearing Residuals*, the Edit menu can show it blank. Click the plot's tab first, then read it.
 - **A dialog can hide behind the main window**, which then ignores every click. List the windows when nothing responds.
 - **A hidden track saves as hidden.** The reopened plot looks empty.
 - **The name under a track varies.** The same positions show as *Positions* or as their start time.
 - **Sensors arrive hidden** unless the wizard was told otherwise.
-- **Coastline needs the right starting folder.** Start Debrief from its own folder, or the coastline is empty.
 - **After swapping a plugin in a build, start with `-clean`**, or Debrief runs its cached copy of the old one.
+
+- **With two plots open, *Filter to period* can use the other plot's period.** Close the other plots before checking time stepping, or turn the filter off.
+- **Undo can report success and not restore the data.** Compare saved files instead of trusting the menu.
+- **A failed save shows nothing on screen.** Check that the file has changed and isn't empty.
 
 ## Coverage
 
 | | Listed in the code | Used here |
 |---|---|---|
-| Views | 18 | 6: Time Controller, Track Tote, Grid Editor, XY Plot, Time Bar, Narrative Viewer |
-| File loaders | 21 | 13, two of them only as far as their dialog |
-| Mouse modes | 6 | 3: whole feature, measure, pan |
-| Chart Features and Drawing commands | 28 | Listed only |
-| Preference pages | 14 | Listed only |
+| Views | 18 | 14. Not used: Cross Section, Path editor, Live Data, Data Feed |
+| File loaders | 21 | 16, two of them only as far as their dialog |
+| Mouse modes | 6 | 4: TMA segment, whole feature, measure, pan |
+| Chart Features and Drawing commands | 28 | All but the VPF and ETOPO charts and the chart library, which need data files |
+| Exports | 14 | 12 |
+| Preference pages | 14 | All opened. 2 changed: CSV Export Wizard, WMF Export directory |
 
 ## Driving it by script
 
@@ -123,4 +323,4 @@ contribs/ui-driver/ng start
 contribs/ui-driver/ng view Outline
 ```
 
-It needs Xvfb, openbox, xdotool, xclip and wmctrl. Some message boxes are GTK's own and don't show in `ng tree`. `ng wins` lists them.
+It needs Xvfb, openbox, xdotool, xclip and wmctrl. If a name appears twice, `ng click` can take the one behind a dialog, so give the kind too, such as `Item:` or `Button:`. Some message boxes are GTK's own and don't show in `ng tree`. `ng wins` lists them.
