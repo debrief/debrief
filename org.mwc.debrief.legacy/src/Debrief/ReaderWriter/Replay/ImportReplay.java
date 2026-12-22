@@ -25,11 +25,14 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
+import java.util.Set;
 import java.util.Vector;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -667,6 +670,15 @@ public class ImportReplay extends PlainImporterBase {
 	private ImportProblems _importProblems = new ImportProblems();
 
 	/**
+	 * lines that name a track we haven't got, keyed by what they hold and the
+	 * track name, so we can tell the user once per track (#3562)
+	 */
+	private final Map<String, Integer> _missingHosts = new LinkedHashMap<String, Integer>();
+
+	/** tracks that received positions in this import, to check for gaps (#1362) */
+	private final Set<TrackWrapper> _tracksWithNewFixes = new LinkedHashSet<TrackWrapper>();
+
+	/**
 	 * the line being read, for error reporting
 	 */
 	private int _currentLine = -1;
@@ -976,6 +988,8 @@ public class ImportReplay extends PlainImporterBase {
 
 				// start a fresh list of problems
 				_importProblems = new ImportProblems();
+				_missingHosts.clear();
+				_tracksWithNewFixes.clear();
 
 				thisLine = br.readLine();
 
@@ -1021,6 +1035,14 @@ public class ImportReplay extends PlainImporterBase {
 				while (tIter.hasNext()) {
 					final TrackWrapper track = tIter.next();
 					track.sortOutRelativePositions();
+				}
+
+				// data we couldn't attach, and gaps in the positions we did load
+				reportMissingHosts();
+				for (final TrackWrapper track : _tracksWithNewFixes) {
+					for (final String gap : TrackGaps.describe(track)) {
+						_importProblems.add(gap);
+					}
 				}
 
 				// lastly, tell the user about any lines we had to skip
@@ -1121,14 +1143,15 @@ public class ImportReplay extends PlainImporterBase {
 		Object val = getLayerFor(trackName);
 
 		// if we failed to get the trackname, try shortening it -
-		// it may have been mangled by BabelFish
-		if (val == null) {
-			val = getLayerFor(trackName = trackName.substring(6));
+		// it may have been mangled by BabelFish (which keeps the first 6 chars)
+		if (val == null && trackName.length() > 6) {
+			val = getLayerFor(trackName = trackName.substring(0, 6));
 		}
 
 		// did we get anything?
 		// is this indeed a sensor?
 		if (val == null || !(val instanceof TrackWrapper)) {
+			noteMissingHost("TMA solution", sw.getTrackName());
 			return res;
 		}
 
@@ -1195,13 +1218,14 @@ public class ImportReplay extends PlainImporterBase {
 
 		// if we failed to get the trackname, try shortening it -
 		// it may have been mangled by BabelFish
-		if (val == null) {
-			val = getLayerFor(trackName.substring(6));
+		if (val == null && trackName.length() > 6) {
+			val = getLayerFor(trackName.substring(0, 6));
 		}
 
 		// did we get anything?
 		// is this indeed a sensor?
 		if (val == null || !(val instanceof TrackWrapper)) {
+			noteMissingHost("dynamic shape", trackName);
 			MWC.Utilities.Errors.Trace.trace(
 					"Dynamic shapes can only be added to top level tracks. " + "Dynamic data ignored: " + sensorName);
 			return res;
@@ -1502,6 +1526,7 @@ public class ImportReplay extends PlainImporterBase {
 
 			// add the fix to the track
 			trkWrapper.addFix(thisFix);
+			_tracksWithNewFixes.add(trkWrapper);
 
 			// let's also tell the fix about it's track
 			thisFix.setTrackWrapper(trkWrapper);
@@ -1679,6 +1704,7 @@ public class ImportReplay extends PlainImporterBase {
 			final String trackName = ps.getParentName();
 			final Layer track = getLayerFor(trackName, false);
 			if (track == null) {
+				noteMissingHost("planning leg", trackName);
 				Application.logError2(ToolParent.INFO,
 						"Failed to find track origin for planning segment. Track titled:" + trackName, null);
 			} else {
@@ -1783,6 +1809,22 @@ public class ImportReplay extends PlainImporterBase {
 		}
 
 		return res;
+	}
+
+	/** count a line we dropped because its track isn't loaded */
+	private void noteMissingHost(final String what, final String trackName) {
+		_missingHosts.merge(what + "\u0000" + trackName, 1, Integer::sum);
+	}
+
+	/** one problem per missing track, saying how many lines it cost */
+	private void reportMissingHosts() {
+		for (final Map.Entry<String, Integer> entry : _missingHosts.entrySet()) {
+			final String[] parts = entry.getKey().split("\u0000", 2);
+			final int n = entry.getValue();
+			_importProblems.add(n + " " + parts[0] + " line" + (n == 1 ? "" : "s") + " not loaded: track \"" + parts[1]
+					+ "\" isn't in the plot. Load that track first, then this file.");
+		}
+		_missingHosts.clear();
 	}
 
 	/**
