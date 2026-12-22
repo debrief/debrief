@@ -44,7 +44,7 @@
   <packaging>pom</packaging>
 
   <properties>
-    <geotools.version>35.2</geotools.version>
+    <geotools.version>35.3</geotools.version>
     <guava.version>33.8.0-jre</guava.version>
   </properties>
 

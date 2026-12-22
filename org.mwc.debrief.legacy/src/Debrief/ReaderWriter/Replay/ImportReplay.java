@@ -1297,8 +1297,9 @@ public class ImportReplay extends PlainImporterBase {
 
 					final boolean isMax = (Long.MAX_VALUE == sampleFreq);
 
-					// ok, are we due to import this one?
-					if (lastTime == null || (!isMax && res.getDate().getTime() >= lastTime + sampleFreq)) {
+					// ok, are we due to import this one? Measure the gap either way, since
+					// some systems write their fixes newest first (#5095)
+					if (lastTime == null || (!isMax && Math.abs(res.getDate().getTime() - lastTime) >= sampleFreq)) {
 						// ok, carry on
 					} else {
 						return null;

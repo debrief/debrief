@@ -392,6 +392,36 @@ public final class ImportReplayTest {
 		assertFalse(collingwood.getInterpolatePoints(), "other track left alone");
 	}
 
+	/** #5095: a file whose fixes run newest first loads all of them, in time order */
+	@Test
+	public void testReverseChronological() {
+		final String text = "951212 050200.000 NELSON   @C   22 11 10.51 N 21 42 14.81 W 269.9   2.0      0 \n"
+				+ "951212 050100.000 NELSON   @C   22 11 10.58 N 21 42  2.98 W 269.7   2.0      0 \n"
+				+ "951212 050000.000 NELSON   @C   22 11 10.63 N 21 41 52.37 W 269.7   2.0      0 ";
+
+		ImportReplay.initialise(new TestParent(ImportReplay.IMPORT_AS_OTG, 0L));
+		final ImportReplay importReplay = new ImportReplay(new Runner() {
+			@Override
+			public void run(final Runnable runnable) {
+				runnable.run();
+			}
+		});
+		final Layers layers = new Layers();
+		importReplay.setLayers(layers);
+		importReplay.importThis(text, 3);
+
+		final TrackWrapper track = (TrackWrapper) layers.findLayer("NELSON");
+		assertNotNull(track, "track loaded");
+		assertEquals(3, track.numFixes(), "all fixes loaded");
+		final Enumeration<Editable> fixes = track.getPositionIterator();
+		long last = Long.MIN_VALUE;
+		while (fixes.hasMoreElements()) {
+			final long t = ((Debrief.Wrappers.FixWrapper) fixes.nextElement()).getDTG().getDate().getTime();
+			assertTrue(t > last, "fixes in time order");
+			last = t;
+		}
+	}
+
 	@Test
 	public void testMalformedLinesReported() {
 		DialogFactory.setRunHeadless(true);
