@@ -15,6 +15,19 @@ publishing the release notes, before merging, and before the tag.
 
 ## The manual way
 
+### 0. Check that no GUI check is outstanding
+
+Don't release while a merged pull request still has the `needs-gui-check`
+label. This must print nothing:
+
+```bash
+gh api 'repos/debrief/debrief/issues?labels=needs-gui-check&state=closed&per_page=100' \
+  --jq '.[] | select(.pull_request.merged_at) | "#\(.number) \(.title)"'
+```
+
+If it lists any, run their scripts first: see
+[docs/testing/gui-checks/README.md](docs/testing/gui-checks/README.md).
+
 ### 1. Preview what will change
 
 From a clean `develop` that is up to date with `origin`:
