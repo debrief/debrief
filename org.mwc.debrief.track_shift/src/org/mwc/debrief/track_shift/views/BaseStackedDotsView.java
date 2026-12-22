@@ -3150,7 +3150,7 @@ abstract public class BaseStackedDotsView extends ViewPart implements
     memento.putBoolean(SHOW_ONLY_VIS, _onlyVisible.isChecked());
     memento.putBoolean(SHOW_CROSSHAIRS, _showCrossHairs.isChecked());
 
-  };
+  }
 
   /**
    * Passing the focus request to the viewer's control.
