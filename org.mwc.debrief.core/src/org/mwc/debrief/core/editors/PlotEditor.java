@@ -378,12 +378,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		_trackDataProvider.addTrackDataListener(new TrackDataListener() {
 			@Override
 			public void tracksUpdated(final WatchableList primary, final WatchableList[] secondaries) {
-				// we also get told when the layers are refreshed, such as just after
-				// opening. That's not a change in itself
-				if (primary != _lastPrimary || !Arrays.equals(secondaries, _lastSecondaries)) {
-					rememberTracks();
-					fireDirty();
-				}
+				checkTracks(primary, secondaries);
 			}
 		});
 
@@ -1462,6 +1457,17 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		// we're open: notice changes from now on
 		rememberTracks();
 		stopIgnoringDirtyCalls();
+	}
+
+	/**
+	 * we also get told about the tracks when the layers are refreshed, such as just
+	 * after opening. That's not a change in itself
+	 */
+	private void checkTracks(final WatchableList primary, final WatchableList[] secondaries) {
+		if (primary != _lastPrimary || !Arrays.equals(secondaries, _lastSecondaries)) {
+			rememberTracks();
+			fireDirty();
+		}
 	}
 
 	/**

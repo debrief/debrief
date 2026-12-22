@@ -527,13 +527,7 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 			_pendingCanvasBackgroundColor = null;
 		}
 
-		// and update the projection, if we have one
-		if (_pendingProjection != null) {
-			_myChart.getCanvas().setProjection(_pendingProjection);
-			_pendingProjection = null;
-		} else {
-			fitWhenFirstSized();
-		}
+		showInitialArea();
 
 		// and the drop support
 		configureFileDropSupport();
@@ -698,6 +692,18 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 	 */
 	protected void filesDropped(final String[] fileNames) {
 		System.out.println("Files dropped");
+	}
+
+	/**
+	 * use the projection from the file, if it had one
+	 */
+	private void showInitialArea() {
+		if (_pendingProjection != null) {
+			_myChart.getCanvas().setProjection(_pendingProjection);
+			_pendingProjection = null;
+		} else {
+			fitWhenFirstSized();
+		}
 	}
 
 	/**

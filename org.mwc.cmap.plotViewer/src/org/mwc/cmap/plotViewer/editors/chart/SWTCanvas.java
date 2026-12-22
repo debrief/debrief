@@ -478,19 +478,7 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 				lastRun = tNow;
 
 				// nope, fire it right away
-				final Display thisD = Display.getDefault();
-				if (thisD != null)
-					thisD.syncExec(new Runnable() {
-
-						@Override
-						public void run() {
-							if (_myCanvas != null && !_myCanvas.isDisposed()) {
-								_myCanvas.redraw();
-							}
-							screenUpdated();
-						}
-					});
-
+				Display.getDefault().syncExec(this::redrawNow);
 			} else {
 				redrawLater((int) (TIME_INTERVAL - elapsed) + 1);
 			}
@@ -510,6 +498,13 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 
 	public void redraw(final int x, final int y, final int width, final int height, final boolean b) {
 		_myCanvas.redraw(x, y, width, height, b);
+	}
+
+	private void redrawNow() {
+		if (_myCanvas != null && !_myCanvas.isDisposed()) {
+			_myCanvas.redraw();
+		}
+		screenUpdated();
 	}
 
 	/**
