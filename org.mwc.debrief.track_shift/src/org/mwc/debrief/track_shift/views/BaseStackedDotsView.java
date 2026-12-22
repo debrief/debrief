@@ -3150,7 +3150,7 @@ abstract public class BaseStackedDotsView extends ViewPart implements
     memento.putBoolean(SHOW_ONLY_VIS, _onlyVisible.isChecked());
     memento.putBoolean(SHOW_CROSSHAIRS, _showCrossHairs.isChecked());
 
-  };
+  }
 
   /**
    * Passing the focus request to the viewer's control.
@@ -3295,7 +3295,7 @@ abstract public class BaseStackedDotsView extends ViewPart implements
       final WorldSpeed speed;
       final WorldVector offset;
 
-      final WorldVector defaultOffset = new WorldVector(Math.toDegrees(135),
+      final WorldVector defaultOffset = new WorldVector(Math.toRadians(135),
           new WorldDistance(2, WorldDistance.NM), new WorldDistance(0,
               WorldDistance.METRES));
 

@@ -19,7 +19,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Logger;
 
 import org.jfree.data.time.FixedMillisecond;
@@ -40,6 +42,9 @@ import MWC.GenericData.TimePeriod;
 import MWC.GenericData.Watchable;
 
 public class AmbiguityResolver {
+	/** we need this many cuts to fit a curve */
+	private static final int MIN_CUTS_FOR_CURVE = 3;
+
 	static class LegPermutation {
 		final private double[] coreSlopeEarly;
 		final private double[] ambigSlopeEarly;
@@ -378,6 +383,46 @@ public class AmbiguityResolver {
 			thisStart += chunk;
 		}
 		return res;
+	}
+
+	/**
+	 * resolve each sensor's cuts on their own. Sensors have different bearings to
+	 * the same target, and some have no ambiguous bearings at all, so one curve
+	 * can't be fitted through a mixture of them.
+	 *
+	 * @param legs cuts for each ownship leg, possibly from several sensors
+	 * @return list of resolved legs of data, each from just one sensor
+	 */
+	public static List<ResolvedLeg> resolveBySensor(final List<LegOfCuts> legs) {
+		// split the legs by sensor
+		final Map<SensorWrapper, List<LegOfCuts>> sensors = new LinkedHashMap<SensorWrapper, List<LegOfCuts>>();
+		for (final LegOfCuts leg : legs) {
+			for (final Map.Entry<SensorWrapper, LegOfCuts> entry : splitBySensor(leg).entrySet()) {
+				if (entry.getValue().size() >= MIN_CUTS_FOR_CURVE) {
+					sensors.computeIfAbsent(entry.getKey(), key -> new ArrayList<LegOfCuts>()).add(entry.getValue());
+				}
+			}
+		}
+
+		final List<ResolvedLeg> res = new ArrayList<ResolvedLeg>();
+		for (final List<LegOfCuts> sensorLegs : sensors.values()) {
+			if (hasAmbiguousCuts(sensorLegs)) {
+				res.addAll(resolve(sensorLegs));
+			}
+		}
+		return res;
+	}
+
+	private static Map<SensorWrapper, LegOfCuts> splitBySensor(final LegOfCuts leg) {
+		final Map<SensorWrapper, LegOfCuts> res = new LinkedHashMap<SensorWrapper, LegOfCuts>();
+		for (final SensorContactWrapper cut : leg) {
+			res.computeIfAbsent(cut.getSensor(), key -> new LegOfCuts()).add(cut);
+		}
+		return res;
+	}
+
+	private static boolean hasAmbiguousCuts(final List<LegOfCuts> legs) {
+		return legs.stream().flatMap(List::stream).anyMatch(SensorContactWrapper::getHasAmbiguousBearing);
 	}
 
 	private static List<ResolvedLeg> resolveLegacy(final List<LegOfCuts> legs) {

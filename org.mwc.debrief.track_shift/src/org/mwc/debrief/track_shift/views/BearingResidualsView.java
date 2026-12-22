@@ -565,7 +565,7 @@ public class BearingResidualsView extends BaseStackedDotsView implements ITimeVa
 			final Runnable toResolve = new Runnable() {
 				@Override
 				public void run() {
-					_resolved = AmbiguityResolver.resolve(_legs);
+					_resolved = AmbiguityResolver.resolveBySensor(_legs);
 				}
 			};
 			BusyIndicator.showWhile(Display.getCurrent(), toResolve);
@@ -756,14 +756,12 @@ public class BearingResidualsView extends BaseStackedDotsView implements ITimeVa
 				final double bearing2 = cut.getAmbiguousBearing();
 
 				switch (leg.bearing) {
-				case CORE:
+				case AMBIGUOUS:
+					// resolving swapped the bearings, so swap them back
 					cut.setBearing(bearing2);
 					cut.setAmbiguousBearing(bearing1);
 					break;
-				case AMBIGUOUS:
-					cut.setBearing(bearing1);
-					cut.setAmbiguousBearing(bearing2);
-					break;
+				case CORE:
 				default:
 					break;
 				}
