@@ -34,8 +34,15 @@ public class UiProbe {
   private static void hook(final Display d) {
     if (!hooked) {
       hooked = true;
-      d.addFilter(SWT.Show, e -> { if (e.widget instanceof Menu m) { open.remove(m); open.push(m); } });
-      d.addFilter(SWT.Hide, e -> { if (e.widget instanceof Menu m) { open.remove(m); } });
+      d.addFilter(SWT.Show, UiProbe::menuShown);
+      d.addFilter(SWT.Hide, e -> open.remove(e.widget));
+    }
+  }
+
+  private static void menuShown(final Event e) {
+    if (e.widget instanceof Menu m) {
+      open.remove(m);
+      open.push(m);
     }
   }
 
@@ -93,24 +100,29 @@ public class UiProbe {
     if (!c.isVisible()) {
       return false;
     }
-    if (c instanceof Tree t) {
-      final Deque<TreeItem> todo = new ArrayDeque<>(Arrays.asList(t.getItems()));
-      while (!todo.isEmpty()) {
-        final TreeItem i = todo.pop();
-        if (clean(i.getText(0)).equals(name)) {
-          t.showItem(i);
-          return true;
-        }
-        if (i.getExpanded()) {
-          todo.addAll(Arrays.asList(i.getItems()));
-        }
-      }
+    if (c instanceof Tree t && showItem(t, name)) {
+      return true;
     }
     if (c instanceof Composite k) {
       for (final Control child : k.getChildren()) {
         if (show(child, name)) {
           return true;
         }
+      }
+    }
+    return false;
+  }
+
+  private static boolean showItem(final Tree t, final String name) {
+    final Deque<TreeItem> todo = new ArrayDeque<>(Arrays.asList(t.getItems()));
+    while (!todo.isEmpty()) {
+      final TreeItem i = todo.pop();
+      if (clean(i.getText(0)).equals(name)) {
+        t.showItem(i);
+        return true;
+      }
+      if (i.getExpanded()) {
+        todo.addAll(Arrays.asList(i.getItems()));
       }
     }
     return false;
@@ -408,17 +420,23 @@ public class UiProbe {
     }
   }
 
-  private interface Cell { String at(int i); }
+  private interface Cell {
+    String at(int i);
+  }
 
   private static String row(final Cell cell, final int columns) {
     final StringBuilder s = new StringBuilder(cell.at(0));
-    for (int i = 1; i < columns; i++) { s.append(" | ").append(cell.at(i)); }
+    for (int i = 1; i < columns; i++) {
+      s.append(" | ").append(cell.at(i));
+    }
     return s.toString();
   }
 
   private static void items(final Tree t, final TreeItem[] items, final Set<TreeItem> selected, final int depth, final StringBuilder out, final int[] n) {
     for (final TreeItem i : items) {
-      if (n[0]++ > MAX_ROWS) { return; }
+      if (n[0]++ > MAX_ROWS) {
+        return;
+      }
       final Rectangle b = i.getBounds();
       final boolean seen = b.y >= 0 && b.y + b.height / 2 < t.getClientArea().height && b.height > 0;
       line(out, depth, "Item", row(i::getText, Math.max(1, t.getColumnCount())), null,
@@ -433,8 +451,12 @@ public class UiProbe {
     final var w = org.eclipse.ui.PlatformUI.getWorkbench();
     final var cs = w.getService(org.eclipse.ui.commands.ICommandService.class);
     for (final var c : cs.getDefinedCommands()) {
-      String name = "?";
-      try { name = c.getName(); } catch (final Exception e) { /* undefined meanwhile */ }
+      String name;
+      try {
+        name = c.getName();
+      } catch (final org.eclipse.core.commands.common.NotDefinedException e) {
+        name = "?";
+      }
       out.append(c.getId()).append('\t').append(name).append('\t').append(c.isHandled() ? "handled" : "-").append('\t').append(c.isEnabled() ? "enabled" : "-").append('\n');
     }
   }

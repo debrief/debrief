@@ -40,23 +40,29 @@ public class UiAgent {
   private static void serve(final int port, final Instrumentation inst) {
     try (ServerSocket server = new ServerSocket(port, 5, InetAddress.getLoopbackAddress())) {
       while (true) {
-        try (Socket s = server.accept()) {
-          s.setSoTimeout(5000);
-          final String line = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8)).readLine();
-          String res;
-          try {
-            res = line == null ? "" : (String) probe(inst).invoke(null, line);
-          } catch (final Throwable e) {
-            final Throwable c = e.getCause() != null ? e.getCause() : e;
-            res = "ERROR " + c;
-          }
-          s.getOutputStream().write(res.getBytes(StandardCharsets.UTF_8));
-        } catch (final IOException e) {
-          // a client that went away: wait for the next one
-        }
+        answer(server, inst);
       }
     } catch (final IOException e) {
       System.err.println("ui-agent: " + e);
+    }
+  }
+
+  private static void answer(final ServerSocket server, final Instrumentation inst) throws IOException {
+    final Socket client = server.accept();
+    try (client) {
+      client.setSoTimeout(5000);
+      final String line = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8)).readLine();
+      client.getOutputStream().write(reply(line, inst).getBytes(StandardCharsets.UTF_8));
+    } catch (final IOException e) {
+      System.err.println("ui-agent: a client went away: " + e);
+    }
+  }
+
+  private static String reply(final String line, final Instrumentation inst) {
+    try {
+      return line == null ? "" : (String) probe(inst).invoke(null, line);
+    } catch (final Throwable e) {
+      return "ERROR " + (e.getCause() != null ? e.getCause() : e);
     }
   }
 }

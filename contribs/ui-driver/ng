@@ -67,23 +67,25 @@ LINE = re.compile(r'^\s*(\w+)(?: \[(.*?)\])?(?: <(.*?)>)?(?: ([^@]*?))? @(-?\d+)
 
 def match(spec, n=1, scroll=True):
     kind, _, name = spec.partition(':') if re.match(r'^[A-Z]\w+:', spec) else ('', '', spec)
-    exact, part = [], []
+    exact, part, hidden = [], [], False
     for l in ask('tree').splitlines():
         m = LINE.match(l)
         if not m or (kind and m[1] != kind):
             continue
+        t = m[2] or ''
         if 'offscreen' in (m[4] or ''):
-            if scroll and name == (m[2] or '').split(' | ')[0]:
-                ask('show', name)
-                time.sleep(.4)
-                return match(spec, n, False)
+            hidden = hidden or name == t.split(' | ')[0]
             continue
-        t, tip = m[2] or '', re.sub(r' \(.*\)$', '', m[3] or '').strip()
+        tip = re.sub(r' \(.*\)$', '', m[3] or '').strip()
         box = tuple(map(int, m.groups()[4:]))
         if name in (t, tip, t.split(' | ')[0]):
             exact.append(box)
         elif name.lower() in (t + ' ' + tip).lower():
             part.append(box)
+    if hidden and scroll and len(exact) < n:
+        ask('show', name)
+        time.sleep(.4)
+        return match(spec, n, False)
     hits = exact or part
     if len(hits) < n:
         sys.exit(f'no match for {spec!r}')

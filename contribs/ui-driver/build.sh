@@ -3,7 +3,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 plugins=$(find "$1" -maxdepth 5 -type d -name plugins | head -1)
-cp=$(ls "$plugins"/org.eclipse.{swt,ui.workbench,core.commands,equinox.common,core.runtime,jface,e4.core.services}*.jar | tr '\n' ':')
+cp=$(printf '%s:' "$plugins"/org.eclipse.{swt,ui.workbench,core.commands,equinox.common,core.runtime,jface,e4.core.services}*.jar)
 out=$(mktemp -d)
 javac -nowarn -d "$out" -cp "$cp" "$here"/src/*.java
 printf 'Premain-Class: UiAgent\n' > "$out/m.txt"
