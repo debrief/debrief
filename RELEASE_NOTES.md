@@ -64,6 +64,8 @@ also needs Java 25, and says so if started on an older Java.
 - Reopening a plot saved with a narrowed time period keeps that period,
   instead of expanding it to all the data a moment later. Dropping more data
   onto a plot also keeps the period the analyst chose (#5133)
+- Importing OTH-Gold no longer locks up Debrief if its question about
+  ellipses isn't answered within about a second (seen on Linux)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
