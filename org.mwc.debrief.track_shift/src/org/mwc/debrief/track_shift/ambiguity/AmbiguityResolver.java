@@ -19,7 +19,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Logger;
 
 import org.jfree.data.time.FixedMillisecond;
@@ -378,6 +380,52 @@ public class AmbiguityResolver {
 			thisStart += chunk;
 		}
 		return res;
+	}
+
+	/**
+	 * resolve each sensor's cuts on their own. Sensors have different bearings to
+	 * the same target, and some have no ambiguous bearings at all, so one curve
+	 * can't be fitted through a mixture of them.
+	 *
+	 * @param legs cuts for each ownship leg, possibly from several sensors
+	 * @return list of resolved legs of data, each from just one sensor
+	 */
+	public static List<ResolvedLeg> resolveBySensor(final List<LegOfCuts> legs) {
+		// we need this many cuts to fit a curve
+		final int minCuts = 3;
+
+		// split the legs by sensor
+		final Map<SensorWrapper, List<LegOfCuts>> sensors = new LinkedHashMap<SensorWrapper, List<LegOfCuts>>();
+		for (final LegOfCuts leg : legs) {
+			final Map<SensorWrapper, LegOfCuts> thisLeg = new LinkedHashMap<SensorWrapper, LegOfCuts>();
+			for (final SensorContactWrapper cut : leg) {
+				thisLeg.computeIfAbsent(cut.getSensor(), key -> new LegOfCuts()).add(cut);
+			}
+			for (final Map.Entry<SensorWrapper, LegOfCuts> entry : thisLeg.entrySet()) {
+				if (entry.getValue().size() >= minCuts) {
+					sensors.computeIfAbsent(entry.getKey(), key -> new ArrayList<LegOfCuts>()).add(entry.getValue());
+				}
+			}
+		}
+
+		final List<ResolvedLeg> res = new ArrayList<ResolvedLeg>();
+		for (final List<LegOfCuts> sensorLegs : sensors.values()) {
+			if (hasAmbiguousCuts(sensorLegs)) {
+				res.addAll(resolve(sensorLegs));
+			}
+		}
+		return res;
+	}
+
+	private static boolean hasAmbiguousCuts(final List<LegOfCuts> legs) {
+		for (final LegOfCuts leg : legs) {
+			for (final SensorContactWrapper cut : leg) {
+				if (cut.getHasAmbiguousBearing()) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private static List<ResolvedLeg> resolveLegacy(final List<LegOfCuts> legs) {

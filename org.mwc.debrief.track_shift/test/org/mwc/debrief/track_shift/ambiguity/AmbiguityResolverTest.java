@@ -523,6 +523,67 @@ public final class AmbiguityResolverTest {
 
 	}
 
+	/** one leg of cuts, on a steady bearing */
+	private static void addCuts(final LegOfCuts leg, final SensorWrapper sensor, final int start, final double bearing,
+			final double ambigBearing) {
+		for (int i = 0; i < 6; i++) {
+			final SensorContactWrapper cut = wrapMe(sensor, start + i * 10, bearing, ambigBearing);
+			cut.setSensor(sensor);
+			leg.add(cut);
+		}
+	}
+
+	/**
+	 * a hull sensor (with no ambiguous bearings) mustn't affect how a towed array's
+	 * cuts are resolved, nor have its own bearings changed
+	 */
+	@Test
+	public void testResolveWithSecondSensor() {
+		final List<LegOfCuts> arrayOnly = new ArrayList<LegOfCuts>();
+		final List<LegOfCuts> bothSensors = new ArrayList<LegOfCuts>();
+		final LegOfCuts hullCuts = new LegOfCuts();
+
+		// the target is at 040. The array sees it on its second bearing in the first
+		// leg, and its first bearing in the second.
+		for (final boolean withHull : new boolean[] { false, true }) {
+			final SensorWrapper array = new SensorWrapper("array");
+			final SensorWrapper hull = new SensorWrapper("hull");
+			final List<LegOfCuts> legs = withHull ? bothSensors : arrayOnly;
+			for (int thisLeg = 0; thisLeg < 2; thisLeg++) {
+				final int start = 100 + thisLeg * 100;
+				final LegOfCuts leg = new LegOfCuts();
+				if (withHull) {
+					final LegOfCuts thisHull = new LegOfCuts();
+					addCuts(thisHull, hull, start + 5, 220d, Double.NaN);
+					for (final SensorContactWrapper cut : thisHull) {
+						cut.setHasAmbiguousBearing(false);
+					}
+					leg.addAll(thisHull);
+					hullCuts.addAll(thisHull);
+				}
+				addCuts(leg, array, start, thisLeg == 0 ? 140d : 40d, thisLeg == 0 ? 40d : 300d);
+				legs.add(leg);
+			}
+		}
+
+		assertEquals(2, AmbiguityResolver.resolveBySensor(arrayOnly).size(), "resolved the array's legs");
+		assertEquals(2, AmbiguityResolver.resolveBySensor(bothSensors).size(), "only resolved the array's legs");
+
+		for (final List<LegOfCuts> legs : java.util.Arrays.asList(arrayOnly, bothSensors)) {
+			for (final LegOfCuts leg : legs) {
+				for (final SensorContactWrapper cut : leg) {
+					if (cut.getSensor().getName().equals("array")) {
+						assertFalse(cut.getHasAmbiguousBearing(), "array resolved");
+						assertEquals(40d, cut.getBearing(), 0.001, "array resolved to the target");
+					}
+				}
+			}
+		}
+		for (final SensorContactWrapper cut : hullCuts) {
+			assertEquals(220d, cut.getBearing(), 0.001, "hull bearing unchanged");
+		}
+	}
+
 	/**
 	 * check that we allow a couple of apparently steady cuts during a turn
 	 *

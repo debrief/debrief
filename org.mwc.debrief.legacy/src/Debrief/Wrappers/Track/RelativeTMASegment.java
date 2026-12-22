@@ -415,20 +415,16 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 		final double startBrg = 2 * Math.PI + myStart.bearingFrom(hisStart);
 		final double endBrg = 2 * Math.PI + myEnd.bearingFrom(hisEnd);
 
-		double midBrg = (endBrg + startBrg) / 2;
-		while (midBrg >= (2 * Math.PI)) {
-			midBrg -= (2 * Math.PI);
-		}
+		// and the one in the middle (the leg may cross the point where bearings wrap,
+		// so we can't just average them)
+		final double midBrg = startBrg + Math.IEEEremainder(endBrg - startBrg, 2 * Math.PI) / 2;
 
 		// how far has the user dragged it?
 		double theRange = vector.getRange();
 
 		// sort out which direction we're going
-		final double theBrg = 2 * Math.PI + vector.getBearing();
-		double theDelta = theBrg - midBrg;
-		while (theDelta > 2 * Math.PI) {
-			theDelta -= 2 * Math.PI;
-		}
+		// (take the shortest way round, so it works when they're either side of north)
+		final double theDelta = Math.IEEEremainder(vector.getBearing() - midBrg, 2 * Math.PI);
 
 		// right, see if we're going in or out
 		if (Math.abs(theDelta) > Math.PI / 2) {

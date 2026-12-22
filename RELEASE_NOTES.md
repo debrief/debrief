@@ -46,6 +46,11 @@ also needs Java 25, and says so if started on an older Java.
   the characters XML forbids (a vertical tab or form feed becomes a line
   break), and opening an older plot that has them, or one re-saved in
   Windows-1252, repairs them and says how many were fixed (#5112, #5012, #442)
+- TMA: dragging a leg with fan-stretch near due north or south no longer
+  moves it the wrong way. Resolve Ambiguity now treats each sensor
+  separately, so a second visible sensor can't affect the result, and
+  undoing it restores the original bearings. The first leg generated for a
+  target now starts 2nm from ownship on 135, as intended, rather than on 019
 - Dropping or opening a file that Debrief has no importer for now says so,
   instead of silently loading nothing. For WECDIS `.L24` and `.L90` binary
   recordings it explains that Debrief reads WECDIS's text `.log` format

@@ -193,6 +193,14 @@ public class BearingResidualsViewTest {
 		// and do it again, so we've got fewer cuts
 		deleted = DeleteCutsOperation.deleteTheseCuts(zigs);
 
+		// remember the bearings, so we can check they're restored
+		final List<double[]> before = new ArrayList<double[]>();
+		for (final LegOfCuts leg : legs) {
+			for (final SensorContactWrapper cut : leg) {
+				before.add(new double[] { cut.getBearing(), cut.getAmbiguousBearing() });
+			}
+		}
+
 		final List<ResolvedLeg> resolvedLegs = AmbiguityResolver.resolve(legs);
 		assertNotNull(resolvedLegs);
 		assertEquals(12, legs.size(), "right num legs");
@@ -209,6 +217,16 @@ public class BearingResidualsViewTest {
 
 		// and re-check they're ambiguous
 		assertEquals(true, resolvedLegs.get(0).leg.get(0).getHasAmbiguousBearing(), "is unresloved");
+
+		// and they have their original bearings, whichever way they were resolved
+		int ctr = 0;
+		for (final LegOfCuts leg : legs) {
+			for (final SensorContactWrapper cut : leg) {
+				assertEquals(before.get(ctr)[0], cut.getBearing(), 0.0001, "bearing restored");
+				assertEquals(before.get(ctr)[1], cut.getAmbiguousBearing(), 0.0001, "ambiguous bearing restored");
+				ctr++;
+			}
+		}
 	}
 
 	/**
