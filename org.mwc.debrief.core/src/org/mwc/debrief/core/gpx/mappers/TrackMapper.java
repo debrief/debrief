@@ -92,7 +92,18 @@ public class TrackMapper implements DebriefJaxbContextAware {
 	 * @category gpx11
 	 */
 	public List<TrackWrapper> fromGpx(final GpxType gpx) {
+		return fromGpx(gpx, null);
+	}
+
+	/**
+	 * @param motion GPX 1.0 {course degs, speed m/s} for each track point in
+	 *               document order (NaN if missing), or null
+	 * @see org.mwc.debrief.core.loaders.GpxUtil#takeGpx10Motion
+	 * @category gpx11
+	 */
+	public List<TrackWrapper> fromGpx(final GpxType gpx, final List<double[]> motion) {
 		final List<TrackWrapper> tracks = new ArrayList<TrackWrapper>(gpx.getTrk().size());
+		int point = 0;
 
 		for (final TrkType gpxTrack : gpx.getTrk()) {
 			final TrackWrapper track = new TrackWrapper();
@@ -110,6 +121,11 @@ public class TrackMapper implements DebriefJaxbContextAware {
 				for (final WptType waypointType : gpxSegment.getTrkpt()) {
 					fixMapper.setJaxbContext(debriefContext);
 					final FixWrapper fix = fixMapper.fromGpx(waypointType, previousFix);
+					// a Debrief extension holds its own course and speed
+					if (motion != null && point < motion.size() && waypointType.getExtensions() == null) {
+						applyMotion(fix, motion.get(point));
+					}
+					point++;
 					segment.add(fix);
 
 					previousFix = fix;
@@ -150,6 +166,16 @@ public class TrackMapper implements DebriefJaxbContextAware {
 			tracks.add(track);
 		}
 		return tracks;
+	}
+
+	/** apply GPX 1.0 course (degs) and speed (m/s), where present */
+	static void applyMotion(final FixWrapper fix, final double[] motion) {
+		if (!Double.isNaN(motion[0])) {
+			fix.getFix().setCourse(Math.toRadians(motion[0]));
+		}
+		if (!Double.isNaN(motion[1])) {
+			fix.getFix().setSpeed(MWC.Algorithms.Conversions.m2ft(motion[1]) / 3d);
+		}
 	}
 
 	/**

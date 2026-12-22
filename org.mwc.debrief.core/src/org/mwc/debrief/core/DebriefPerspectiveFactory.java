@@ -49,7 +49,6 @@ public class DebriefPerspectiveFactory implements IPerspectiveFactory {
 		midLeft.addView(IPageLayout.ID_PROP_SHEET);
 		midLeft.addView(CorePlugin.TOTE);
 		midLeft.addView(CorePlugin.OVERVIEW_PLOT);
-		midLeft.addPlaceholder(CorePlugin.DIS_LISTENER_VIEW);
 		midLeft.addPlaceholder(CorePlugin.POLYGON_EDITOR);
 		midLeft.addPlaceholder(CorePlugin.UNIT_CENTRIC);
 
@@ -83,7 +82,6 @@ public class DebriefPerspectiveFactory implements IPerspectiveFactory {
 		layout.addShowViewShortcut(CorePlugin.FREQ_RESIDUALS);
 		layout.addShowViewShortcut(CorePlugin.GRID_EDITOR);
 		layout.addShowViewShortcut(CorePlugin.OVERVIEW_PLOT);
-		layout.addShowViewShortcut(CorePlugin.DIS_LISTENER_VIEW);
 
 		layout.addShowViewShortcut(DebriefPlugin.SENSOR_FUSION);
 		layout.addShowViewShortcut(DebriefPlugin.MULTI_PATH);
