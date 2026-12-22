@@ -640,6 +640,12 @@ public final class StackedDotHelper {
 	 */
 	static private void safelyAddItem(final TimeSeriesCollection collection, final String seriesName,
 			final TimeSeriesDataItem bFreq) {
+		// a missing value, such as the predicted frequency for a track that isn't a
+		// TMA solution, would stop the chart showing the other series
+		if (Double.isNaN(bFreq.getValue().doubleValue())) {
+			return;
+		}
+
 		TimeSeries series = collection.getSeries(seriesName);
 		if (series == null) {
 			series = new TimeSeries(seriesName);
@@ -1462,41 +1468,6 @@ public final class StackedDotHelper {
 	}
 
 	/**
-	 * add the frequency we'd expect for this cut, and its error
-	 */
-	private static void addPrediction(final Doublet thisD, final FixedMillisecond thisMilli, final double measuredFreq,
-			final double speedOfSound, final SensorWrapper radiatedSource, final String sensorName,
-			final TimeSeriesCollection predictedValuesColl, final TimeSeriesCollection dotPlotData) {
-		final Color thisColor = thisD.getColor();
-		final Color calcColor = thisD.getTarget().getColor();
-
-		// did we get a base frequency? We may have a track
-		// with a section of data that doesn't have frequency, you see.
-		final double predictedFreq;
-
-		if (radiatedSource != null) {
-			predictedFreq = thisD.getPredictedMultistaticFrequency(speedOfSound, radiatedSource);
-		} else {
-			predictedFreq = thisD.getPredictedFrequency(speedOfSound);
-		}
-
-		// there's only a prediction for a TMA track. A NaN here would stop the
-		// chart showing the measured values too
-		if (!Double.isNaN(predictedFreq)) {
-			final double thisError = thisD.calculateFreqError(measuredFreq, predictedFreq);
-			final Color predictedColor = halfWayColor(calcColor, thisColor);
-			final ColouredDataItem pFreq = new ColouredDataItem(thisMilli, predictedFreq,
-					predictedColor, true, null, true, true, thisD.getTarget());
-
-			final ColouredDataItem eFreq = new ColouredDataItem(thisMilli, thisError, thisColor,
-					false, null, true, true);
-			safelyAddItem(predictedValuesColl, sensorName, pFreq);
-
-			safelyAddItem(dotPlotData, sensorName, eFreq);
-		}
-	}
-
-	/**
 	 * ok, our track has been dragged, calculate the new series of offsets
 	 *
 	 * @param linePlot
@@ -1623,8 +1594,28 @@ public final class StackedDotHelper {
 
 					// do we have target data?
 					if (thisD.getTarget() != null) {
-						addPrediction(thisD, thisMilli, measuredFreq, speedOfSound, radiatedSource, sensorName,
-								predictedValuesColl, dotPlotData);
+						final Color calcColor = thisD.getTarget().getColor();
+
+						// did we get a base frequency? We may have a track
+						// with a section of data that doesn't have frequency, you see.
+						final double predictedFreq;
+
+						if (isMultistatic) {
+							predictedFreq = thisD.getPredictedMultistaticFrequency(speedOfSound, radiatedSource);
+						} else {
+							predictedFreq = thisD.getPredictedFrequency(speedOfSound);
+						}
+
+						final double thisError = thisD.calculateFreqError(measuredFreq, predictedFreq);
+						final Color predictedColor = halfWayColor(calcColor, thisColor);
+						final ColouredDataItem pFreq = new ColouredDataItem(thisMilli, predictedFreq, predictedColor,
+								true, null, true, true, thisD.getTarget());
+
+						final ColouredDataItem eFreq = new ColouredDataItem(thisMilli, thisError, thisColor, false,
+								null, true, true);
+						safelyAddItem(predictedValuesColl, sensorName, pFreq);
+
+						safelyAddItem(dotPlotData, sensorName, eFreq);
 					} // if we have a target
 				} // if we have a base frequency
 			} catch (final SeriesException e) {
