@@ -105,7 +105,7 @@ updates:
     ignore:
       - dependency-name: "org.apache.maven.plugins:*"
       - dependency-name: "org.eclipse.tycho:*"
-      # JAXB 2 for Debrief's GPX and DIS code: JAXB 3 and later moved to the
+      # JAXB 2 for Debrief's GPX code: JAXB 3 and later moved to the
       # jakarta.xml.bind packages, a code change
       - dependency-name: "javax.xml.bind:jaxb-api"
         versions: [">= 2.4"]

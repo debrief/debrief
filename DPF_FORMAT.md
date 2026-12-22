@@ -1301,8 +1301,8 @@ graph TD
 
 **Children:** `<colour>`
 
-**Note:** The legacy importer uses a mock handler (`SATCHandler_Mock`) that silently
-discards SATC solution data with a warning log. The actual SATC solver state is not
+**Note:** Debrief has no handler for this element, so SATC solution data is not
+loaded. The actual SATC solver state is not
 persisted in the DPF; only the configuration attributes and the input bearing data
 (in sensor contacts) are stored.
 
@@ -1760,7 +1760,7 @@ graph TD
 | `<Speed>` | `WorldSpeedHandler` | `MWC/Utilities/ReaderWriter/XML/Util/WorldSpeedHandler.java` |
 | `<font>` | `FontHandler` | `MWC/Utilities/ReaderWriter/XML/Util/FontHandler.java` |
 | Shapes (line, circle, etc.) | Various in `Shapes/` package | `Debrief/ReaderWriter/XML/Shapes/*.java` |
-| `<satc_solution>` | `SATCHandler_Mock` | `Debrief/ReaderWriter/XML/dummy/SATCHandler_Mock.java` |
+| `<satc_solution>` | none | — |
 | `<AdditionalData>` | `AdditionalDataHandler` | `Debrief/ReaderWriter/XML/extensions/AdditionalDataHandler.java` |
 
 ---

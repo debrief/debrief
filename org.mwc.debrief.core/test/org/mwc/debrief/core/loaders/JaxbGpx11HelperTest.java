@@ -158,4 +158,23 @@ public class JaxbGpx11HelperTest {
 		assertEquals(2.000, fix.getSpeed(), 0.001);
 		assertEquals(Integer.valueOf(LocationPropertyEditor.LEFT), fix.getLabelLocation());
 	}
+
+	/** #5046: GPX 1.1 files that still carry GPX 1.0 course and speed */
+	@Test
+	public void unmarshallGpx10CourseAndSpeed() {
+		final Layers layers = helper.unmarshall(getClass().getResourceAsStream("gpx-1.1-with-1.0-motion.xml"), null);
+		final TrackWrapper track = (TrackWrapper) layers.findLayer("HELO");
+		assertNotNull(track);
+		final Enumeration<Editable> fixes = track.getPositionIterator();
+		final FixWrapper first = (FixWrapper) fixes.nextElement();
+		assertEquals(226.0, Math.toDegrees(first.getCourse()), 1e-9);
+		// 286 m/s
+		assertEquals(555.94, first.getSpeed(), 0.01);
+		final FixWrapper second = (FixWrapper) fixes.nextElement();
+		assertEquals(90.5, Math.toDegrees(second.getCourse()), 1e-9);
+		assertEquals(0d, second.getSpeed(), 1e-9, "no speed given");
+		final FixWrapper third = (FixWrapper) fixes.nextElement();
+		assertEquals(0d, third.getCourse(), 1e-9, "no course given");
+		assertFalse(fixes.hasMoreElements());
+	}
 }
