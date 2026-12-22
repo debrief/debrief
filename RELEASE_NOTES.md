@@ -47,6 +47,14 @@ also needs Java 25, and says so if started on an older Java.
 - REP import warns about unusual gaps in a track's positions (more than
   five times its usual interval, and at least 2 minutes), listing when they
   start and end, so a missing period is noticed before DR analysis (#1362)
+- Undo now puts the data back after *Resample data at* (it left the resampled
+  data), after deleting a track's *Sensors*, *Solutions* or *Dynamic Shapes*
+  folder (it came back empty), after *Keep port/starboard bearing* (it could
+  swap the two bearings), and after changing *Label*, *Symbol* or *Arrow
+  frequency* (it cleared any set one by one). Undoing a change made to several
+  items at once gives each its own value back, not the first one's. Keeping a
+  TMA leg's port or starboard bearings, and changing its cut colour, can now be
+  undone
 - Slicing target legs over the whole period no longer depends on where the
   bearings lie on the compass. The curve fit could stop early, so the same
   data gave different legs when rotated, and crossing north could end a leg

@@ -60,6 +60,7 @@ import MWC.GUI.FireReformatted;
 import MWC.GUI.HasEditables;
 import MWC.GUI.Layer;
 import MWC.GUI.Layers;
+import MWC.GUI.RestorableSettings;
 import MWC.GUI.Tools.SubjectAction;
 import MWC.Utilities.ReaderWriter.PlainImporterBase;
 
@@ -71,7 +72,11 @@ public class RightClickSupport {
 	 * @author ian.mayo
 	 */
 	private static class ListPropertyAction extends AbstractOperation {
-		private Object _oldValue;
+		/** the value each subject had */
+		private final Object[] _oldValues;
+
+		/** undoes the change, where setting the old value isn't enough (or null) */
+		private final Runnable[] _restore;
 
 		private final Method _setter;
 
@@ -94,9 +99,13 @@ public class RightClickSupport {
 			_parentLayer = parentLayer;
 			_subjects = editable;
 			_newValue = newValue;
+			_oldValues = new Object[editable.length];
+			_restore = new Runnable[editable.length];
 
 			try {
-				_oldValue = getter.invoke(editable[0], (Object[]) null);
+				for (int i = 0; i < editable.length; i++) {
+					_oldValues[i] = getter.invoke(editable[i], (Object[]) null);
+				}
 			} catch (final Exception e) {
 				CorePlugin.logError(IStatus.ERROR,
 						"Failed to retrieve old value for:" + "Multiple items starting with:" + _subjects[0].getName(),
@@ -108,12 +117,20 @@ public class RightClickSupport {
 			}
 		}
 
-		private IStatus doIt(final Object theValue) {
+		private IStatus doIt(final boolean undo) {
 			IStatus res = Status.OK_STATUS;
 			for (int cnt = 0; cnt < _subjects.length; cnt++) {
 				final Editable thisSubject = _subjects[cnt];
+				final Object theValue = undo ? _oldValues[cnt] : _newValue;
 				try {
-					_setter.invoke(thisSubject, new Object[] { theValue });
+					if (undo && _restore[cnt] != null) {
+						_restore[cnt].run();
+					} else {
+						if (!undo && thisSubject instanceof RestorableSettings) {
+							_restore[cnt] = ((RestorableSettings) thisSubject).recordForUndo(_setter);
+						}
+						_setter.invoke(thisSubject, new Object[] { theValue });
+					}
 
 					// and try to fire property change
 					final EditorType info = thisSubject.getInfo();
@@ -144,7 +161,7 @@ public class RightClickSupport {
 
 		@Override
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			return doIt(_newValue);
+			return doIt(false);
 		}
 
 		private void fireUpdate() {
@@ -163,12 +180,12 @@ public class RightClickSupport {
 
 		@Override
 		public IStatus redo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			return doIt(_newValue);
+			return doIt(false);
 		}
 
 		@Override
 		public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			return doIt(_oldValue);
+			return doIt(true);
 		}
 
 	}

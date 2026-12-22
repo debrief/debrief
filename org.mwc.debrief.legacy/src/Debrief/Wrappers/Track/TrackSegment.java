@@ -20,11 +20,13 @@ import java.awt.Point;
 import java.beans.IntrospectionException;
 import java.beans.MethodDescriptor;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.Iterator;
+import java.util.List;
 import java.util.SortedSet;
 import java.util.Vector;
 
@@ -45,6 +47,7 @@ import MWC.GUI.Layers;
 import MWC.GUI.Layers.NeedsWrappingInLayerManager;
 import MWC.GUI.PlainWrapper;
 import MWC.GUI.Plottable;
+import MWC.GUI.RestorableSettings;
 import MWC.GUI.TimeStampedDataItem;
 import MWC.GUI.ToolParent;
 import MWC.GUI.Properties.LineStylePropertyEditor;
@@ -66,7 +69,8 @@ import MWC.Utilities.TextFormatting.FormatRNDateTime;
  *
  */
 public class TrackSegment extends BaseItemLayer
-		implements DraggableItem, GriddableSeriesMarker, NeedsWrappingInLayerManager, ICantContainLayers {
+		implements DraggableItem, GriddableSeriesMarker, NeedsWrappingInLayerManager, ICantContainLayers,
+		RestorableSettings {
 
 	/**
 	 * class containing editable details of a track
@@ -1010,6 +1014,39 @@ public class TrackSegment extends BaseItemLayer
 	@Override
 	public boolean supportsAddRemove() {
 		return true;
+	}
+
+	@Override
+	public Runnable recordForUndo(final Method setter) {
+		return "setResampleDataAt".equals(setter.getName()) ? recordPositions() : null;
+	}
+
+	/**
+	 * record our positions, before they're resampled
+	 *
+	 * @return puts them back
+	 */
+	public Runnable recordPositions() {
+		final HiResDate frequency = _lastDataFrequency;
+		final String name = getName();
+		final List<Editable> positions = new ArrayList<Editable>(getData());
+		return () -> {
+			removeAllElements();
+			for (final Editable item : positions) {
+				final FixWrapper fix = (FixWrapper) item;
+				if (_myTrack != null) {
+					// it's still listening from before, and we're about to register it again
+					fix.removePropertyChangeListener(PlainWrapper.LOCATION_CHANGED, _myTrack.getLocationListener());
+				}
+				addFixSilent(fix);
+			}
+			_lastDataFrequency = frequency;
+			setName(name);
+			if (_myTrack != null) {
+				_myTrack.flushPeriodCache();
+				_myTrack.flushPositionCache();
+			}
+		};
 	}
 
 	public void trimTo(final TimePeriod period) {

@@ -33,6 +33,7 @@ import org.eclipse.ui.views.properties.IPropertySheetEntry;
 import org.mwc.cmap.core.CorePlugin;
 
 import MWC.GUI.Editable;
+import MWC.GUI.RestorableSettings;
 import MWC.GUI.Editable.CategorisedPropertyDescriptor;
 import MWC.GUI.Properties.DoNotUseTagEditorInPropertiesView;
 
@@ -346,6 +347,18 @@ public class DebriefProperty implements IPropertyDescriptor, IDebriefProperty {
 		if (this.getDisplayName().equals("FixLocation"))
 			res = false;
 		return res;
+	}
+
+	/**
+	 * record the data that setting this property will replace
+	 *
+	 * @return puts it back, or null if setting the old value will do that
+	 */
+	Runnable recordForUndo() {
+		final Method write = _thisProp.getWriteMethod();
+		return write != null && _subject instanceof RestorableSettings
+				? ((RestorableSettings) _subject).recordForUndo(write)
+				: null;
 	}
 
 	@Override

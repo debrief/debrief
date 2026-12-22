@@ -15,8 +15,10 @@
 
 package Debrief.Wrappers;
 
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Vector;
 
 import Debrief.GUI.Tote.Painters.SnailDrawTacticalContact;
@@ -384,6 +386,20 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 			final PlottableWrapperWithTimeAndOverrideableColor fix = iterator.next();
 			this.add(fix);
 		}
+	}
+
+	/**
+	 * record our items, before they're resampled
+	 *
+	 * @return puts them back
+	 */
+	public Runnable recordItems() {
+		final List<Editable> items = new ArrayList<Editable>(_myContacts);
+		return () -> {
+			_myContacts.clear();
+			clearNearestCache();
+			items.forEach(this::add);
+		};
 	}
 
 	/**

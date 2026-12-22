@@ -20,10 +20,12 @@ import java.awt.Font;
 import java.awt.Point;
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Enumeration;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Vector;
 
 import Debrief.Wrappers.FixWrapper;
@@ -38,6 +40,7 @@ import MWC.GUI.Layers;
 import MWC.GUI.PlainWrapper;
 import MWC.GUI.Plottable;
 import MWC.GUI.Plottables;
+import MWC.GUI.RestorableSettings;
 import MWC.GUI.Properties.LineStylePropertyEditor;
 import MWC.GUI.Properties.LineWidthPropertyEditor;
 import MWC.GUI.Properties.NullableLocationPropertyEditor;
@@ -57,7 +60,7 @@ import MWC.GenericData.WorldLocation;
 import MWC.Utilities.Errors.Trace;
 
 public class LightweightTrackWrapper extends PlainWrapper
-		implements WatchableList, Plottable, Layer, IsTransientForChildren, ICantContainLayers {
+		implements WatchableList, Plottable, Layer, IsTransientForChildren, ICantContainLayers, RestorableSettings {
 
 	public class LightweightTrackInfo extends Editable.EditorType {
 		public LightweightTrackInfo(final LightweightTrackWrapper data) {
@@ -1059,6 +1062,69 @@ public class LightweightTrackWrapper extends PlainWrapper
 			_thePositions.getData().addAll(newItems);
 
 		}
+	}
+
+	@Override
+	public Runnable recordForUndo(final Method setter) {
+		switch (setter.getName()) {
+		case "setLabelFrequency":
+		case "setSymbolFrequency":
+		case "setArrowFrequency":
+			return recordMarkers();
+		case "setResampleDataAt":
+			return recordPositions();
+		default:
+			return null;
+		}
+	}
+
+	/**
+	 * record which positions show a label, symbol or arrow, since they may have
+	 * been set one by one
+	 *
+	 * @return puts them back
+	 */
+	protected final Runnable recordMarkers() {
+		final HiResDate labelFrequency = _lastLabelFrequency;
+		final HiResDate symbolFrequency = _lastSymbolFrequency;
+		final HiResDate arrowFrequency = _lastArrowFrequency;
+		final boolean showPositions = _showPositions;
+		final List<Runnable> steps = new ArrayList<Runnable>();
+		final Enumeration<Editable> iter = getPositionIterator();
+		while (iter.hasMoreElements()) {
+			final FixWrapper fix = (FixWrapper) iter.nextElement();
+			final boolean label = fix.getLabelShowing();
+			final boolean symbol = fix.getSymbolShowing();
+			final boolean arrow = fix.getArrowShowing();
+			steps.add(() -> {
+				fix.setLabelShowing(label);
+				fix.setSymbolShowing(symbol);
+				fix.setArrowShowing(arrow);
+			});
+		}
+		return () -> {
+			steps.forEach(Runnable::run);
+			_lastLabelFrequency = labelFrequency;
+			_lastSymbolFrequency = symbolFrequency;
+			_lastArrowFrequency = arrowFrequency;
+			_showPositions = showPositions;
+		};
+	}
+
+	/**
+	 * record the positions, and any other data that's resampled with them
+	 *
+	 * @return puts them back
+	 */
+	protected Runnable recordPositions() {
+		final HiResDate frequency = _lastDataFrequency;
+		final List<Editable> positions = new ArrayList<Editable>(_thePositions.getData());
+		return () -> {
+			_thePositions.removeAllElements();
+			_thePositions.getData().addAll(positions);
+			_lastDataFrequency = frequency;
+			flushPeriodCache();
+		};
 	}
 
 	public void setSnailSymbolSize(final double scaleVal) {

@@ -30,6 +30,7 @@ import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
@@ -843,17 +844,17 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 	/**
 	 * the sensor tracks for this vessel
 	 */
-	final private BaseLayer _mySensors;
+	private BaseLayer _mySensors;
 
 	/**
 	 * the dynamic shapes for this vessel
 	 */
-	final private BaseLayer _myDynamicShapes;
+	private BaseLayer _myDynamicShapes;
 
 	/**
 	 * the TMA solutions for this vessel
 	 */
-	final private BaseLayer _mySolutions;
+	private BaseLayer _mySolutions;
 
 	/**
 	 * keep track of how far we are through our array of points
@@ -911,14 +912,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 	 * the formatting details
 	 */
 	public TrackWrapper() {
-		_mySensors = new SplittableLayer(true);
-		_mySensors.setName(SENSORS_LAYER_NAME);
-
-		_myDynamicShapes = new SplittableLayer(true);
-		_myDynamicShapes.setName(DYNAMIC_SHAPES_LAYER_NAME);
-
-		_mySolutions = new BaseLayer(true);
-		_mySolutions.setName(SOLUTIONS_LAYER_NAME);
+		_mySensors = createSensorFolder();
+		_myDynamicShapes = createDynamicShapeFolder();
+		_mySolutions = createSolutionFolder();
 
 		// create a property listener for when fixes are moved
 		_locationListener = createLocationListener();
@@ -942,6 +938,46 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 		// tracks are plotted bolder than lightweight tracks, give them some depth
 		setLineThickness(3);
+	}
+
+	private static BaseLayer createSensorFolder() {
+		final BaseLayer res = new SplittableLayer(true);
+		res.setName(SENSORS_LAYER_NAME);
+		return res;
+	}
+
+	private static BaseLayer createDynamicShapeFolder() {
+		final BaseLayer res = new SplittableLayer(true);
+		res.setName(DYNAMIC_SHAPES_LAYER_NAME);
+		return res;
+	}
+
+	private static BaseLayer createSolutionFolder() {
+		final BaseLayer res = new BaseLayer(true);
+		res.setName(SOLUTIONS_LAYER_NAME);
+		return res;
+	}
+
+	/**
+	 * if this is one of our folders, being put back after it was deleted, use it in
+	 * place of our empty one
+	 */
+	private void reinstateFolder(final Layer layer) {
+		if (_mySensors.isEmpty() && isSameFolder(_mySensors, layer)) {
+			_mySensors = (BaseLayer) layer;
+		} else if (_myDynamicShapes.isEmpty() && isSameFolder(_myDynamicShapes, layer)) {
+			_myDynamicShapes = (BaseLayer) layer;
+		} else if (_mySolutions.isEmpty() && isSameFolder(_mySolutions, layer)) {
+			_mySolutions = (BaseLayer) layer;
+		} else {
+			return;
+		}
+		// the caller adds the contents one by one, to connect them to this track
+		((BaseLayer) layer).removeAllElements();
+	}
+
+	private static boolean isSameFolder(final BaseLayer mine, final Layer other) {
+		return mine.getClass() == other.getClass() && mine.getName().equals(other.getName());
 	}
 
 	/**
@@ -1107,9 +1143,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 				}
 			}
 
-			final Enumeration<Editable> items = layer.elements();
-			while (items.hasMoreElements()) {
-				final Editable thisE = items.nextElement();
+			final List<Editable> items = Collections.list(layer.elements());
+			reinstateFolder(layer);
+			for (final Editable thisE : items) {
 				add(thisE);
 			}
 		} else {
@@ -3266,8 +3302,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 			}
 
-			// and empty them out
-			_mySensors.removeAllElements();
+			// start a new folder. The old one keeps its contents, so that the
+			// deletion can be undone
+			_mySensors = createSensorFolder();
 
 			// remember that we've made a change
 			modified = true;
@@ -3284,8 +3321,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 			}
 
-			// and empty them out
-			_myDynamicShapes.removeAllElements();
+			// start a new folder. The old one keeps its contents, so that the
+			// deletion can be undone
+			_myDynamicShapes = createDynamicShapeFolder();
 
 			// remember that we've made a change
 			modified = true;
@@ -3302,8 +3340,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 			}
 
-			// and empty them out
-			_mySolutions.removeAllElements();
+			// start a new folder. The old one keeps its contents, so that the
+			// deletion can be undone
+			_mySolutions = createSolutionFolder();
 
 			// remember that we've made a change
 			modified = true;
@@ -3439,6 +3478,36 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 	private void setRelativePending() {
 		_relativeUpdatePending = true;
+	}
+
+	/**
+	 * the positions, and the sensors and solutions that are resampled with them
+	 */
+	@Override
+	protected Runnable recordPositions() {
+		final HiResDate frequency = _lastDataFrequency;
+		final String name = getName();
+		final List<Runnable> steps = new ArrayList<Runnable>();
+		for (final Editable segment : Collections.list(_theSegments.elements())) {
+			steps.add(((TrackSegment) segment).recordPositions());
+		}
+		for (final Editable sensor : Collections.list(_mySensors.elements())) {
+			steps.add(((SensorWrapper) sensor).recordItems());
+		}
+		for (final Editable solution : Collections.list(_mySolutions.elements())) {
+			steps.add(((TMAWrapper) solution).recordItems());
+		}
+		steps.add(recordMarkers());
+		return () -> {
+			steps.forEach(Runnable::run);
+			_lastDataFrequency = frequency;
+			if (!name.equals(getName())) {
+				setName(name);
+			}
+			flushPeriodCache();
+			flushPositionCache();
+			sortOutRelativePositions();
+		};
 	}
 
 	/**
