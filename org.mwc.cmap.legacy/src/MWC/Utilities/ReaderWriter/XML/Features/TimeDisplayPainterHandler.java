@@ -180,6 +180,7 @@ public abstract class TimeDisplayPainterHandler extends MWCXMLReader implements 
 		wrapper.setLocation(_location);
 		addPlottable(wrapper);
 
+		_origin = null;
 		_font = null;
 		_color = null;
 		_bgColor = null;
@@ -198,7 +199,8 @@ public abstract class TimeDisplayPainterHandler extends MWCXMLReader implements 
 		timeDisplay.setAttribute(NAME, tdp.getName());
 		timeDisplay.setAttribute(VISIBLE, writeThis(tdp.getVisible()));
 		timeDisplay.setAttribute(ABSOLUTE, writeThis(tdp.isAbsolute()));
-		if (!tdp.isAbsolute()) {
+		// there is no origin if the plot had no time when the display was added
+		if (!tdp.isAbsolute() && tdp.getOrigin() != null) {
 			timeDisplay.setAttribute(ORIGIN, writeThis(tdp.getOrigin()));
 		}
 		timeDisplay.setAttribute(FILL_BACKGROUND, writeThis(tdp.isFillBackground()));

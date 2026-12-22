@@ -44,6 +44,11 @@ also needs Java 25, and says so if started on an older Java.
   rate columns now hold rates, where they repeated the speed or course, and
   turning through north no longer gives a huge course rate, there or in the
   time-variable plot
+- If a plot can't be saved, Debrief now says so and why, keeps the plot marked
+  as unsaved, and leaves any earlier file as it was. The only sign used to be in
+  the error log, and *Save As* left an empty file. Two causes are fixed: a
+  relative *Time Display* on a plot with no time, and lengthening a TMA leg
+  whose track is hidden
 - REP import warns about unusual gaps in a track's positions (more than
   five times its usual interval, and at least 2 minutes), listing when they
   start and end, so a missing period is noticed before DR analysis (#1362)

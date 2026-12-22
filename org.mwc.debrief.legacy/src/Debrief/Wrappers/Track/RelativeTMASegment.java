@@ -722,6 +722,17 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 		}
 	}
 
+	/**
+	 * positions are added without a location, and get one when the leg is next
+	 * drawn. The leg may be hidden, so don't wait for that: a position with no
+	 * location can't be saved.
+	 */
+	private void locateNewPositions() {
+		if (getTrackStart() != null) {
+			recalcPositions();
+		}
+	}
+
 	private void recalcPositions() {
 		final Collection<Editable> items = getData();
 
@@ -974,6 +985,8 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 			addFix(theLoc, newEndT);
 		}
 
+		locateNewPositions();
+
 		// tell any listeners that we've changed
 		super.fireAdjusted();
 
@@ -1090,6 +1103,8 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 
 		// and sort out the new offset
 		this._offset = newOffset;
+
+		locateNewPositions();
 
 		// tell any listeners that we've changed
 		super.fireAdjusted();

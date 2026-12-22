@@ -35,6 +35,7 @@ import java.awt.Color;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -56,7 +57,6 @@ import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.operations.IUndoableOperation;
 import org.eclipse.core.filesystem.EFS;
 import org.eclipse.core.filesystem.IFileStore;
-import org.eclipse.core.internal.resources.ResourceException;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFileState;
 import org.eclipse.core.resources.IMarker;
@@ -1042,15 +1042,12 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 					// ok, lastly indicate that the save worked (if it did!)
 					_plotIsDirty = false;
 					firePropertyChange(PROP_DIRTY);
-				} catch (final ResourceException e) {
-					CorePlugin.showMessage("File save", e.getMessage());
-					CorePlugin.logError(IStatus.ERROR, "Failed whilst saving external file", e);
-				} catch (final CoreException e) {
-					CorePlugin.logError(IStatus.ERROR, "Failed whilst saving external file", e);
-				} catch (final FileNotFoundException e) {
-					CorePlugin.logError(IStatus.ERROR, "Failed to find local file to save to", e);
 				} catch (final Exception e) {
-					CorePlugin.logError(IStatus.ERROR, "Unknown file-save error occurred", e);
+					reportSaveFailure(input.getName(), e);
+					// if we're saving in order to close, this keeps the plot open
+					if (monitor != null) {
+						monitor.setCanceled(true);
+					}
 				} finally {
 					try {
 						if (tmpOS != null) {
@@ -1140,51 +1137,37 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			return;
 		} else {
 			final IFile file = ResourcesPlugin.getWorkspace().getRoot().getFile(path);
-			if (!file.exists()) {
-				try {
-					System.out.println("creating:" + file.getName());
-					file.create(new ByteArrayInputStream(new byte[] {}), false, null);
-				} catch (final CoreException e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Failed trying to create new file for save-as", e);
-					return;
-				}
-			}
-
-			OutputStream os = null;
 			try {
-				os = new FileOutputStream(file.getLocation().toFile(), false);
-				// ok, write to the file
+				if (!file.exists()) {
+					// the file may be on disk without the workspace knowing, in which case
+					// the dialog hasn't asked about replacing it
+					file.refreshLocal(IResource.DEPTH_ZERO, null);
+					if (file.exists() && !MessageDialog.openQuestion(getEditorSite().getShell(), "Save as",
+							file.getName() + " already exists. Do you want to replace it?")) {
+						return;
+					}
+				}
+
+				// write the plot to memory first, so that a failure leaves any existing
+				// file as it was
+				final ByteArrayOutputStream os = new ByteArrayOutputStream();
 				doSaveTo(os, new NullProgressMonitor());
+				final InputStream source = new ByteArrayInputStream(os.toByteArray());
+				if (file.exists()) {
+					file.setContents(source, true, true, null);
+				} else {
+					file.create(source, true, null);
+				}
 
 				// also make this new file our input
 				final IFileEditorInput newInput = new FileEditorInput(file);
 				setInputWithNotify(newInput);
 
-				// lastly, trigger a navigator refresh
-				final IFile iff = newInput.getFile();
-				iff.refreshLocal(IResource.DEPTH_ONE, null);
-				// (refreshLocal() is enough: the Project Explorer follows resource changes)
-
 				// ok, lastly indicate that the save worked
 				_plotIsDirty = false;
 				firePropertyChange(PROP_DIRTY);
-			} catch (final FileNotFoundException e) {
-				CorePlugin.showMessage("File save", e.getMessage());
-				CorePlugin.logError(IStatus.ERROR, "Failed whilst performing Save As", e);
-			} catch (final ResourceException e) {
-				CorePlugin.showMessage("File save", e.getMessage());
-				CorePlugin.logError(IStatus.ERROR, "Failed whilst saving external file", e);
-			} catch (final CoreException e) {
-				CorePlugin.logError(IStatus.ERROR, "Refresh failed after saving new file", e);
-			} finally {
-				// and close it
-				try {
-					if (os != null) {
-						os.close();
-					}
-				} catch (final IOException e) {
-					CorePlugin.logError(IStatus.ERROR, "Whilst performaing save-as", e);
-				}
+			} catch (final Exception e) {
+				reportSaveFailure(file.getName(), e);
 			}
 		}
 	}
@@ -1194,25 +1177,26 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 	 *
 	 * @param destination where to save plot to
 	 * @param monitor     somebody/something to be informed about progress
+	 * @throws IOException if the plot can't be written
 	 */
-	private void doSaveTo(final OutputStream os, final IProgressMonitor monitor) {
-		if (os != null) {
+	private void doSaveTo(final OutputStream os, final IProgressMonitor monitor) throws IOException {
+		final IProduct prod = Platform.getProduct();
+		final Bundle bund = prod.getDefiningBundle();
+		final String version = "" + new Date(bund.getLastModified());
 
-			final IProduct prod = Platform.getProduct();
-			final Bundle bund = prod.getDefiningBundle();
-			final String version = "" + new Date(bund.getLastModified());
+		DebriefEclipseXMLReaderWriter.exportThis(this, os, version);
+	}
 
-			try {
-				// ok, now write to the file
-				DebriefEclipseXMLReaderWriter.exportThis(this, os, version);
-			} catch (final Exception e) {
-				DebriefPlugin.logError(IStatus.ERROR, "Error exporting plot file", e);
-			}
-
-		} else {
-			DebriefPlugin.logError(IStatus.ERROR, "Unable to identify source file for plot", null);
-		}
-
+	/**
+	 * tell the user that the plot hasn't been saved. Without this, the only sign is
+	 * in the error log.
+	 */
+	private static void reportSaveFailure(final String fileName, final Exception e) {
+		CorePlugin.logError(IStatus.ERROR, "Failed to save " + fileName, e);
+		final String reason = e.getMessage() == null ? e.toString() : e.getMessage();
+		CorePlugin.errorDialog("Save plot", "The plot has NOT been saved to " + fileName
+				+ ". Any earlier version of that file is unchanged.\n\nReason: " + reason
+				+ "\n\nThe error log has the details (Window > Show View > Error Log).");
 	}
 
 	/**

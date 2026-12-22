@@ -15,6 +15,8 @@
 
 package org.mwc.debrief.core.loaders.xml_handlers;
 
+import java.io.IOException;
+
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
@@ -52,10 +54,7 @@ public final class DebriefEclipseXMLReaderWriter extends MWC.Utilities.ReaderWri
 
 			outputContent(os, doc);
 
-		} catch (final DOMException e) {
-			CorePlugin.logError(IStatus.ERROR, "Whilst export Debrief plot", e);
-
-		} catch (final ParserConfigurationException e) {
+		} catch (final DOMException | ParserConfigurationException | TransformerException e) {
 			CorePlugin.logError(IStatus.ERROR, "Whilst exporting Debrief plot", e);
 		}
 	}
@@ -69,7 +68,8 @@ public final class DebriefEclipseXMLReaderWriter extends MWC.Utilities.ReaderWri
 	 *
 	 * @param version the version number of Debrief that's doing the export
 	 */
-	static public void exportThis(final PlotEditor thePlot, final java.io.OutputStream os, final String version) {
+	static public void exportThis(final PlotEditor thePlot, final java.io.OutputStream os, final String version)
+			throws IOException {
 		// first put the plot into an XML document
 		try {
 			final Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
@@ -77,11 +77,8 @@ public final class DebriefEclipseXMLReaderWriter extends MWC.Utilities.ReaderWri
 			doc.appendChild(plot);
 
 			outputContent(os, doc);
-		} catch (final DOMException e) {
-			CorePlugin.logError(IStatus.ERROR, "Whilst export Debrief plot", e);
-
-		} catch (final ParserConfigurationException e) {
-			CorePlugin.logError(IStatus.ERROR, "Whilst exporting Debrief plot", e);
+		} catch (final DOMException | ParserConfigurationException | TransformerException e) {
+			throw new IOException("Failed to export the plot: " + e.getMessage(), e);
 		}
 	}
 
@@ -91,25 +88,21 @@ public final class DebriefEclipseXMLReaderWriter extends MWC.Utilities.ReaderWri
 	 * @param os  - where we're writing to
 	 * @param doc - the content we're outputting
 	 */
-	private static void outputContent(final java.io.OutputStream os, final Document doc) {
+	private static void outputContent(final java.io.OutputStream os, final Document doc) throws TransformerException {
 		// and now export it.
 		// this way of exporting the dom came from sample code in the Xerces 2.6.2
 		// download
-		try {
-			final TransformerFactory tF = TransformerFactory.newInstance();
-			final Transformer tr = tF.newTransformer();
-			tr.setOutputProperty(OutputKeys.INDENT, "yes");
+		final TransformerFactory tF = TransformerFactory.newInstance();
+		final Transformer tr = tF.newTransformer();
+		tr.setOutputProperty(OutputKeys.INDENT, "yes");
 
-			// characters XML 1.0 forbids would make the file unreadable (#5112)
-			MWC.Utilities.ReaderWriter.XML.XmlChars.cleanTree(doc);
+		// characters XML 1.0 forbids would make the file unreadable (#5112)
+		MWC.Utilities.ReaderWriter.XML.XmlChars.cleanTree(doc);
 
-			final DOMSource source = new DOMSource(doc);
-			final StreamResult result = new StreamResult(os);
+		final DOMSource source = new DOMSource(doc);
+		final StreamResult result = new StreamResult(os);
 
-			tr.transform(source, result);
-		} catch (final TransformerException e) {
-			CorePlugin.logError(IStatus.ERROR, "Failed to export document to file", e);
-		}
+		tr.transform(source, result);
 	}
 
 	/**
