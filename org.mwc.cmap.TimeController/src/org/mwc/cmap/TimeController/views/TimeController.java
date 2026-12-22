@@ -182,38 +182,39 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 					});
 				} else {
 
-          final TimePeriod existingRange = _dtgRangeSlider.getPeriod();
+					final TimePeriod existingRange = _dtgRangeSlider.getOuterPeriod();
 
-          // only trigger update if the range is actually different
-          if (!newPeriod.equals(existingRange))
-          {
-  					// extend the slider
-  					_slideManager.resetRange(newPeriod.getStartDTG(), newPeriod.getEndDTG());
-  
-  					// now the slider selector bar thingy
-  					Display.getDefault().asyncExec(new Runnable() {
-  
-  						@Override
-  						public void run() {
-  							// ok, double-check we're enabled
-  							_wholePanel.setEnabled(true);
-  
-  							// and our range selector - first the outer
-  							// ranges
-  							_dtgRangeSlider.updateOuterRanges(newPeriod);
-  
-  							// ok - we no longer reset the range limits on a data change,
-  							// since it's proving inconvenient to have to reset the sliders
-  							// after some data is dropped in.
-  
-  							// hey - we're setting them again now, since they go screwy with
-  							// high throughput DIS data
-  
-  							// ok, now the user ranges...
-  							_dtgRangeSlider.updateSelectedRanges(newPeriod.getStartDTG(), newPeriod.getEndDTG());
-  						}
-  					});
-          }
+					// only trigger update if the data's period has actually changed
+					if (!newPeriod.equals(existingRange)) {
+						// keep the period the analyst chose (or that was restored from
+						// the plot file), rather than expanding it to all the data
+						// (#5133)
+						final TimePeriod selection = PeriodSelection.afterPeriodChange(existingRange,
+								_dtgRangeSlider.getPeriod(), newPeriod);
+
+						// the time slider covers the selection when we're filtering to it
+						final boolean filtering = _filterToSelectionAction != null
+								&& _filterToSelectionAction.isChecked();
+						final TimePeriod stepRange = filtering ? selection : newPeriod;
+						_slideManager.resetRange(stepRange.getStartDTG(), stepRange.getEndDTG());
+
+						// now the slider selector bar thingy
+						Display.getDefault().asyncExec(new Runnable() {
+
+							@Override
+							public void run() {
+								// ok, double-check we're enabled
+								_wholePanel.setEnabled(true);
+
+								// and our range selector - first the outer
+								// ranges
+								_dtgRangeSlider.updateOuterRanges(newPeriod);
+
+								// ok, now the user ranges...
+								_dtgRangeSlider.updateSelectedRanges(selection.getStartDTG(), selection.getEndDTG());
+							}
+						});
+					}
 				}
 			}
 
