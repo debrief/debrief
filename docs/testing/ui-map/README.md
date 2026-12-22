@@ -167,11 +167,17 @@ Not tried: record.
 3. Drag the later leg by its first position until it meets the earlier one. **Evidence:** *Undo Drag 030337.25:-42° 2802 m*.
 4. Right-click *Positions (2 legs)* > *Merge all track segments*. All 156 positions are back in one segment.
 
+To fill the gap from another source, as the tutorial does:
+
+1. Drop `S2R/third_party_track.rep` on the plot (Over The Ground). *TP_Track* has 8 positions.
+2. Split Frigate after 0143, and drag the new track into the gap with *Drag Whole Feature*.
+3. Select both tracks > *Group tracks into Frigate*, then right-click *Positions (3 legs)* > *Merge all track segments*. **Evidence:** 164 positions.
+
 Don't use undo after a merge. The merge itself stays, and undo reverses the drag before it, so the jump comes back in one piece.
 
 ## TMA
 
-Follows chapter 6 of the *Advanced Analysis with Debrief* tutorial. Its chapter 7, *Semi-Automatic TMA*, describes a feature that is no longer in Debrief.
+Follows chapter 6 of the *Advanced Analysis with Debrief* tutorial (also supplied as *DebriefNG TMA Tutorial*). Its chapter 7, *Semi-Automatic TMA*, describes a feature that is no longer in Debrief.
 
 ### From cuts to a leg
 
@@ -181,6 +187,16 @@ Follows chapter 6 of the *Advanced Analysis with Debrief* tutorial. Its chapter 
 4. Give the range (*Next* is grey while it is 0) and bearing, then course and speed, then a colour. *Finish* adds `Track:TMA_220415.22`, and puts both tracks on the tote.
 
 The second leg uses 050326 to 052549, 220°, 6 kts.
+
+### Grooming the cuts
+
+Do this before generating a leg. Select the sensor with *Grid Editor* open: a row for each cut, but only while the sensor is visible.
+
+- **Move one value:** click a column's heading, such as *Frequency*, for its graph. Drag a point on the graph.
+- **Smooth a stretch of bearings:** click the *Bearing* heading, then the blank cell left of the last good row before the stretch, and Ctrl+click the first good row after it. Scroll the grid fully left first, or the click edits a value. Press *Interpolate Bearing*. **Evidence:** from 05:10:44 (294.3) to 05:21:30 (297.5), the eight rows between lie on a straight line in time. With more than two rows selected it fits a curve.
+- **Undo** for grid edits works only from the Grid Editor, and is lost as soon as another item is shown in the grid.
+- **Array offset:** the sensor's *Sensor offset* in *Properties*, negative for astern (-451 m in the tutorial). *Plot array centre* on the track marks the spot.
+- **Thin the cuts:** right-click the sensor > *Visible Frequency* only hides them. *Resample data at* replaces them.
 
 ### Refining it
 
@@ -299,6 +315,7 @@ Not tried: recording to PowerPoint.
 
 - **With two plots open, *Filter to period* can use the other plot's period.** Close the other plots before checking time stepping, or turn the filter off.
 - **Undo can report success and not restore the data.** Compare saved files instead of trusting the menu.
+- **Close the Bulk Sensor Manager before importing a REP file.** With it open, even behind another tab, the new track arrives with no positions.
 - **A failed save shows nothing on screen.** Check that the file has changed and isn't empty.
 
 ## Coverage
