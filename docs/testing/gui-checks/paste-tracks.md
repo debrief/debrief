@@ -1,6 +1,6 @@
 # Copied tracks and layers can be pasted
 
-**PR:** #PRNUM (regression from #5392, issue #5254). **Files:** `sample.dpf`, in `sample_data`. **Time:** about 3 minutes.
+**PR:** #5440 (regression from #5392, issue #5254). **Files:** `sample.dpf`, in `sample_data`. **Time:** about 3 minutes.
 
 1. Double-click `sample.dpf`. In *Outline*, right-click `Track:NELSON` and choose *Copy NELSON*.
 2. Right-click in the empty space below the list in *Outline*.
