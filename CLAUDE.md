@@ -41,7 +41,6 @@ flowchart TD
 | File import (REP) | `Debrief.ReaderWriter.Replay.ImportReplay` |
 | File import (XML/DPF) | `Debrief.ReaderWriter.XML.DebriefXMLReaderWriter` |
 | Analysis operations | `org.mwc.debrief.core.ContextOperations.*` |
-| SATC genetic algorithm | `org.mwc.debrief.satc.core` |
 
 ## Project Overview
 
@@ -105,6 +104,8 @@ Tests use **JUnit 6 (Jupiter)**: `@Test`, `org.junit.jupiter.api.Assertions` (me
 - **Time zones and locales**: CI's `zone-locale-tests` job runs the cmap.legacy and debrief.legacy tests in Europe/London with German, America/New_York with French and Asia/Kolkata with British settings, passing `-Dtest.jvm.extra=...` (appended to the surefire `argLine`). Debrief times are GMT: parse and format them with `GMTDateFormat` (English month names) and GMT `Calendar`s, and file numbers with `DecimalFormatSymbols(Locale.UK)`, never the machine's defaults. Run the same locally, e.g. `-Dtest.jvm.extra="-Duser.timezone=Asia/Kolkata"`.
 - **macOS**: CI's `macos-tests` job runs the same build and tests (not the UI suites) on an Apple Silicon runner, to catch SWT, font and locale differences. On a Mac, golden images use a `macos/` reference set beside the Linux one (see `org.mwc.debrief.legacy/test_data/golden/README.md`).
 
+A PR whose effect on screen the tests can't confirm gets the `needs-gui-check` label and a script in [docs/testing/gui-checks/](docs/testing/gui-checks/README.md). It merges with the label on, the check runs on the macOS build of `develop`, and the label comes off when it passes. No release is cut while a merged PR still has it.
+
 What the UI tests don't cover yet is in the manual checklists: [docs/testing/debrief-ng-smoke-checklist.md](docs/testing/debrief-ng-smoke-checklist.md) for Debrief NG and [docs/testing/debrief-lite-smoke-checklist.md](docs/testing/debrief-lite-smoke-checklist.md) for Lite.
 
 ## Project Structure
@@ -125,7 +126,6 @@ Key module namespaces:
 | `org.mwc.debrief.track_shift` | TMA and bearing analysis | HIGH - algorithms |
 | `org.mwc.cmap.plotViewer` | Plot/chart rendering | HIGH - spatial rendering |
 | `org.mwc.debrief.core` | Eclipse integration, context operations | MEDIUM - entry points |
-| `org.mwc.debrief.satc.core` | SATC genetic algorithm | HIGH - algorithm |
 
 ## Key Domain Classes
 
