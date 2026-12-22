@@ -367,16 +367,18 @@ public class DataSupport {
 
 						final Watchable[] secondaryFixes = thisS.getNearestTo(contactTime);
 						final Watchable[] primaryFixes = primary.getNearestTo(contactTime);
-						double bearing = 0;
-						if (secondaryFixes != null && secondaryFixes.length > 0) {
-							if (primaryFixes != null && primaryFixes.length > 0) {
-								final WorldLocation wl1 = secondaryFixes[0].getLocation();
-								final WorldLocation wl2 = primaryFixes[0].getLocation();
-								bearing = wl1.bearingFrom(wl2);
-							}
+						if (secondaryFixes == null || secondaryFixes.length == 0 || primaryFixes == null
+								|| primaryFixes.length == 0) {
+							// one of the tracks has no position at this time
+							continue;
 						}
+						final WorldLocation wl1 = secondaryFixes[0].getLocation();
+						final WorldLocation wl2 = primaryFixes[0].getLocation();
+						final double bearing = Math.toDegrees(wl1.bearingFrom(wl2));
 
-						final double bearingDelta = contact.getBearing() - Math.toDegrees(bearing);
+						// the difference the short way round, since bearings to the track
+						// are -180..180, but those of cuts are usually 0..360
+						final double bearingDelta = Math.IEEEremainder(contact.getBearing() - bearing, 360);
 						if (Math.abs(bearingDelta) < THRESHOLD_FOR_IRRELEVANT_DATA) {
 							// ok, this sensor is relevant
 							toKeep.add(sensor);
@@ -384,6 +386,7 @@ public class DataSupport {
 							// now clear the sensor, as a marker to move on to the next
 							// sensor
 							sensor = null;
+							break;
 						}
 					}
 
