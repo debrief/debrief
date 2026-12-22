@@ -19,11 +19,15 @@ import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.ClipboardOwner;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
+import java.text.DecimalFormat;
 import java.util.Collection;
-import java.util.Iterator;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.swing.JOptionPane;
 
+import MWC.Tools.Tote.DeltaRateToteCalculation;
+import MWC.Tools.Tote.TimeWindowRateCalculation;
 import MWC.Tools.Tote.toteCalculation;
 // Copyright MWC 1999, Debrief 3 Project
 import Debrief.Tools.Tote.Calculations.atbCalc;
@@ -33,14 +37,13 @@ import Debrief.Tools.Tote.Calculations.colorCalc;
 import Debrief.Tools.Tote.Calculations.courseCalc;
 import Debrief.Tools.Tote.Calculations.courseDeltaAverageCalc;
 import Debrief.Tools.Tote.Calculations.courseDeltaRateRateCalc;
-import Debrief.Tools.Tote.Calculations.courseRateCalc;
+import Debrief.Tools.Tote.Calculations.DeltaRateToteCalcImplementation;
 import Debrief.Tools.Tote.Calculations.depthCalc;
 import Debrief.Tools.Tote.Calculations.plainCalc;
 import Debrief.Tools.Tote.Calculations.rangeCalc;
 import Debrief.Tools.Tote.Calculations.relBearingCalc;
 import Debrief.Tools.Tote.Calculations.speedCalc;
 import Debrief.Tools.Tote.Calculations.speedDeltaAverageCalc;
-import Debrief.Tools.Tote.Calculations.speedRateCalc;
 import Debrief.Tools.Tote.Calculations.speedRateRateCalc;
 import Debrief.Tools.Tote.Calculations.tidyTimeCalc;
 import Debrief.Tools.Tote.Calculations.timeCalc;
@@ -53,6 +56,22 @@ public class CopyTimeDataToClipboard implements FilterOperation, ClipboardOwner 
 	//////////////////////////////////////////////////
 	// member variables
 	//////////////////////////////////////////////////
+
+	/** what we write when there isn't a value */
+	private static final String NOT_APPLICABLE = " ";
+
+	/** a rate needs at least this many points */
+	private static final int MIN_RATE_POINTS = 3;
+
+	/**
+	 * whether this calculation relates one track to another, rather than
+	 * describing the track the row is for
+	 */
+	private static boolean isRelative(final toteCalculation calc) {
+		// note: ATB is a type of relative bearing
+		return calc instanceof rangeCalc || calc instanceof bearingCalc || calc instanceof relBearingCalc
+				|| calc instanceof bearingRateCalc;
+	}
 
 	private static String tidyUp(final String txt) {
 		return txt.replace('\n', ' ');
@@ -88,6 +107,12 @@ public class CopyTimeDataToClipboard implements FilterOperation, ClipboardOwner 
 	 */
 	private final java.util.Vector<plainCalc> _theOperations;
 
+	/**
+	 * how we write the rates. They're per second, so the couple of decimal places
+	 * used for speed and course would turn most of them into zero
+	 */
+	private final DecimalFormat _rateFormat = new DecimalFormat("0.000000");
+
 	///////////////////////////////////////////////////
 	// constructor
 	//////////////////////////////////////////////////
@@ -116,6 +141,34 @@ public class CopyTimeDataToClipboard implements FilterOperation, ClipboardOwner 
 
 	}
 
+	/**
+	 * calculate the rates for a set of points, as the time-variable plots do
+	 *
+	 * @param items the points, in time order
+	 * @return for each rate calculation, a value per point
+	 */
+	private Map<toteCalculation, double[]> calculateRates(final Watchable[] items) {
+		final Map<toteCalculation, double[]> res = new HashMap<toteCalculation, double[]>();
+		if (items.length < MIN_RATE_POINTS) {
+			return res;
+		}
+
+		final HiResDate[] times = new HiResDate[items.length];
+		for (int i = 0; i < items.length; i++) {
+			times[i] = items[i].getTime();
+		}
+
+		for (final plainCalc calc : _theOperations) {
+			if (calc instanceof DeltaRateToteCalculation) {
+				final long window = calc instanceof TimeWindowRateCalculation
+						? ((TimeWindowRateCalculation) calc).getWindowSizeMillis()
+						: DeltaRateToteCalcImplementation.TIME_WINDOW;
+				res.put(calc, ((DeltaRateToteCalculation) calc).calculate(items, times, window));
+			}
+		}
+		return res;
+	}
+
 	@Override
 	public final void close() {
 
@@ -123,6 +176,91 @@ public class CopyTimeDataToClipboard implements FilterOperation, ClipboardOwner 
 
 	@Override
 	public final void execute() {
+	}
+
+	/**
+	 * write one point's data, as a line of the table
+	 */
+	private void appendRow(final StringBuffer str, final WatchableList track, final Watchable item,
+			final Watchable primary, final Map<toteCalculation, double[]> rates, final int index) {
+		// put in the boat name
+		str.append(tidyUp(track.getName()) + tab);
+
+		for (final plainCalc calc : _theOperations) {
+			final String value;
+			if (calc instanceof DeltaRateToteCalculation) {
+				value = formatRate(rates.get(calc), index);
+			} else if (isRelative(calc)) {
+				value = calc.update(primary, item, item.getTime());
+			} else {
+				// this describes the track that the row is for
+				value = calc.update(item, item, item.getTime());
+			}
+			str.append(value + tab);
+		}
+
+		// append the name of the nearest item in this list
+		str.append(tidyUp(item.getName()) + tab);
+
+		// append the name of the primary item we are being calculated against
+		str.append((primary != null ? primary.getName() : "n/a") + tab);
+
+		// and onto the next line
+		str.append(_theSeparator);
+	}
+
+	/**
+	 * write one track's data, a line for each point in the time period
+	 */
+	private void appendTrack(final StringBuffer str, final WatchableList track, final WatchableList thePrimary) {
+		final Collection<Editable> inPeriod = track.getItemsBetween(_start_time, _end_time);
+		if (inPeriod == null) {
+			// no data in this period
+			return;
+		}
+		final Watchable[] items = inPeriod.toArray(new Watchable[0]);
+
+		// the rates come from neighbouring points, so work them out for the whole track
+		final Map<toteCalculation, double[]> rates = calculateRates(items);
+
+		for (int i = 0; i < items.length; i++) {
+			// find the fix on the primary track which is nearest in time to this one
+			final Watchable[] nearest = thePrimary.getNearestTo(items[i].getTime());
+			final Watchable primary = nearest.length > 0 ? nearest[0] : null;
+			appendRow(str, track, items[i], primary, rates, i);
+		}
+	}
+
+	/**
+	 * write the table of data
+	 *
+	 * @param thePrimary the track that relative data is measured from
+	 */
+	final String createText(final WatchableList thePrimary) {
+		final StringBuffer str = new StringBuffer(2000);
+
+		// produce the header line
+		str.append("Track" + tab);
+		for (final plainCalc calc : _theOperations) {
+			str.append(calc.getTitle() + "(" + calc.getUnits() + ")" + tab);
+		}
+		str.append("Name" + tab);
+		str.append("PrimaryName" + tab);
+		str.append(_theSeparator);
+
+		// now produce the rows of data themselves
+		for (final WatchableList track : _theTracks) {
+			appendTrack(str, track, thePrimary);
+		}
+
+		return str.toString();
+	}
+
+	private String formatRate(final double[] rates, final int index) {
+		if (rates == null || index >= rates.length || !Double.isFinite(rates[index])) {
+			return NOT_APPLICABLE;
+		}
+		return _rateFormat.format(rates[index]);
 	}
 
 	@Override
@@ -133,79 +271,11 @@ public class CopyTimeDataToClipboard implements FilterOperation, ClipboardOwner 
 // check it worked
 		if (_thePrimary != null) {
 
-			// the big string we are writing into
-			final StringBuffer str = new StringBuffer(2000);
-
-			// test string
-
-			// produce the header line
-			str.append("Track" + tab);
-
-			final java.util.Enumeration<plainCalc> it = _theOperations.elements();
-			while (it.hasMoreElements()) {
-
-				final toteCalculation cl = it.nextElement();
-				str.append(cl.getTitle() + "(" + cl.getUnits() + ")" + tab);
-			}
-
-			// add the title for the 'name' column
-			str.append("Name" + tab);
-
-			// add the title for the 'primary' column
-			str.append("PrimaryName" + tab);
-
-			// and finish the header line
-			str.append(_theSeparator);
-
-			// now produce the rows of data themselves
-
-			// sort the data to the correct time period
-			final java.util.Enumeration<WatchableList> er = _theTracks.elements();
-			while (er.hasMoreElements()) {
-				final WatchableList tw = er.nextElement();
-				final Collection<Editable> ss = tw.getItemsBetween(_start_time, _end_time);
-
-				final Iterator<Editable> ss_it = ss.iterator();
-				while (ss_it.hasNext()) {
-					// put in the boat name
-					str.append(tidyUp(tw.getName()) + tab);
-
-					// and move through the fixes in the valid period
-					final Watchable fw = (Watchable) ss_it.next();
-
-					// find the fix on the primary track which is nearest in
-					// time to this one
-					final Watchable[] list = _thePrimary.getNearestTo(fw.getTime());
-
-					Watchable primary = null;
-					if (list.length > 0)
-						primary = list[0];
-
-					final java.util.Enumeration<plainCalc> ops = _theOperations.elements();
-					while (ops.hasMoreElements()) {
-						final toteCalculation cv = ops.nextElement();
-						str.append(cv.update(primary, fw, fw.getTime()) + tab);
-					}
-
-					// append the name of the nearest item in this list
-					str.append(tidyUp(fw.getName()) + tab);
-
-					// append the name of the primary item we are being calculated against
-					if (primary != null)
-						str.append(primary.getName() + tab);
-					else
-						str.append("n/a" + tab);
-
-					// and onto the next line
-					str.append(_theSeparator);
-				}
-			}
-
 			// create the clipboard buffer
 			final Clipboard clip = java.awt.Toolkit.getDefaultToolkit().getSystemClipboard();
 
 			// put the string in a holder
-			final StringSelection sel = new java.awt.datatransfer.StringSelection(str.toString());
+			final StringSelection sel = new java.awt.datatransfer.StringSelection(createText(_thePrimary));
 
 			// and put it on the clipboard
 			clip.setContents(sel, this);

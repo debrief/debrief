@@ -27,7 +27,10 @@ public class courseRateCalc extends plainCalc implements DeltaRateToteCalculatio
 	protected static double[] calculateMeasure(final Watchable[] primary) {
 		final double[] measure = new double[primary.length];
 		for (int i = 0; i < primary.length; i++) {
-			measure[i] = Conversions.Rads2Degs(primary[i].getCourse());
+			final double course = Conversions.Rads2Degs(primary[i].getCourse());
+			// carry on from the previous course the short way round, so that turning
+			// through north isn't measured as a turn of nearly 360 degrees
+			measure[i] = i == 0 ? course : measure[i - 1] + Math.IEEEremainder(course - measure[i - 1], 360);
 		}
 		return measure;
 	}
