@@ -38,6 +38,12 @@ also needs Java 25, and says so if started on an older Java.
   planning legs were dropped because their track isn't in the plot, with a
   count per track (#3562). TMA solutions for tracks with names of under six
   characters no longer fail as unreadable lines
+- Exporting calculated data to the clipboard now gives each track's own
+  depth, speed, course and colour. Rows for the secondary track used to hold
+  the primary's. The primary is listed too, before the secondary. The four
+  rate columns now hold rates, where they repeated the speed or course, and
+  turning through north no longer gives a huge course rate, there or in the
+  time-variable plot
 - REP import warns about unusual gaps in a track's positions (more than
   five times its usual interval, and at least 2 minutes), listing when they
   start and end, so a missing period is noticed before DR analysis (#1362)

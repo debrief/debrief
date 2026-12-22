@@ -35,7 +35,9 @@ public class ExportTimeDataToClipboard extends TimeControllerOperation {
 	protected void executeExport(final WatchableList primaryTrack, final WatchableList[] secondaryTracks,
 			final TimePeriod period) {
 
+		// the primary's own data is listed first, then the secondaries
 		final Vector<WatchableList> theSecs = new Vector<WatchableList>(0, 1);
+		theSecs.add(primaryTrack);
 		for (int i = 0; i < secondaryTracks.length; i++) {
 			final WatchableList list = secondaryTracks[i];
 			theSecs.add(list);
@@ -49,7 +51,7 @@ public class ExportTimeDataToClipboard extends TimeControllerOperation {
 			}
 		};
 
-		// ok - set the secondary tracks
+		// ok - set the tracks to list
 		exporter.setTracks(theSecs);
 		exporter.setPeriod(period.getStartDTG(), period.getEndDTG());
 
