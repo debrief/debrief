@@ -165,7 +165,8 @@ public class WriteMetafile extends PlainTool {
 			// do we just want to create it in the temp directory?
 			if (_writeToFile) {
 				String targetDirectory = getParent().getProperty(PROP_NAME);
-				if (targetDirectory == null) {
+				// an unset preference is an empty string, not null
+				if (targetDirectory == null || targetDirectory.trim().isEmpty()) {
 					targetDirectory = System.getProperty("user.home");
 				}
 

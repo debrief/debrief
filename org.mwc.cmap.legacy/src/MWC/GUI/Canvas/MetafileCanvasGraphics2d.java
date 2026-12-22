@@ -140,17 +140,6 @@ public class MetafileCanvasGraphics2d extends Graphics2D implements CanvasType {
 	// /////////////////////////////////
 	// member functions
 	// ////////////////////////////////
-	public static String getFileName() {
-		String name = "d3_";
-		final java.util.Date tNow = new java.util.Date();
-
-		final DateFormat df = new GMTDateFormat("mm_ss");
-
-		name = name + "_" + df.format(tNow) + ".wmf";
-
-		return name;
-	}
-
 	/**
 	 * provide the last filename we wrote to
 	 *
@@ -1067,10 +1056,7 @@ public class MetafileCanvasGraphics2d extends Graphics2D implements CanvasType {
 			if (_writeToTmpFile) {
 				_outputFileName = java.io.File.createTempFile("debrief_plot_", ".wmf").getCanonicalPath();
 			} else {
-				_outputFileName = getFileName();
-
-				if (_directory != null)
-					_outputFileName = _directory + File.separator + _outputFileName;
+				_outputFileName = MetafileCanvas.newFileName(_directory);
 			}
 
 			final FileOutputStream fo = new FileOutputStream(_outputFileName);
