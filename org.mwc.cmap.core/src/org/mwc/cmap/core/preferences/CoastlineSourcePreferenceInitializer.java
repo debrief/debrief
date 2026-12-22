@@ -38,17 +38,12 @@ public class CoastlineSourcePreferenceInitializer extends AbstractPreferenceInit
 	@Override
 	public void initializeDefaultPreferences() {
 
-		// hmm, set the default location
-		final Path coastPath = new Path("data/world.dat");
-
-		URL fileURL = null;
-		final Bundle staticBundle = Platform.getBundle("org.mwc.cmap.static_resources");
-		if (staticBundle != null) {
-			// and get the relative path compared to the Core Plugin
-			fileURL = FileLocator.find(staticBundle, coastPath, null);
-		}
+		// the coastline is packed in this plugin, so finding it doesn't depend on the
+		// folder that Debrief is started from
+		final Bundle coreBundle = Platform.getBundle(CorePlugin.PLUGIN_ID);
+		URL fileURL = FileLocator.find(coreBundle, new Path("data/World.dat"), null);
 		if (fileURL != null) {
-			// right, that's the relative location, switch to absolute path
+			// that's inside the plugin's jar, get it as a file
 			try {
 				fileURL = FileLocator.toFileURL(fileURL);
 			} catch (final IOException e) {
