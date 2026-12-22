@@ -15,13 +15,12 @@
 package org.mwc.debrief.core.loaders;
 
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.mwc.cmap.core.CorePlugin;
-import org.mwc.debrief.core.DebriefPlugin;
 import org.mwc.debrief.core.preferences.PrefsPage;
 
 import Debrief.ReaderWriter.FlatFile.NMEA_Radar_FileImporter;
@@ -58,7 +57,7 @@ public class NMEA_Radar_Loader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException {
 				final NMEA_Radar_FileImporter importer = new NMEA_Radar_FileImporter();
 				
 				// get the origin
@@ -68,7 +67,7 @@ public class NMEA_Radar_Loader extends CoreLoader {
 						.getProperty(PrefsPage.PreferenceConstants.NMEA_RADAR_LONG);
 				
 				if ((radarLat == null) || (radarLong == null)) {
-					DebriefPlugin.logError(DebriefPlugin.ERROR, "Radar origin values not set", null);
+					throw new InvocationTargetException(new IllegalStateException("Radar origin values not set"));
 				} else {
 					try {
 						final double latVal = Double.parseDouble(radarLat);
@@ -82,7 +81,7 @@ public class NMEA_Radar_Loader extends CoreLoader {
 						final WrapDebriefAction dAction = new WrapDebriefAction(importAction);
 						CorePlugin.run(dAction);
 					} catch (final Exception e) {
-						DebriefPlugin.logError(IStatus.ERROR, "Problem loading AIS datafile:" + fileName, e);
+						throw new InvocationTargetException(e);
 					}					
 				}
 				

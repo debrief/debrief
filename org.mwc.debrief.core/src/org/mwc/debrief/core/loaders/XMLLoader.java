@@ -16,6 +16,7 @@
 package org.mwc.debrief.core.loaders;
 
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -24,9 +25,7 @@ import org.mwc.cmap.core.interfaces.IControllableViewport;
 import org.mwc.debrief.core.editors.PlotEditor;
 import org.mwc.debrief.core.loaders.xml_handlers.DebriefEclipseXMLReaderWriter;
 
-import Debrief.GUI.Frames.Application;
 import MWC.GUI.Layers;
-import MWC.GUI.ToolParent;
 import MWC.GUI.Dialogs.DialogFactory;
 import MWC.Utilities.ReaderWriter.PlainImporter;
 
@@ -52,14 +51,14 @@ public class XMLLoader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException {
 				final IControllableViewport view = target.getAdapter(IControllableViewport.class);
 				final PlotEditor plot = target.getAdapter(PlotEditor.class);
 				try {
 					_myReader.importThis(fileName, inputStream, theLayers, view, plot);
 				} catch (final PlainImporter.ImportException ie) {
-					Application.logError2(ToolParent.ERROR, ie.getMessage(), ie);
 					DialogFactory.showMessage("Import Error", ie.getMessage());
+					throw new InvocationTargetException(ie);
 				}
 			}
 		};

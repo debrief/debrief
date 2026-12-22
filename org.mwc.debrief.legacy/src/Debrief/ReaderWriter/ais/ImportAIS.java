@@ -168,6 +168,11 @@ public class ImportAIS {
 				} else if (res instanceof AISVessel) {
 					final AISVessel vess = (AISVessel) res;
 
+					// the name is blank if the ship hasn't set it. The MMSI says more than that
+					if (vess.getName().trim().isEmpty()) {
+						continue;
+					}
+
 					if (_nameLookups == null)
 						_nameLookups = new HashMap<Integer, String>();
 

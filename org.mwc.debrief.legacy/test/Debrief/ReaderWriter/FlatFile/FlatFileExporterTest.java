@@ -175,6 +175,33 @@ public final class FlatFileExporterTest {
 		dumpToFile(res, "src/Debrief/ReaderWriter/FlatFile/data_out.txt");
 	}
 
+	/** the first SAM format has the serial name, and the last second of the period */
+	@Test
+	public void testInitialVersion() {
+		final TrackWrapper primary = new TrackWrapper();
+		primary.setName("primary");
+		final TrackWrapper secondary = new TrackWrapper();
+		secondary.setName("secondary");
+		for (int i = 0; i < 20; i++) {
+			final HiResDate time = new HiResDate(10000 + i * 1000);
+			primary.addFix(new FixWrapper(new Fix(time, new WorldLocation(2 + i / 3600d, 3, 0), 0, 12)));
+			secondary.addFix(new FixWrapper(new Fix(time, new WorldLocation(2 + i / 3600d, 3.1, 0), 0, 12)));
+		}
+		final SensorWrapper sensor = new SensorWrapper("sensor");
+		sensor.setVisible(true);
+		primary.add(sensor);
+		sensor.add(new SensorContactWrapper("primary", new HiResDate(15000), null, 45d, null, null, null, null, "last",
+				0, "sensor"));
+
+		final String res = new FlatFileExporter().export(primary, new WatchableList[] { secondary },
+				new TimePeriod.BaseTimePeriod(new HiResDate(10000), new HiResDate(15000)), "type", null, null, null,
+				null, null, INITIAL_VERSION, null, "My serial", 1600d);
+		final String[] lines = res.split("\\R");
+		assertEquals("My serial", lines[1]);
+		final String last = lines[lines.length - 1];
+		assertTrue(last.startsWith("5\t") && last.contains("45"), last);
+	}
+
 	private String readFileAsString(final String filePath) throws java.io.IOException {
 		final StringBuffer fileData = new StringBuffer(1000);
 		final BufferedReader reader = new BufferedReader(new FileReader(filePath));

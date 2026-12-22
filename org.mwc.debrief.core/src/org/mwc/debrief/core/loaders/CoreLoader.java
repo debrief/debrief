@@ -14,7 +14,6 @@
  *******************************************************************************/
 package org.mwc.debrief.core.loaders;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 
@@ -59,7 +58,8 @@ public abstract class CoreLoader extends BaseLoader {
 	}
 
 	/**
-	 * get the importer code
+	 * get the importer code. It should throw an InvocationTargetException if the
+	 * load fails, and an InterruptedException if the user cancels it
 	 *
 	 * @param layers the destination for the data
 	 * @return a runnable that will perform the import process
@@ -85,21 +85,19 @@ public abstract class CoreLoader extends BaseLoader {
 					final IProgressService ps = wb.getProgressService();
 					ps.busyCursorWhile(runnable);
 				}
+
+				// ok, load the data...
+				DebriefPlugin.logError(IStatus.INFO, "Successfully loaded " + _fileType + " file", null);
 			} catch (final InvocationTargetException e) {
-				DebriefPlugin.logError(IStatus.ERROR, "Problem loading datafile:" + fileName, e);
+				DebriefPlugin.logError(IStatus.ERROR, "Problem loading " + _fileType + ":" + fileName, e.getCause());
 			} catch (final InterruptedException e) {
-				DebriefPlugin.logError(IStatus.ERROR, "Problem loading datafile:" + fileName, e);
-			} catch (final IOException e) {
-				DebriefPlugin.logError(IStatus.ERROR, "Problem loading " + _fileType + ":" + fileName, e);
+				DebriefPlugin.logError(IStatus.INFO, "User cancelled loading:" + fileName, null);
 			} catch (final Exception e) {
 				DebriefPlugin.logError(IStatus.ERROR, "Problem loading " + _fileType + ":" + fileName, e);
 			} finally {
 				listener.complete(this);
 				layers.suspendFiringExtended(false);
 			}
-
-			// ok, load the data...
-			DebriefPlugin.logError(IStatus.INFO, "Successfully loaded " + _fileType + " file", null);
 		} else {
 			// ok, load the data...
 			DebriefPlugin.logError(IStatus.WARNING, "Not loading " + _fileType + ", suffix doesn't match " + _suffix,

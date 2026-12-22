@@ -15,11 +15,10 @@
 
 package org.mwc.debrief.core.operations;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Enumeration;
 
 import org.eclipse.core.runtime.IStatus;
@@ -210,23 +209,12 @@ public class ExportToFlatFile extends TimeControllerOperation {
 							.toMediumString(period.getStartDTG().getDate().getTime());
 					final String fileName = filePath + File.separator + HOST_NAME + "_" + HOST_DATE + "."
 							+ FlatFilenameWizardPage.FILE_SUFFIX;
-					BufferedWriter out = null;
 					try {
-						out = new BufferedWriter(new FileWriter(fileName));
-						out.write(theData);
-						CorePlugin.showMessage("Export to SAM", "Tracks successfullly exported to SAM format");
-					} catch (final FileNotFoundException e) {
-						DebriefPlugin.logError(IStatus.ERROR, "Unable to find output file:" + fileName, e);
+						Files.writeString(Paths.get(fileName), theData);
+						CorePlugin.showMessage("Export to SAM", "Tracks successfully exported to SAM format");
 					} catch (final IOException e) {
 						DebriefPlugin.logError(IStatus.ERROR, "Whilst writing to output file:" + fileName, e);
-					} finally {
-						try {
-							if (out != null)
-								out.close();
-						} catch (final IOException e) {
-							DebriefPlugin.logError(IStatus.ERROR, "Whilst closing output file:" + fileName, e);
-						}
-
+						CorePlugin.errorDialog("Export to SAM", "Couldn't write to " + fileName);
 					}
 
 				} else {

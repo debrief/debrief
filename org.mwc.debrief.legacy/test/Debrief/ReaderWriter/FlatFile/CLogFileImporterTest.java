@@ -433,4 +433,13 @@ public class CLogFileImporterTest {
 
 		return res;
 	}
+
+	/** the user pressed Cancel, instead of naming the track */
+	@Test
+	public void testCancelled() throws Exception {
+		final String file = "../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/CLog_Trial.txt";
+		try (InputStream is = new FileInputStream(file)) {
+			assertNull(new CLogFileImporter().importThis(() -> null, is, new Layers(), _logger));
+		}
+	}
 }

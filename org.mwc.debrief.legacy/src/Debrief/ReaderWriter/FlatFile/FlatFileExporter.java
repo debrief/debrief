@@ -332,7 +332,8 @@ public class FlatFileExporter {
 		final String header;
 		if (fileVersion.equals(INITIAL_VERSION)) {
 			header = this.getHeader(primaryTrack.getName(), primaryTrack.getName(), sensor1.getName(),
-					secTrack.getName(), period.getStartDTG().getDate(), period.getEndDTG().getDate(), numRows, 0, 0);
+					secTrack.getName(), period.getStartDTG().getDate(), period.getEndDTG().getDate(), numRows, 0, 0,
+					serialName);
 		} else {
 
 			final String sen2Name;
@@ -382,7 +383,7 @@ public class FlatFileExporter {
 		// sort out the sensor
 		final SensorWrapper sensor = getSubjectSensor(primaryTrack);
 
-		for (long dtg = period.getStartDTG().getDate().getTime(); dtg < period.getEndDTG().getDate()
+		for (long dtg = period.getStartDTG().getDate().getTime(); dtg <= period.getEndDTG().getDate()
 				.getTime(); dtg += 1000) {
 			FixWrapper priFix = null, secFix = null;
 			WorldLocation sensorLoc = null;
@@ -783,9 +784,9 @@ public class FlatFileExporter {
 	 */
 	private String getHeader(final String OWNSHIP, final String OS_TRACK_NAME, final String SENSOR_NAME,
 			final String TGT_NAME, final Date startDate, final Date endDate, final int NUM_RECORDS,
-			final int X_ORIGIN_YDS, final int Y_ORIGIN_YDS) {
+			final int X_ORIGIN_YDS, final int Y_ORIGIN_YDS, final String missionName) {
 
-		final String header = "STRAND Scenario Report 1.00" + BRK + "MISSION_NAME" + BRK + OWNSHIP + BRK + OS_TRACK_NAME
+		final String header = "STRAND Scenario Report 1.00" + BRK + missionName + BRK + OWNSHIP + BRK + OS_TRACK_NAME
 				+ BRK + SENSOR_NAME + BRK + TGT_NAME + BRK + TGT_NAME + BRK + formatThis(startDate) + BRK
 				+ formatThis(endDate) + BRK + "0" + BRK + "0" + BRK + "0" + BRK + NUM_RECORDS + BRK + X_ORIGIN_YDS + " "
 				+ Y_ORIGIN_YDS + BRK + HEADER_LINE1 + BRK;
@@ -884,7 +885,7 @@ public class FlatFileExporter {
 		final String endTime = "04:45:05	20/04/2009";
 		final Date endDate = dateFrom(endTime);
 		String res = getHeader("Vessel", "OS track 0100-0330", "GapsFatBowBTH_5-4-04", "tla", startDate, endDate, 5,
-				-123456, -654321);
+				-123456, -654321, "MISSION_NAME");
 		res += getTestBody();
 		return res;
 	}

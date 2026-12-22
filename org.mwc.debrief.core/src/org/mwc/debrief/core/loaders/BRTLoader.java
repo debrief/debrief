@@ -16,18 +16,17 @@ package org.mwc.debrief.core.loaders;
 
 import java.io.File;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.commands.operations.IUndoableOperation;
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.widgets.Display;
 import org.mwc.cmap.core.CorePlugin;
-import org.mwc.debrief.core.DebriefPlugin;
 import org.mwc.debrief.core.wizards.ImportBRTDialog;
 
 import Debrief.ReaderWriter.BRT.BRTImporter;
@@ -48,7 +47,7 @@ public class BRTLoader extends CoreLoader {
 
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException, InterruptedException {
 				try {
 					final BRTImporter importer = new BRTImporter();
 					final TrackWrapper[] allTracks = BRTImporter.getTracks(theLayers);
@@ -62,7 +61,7 @@ public class BRTLoader extends CoreLoader {
 										MessageDialog.INFORMATION);
 							}
 						});
-						return;
+						throw new InvocationTargetException(new IllegalStateException("There is no track for the BRT data"));
 					}
 					final TrackWrapper theTrack = BRTImporter.findTrack(allTracks);
 
@@ -87,10 +86,12 @@ public class BRTLoader extends CoreLoader {
 						final IUndoableOperation operation = new WrapDebriefAction(action);
 						CorePlugin.run(operation);
 					} else {
-						DebriefPlugin.logError(IStatus.INFO, "User cancelled loading:" + _fileName, null);
+						throw new InterruptedException();
 					}
+				} catch (final InterruptedException e) {
+					throw e;
 				} catch (final Exception e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Problem loading BRT datafile:" + _fileName, e);
+					throw new InvocationTargetException(e);
 				}
 			}
 		};

@@ -16,16 +16,15 @@
 package org.mwc.debrief.core.loaders;
 
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.widgets.Display;
 import org.mwc.cmap.core.wizards.ImportNMEADialog;
-import org.mwc.debrief.core.DebriefPlugin;
 
 import Debrief.ReaderWriter.NMEA.ImportNMEA;
 import MWC.GUI.Layers;
@@ -53,7 +52,7 @@ public class NMEALoader extends CoreLoader {
 
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException, InterruptedException {
 				// create way of passing reference back from dialog
 				final AtomicReference<ImportNMEADialog> dialogO = new AtomicReference<ImportNMEADialog>();
 				Display.getDefault().syncExec(new Runnable() {
@@ -78,10 +77,12 @@ public class NMEALoader extends CoreLoader {
 						final ImportNMEA importer = new ImportNMEA(theLayers);
 						importer.importThis(fileName, inputStream, osFreq, tgtFreq, splitOwnshipJumps);
 					} else {
-						DebriefPlugin.logError(IStatus.INFO, "User cancelled loading:" + fileName, null);
+						throw new InterruptedException();
 					}
+				} catch (final InterruptedException e) {
+					throw e;
 				} catch (final Exception e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Problem loading AIS datafile:" + fileName, e);
+					throw new InvocationTargetException(e);
 				}
 			}
 		};

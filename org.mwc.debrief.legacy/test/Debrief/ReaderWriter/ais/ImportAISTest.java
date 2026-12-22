@@ -6,10 +6,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import Debrief.ReaderWriter.ais.ImportAIS.*;
 import java.awt.Color;
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -161,6 +163,33 @@ public class ImportAISTest {
 			assertEquals(12, tw.getEndDTG().getDate().getSeconds(), "end time correct");
 
 		}
+
+	/** a ship that hasn't set its name is listed by its MMSI */
+	@Test
+	public void testBlankName() throws Exception {
+		// type 5 (static data), an MMSI of 1234, and the other fields zero
+		final StringBuilder bits = new StringBuilder("000101").append("00")
+				.append(String.format("%30s", Integer.toBinaryString(1234)).replace(' ', '0'));
+		while (bits.length() < 426) {
+			bits.append('0');
+		}
+		final StringBuilder payload = new StringBuilder();
+		for (int i = 0; i < bits.length(); i += 6) {
+			final int value = Integer.parseInt(bits.substring(i, i + 6), 2);
+			payload.append((char) (value < 40 ? value + 48 : value + 56));
+		}
+		final String body = "AIVDM,1,1,,A," + payload + ",2";
+		final String line = String.format("!%s*%02X", body, body.chars().reduce(0, (a, b) -> a ^ b));
+
+		final Layers layers = new Layers();
+		final ImportAIS importer = new ImportAIS(layers);
+		importer.importThis("blank.txt", new ByteArrayInputStream((line + "\n").getBytes(StandardCharsets.US_ASCII)));
+		final Optional<IAISMessage> message = new AISParser().parse(line, 1);
+		assertTrue(((AISVessel) message.get()).getName().isBlank());
+
+		importer.storeThis(1, 1, 1, 1, 1234, 5, new Timestamp(100000));
+		assertNotNull(((BaseLayer) layers.findLayer(LAYER_NAME)).find("1234"));
+	}
 
 	@Test
 	public void testNewImport() throws Exception {

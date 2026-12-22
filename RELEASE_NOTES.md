@@ -113,6 +113,15 @@ also needs Java 25, and says so if started on an older Java.
 - Bulk Sensor Manager's *Remove sensor data unrelated to Secondary Tracks* no
   longer removes sensors that do point at a secondary track to the west. It
   took 340 and -20 degrees to be 360 apart
+- Exporting to SAM 1.00 writes the serial name (the file always said
+  `MISSION_NAME`) and includes the last second of the period. The SAM wizard
+  no longer asks for a speed of sound when one is given
+- Doppler export needs a folder before *Finish* can be pressed. It and the SAM
+  export now say so if the file can't be written
+- Cancelling a C-Log import no longer adds an empty track called `<Pending>`
+- An AIS ship that hasn't set its name is listed by its MMSI, not as a blank
+- The error log no longer says "Successfully loaded" after an import that
+  failed or was cancelled
 - Importing OTH-Gold no longer locks up Debrief if its question about
   ellipses isn't answered within about a second (seen on Linux)
 - Narrative Viewer's Word export now holds just the entries that pass the
