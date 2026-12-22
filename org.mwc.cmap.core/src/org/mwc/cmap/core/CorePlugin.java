@@ -260,6 +260,13 @@ public class CorePlugin extends AbstractUIPlugin implements ClipboardOwner, Pref
 	}
 
 	public static void errorDialog(final String title, final String msg) {
+		// in a test run (-DbuildMode=true) there is no one to close the dialog, and
+		// with no event loop syncExec would wait forever: log it instead
+		if (Boolean.getBoolean("buildMode")) {
+			logError(IStatus.ERROR, title + ": " + msg, null);
+			System.err.println(title + ": " + msg);
+			return;
+		}
 		Display.getDefault().syncExec(new Runnable() {
 			@Override
 			public void run() {
