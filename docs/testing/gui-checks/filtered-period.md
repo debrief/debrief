@@ -8,8 +8,8 @@
 
 1. Double-click `boat1t.dpf`, then click the *Time Controller* tab.
    - **Expect:** the range slider at the bottom of *Time Controller* covers all the data, from about 05:00 to 11:41.
-2. Check that the *Filter to period* button in the *Time Controller* toolbar is pressed in (its tooltip is "Filter plot data to selected time period"). Press it if it isn't.
-3. Drag the range slider's start marker to about 07:00, and its end marker to about 09:00. The exact times don't matter: **write down the two times it shows**.
+2. Check that the *Filter to period* button in the *Time Controller* toolbar is pressed in (its tooltip is "Filter plot data to selected time period"). Press it if it isn't. The same command is in the view's drop-down menu, as *Filter to period*.
+3. Drag the range slider's start marker to about 07:00, and its end marker to about 09:00. Holding *Shift* snaps them to the hour. The exact times don't matter: **write down the two times it shows**.
    - **Expect:** the plot now draws only the part of the track between those times.
 4. *File → Save As…*, and save as `gui_period.dpf` in the same project. Close the plot.
 5. Double-click `gui_period.dpf`, click the *Time Controller* tab, and wait 5 seconds.
@@ -27,4 +27,4 @@
 
 **Fail looks like:** the times are right for a moment after reopening, then jump out to all the data (the old behaviour), or they jump when `boat2.rep` is dropped.
 
-**If the markers won't drag:** double-click one to edit its time in *Properties*. If that doesn't work either, mark the check as blocked.
+**If the markers won't drag:** double-click its triangle, change the time in *Properties*, then click away from that field. If that doesn't work either, mark the check as blocked.

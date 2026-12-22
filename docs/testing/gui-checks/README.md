@@ -40,9 +40,11 @@ If the build has expired, re-run that run's jobs, or use a newer one.
 
 - Use a new, empty workspace, so that nothing is left over from earlier work.
 - Make a folder for the project, such as `~/debrief-gui-check/files`, and copy the contents of [files/](files/) into it.
-- Debrief asks for a project when it first starts in a new workspace. Choose that folder, with *Add Debrief Samples* ticked. The sample files are then in `sample_data`.
-- Close the *Welcome* page with the arrow on its right-hand side.
-- *Project Explorer* and *Time Controller* are tabs in the top left; *Outline* is bottom left.
+- A new workspace opens on the *Welcome* page. Its *Workbench* button, the arrow on the right, leads to the normal window.
+- Debrief also asks for a project, in a dialog headed *Create a project*. Press *Browse*, choose the folder you made, leave *Add Debrief Samples* ticked, and press *Finish*. The project takes the folder's name, and the samples go into its `sample_data` folder. If the dialog doesn't appear, right-click in *Project Explorer* and choose *New → Project… → General → Debrief Project*.
+- *Project Explorer* and *Time Controller* are tabs in the top left, with *Properties* below them and *Outline* at the bottom left. To reopen a closed view, use *Window → Show View*.
+
+The *Introduction to Debrief* tutorial covers the same steps with screenshots (sections 1.3 and 1.8, and 3.1.3 for time periods). It is older than this build: what it calls *Navigator* is now *Project Explorer*, and `Ctrl` shortcuts are usually `Cmd` on a Mac.
 
 ## Steps that every script uses
 
