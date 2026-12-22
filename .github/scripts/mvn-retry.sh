@@ -7,7 +7,8 @@
 # Usage: .github/scripts/mvn-retry.sh ./mvnw -B verify ...
 set -uo pipefail
 
-PATTERN='Could not transfer artifact|Failed to read artifact descriptor|Could not find artifact|Unresolveable build extension|Could not resolve dependencies|status code: (429|5[0-9][0-9])|Connection reset|Connect timed out|Read timed out|Remote host terminated the handshake'
+# 'Could not mirror artifact' is Tycho's, for a bundle from an Eclipse p2 site
+PATTERN='Could not transfer artifact|Could not mirror artifact|Failed to read artifact descriptor|Could not find artifact|Unresolveable build extension|Could not resolve dependencies|status code: (429|5[0-9][0-9])|Connection reset|Connect timed out|Read timed out|Remote host terminated the handshake'
 log=$(mktemp)
 for n in 1 2 3; do
   "$@" 2>&1 | tee "$log"

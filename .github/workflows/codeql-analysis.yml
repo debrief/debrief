@@ -80,6 +80,22 @@ jobs:
         echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
         exit 1
 
+    # Autobuild doesn't retry the build's own downloads either, so start from the
+    # cache that main.yml's main build saves (restore only: it is not saved here)
+    - name: Restore Maven / Tycho cache
+      if: matrix.language == 'java'
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.p2
+        key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
+        restore-keys: |
+          m2-tycho-
+    - name: Drop failed-download markers from the Maven cache
+      if: matrix.language == 'java'
+      run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+
     # Autobuild attempts to build any compiled languages  (C/C++, C#, or Java).
     # If this step fails, then you should remove it and run the build manually (see below)
     - name: Autobuild
