@@ -202,6 +202,9 @@ jobs:
       # org.mwc.debrief.product/pom.xml that renames the Tycho output zips to
       # DebriefNG-{Linux,Windows,MacOSX}64Bit.zip is bound to the verify phase.
       - name: run build with test
+        # normally about 6 minutes, or 25 with download retries: a hung test would
+        # otherwise hold the runner, and every later develop build, for 6 hours
+        timeout-minutes: 45
         id: build
         uses: GabrielBB/xvfb-action@v1
         with:
@@ -501,6 +504,9 @@ jobs:
           echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
           exit 1
       - name: Build and run tests
+        # normally about 6 minutes, or 25 with download retries: a hung test would
+        # otherwise hold the runner, and every later develop build, for 6 hours
+        timeout-minutes: 45
         run: bash .github/scripts/mvn-retry.sh ./mvnw -B clean verify -fae -pl '!org.mwc.debrief.product'
       - name: Upload golden image failures
         if: failure()
