@@ -19,6 +19,7 @@ import java.awt.Color;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
+import java.io.IOException;
 import java.text.DateFormat;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -33,6 +34,7 @@ import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IAdaptable;
+import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IMenuManager;
@@ -818,7 +820,8 @@ public class NATViewerView extends ViewPart implements PropertyChangeListener, I
 			public void runWithEvent(Event event) {
 				//show file dialog
 				//default directory, last directory, otherwise the user's home folder.
-				if(myViewer.getVisibleNarratives()!=null && myViewer.getVisibleNarratives().size()>0) {
+				final NarrativeWrapper narratives = myViewer.getVisibleNarratives();
+				if(narratives.size()>0) {
 					DirectoryDialog dialog = new DirectoryDialog(getViewSite().getShell());
 					String prefDir = Activator.getInstance().getPreferenceStore().getString(PREF_EXPORT_DIR);
 					String defaultDir = System.getProperty("user.home");
@@ -831,8 +834,16 @@ public class NATViewerView extends ViewPart implements PropertyChangeListener, I
 					String targetDirectory = dialog.open();
 					if(targetDirectory!=null) {
 						Activator.getInstance().getPreferenceStore().setValue(PREF_EXPORT_DIR, targetDirectory);
-						NarrativeWriter writer = new NarrativeWriter();
-						writer.write(myViewer.getVisibleNarratives(), myViewer.isShowingSource(), myViewer.isShowingType(), new File(targetDirectory));
+						try {
+							final File file = new NarrativeWriter().write(narratives, myViewer.isShowingSource(),
+									myViewer.isShowingType(), new File(targetDirectory));
+							MessageDialog.openInformation(getViewSite().getShell(), "Export to MSWord",
+									"Exported " + narratives.size() + " entries to " + file);
+						} catch (final IOException e) {
+							CorePlugin.logError(IStatus.ERROR, "Failed to export narratives", e);
+							MessageDialog.openError(getViewSite().getShell(), "Error exporting narratives",
+									"The narrative has not been exported: " + e.getMessage());
+						}
 					}
 				}
 				else {

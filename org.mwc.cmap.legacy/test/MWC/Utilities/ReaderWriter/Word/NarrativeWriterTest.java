@@ -31,6 +31,7 @@ import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import MWC.GUI.Editable;
 import MWC.GenericData.HiResDate;
 import MWC.TacticalData.NarrativeEntry;
@@ -119,7 +120,7 @@ public class NarrativeWriterTest {
 	}
 
 	@Test
-	public void testWritingNoType() {
+	public void testWritingNoType() throws IOException {
 		final NarrativeWrapper narr = new NarrativeWrapper("Some title");
 		assertEquals(0, narr.size(), "empty");
 		HiResDate date1 = new HiResDate(3000);
@@ -184,7 +185,7 @@ public class NarrativeWriterTest {
 
 
 	@Test
-	public void testNarrativeNoSource() {
+	public void testNarrativeNoSource() throws IOException {
 		final NarrativeWrapper narr = new NarrativeWrapper("Some title");
 		assertEquals(0, narr.size(), "empty");
 		HiResDate date1 = new HiResDate(3000);
@@ -245,7 +246,7 @@ public class NarrativeWriterTest {
 	}
 
 	@Test
-	public void testNarrativeExtraFields() {
+	public void testNarrativeExtraFields() throws IOException {
 		final NarrativeWrapper narr = new NarrativeWrapper("Some title");
 		assertEquals(0, narr.size(), "empty");
 		HiResDate date1 = new HiResDate(3000);
@@ -305,5 +306,26 @@ public class NarrativeWriterTest {
 			}
 		}
 		outFile.delete();
+	}
+
+	/** a second export doesn't replace the first, and says which file it wrote */
+	@Test
+	public void testKeepsEarlierExport(@TempDir final File folder) throws IOException {
+		final NarrativeWrapper narr = new NarrativeWrapper("Some title");
+		final NarrativeEntry entry = new NarrativeEntry("track", new HiResDate(3000), "some entry");
+		narr.add(entry);
+
+		final NarrativeWriter writer = new NarrativeWriter();
+		assertEquals(new File(folder, entry.getDTGString() + ".docx"), writer.write(narr, true, true, folder));
+		assertEquals(new File(folder, entry.getDTGString() + " (2).docx"), writer.write(narr, true, true, folder));
+		assertEquals(2, folder.list().length);
+	}
+
+	@Test
+	public void testReportsFailure(@TempDir final File folder) {
+		final NarrativeWrapper narr = new NarrativeWrapper("Some title");
+		narr.add(new NarrativeEntry("track", new HiResDate(3000), "some entry"));
+		assertThrows(IOException.class,
+				() -> new NarrativeWriter().write(narr, true, true, new File(folder, "missing")));
 	}
 }

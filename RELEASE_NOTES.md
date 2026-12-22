@@ -107,6 +107,10 @@ also needs Java 25, and says so if started on an older Java.
   took 340 and -20 degrees to be 360 apart
 - Importing OTH-Gold no longer locks up Debrief if its question about
   ellipses isn't answered within about a second (seen on Linux)
+- Narrative Viewer's Word export now holds just the entries that pass the
+  filters, as listed. It used to export all visible entries. It doesn't replace
+  an earlier export with the same name, and says where the file is, or why it
+  couldn't be written
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
