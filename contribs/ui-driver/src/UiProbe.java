@@ -178,49 +178,52 @@ public class UiProbe {
     final String[] parts = path.split("(?<! )>|>(?! )|\\s>\\s");
     for (int n = 0; n < parts.length; n++) {
       fill(m);
-      MenuItem hit = null;
-      final java.util.List<String> names = new ArrayList<>();
-      for (final MenuItem i : m.getItems()) {
-        final String name = clean(i.getText()).split("\t")[0].trim();
-        names.add(name);
-        if (hit == null && name.equals(parts[n].trim())) {
-          hit = i;
-        }
-      }
+      final MenuItem hit = find(m, parts[n].trim());
       if (hit == null) {
-        out.append("ERROR no item '").append(parts[n]).append("' in ").append(names);
+        out.append("ERROR no item '").append(parts[n]).append("' in ").append(Arrays.stream(m.getItems()).map(UiProbe::name).toList());
         return;
       }
       if (n < parts.length - 1) {
         m = hit.getMenu();
-        continue;
-      }
-      if (!hit.isEnabled()) {
+      } else if (hit.isEnabled()) {
+        press(d, hit);
+      } else {
         out.append("ERROR '").append(path).append("' is disabled");
-        return;
       }
-      final MenuItem item = hit;
-      if ((item.getStyle() & SWT.CHECK) != 0) {
-        item.setSelection(!item.getSelection());
-      } else if ((item.getStyle() & SWT.RADIO) != 0) {
-        item.setSelection(true);
+    }
+  }
+
+  private static String name(final MenuItem i) {
+    return clean(i.getText()).split("\t")[0].trim();
+  }
+
+  private static MenuItem find(final Menu m, final String name) {
+    return Arrays.stream(m.getItems()).filter(i -> name(i).equals(name)).findFirst().orElse(null);
+  }
+
+  private static void press(final Display d, final MenuItem item) {
+    if ((item.getStyle() & SWT.CHECK) != 0) {
+      item.setSelection(!item.getSelection());
+    } else if ((item.getStyle() & SWT.RADIO) != 0) {
+      item.setSelection(true);
+    }
+    // later, not now: the action may open a dialog and not return until it closes
+    d.asyncExec(() -> {
+      final Event e = new Event();
+      e.widget = item;
+      e.display = d;
+      e.type = SWT.Selection;
+      item.notifyListeners(SWT.Selection, e);
+    });
+    d.timerExec(300, UiProbe::hidePopups);
+  }
+
+  private static void hidePopups() {
+    while (!open.isEmpty()) {
+      final Menu o = open.pop();
+      if (!o.isDisposed() && (o.getStyle() & SWT.POP_UP) != 0) {
+        o.setVisible(false);
       }
-      // later, not now: the action may open a dialog and not return until it closes
-      d.asyncExec(() -> {
-        final Event e = new Event();
-        e.widget = item;
-        e.display = d;
-        e.type = SWT.Selection;
-        item.notifyListeners(SWT.Selection, e);
-      });
-      d.timerExec(300, () -> {
-        while (!open.isEmpty()) {
-          final Menu o = open.pop();
-          if (!o.isDisposed() && (o.getStyle() & SWT.POP_UP) != 0) {
-            o.setVisible(false);
-          }
-        }
-      });
     }
   }
 

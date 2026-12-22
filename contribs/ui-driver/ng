@@ -23,7 +23,13 @@ What it reads comes from the UiAgent inside Debrief; clicks and keys are real on
  ng part                    which view or editor is active (many actions depend on it)
  ng wait regex [seconds]    until a widget line matches
  ng commands                every command, and whether it is handled and enabled now"""
-import os, re, signal, socket, subprocess, sys, time
+import os
+import re
+import signal
+import socket
+import subprocess
+import sys
+import time
 
 HOME = os.environ.get('NG_HOME', '/tmp/ng')
 APP = os.environ.get('NG_APP', HOME + '/app/DebriefNG')
@@ -120,6 +126,16 @@ def bg(*a, **env):
                      stderr=subprocess.STDOUT, start_new_session=True, cwd=env.pop('cwd', HOME), env={**os.environ, **env})
 
 
+def ready():
+    try:
+        s = socket.create_connection(('127.0.0.1', PORT), 2)
+        s.sendall(b'tree\n')
+        s.settimeout(20)
+        return b'  Tab [' in b''.join(iter(lambda: s.recv(65536), b''))
+    except OSError:
+        return False
+
+
 def start():
     os.makedirs(HOME + '/shots', exist_ok=True)
     disp = os.environ['DISPLAY']
@@ -141,14 +157,8 @@ def start():
        NO_AT_BRIDGE='1', GDK_BACKEND='x11', cwd=os.environ.get('NG_CWD', APP))
     for _ in range(90):
         time.sleep(1)
-        try:
-            s = socket.create_connection(('127.0.0.1', PORT), 2)
-            s.sendall(b'tree\n')
-            s.settimeout(20)
-            if b'  Tab [' in b''.join(iter(lambda: s.recv(65536), b'')):
-                break
-        except OSError:
-            pass
+        if ready():
+            break
     else:
         sys.exit(f'Debrief did not start; see {HOME}/DebriefNG.log')
     title = [l for l in sh('wmctrl', '-l').splitlines() if l.rstrip().endswith('DebriefNG')]
@@ -157,175 +167,264 @@ def start():
     print('started')
 
 
-def main(a):
-    if not a:
-        sys.exit(__doc__)
-    c, a = a[0], a[1:]
-    if c == 'start':
-        if a:
-            global WS
-            WS = a[0]
-        start()
-    elif c == 'open':
-        # open a file from Project Explorer, given as project/folder/file
-        click(*centre(match('Tab:Project Explorer')))
-        parts = a[0].split('/')
-        for name in parts[:-1]:
-            row = [l for l in ask('tree').splitlines() if re.match(r'\s*Item \[' + re.escape(name) + r'\]', l)]
-            if row and '] +' in row[0]:
-                click(*centre(match('Item:' + name)))
-                sh('xdotool', 'key', 'Right')
-                time.sleep(.6)
-        click(*centre(match('Item:' + parts[-1])), 1, 2)
-    elif c == 'expand':
-        for i, name in enumerate(a):
+def cmd_start(a):
+    global WS
+    if a:
+        WS = a[0]
+    start()
+
+
+def cmd_open(a):
+    # open a file from Project Explorer, given as project/folder/file
+    click(*centre(match('Tab:Project Explorer')))
+    parts = a[0].split('/')
+    for name in parts[:-1]:
+        row = [l for l in ask('tree').splitlines() if re.match(r'\s*Item \[' + re.escape(name) + r'\]', l)]
+        if row and '] +' in row[0]:
             click(*centre(match('Item:' + name)))
             sh('xdotool', 'key', 'Right')
-            time.sleep(.5)
-    elif c == 'stop':
-        # leave by the menu: a killed Debrief forgets that its project was open
-        pids = sh('pgrep', '-f', f'ui-agent.jar={PORT}').split()
-        if pids:
-            ask('closepopup')
-            sh('xdotool', 'mouseup', '3')
-            ask('pickmenu', 'File>Exit')
-            time.sleep(1)
-            try:
-                now = ask('tree')
-            except SystemExit:
-                now = ''
-            for l in now.splitlines():
-                m = LINE.match(l)
-                if m and m[2] == "Don't Save":
-                    click(*centre(tuple(map(int, m.groups()[4:]))))
-        for _ in range(16):
-            time.sleep(.5)
-            pids = sh('pgrep', '-f', f'ui-agent.jar={PORT}').split()
-            if not pids:
-                return
-        print('Debrief did not exit (unsaved changes?), so it was killed')
-        for p in pids:
-            os.kill(int(p), signal.SIGKILL)
-    elif c == 'tree':
-        rx = re.compile(a[0], re.I) if a else None
-        for l in ask('tree').splitlines():
-            if not rx or rx.search(l):
-                print(l)
-    elif c == 'view':
-        out, on, depth = [], False, 0
-        for l in ask('tree').splitlines():
-            d = len(l) - len(l.lstrip())
-            tab = re.match(r'\s*(Tab|Shell) \[(.*?)\]', l)
-            if tab and tab[2] == a[0] and ('(selected)' in l or tab[1] == 'Shell'):
-                on, depth = True, d
-            elif on and d <= depth and not (tab and tab[1] == 'Tab' and not out):
-                on = False
-            elif on and not re.search(r'<(Minimize|Maximize)>', l) and not (tab and tab[1] == 'Tab' and d == depth):
-                out.append(l[depth:])
-        print('\n'.join(out) or f'{a[0]} is not showing')
-    elif c == 'menus':
-        on = not a
-        for l in ask('menus').splitlines():
-            if a and not l.startswith(' '):
-                on = l.startswith(a[0] + ' ')
-            if on:
-                print(l)
-    elif c in ('popup', 'commands', 'closepopup'):
-        print(ask(c), end='')
-        if c == 'closepopup':
-            sh('xdotool', 'mouseup', '3', 'key', 'Escape')
-    elif c in ('menu', 'pick'):
-        print(ask('pickmenu' if c == 'menu' else 'pickpopup', a[0]), end='')
+            time.sleep(.6)
+    click(*centre(match('Item:' + parts[-1])), 1, 2)
+
+
+def cmd_expand(a):
+    for i, name in enumerate(a):
+        click(*centre(match('Item:' + name)))
+        sh('xdotool', 'key', 'Right')
         time.sleep(.5)
-        if c == 'pick':
-            sh('xdotool', 'mouseup', '3')
+
+
+def cmd_tree(a):
+    rx = re.compile(a[0], re.I) if a else None
+    for l in ask('tree').splitlines():
+        if not rx or rx.search(l):
+            print(l)
+
+
+def cmd_menus(a):
+    on = not a
+    for l in ask('menus').splitlines():
+        if a and not l.startswith(' '):
+            on = l.startswith(a[0] + ' ')
+        if on:
+            print(l)
+
+
+def cmd_ctxy(a):
+    context(int(a[0]), int(a[1]), False)
+
+
+def cmd_xy(a):
+    click(*map(int, a))
+
+
+def cmd_drag(a):
+    x1, y1, x2, y2 = map(int, a)
+    sh('xdotool', 'mousemove', str(x1), str(y1))
+    time.sleep(.2)
+    sh('xdotool', 'mousedown', '1')
+    time.sleep(.2)
+    for i in (2, 4, 7, 10):
+        sh('xdotool', 'mousemove', str(x1 + (i if x2 >= x1 else -i)), str(y1 + (i if y2 >= y1 else -i)))
+        time.sleep(.08)
+    for i in range(1, 21):
+        sh('xdotool', 'mousemove', str(x1 + (x2 - x1) * i // 20), str(y1 + (y2 - y1) * i // 20))
+        time.sleep(.04)
+    time.sleep(.5)
+    sh('xdotool', 'mouseup', '1')
+    time.sleep(1)
+
+
+def cmd_type(a):
+    sh('xdotool', 'type', '--delay', '15', a[0])
+    time.sleep(.4)
+
+
+def cmd_key(a):
+    for k in a:
+        sh('xdotool', 'key', k)
+        time.sleep(.25)
+
+
+def cmd_set(a):
+    click(*centre(match(a[0])))
+    sh('xdotool', 'key', 'ctrl+a')
+    sh('xdotool', 'type', '--delay', '15', a[1])
+    time.sleep(.4)
+
+
+def cmd_part(a):
+    print(ask('part'), end='')
+
+
+def cmd_front(a):
+    found = [l.split()[0] for l in sh('wmctrl', '-l').splitlines() if a[0] in l]
+    if not found:
+        sys.exit(f'no window {a[0]!r}')
+    sh('wmctrl', '-i', '-a', found[-1])
+    time.sleep(.3)
+
+
+def cmd_wins(a):
+    print(sh('wmctrl', '-lG'), end='')
+
+
+def cmd_shot(a):
+    sh('import', '-window', 'root', f'{HOME}/shots/{a[0]}.png')
+
+
+def cmd_clip(a):
+    try:
+        r = subprocess.run(['xclip', '-selection', 'clipboard', '-o', '-t', a[0] if a else 'UTF8_STRING'],
+                           capture_output=True, timeout=5).stdout.decode(errors='replace')
+    except subprocess.TimeoutExpired:
+        r = ''
+    print(r or 'EMPTY; targets: ' + sh('xclip', '-selection', 'clipboard', '-o', '-t', 'TARGETS'))
+
+
+def cmd_wait(a):
+    end = time.time() + int(a[1] if len(a) > 1 else 15)
+    while time.time() < end:
+        hit = [l for l in ask('tree').splitlines() if re.search(a[0], l, re.I)]
+        if hit:
+            print(hit[0])
+            return
         time.sleep(.5)
-    elif c in ('click', 'dbl', 'right', 'ctx'):
-        x, y = centre(match(a[0], int(a[1]) if len(a) > 1 else 1))
-        if c == 'ctx':
-            context(x, y)
-        else:
-            click(x, y, 3 if c == 'right' else 1, 2 if c == 'dbl' else 1)
-    elif c == 'ctxy':
-        context(int(a[0]), int(a[1]), False)
-    elif c == 'xy':
-        click(*map(int, a))
-    elif c == 'drag':
-        x1, y1, x2, y2 = map(int, a)
-        sh('xdotool', 'mousemove', str(x1), str(y1))
-        time.sleep(.2)
-        sh('xdotool', 'mousedown', '1')
-        time.sleep(.2)
-        for i in (2, 4, 7, 10):
-            sh('xdotool', 'mousemove', str(x1 + (i if x2 >= x1 else -i)), str(y1 + (i if y2 >= y1 else -i)))
-            time.sleep(.08)
-        for i in range(1, 21):
-            sh('xdotool', 'mousemove', str(x1 + (x2 - x1) * i // 20), str(y1 + (y2 - y1) * i // 20))
-            time.sleep(.04)
+    sys.exit(f'nothing matched {a[0]!r}')
+
+
+def running():
+    return sh('pgrep', '-f', f'ui-agent.jar={PORT}').split()
+
+
+def leave():
+    """leave by the menu: a killed Debrief forgets that its project was open"""
+    ask('closepopup')
+    sh('xdotool', 'mouseup', '3')
+    ask('pickmenu', 'File>Exit')
+    time.sleep(1)
+    try:
+        now = ask('tree')
+    except SystemExit:
+        return
+    for l in now.splitlines():
+        m = LINE.match(l)
+        if m and m[2] == "Don't Save":
+            click(*centre(tuple(map(int, m.groups()[4:]))))
+
+
+def cmd_stop(a):
+    if running():
+        leave()
+    for _ in range(16):
         time.sleep(.5)
-        sh('xdotool', 'mouseup', '1')
-        time.sleep(1)
-    elif c == 'type':
-        sh('xdotool', 'type', '--delay', '15', a[0])
-        time.sleep(.4)
-    elif c == 'key':
-        for k in a:
-            sh('xdotool', 'key', k)
-            time.sleep(.25)
-    elif c == 'set':
-        click(*centre(match(a[0])))
-        sh('xdotool', 'key', 'ctrl+a')
-        sh('xdotool', 'type', '--delay', '15', a[1])
-        time.sleep(.4)
-    elif c == 'part':
-        print(ask('part'), end='')
-    elif c == 'front':
-        found = [l.split()[0] for l in sh('wmctrl', '-l').splitlines() if a[0] in l]
-        if not found:
-            sys.exit(f'no window {a[0]!r}')
-        sh('wmctrl', '-i', '-a', found[-1])
-        time.sleep(.3)
-    elif c == 'wins':
-        print(sh('wmctrl', '-lG'), end='')
-    elif c == 'shot':
-        sh('import', '-window', 'root', f'{HOME}/shots/{a[0]}.png')
-    elif c == 'clip':
-        try:
-            r = subprocess.run(['xclip', '-selection', 'clipboard', '-o', '-t', a[0] if a else 'UTF8_STRING'],
-                               capture_output=True, timeout=5).stdout.decode(errors='replace')
-        except subprocess.TimeoutExpired:
-            r = ''
-        print(r or 'EMPTY; targets: ' + sh('xclip', '-selection', 'clipboard', '-o', '-t', 'TARGETS'))
-    elif c == 'wait':
-        end = time.time() + int(a[1] if len(a) > 1 else 15)
-        while time.time() < end:
-            hit = [l for l in ask('tree').splitlines() if re.search(a[0], l, re.I)]
-            if hit:
-                print(hit[0])
-                return
-            time.sleep(.5)
-        sys.exit(f'nothing matched {a[0]!r}')
-    elif c == 'log':
-        f, m = WS + '/.metadata/.log', WS + '.logpos'
-        if not os.path.exists(f):
-            sys.exit('(no log)')
-        b = open(f, 'rb').read()
-        p = int(open(m).read()) if os.path.exists(m) else 0
-        open(m, 'w').write(str(len(b)))
-        b = b[p if p <= len(b) else 0:].decode(errors='replace')
-        out = [l for l in b.splitlines()
-               if l.startswith(('!ENTRY', '!MESSAGE', 'Caused by')) or re.match(r'^[\w.$]+(Exception|Error)\b', l)]
-        print('\n'.join(out[:int(a[0]) if a else 30]) or '(nothing new)')
-    else:
-        sys.exit(__doc__)
+        if not running():
+            return
+    print('Debrief did not exit (unsaved changes?), so it was killed')
+    for p in running():
+        os.kill(int(p), signal.SIGKILL)
+
+
+def section(lines, name):
+    """the lines below one open view, editor or dialog, without the tabs beside it"""
+    out, on, depth = [], False, 0
+    for l in lines:
+        d = len(l) - len(l.lstrip())
+        head = re.match(r'\s*(Tab|Shell) \[(.*?)\]', l)
+        is_tab = bool(head) and head[1] == 'Tab'
+        if head and head[2] == name and (not is_tab or '(selected)' in l):
+            on, depth = True, d
+        elif on and d <= depth and (out or not is_tab):
+            on = False
+        elif on and not (is_tab and d == depth):
+            out.append(l[depth:])
+    return [l for l in out if not re.search(r'<(Minimize|Maximize)>', l)]
+
+
+def cmd_view(a):
+    print('\n'.join(section(ask('tree').splitlines(), a[0])) or f'{a[0]} is not showing')
+
+
+def cmd_popup(a):
+    print(ask('popup'), end='')
+
+
+def cmd_commands(a):
+    print(ask('commands'), end='')
+
+
+def cmd_closepopup(a):
+    print(ask('closepopup'), end='')
+    sh('xdotool', 'mouseup', '3', 'key', 'Escape')
+
+
+def cmd_menu(a):
+    print(ask('pickmenu', a[0]), end='')
+    time.sleep(1)
+
+
+def cmd_pick(a):
+    print(ask('pickpopup', a[0]), end='')
+    time.sleep(.5)
+    sh('xdotool', 'mouseup', '3')
+    time.sleep(.5)
+
+
+def place(a):
+    return centre(match(a[0], int(a[1]) if len(a) > 1 else 1))
+
+
+def cmd_click(a):
+    click(*place(a))
+
+
+def cmd_dbl(a):
+    click(*place(a), 1, 2)
+
+
+def cmd_right(a):
+    click(*place(a), 3)
+
+
+def cmd_ctx(a):
+    context(*place(a))
+
+
+def new_log_lines():
+    log, mark = WS + '/.metadata/.log', WS + '.logpos'
+    if not os.path.exists(log):
+        sys.exit('(no log)')
+    b = open(log, 'rb').read()
+    p = int(open(mark).read()) if os.path.exists(mark) else 0
+    open(mark, 'w').write(str(len(b)))
+    return b[p if p <= len(b) else 0:].decode(errors='replace').splitlines()
+
+
+def cmd_log(a):
+    out = [l for l in new_log_lines()
+           if l.startswith(('!ENTRY', '!MESSAGE', 'Caused by')) or re.match(r'^[\w.$]+(Exception|Error)\b', l)]
+    print('\n'.join(out[:int(a[0]) if a else 30]) or '(nothing new)')
 
 
 ACTS = 'open click dbl right pick menu xy drag type key set front'.split()
 
-main(sys.argv[1:])
-if sys.argv[1:] and sys.argv[1] in ACTS:
-    # an open dialog blocks the main window, and can hide behind it
+
+def report_dialogs():
+    """an open dialog blocks the main window, and can hide behind it"""
     for l in sh('wmctrl', '-l').splitlines():
-        title = l.split(None, 3)[3].strip() if len(l.split(None, 3)) > 3 else ''
+        parts = l.split(None, 3)
+        title = parts[3].strip() if len(parts) > 3 else ''
         if not title.endswith('DebriefNG'):
             print(f'DIALOG {title!r}')
+
+
+def main(args):
+    command = globals().get('cmd_' + args[0]) if args else None
+    if not command:
+        sys.exit(__doc__)
+    command(args[1:])
+    if args[0] in ACTS:
+        report_dialogs()
+
+
+main(sys.argv[1:])
