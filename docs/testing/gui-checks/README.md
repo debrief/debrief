@@ -54,11 +54,24 @@ The *Introduction to Debrief* tutorial covers the same steps with screenshots (s
 
 ## When Claude runs them by computer use
 
-- **Someone has to be at the Mac for the setup.** macOS asks for *Accessibility* and *Screen Recording* permission, and Claude can't click in a native folder chooser. After that the checks run in the background, and the Mac stays free to use.
+- **Someone has to be at the Mac the first time.** macOS asks for *Accessibility* and *Screen Recording* permission, and Claude asks for access to Debrief, Finder and the test folder. After that the checks run in the background, and the Mac stays free to use.
+- **The build may need a person too.** GitHub's artifact downloads can be blocked by Claude's network settings. If so, someone signed in to GitHub downloads the zip, and Claude does the rest.
 - **Dragging a file or a marker** works in the background as a drag through several points, with the first moves only a few pixels long. A straight two-point drag may not start.
 - **Switching tabs** (*Project Explorer*, *Time Controller*): an ordinary click does nothing. A one-pixel drag on the tab works.
 - **Dialogs are separate windows.** After each step, list Debrief's windows: a screenshot of the main window doesn't show them. *Save As* is a sheet on the main window, and it can be filled in.
 - **When nothing happens, read the log** at `<workspace>/.metadata/.log` before judging. It shows whether the drop arrived, and any exception behind it.
+
+### Starting Debrief without help
+
+Claude can't use the native folder chooser behind *Browse* in the *Create a project* dialog, and can't pass `-data` when it opens the app from Finder. These steps avoid both. They were used on `e635b98` and `fc7179c`.
+
+1. Make a new folder for the run, such as `~/debrief-gui-check/<commit>`, and unzip the build into it.
+2. In `DebriefNG.app/Contents/Eclipse/DebriefNG.ini`, change the line after `-data` from `@user.home/.DebriefNG` to a new workspace, such as `@user.home/debrief-gui-check/<commit>/workspace`. Do this only in the test copy.
+3. Make a `files` folder beside it, holding the contents of [files/](files/) and a copy of the build's `sample_data` folder.
+4. In Finder, select this copy of `DebriefNG.app` and choose *File → Open*. Opening it by name may start another installed copy.
+5. Press *Cancel* in the *Create a project* dialog, then press *Workbench*, the arrow on the right of the *Welcome* page.
+6. Choose *File → Open Projects from File System…*, type the full path of the `files` folder in *Import source*, untick *Search for nested projects* (`sample_data` has a project file of its own), and press *Finish*.
+7. *Select track mode* appears once for each new track. Tick *Automatically use this mode next time* to answer it once.
 
 ## Rules for running a script
 
@@ -71,7 +84,7 @@ The *Introduction to Debrief* tutorial covers the same steps with screenshots (s
 
 | Script | PR | Status |
 |---|---|---|
-| [unreadable-files.md](unreadable-files.md) | #5425 | **failed** on `e635b98`, 22 Dec 2026: no dialog for either file. Run again once the fix is in |
+| [unreadable-files.md](unreadable-files.md) | #5425 | passed on `fc7179c` (the build of its fix, #5437), 22 Dec 2026. Failed on `e635b98`: no dialog for either file |
 | [import-warnings.md](import-warnings.md) | #5426 | passed on `e635b98`, 22 Dec 2026 |
 | [filtered-period.md](filtered-period.md) | #5427 | passed on `e635b98`, 22 Dec 2026 |
 
