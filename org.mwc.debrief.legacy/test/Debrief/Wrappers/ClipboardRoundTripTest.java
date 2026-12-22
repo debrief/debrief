@@ -66,7 +66,7 @@ public class ClipboardRoundTripTest {
 			oos.writeObject(new Editable[] { item });
 		}
 		try (final ObjectInputStream ois = ClipboardInputFilter
-				.createStream(new ByteArrayInputStream(bos.toByteArray()))) {
+				.createStream(new ByteArrayInputStream(bos.toByteArray()), ClipboardRoundTripTest.class.getClassLoader())) {
 			return ((Editable[]) ois.readObject())[0];
 		}
 	}

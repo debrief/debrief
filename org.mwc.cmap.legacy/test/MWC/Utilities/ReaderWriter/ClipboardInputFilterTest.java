@@ -48,7 +48,8 @@ public class ClipboardInputFilterTest {
 	}
 
 	private static Object read(final byte[] bytes) throws IOException, ClassNotFoundException {
-		try (ObjectInputStream ois = createStream(new ByteArrayInputStream(bytes))) {
+		try (ObjectInputStream ois = createStream(new ByteArrayInputStream(bytes),
+				ClipboardInputFilterTest.class.getClassLoader())) {
 			return ois.readObject();
 		}
 	}
@@ -83,6 +84,56 @@ public class ClipboardInputFilterTest {
 		// primitive arrays are fine
 		final double[] vals = (double[]) read(serialise(new double[] { 1d, 2d }));
 		assertEquals(2, vals.length);
+	}
+
+	/** stands for a class that only the plugin reading the clipboard can see */
+	public static class OtherPluginItem extends GridPainter {
+		private static final long serialVersionUID = 1L;
+	}
+
+	/** loads its own copy of OtherPluginItem, as another plugin's loader would */
+	private static class OtherPluginLoader extends ClassLoader {
+		OtherPluginLoader() {
+			super(ClipboardInputFilterTest.class.getClassLoader());
+		}
+
+		@Override
+		protected Class<?> loadClass(final String name, final boolean resolve) throws ClassNotFoundException {
+			if (!name.equals(OtherPluginItem.class.getName())) {
+				return super.loadClass(name, resolve);
+			}
+			final Class<?> loaded = findLoadedClass(name);
+			if (loaded != null) {
+				return loaded;
+			}
+			try (InputStream is = getResourceAsStream(name.replace('.', '/') + ".class")) {
+				final byte[] bytes = is.readAllBytes();
+				return defineClass(name, bytes, 0, bytes.length);
+			} catch (final IOException e) {
+				throw new ClassNotFoundException(name, e);
+			}
+		}
+	}
+
+	/**
+	 * the items in a layer are read by Plottables.readObject(), which is in
+	 * cmap.legacy. That plugin can't see the Debrief wrappers, so their classes
+	 * must come from the loader we give, not from the nearest one on the stack
+	 */
+	@Test
+	public void testNestedItemsUseTheGivenLoader() throws Exception {
+		final BaseLayer layer = new BaseLayer();
+		layer.setName("layer");
+		layer.add(new OtherPluginItem());
+
+		final ClassLoader loader = new OtherPluginLoader();
+		final Editable[] res;
+		try (ObjectInputStream ois = createStream(new ByteArrayInputStream(serialise(new Editable[] { layer })),
+				loader)) {
+			res = (Editable[]) ois.readObject();
+		}
+		final Editable item = ((BaseLayer) res[0]).elements().nextElement();
+		assertSame(loader, item.getClass().getClassLoader());
 	}
 
 	@Test

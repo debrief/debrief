@@ -747,7 +747,7 @@ public class TrackWrapper_Test {
 		}
 		final Editable[] res;
 		try (final java.io.ObjectInputStream ois = MWC.Utilities.ReaderWriter.ClipboardInputFilter
-				.createStream(new java.io.ByteArrayInputStream(bos.toByteArray()))) {
+				.createStream(new java.io.ByteArrayInputStream(bos.toByteArray()), TrackWrapper_Test.class.getClassLoader())) {
 			res = (Editable[]) ois.readObject();
 		}
 		assertEquals(4, res.length);
@@ -779,7 +779,7 @@ public class TrackWrapper_Test {
 		}
 		final Editable[] res;
 		try (final java.io.ObjectInputStream ois = MWC.Utilities.ReaderWriter.ClipboardInputFilter
-				.createStream(new java.io.ByteArrayInputStream(bos.toByteArray()))) {
+				.createStream(new java.io.ByteArrayInputStream(bos.toByteArray()), TrackWrapper_Test.class.getClassLoader())) {
 			res = (Editable[]) ois.readObject();
 		}
 		assertEquals(1, res.length);

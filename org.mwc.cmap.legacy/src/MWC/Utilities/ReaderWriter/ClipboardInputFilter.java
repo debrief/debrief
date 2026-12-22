@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
+import java.io.ObjectStreamClass;
 
 
 /**
@@ -27,7 +28,7 @@ import java.io.ObjectInputStream;
  * data classes (plus the JDK classes they use), and limit the size and depth of
  * the object graph. Anything else is rejected before it is instantiated.
  *
- * Use {@link #createStream(InputStream)} (or {@link #apply(ObjectInputStream)})
+ * Use {@link #createStream(InputStream, ClassLoader)} (or {@link #apply(ObjectInputStream)})
  * for every ObjectInputStream that reads clipboard contents.
  */
 public final class ClipboardInputFilter {
@@ -76,12 +77,28 @@ public final class ClipboardInputFilter {
 	/**
 	 * create an object stream that only accepts Debrief clipboard data
 	 *
-	 * @param in the raw clipboard bytes
+	 * @param in     the raw clipboard bytes
+	 * @param loader a loader that can see every class the clipboard may hold. By
+	 *               default Java uses the loader of the nearest readObject() on
+	 *               the stack. For the items in a layer that is Plottables, whose
+	 *               plugin (cmap.legacy) can't see the Debrief wrappers
 	 * @return filtered stream
 	 * @throws IOException if the stream header can't be read
 	 */
-	public static ObjectInputStream createStream(final InputStream in) throws IOException {
-		return apply(new ObjectInputStream(in));
+	public static ObjectInputStream createStream(final InputStream in, final ClassLoader loader)
+			throws IOException {
+		return apply(new ObjectInputStream(in) {
+
+			@Override
+			protected Class<?> resolveClass(final ObjectStreamClass desc) throws IOException, ClassNotFoundException {
+				try {
+					return Class.forName(desc.getName(), false, loader);
+				} catch (final ClassNotFoundException e) {
+					// such as a primitive type
+					return super.resolveClass(desc);
+				}
+			}
+		});
 	}
 
 	private ClipboardInputFilter() {
