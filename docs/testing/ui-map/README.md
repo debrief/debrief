@@ -313,10 +313,7 @@ Not tried: recording to PowerPoint.
 - **Sensors arrive hidden** unless the wizard was told otherwise.
 - **After swapping a plugin in a build, start with `-clean`**, or Debrief runs its cached copy of the old one.
 
-- **With two plots open, *Filter to period* can use the other plot's period.** Close the other plots before checking time stepping, or turn the filter off.
 - **Undo can report success and not restore the data.** Compare saved files instead of trusting the menu.
-- **Close the Bulk Sensor Manager before importing a REP file.** With it open, even behind another tab, the new track arrives with no positions.
-- **A failed save shows nothing on screen.** Check that the file has changed and isn't empty.
 
 ## Coverage
 

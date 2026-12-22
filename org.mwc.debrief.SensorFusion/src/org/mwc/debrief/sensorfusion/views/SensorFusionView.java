@@ -40,6 +40,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.MouseEvent;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.IWorkbenchPart;
@@ -604,6 +605,19 @@ public class SensorFusionView extends ViewPart implements ISelectionProvider, Fu
 
 	}
 
+	/**
+	 * run this in the UI thread. Files are loaded in a background thread, and that is
+	 * where we hear about their data: an exception here would stop the file loading.
+	 * We wait for it to finish, so that the loader isn't changing the data we read
+	 */
+	private void runInUI(final Runnable update) {
+		Display.getDefault().syncExec(() -> {
+			if (_trackData != null && !_myChartFrame.isDisposed()) {
+				update.run();
+			}
+		});
+	}
+
 	protected void redrawPlot() {
 		if (_plotRenderer != null) {
 			_plotRenderer.setSeriesShapesVisible(0, true);
@@ -690,19 +704,19 @@ public class SensorFusionView extends ViewPart implements ISelectionProvider, Fu
 							@Override
 							public void dataExtended(final Layers theData) {
 								// redo the data
-								recalculateData();
+								runInUI(() -> recalculateData());
 							}
 
 							@Override
 							public void dataModified(final Layers theData, final Layer changedLayer) {
 								// redo the data
-								recalculateData();
+								runInUI(() -> recalculateData());
 							}
 
 							@Override
 							public void dataReformatted(final Layers theData, final Layer changedLayer) {
 								// redo the presentation
-								redrawPlot();
+								runInUI(() -> redrawPlot());
 							}
 						};
 

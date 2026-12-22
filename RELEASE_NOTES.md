@@ -34,6 +34,8 @@ also needs Java 25, and says so if started on an older Java.
 - Pasting a copied track or layer works again. In the 3.3.0 development builds,
   the fix for #5254 stopped Paste from appearing (Debrief NG), and stopped
   Debrief Lite from pasting them
+- Dropping a file on a plot while the Bulk Sensor Manager is open loads all of
+  it. A track used to arrive without its positions, with no message
 - REP and DSF import now says when TMA solutions, dynamic shapes or
   planning legs were dropped because their track isn't in the plot, with a
   count per track (#3562). TMA solutions for tracks with names of under six
