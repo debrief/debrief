@@ -1,0 +1,381 @@
+import java.util.*;
+import java.util.concurrent.*;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.*;
+import org.eclipse.swt.graphics.*;
+import org.eclipse.swt.widgets.*;
+
+/** Reports the workbench's widgets and menus as text, and picks menu items. */
+public class UiProbe {
+  private static final int MAX_ROWS = 400;
+  private static final Deque<Menu> open = new ArrayDeque<>();
+  private static boolean hooked;
+
+  public static String run(final String line) throws Exception {
+    final Display d = org.eclipse.ui.PlatformUI.getWorkbench().getDisplay();
+    final String[] p = line.split("\t", -1);
+    final StringBuilder out = new StringBuilder();
+    final CountDownLatch done = new CountDownLatch(1);
+    d.asyncExec(() -> {
+      try {
+        hook(d);
+        exec(d, p, out);
+      } catch (final Throwable e) {
+        out.append("ERROR ").append(e);
+      }
+      done.countDown();
+    });
+    if (!done.await(20, TimeUnit.SECONDS)) {
+      return "ERROR the UI thread is busy";
+    }
+    return out.toString();
+  }
+
+  private static void hook(final Display d) {
+    if (!hooked) {
+      hooked = true;
+      d.addFilter(SWT.Show, e -> { if (e.widget instanceof Menu m) { open.remove(m); open.push(m); } });
+      d.addFilter(SWT.Hide, e -> { if (e.widget instanceof Menu m) { open.remove(m); } });
+    }
+  }
+
+  private static void exec(final Display d, final String[] p, final StringBuilder out) {
+    switch (p[0]) {
+    case "tree":
+      for (final Shell s : d.getShells()) {
+        if (s.isVisible()) {
+          control(s, 0, out);
+        }
+      }
+      break;
+    case "menus":
+      for (final Shell s : d.getShells()) {
+        if (s.isVisible() && s.getMenuBar() != null) {
+          menu(s.getMenuBar(), 0, out);
+        }
+      }
+      break;
+    case "popup": {
+      final Menu m = popup();
+      if (m == null) {
+        out.append("(no popup menu is open)");
+      } else {
+        menu(m, 0, out);
+      }
+      break;
+    }
+    case "pickmenu": {
+      Menu bar = null;
+      for (final Shell s : d.getShells()) {
+        if (s.isVisible() && s.getMenuBar() != null) {
+          bar = s.getMenuBar();
+        }
+      }
+      pick(d, bar, p[1], out);
+      break;
+    }
+    case "pickpopup":
+      pick(d, popup(), p[1], out);
+      break;
+    case "closepopup":
+      while (popup() != null) {
+        final Menu m = open.pop();
+        m.setVisible(false);
+      }
+      break;
+    case "show":
+      for (final Shell s : d.getShells()) {
+        if (s.isVisible() && show(s, p[1])) {
+          return;
+        }
+      }
+      break;
+    case "part": {
+      final var page = org.eclipse.ui.PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+      out.append(page.getActivePart() == null ? "(none)" : page.getActivePart().getTitle()).append('\n');
+      break;
+    }
+    case "commands":
+      commands(out);
+      break;
+    default:
+      out.append("ERROR unknown command ").append(p[0]);
+    }
+  }
+
+  /** scroll the tree item of this name into view */
+  private static boolean show(final Control c, final String name) {
+    if (!c.isVisible()) {
+      return false;
+    }
+    if (c instanceof Tree t) {
+      final Deque<TreeItem> todo = new ArrayDeque<>(Arrays.asList(t.getItems()));
+      while (!todo.isEmpty()) {
+        final TreeItem i = todo.pop();
+        if (clean(i.getText(0)).equals(name)) {
+          t.showItem(i);
+          return true;
+        }
+        if (i.getExpanded()) {
+          todo.addAll(Arrays.asList(i.getItems()));
+        }
+      }
+    }
+    if (c instanceof Composite k) {
+      for (final Control child : k.getChildren()) {
+        if (show(child, name)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private static Menu popup() {
+    open.removeIf(Widget::isDisposed);
+    for (final Iterator<Menu> i = open.descendingIterator(); i.hasNext();) {
+      final Menu m = i.next();
+      if ((m.getStyle() & SWT.POP_UP) != 0) {
+        return m;
+      }
+    }
+    return null;
+  }
+
+  /** lazily filled menus fill themselves on Show, as they do when the user opens them */
+  private static void fill(final Menu m) {
+    if ((m.getStyle() & SWT.BAR) == 0 && !m.isVisible()) {
+      m.notifyListeners(SWT.Show, new Event());
+    }
+  }
+
+  private static void unfill(final Menu m) {
+    if ((m.getStyle() & SWT.BAR) == 0 && !m.isVisible()) {
+      m.notifyListeners(SWT.Hide, new Event());
+      open.remove(m);
+    }
+  }
+
+  private static String clean(final String s) {
+    return s == null ? "" : s.replace("&", "").replace("\r", "").replace("\n", "\\n");
+  }
+
+  private static void menu(final Menu m, final int depth, final StringBuilder out) {
+    fill(m);
+    for (final MenuItem i : m.getItems()) {
+      if ((i.getStyle() & SWT.SEPARATOR) != 0) {
+        continue;
+      }
+      out.append("  ".repeat(depth)).append(clean(i.getText()).replace("\t", "  <")).append(i.getText().contains("\t") ? ">" : "");
+      if (i.getMenu() != null) {
+        out.append(" >");
+      }
+      if ((i.getStyle() & (SWT.CHECK | SWT.RADIO)) != 0) {
+        out.append(i.getSelection() ? " (x)" : " ( )");
+      }
+      if (!i.isEnabled()) {
+        out.append(" -");
+      }
+      out.append('\n');
+      if (i.getMenu() != null) {
+        menu(i.getMenu(), depth + 1, out);
+      }
+    }
+    unfill(m);
+  }
+
+  private static void pick(final Display d, final Menu start, final String path, final StringBuilder out) {
+    if (start == null) {
+      out.append("ERROR no menu");
+      return;
+    }
+    Menu m = start;
+    final String[] parts = path.split("(?<! )>|>(?! )|\\s>\\s");
+    for (int n = 0; n < parts.length; n++) {
+      fill(m);
+      MenuItem hit = null;
+      final java.util.List<String> names = new ArrayList<>();
+      for (final MenuItem i : m.getItems()) {
+        final String name = clean(i.getText()).split("\t")[0].trim();
+        names.add(name);
+        if (hit == null && name.equals(parts[n].trim())) {
+          hit = i;
+        }
+      }
+      if (hit == null) {
+        out.append("ERROR no item '").append(parts[n]).append("' in ").append(names);
+        return;
+      }
+      if (n < parts.length - 1) {
+        m = hit.getMenu();
+        continue;
+      }
+      if (!hit.isEnabled()) {
+        out.append("ERROR '").append(path).append("' is disabled");
+        return;
+      }
+      final MenuItem item = hit;
+      if ((item.getStyle() & SWT.CHECK) != 0) {
+        item.setSelection(!item.getSelection());
+      } else if ((item.getStyle() & SWT.RADIO) != 0) {
+        item.setSelection(true);
+      }
+      // later, not now: the action may open a dialog and not return until it closes
+      d.asyncExec(() -> {
+        final Event e = new Event();
+        e.widget = item;
+        e.display = d;
+        e.type = SWT.Selection;
+        item.notifyListeners(SWT.Selection, e);
+      });
+      d.timerExec(300, () -> {
+        while (!open.isEmpty()) {
+          final Menu o = open.pop();
+          if (!o.isDisposed() && (o.getStyle() & SWT.POP_UP) != 0) {
+            o.setVisible(false);
+          }
+        }
+      });
+    }
+  }
+
+  private static void line(final StringBuilder out, final int depth, final String type, final String text, final String tip,
+      final String extra, final Rectangle r) {
+    out.append("  ".repeat(depth)).append(type);
+    if (text != null) {
+      out.append(" [").append(clean(text)).append(']');
+    }
+    if (tip != null && !tip.isEmpty()) {
+      out.append(" <").append(clean(tip)).append('>');
+    }
+    if (extra != null && !extra.isEmpty()) {
+      out.append(' ').append(extra);
+    }
+    if (r != null) {
+      out.append(" @").append(r.x).append(',').append(r.y).append(' ').append(r.width).append('x').append(r.height);
+    }
+    out.append('\n');
+  }
+
+  private static Rectangle abs(final Control parent, final Rectangle r) {
+    final Point p = parent.toDisplay(r.x, r.y);
+    return new Rectangle(p.x, p.y, r.width, r.height);
+  }
+
+  private static void control(final Control c, final int depth, final StringBuilder out) {
+    if (!c.isVisible()) {
+      return;
+    }
+    final Rectangle r = c instanceof Shell ? c.getBounds() : abs(c.getParent(), c.getBounds());
+    if (r.width <= 1 || r.height <= 1) {
+      return;
+    }
+    final String type = c.getClass().getSimpleName().isEmpty() ? c.getClass().getSuperclass().getSimpleName() : c.getClass().getSimpleName();
+    final String tip = c.getToolTipText();
+    final String off = c.isEnabled() ? "" : "-";
+    int next = depth + 1;
+    if (c instanceof Shell s) {
+      line(out, depth, "Shell", s.getText(), null, s == s.getDisplay().getActiveShell() ? "active" : "", r);
+    } else if (c instanceof Button b) {
+      final int st = b.getStyle();
+      final boolean check = (st & (SWT.CHECK | SWT.RADIO | SWT.TOGGLE)) != 0;
+      line(out, depth, (st & SWT.CHECK) != 0 ? "Check" : (st & SWT.RADIO) != 0 ? "Radio" : "Button", b.getText(), tip, (check ? b.getSelection() ? "(x)" : "( )" : "") + off, r);
+    } else if (c instanceof Label l) {
+      if (l.getText().isEmpty()) { return; }
+      line(out, depth, "Label", l.getText(), tip, off, r);
+    } else if (c instanceof CLabel l) {
+      line(out, depth, "Label", l.getText(), tip, off, r);
+    } else if (c instanceof Text t) {
+      line(out, depth, "Text", t.getText(), tip, (t.getEditable() ? "" : "read-only") + off, r);
+    } else if (c instanceof StyledText t) {
+      line(out, depth, "StyledText", t.getText(0, Math.max(0, Math.min(3000, t.getCharCount()) - 1)), tip, off, r);
+    } else if (c instanceof Combo t) {
+      line(out, depth, "Combo", t.getText(), tip, Arrays.toString(t.getItems()) + off, r);
+    } else if (c instanceof CCombo t) {
+      line(out, depth, "Combo", t.getText(), tip, Arrays.toString(t.getItems()) + off, r);
+    } else if (c instanceof Spinner t) {
+      line(out, depth, "Spinner", t.getText(), tip, t.getMinimum() + ".." + t.getMaximum() + off, r);
+    } else if (c instanceof Scale t) {
+      line(out, depth, "Scale", "" + t.getSelection(), tip, t.getMinimum() + ".." + t.getMaximum() + off, r);
+    } else if (c instanceof Slider t) {
+      line(out, depth, "Slider", "" + t.getSelection(), tip, t.getMinimum() + ".." + t.getMaximum() + off, r);
+    } else if (c instanceof Link t) {
+      line(out, depth, "Link", t.getText(), tip, off, r);
+    } else if (c instanceof Group t) {
+      line(out, depth, "Group", t.getText(), tip, off, r);
+    } else if (c instanceof ToolBar t) {
+      for (final ToolItem i : t.getItems()) {
+        final boolean check = (i.getStyle() & (SWT.CHECK | SWT.RADIO)) != 0;
+        if ((i.getStyle() & SWT.SEPARATOR) == 0) {
+          line(out, depth, (i.getStyle() & SWT.DROP_DOWN) != 0 ? "ToolDrop" : "Tool", i.getText(), i.getToolTipText(), (check ? i.getSelection() ? "(x)" : "( )" : "") + (i.isEnabled() ? "" : "-"), abs(t, i.getBounds()));
+        }
+      }
+      next = depth;
+    } else if (c instanceof CTabFolder t) {
+      for (final CTabItem i : t.getItems()) {
+        line(out, depth, "Tab", i.getText(), i.getToolTipText(), i == t.getSelection() ? "(selected)" : "", abs(t, i.getBounds()));
+      }
+    } else if (c instanceof TabFolder t) {
+      for (final TabItem i : t.getItems()) {
+        line(out, depth, "Tab", i.getText(), i.getToolTipText(), Arrays.asList(t.getSelection()).contains(i) ? "(selected)" : "", abs(t, i.getBounds()));
+      }
+    } else if (c instanceof Tree t) {
+      final StringBuilder cols = new StringBuilder();
+      for (final TreeColumn k : t.getColumns()) { cols.append(k.getText()).append(" | "); }
+      line(out, depth, "Tree", cols.toString(), tip, "", r);
+      final int[] n = {0};
+      items(t, t.getItems(), new HashSet<>(Arrays.asList(t.getSelection())), depth + 1, out, n);
+    } else if (c instanceof Table t) {
+      final StringBuilder cols = new StringBuilder();
+      for (final TableColumn k : t.getColumns()) { cols.append(k.getText()).append(" | "); }
+      line(out, depth, "Table", cols.toString(), tip, t.getItemCount() + " rows", r);
+      for (int i = 0; i < Math.min(60, t.getItemCount()); i++) {
+        final TableItem k = t.getItem(i);
+        line(out, depth + 1, "Row", row(k::getText, t.getColumnCount()), null, ((t.getStyle() & SWT.CHECK) != 0 ? k.getChecked() ? "(x)" : "( )" : "") + (t.isSelected(i) ? "*" : ""), abs(t, k.getBounds()));
+      }
+    } else if (c instanceof org.eclipse.swt.widgets.List t) {
+      line(out, depth, "List", String.join(" | ", t.getItems()), tip, Arrays.toString(t.getSelection()), r);
+    } else if (!(c instanceof Composite) || !c.getClass().getName().startsWith("org.eclipse.") && ((Composite) c).getChildren().length == 0) {
+      line(out, depth, type, null, tip, off, r);
+    } else {
+      next = depth;
+      if (tip != null && !tip.isEmpty()) { line(out, depth, type, null, tip, off, r); }
+    }
+    if (c instanceof Composite k) {
+      for (final Control child : k.getChildren()) {
+        control(child, next, out);
+      }
+    }
+  }
+
+  private interface Cell { String at(int i); }
+
+  private static String row(final Cell cell, final int columns) {
+    final StringBuilder s = new StringBuilder(cell.at(0));
+    for (int i = 1; i < columns; i++) { s.append(" | ").append(cell.at(i)); }
+    return s.toString();
+  }
+
+  private static void items(final Tree t, final TreeItem[] items, final Set<TreeItem> selected, final int depth, final StringBuilder out, final int[] n) {
+    for (final TreeItem i : items) {
+      if (n[0]++ > MAX_ROWS) { return; }
+      final Rectangle b = i.getBounds();
+      final boolean seen = b.y >= 0 && b.y + b.height / 2 < t.getClientArea().height && b.height > 0;
+      line(out, depth, "Item", row(i::getText, Math.max(1, t.getColumnCount())), null,
+          (i.getItemCount() > 0 ? i.getExpanded() ? "v" : "+" : "") + ((t.getStyle() & SWT.CHECK) != 0 ? i.getChecked() ? "(x)" : "( )" : "") + (selected.contains(i) ? "*" : "") + (seen ? "" : " offscreen"), abs(t, b));
+      if (i.getExpanded()) {
+        items(t, i.getItems(), selected, depth + 1, out, n);
+      }
+    }
+  }
+
+  private static void commands(final StringBuilder out) {
+    final var w = org.eclipse.ui.PlatformUI.getWorkbench();
+    final var cs = w.getService(org.eclipse.ui.commands.ICommandService.class);
+    for (final var c : cs.getDefinedCommands()) {
+      String name = "?";
+      try { name = c.getName(); } catch (final Exception e) { /* undefined meanwhile */ }
+      out.append(c.getId()).append('\t').append(name).append('\t').append(c.isHandled() ? "handled" : "-").append('\t').append(c.isEnabled() ? "enabled" : "-").append('\n');
+    }
+  }
+}
