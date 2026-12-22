@@ -85,19 +85,32 @@ public class ReaderMonitor extends BufferedReader {
 		}
 	}
 
+	/**
+	 * the progress display to use when the caller doesn't supply one
+	 *
+	 * @return a Swing progress bar, or null in a test run (-DbuildMode=true). There
+	 *         is no one to watch it then, and starting AWT from the main thread, where
+	 *         SWT needs the tests to run on a Mac, can deadlock
+	 */
+	static MonitorProvider defaultProvider() {
+		return Boolean.getBoolean("buildMode") ? null : new SwingProvider();
+	}
+
 	private int _counter;
 
+	/** may be null, for no progress display */
 	private final MonitorProvider _provider;
 
 	public ReaderMonitor(final Reader r, final int length, final String fileName) {
-		this(r, length, fileName, new SwingProvider());
+		this(r, length, fileName, defaultProvider());
 	}
 
 	public ReaderMonitor(final Reader r, final int length, final String fileName, final MonitorProvider provider) {
 		super(r);
 		_counter = 0;
 		this._provider = provider;
-		_provider.init(fileName, length);
+		if (_provider != null)
+			_provider.init(fileName, length);
 	}
 
 	@Override

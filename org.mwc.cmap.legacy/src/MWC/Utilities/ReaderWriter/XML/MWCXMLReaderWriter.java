@@ -65,7 +65,9 @@ public class MWCXMLReaderWriter extends MWCXMLReader implements PlainImporter {
 		@Override
 		public int read(final byte b[], final int off, final int len) throws IOException {
 			final int nr = in.read(b, off, len);
-			if (nr > 0)
+			// no pop-up in a test run: on a Mac, starting AWT there can deadlock (see
+			// ReaderMonitor.defaultProvider)
+			if (nr > 0 && !Boolean.getBoolean("buildMode"))
 				getProgressMonitor().setProgress(override_nread += nr);
 			if (getProgressMonitor().isCanceled()) {
 				_importCancelled = true;
