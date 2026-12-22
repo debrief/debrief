@@ -31,6 +31,11 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- A plot whose narrative holds text pasted from Word or other tools (line
+  tabs, control characters, a stray `&`) now saves and reopens. Saving drops
+  the characters XML forbids (a vertical tab or form feed becomes a line
+  break), and opening an older plot that has them, or one re-saved in
+  Windows-1252, repairs them and says how many were fixed (#5112, #5012, #442)
 - Dropping or opening a file that Debrief has no importer for now says so,
   instead of silently loading nothing. For WECDIS `.L24` and `.L90` binary
   recordings it explains that Debrief reads WECDIS's text `.log` format
