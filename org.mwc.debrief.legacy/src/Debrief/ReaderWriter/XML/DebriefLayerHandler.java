@@ -135,6 +135,7 @@ public class DebriefLayerHandler extends MWC.Utilities.ReaderWriter.XML.LayerHan
 		eLayer.setAttribute("Name", layer.getName());
 		eLayer.setAttribute("Visible", writeThis(layer.getVisible()));
 		eLayer.setAttribute("LineThickness", writeThis(layer.getLineThickness()));
+		exportBuffering(layer, eLayer);
 
 		// step through the components of the layer
 		final java.util.Enumeration<Editable> iter = layer.elements();

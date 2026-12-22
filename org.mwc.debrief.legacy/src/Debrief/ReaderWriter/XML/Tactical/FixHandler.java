@@ -26,6 +26,7 @@ import Debrief.Wrappers.FixWrapper;
 import MWC.GUI.Defaults;
 import MWC.GUI.Plottable;
 import MWC.GUI.Properties.LocationPropertyEditor;
+import MWC.GUI.Shapes.Symbols.SymbolScalePropertyEditor;
 import MWC.GenericData.HiResDate;
 import MWC.TacticalData.Fix;
 import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
@@ -40,6 +41,8 @@ abstract public class FixHandler extends MWCXMLReader {
 	 * class which contains list of textual representations of label locations
 	 */
 	private static final LocationPropertyEditor lp = new LocationPropertyEditor();
+
+	private static final String SYMBOL_SCALE = "SymbolScale";
 
 	public static void exportFix(final FixWrapper fix, final Element parent, final Document doc) {
 		/*
@@ -65,6 +68,10 @@ abstract public class FixHandler extends MWCXMLReader {
 		}
 		eFix.setAttribute("SymbolShowing", writeThis(fix.getSymbolShowing()));
 		eFix.setAttribute("ArrowShowing", writeThis(fix.getArrowShowing()));
+		if (fix.getSymbolScale() != SymbolScalePropertyEditor.SMALL) {
+			// it isn't the default size
+			eFix.setAttribute(SYMBOL_SCALE, writeThis(fix.getSymbolScale()));
+		}
 		lp.setValue(fix.getLabelLocation());
 		eFix.setAttribute("LabelLocation", lp.getAsText());
 
@@ -201,6 +208,13 @@ abstract public class FixHandler extends MWCXMLReader {
 			@Override
 			public void setValue(final String name, final boolean value) {
 				_theFixWrapper.setSymbolShowing(value);
+			}
+		});
+
+		addAttributeHandler(new HandleDoubleAttribute(SYMBOL_SCALE) {
+			@Override
+			public void setValue(final String name, final double value) {
+				_theFixWrapper.setSymbolScale(value);
 			}
 		});
 

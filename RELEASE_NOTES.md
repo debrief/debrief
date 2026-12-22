@@ -52,6 +52,17 @@ also needs Java 25, and says so if started on an older Java.
   data gave different legs when rotated, and crossing north could end a leg
   in the wrong place. Legs after a gap of over 10 minutes in the bearings
   now get the right times (#2820)
+- These settings are still there after a plot is saved and reopened:
+  - dynamic shapes: hidden, end time, and the label's colour, position, font
+    and visibility
+  - arcs' *Filled* and *Semi transparent*, and fonts that are both bold and italic
+  - hidden narrative entries, a hidden *Dynamic Shapes* folder, and TMA
+    solutions' *Vector visible*
+  - the names of a track's legs, and the depth of planning legs
+  - a position's symbol size, a track's snail symbol size, and the line thickness
+    of the *Sensors*, *Solutions* and *Dynamic Shapes* folders
+  - the label, symbol and arrow frequency of planning tracks, a layer's
+    *Buffered*, and a text label's end time when it has no start time
 - A REP file whose fixes run newest first now loads all of them. Only the
   first fix used to load, because the import's resampling treated every
   earlier time as too close to the last one (#5095)

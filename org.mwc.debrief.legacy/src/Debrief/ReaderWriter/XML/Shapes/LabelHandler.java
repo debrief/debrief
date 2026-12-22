@@ -193,7 +193,7 @@ abstract public class LabelHandler extends MWC.Utilities.ReaderWriter.XML.MWCXML
 		ColourHandler.exportColour(lw.getColor(), label, doc);
 
 		// sort out the time range, if it looks like we have any time data
-		if (lw.getStartDTG() != null) {
+		if (lw.getStartDTG() != null || lw.getEndDTG() != null) {
 			TimeRangeHandler.exportThis(lw.getStartDTG(), lw.getEndDTG(), label, doc);
 		}
 

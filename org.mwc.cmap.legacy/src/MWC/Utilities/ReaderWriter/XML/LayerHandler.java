@@ -40,6 +40,8 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 
 	public static final String NAME = "Name";
 
+	private static final String BUFFERED = "Buffered";
+
 	static public final String NARRATIVE_LAYER = "Narratives";
 
 	protected static java.util.Hashtable<Class<?>, PlottableExporter> _myExporters;
@@ -96,6 +98,18 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 		}
 	}
 
+	/**
+	 * the default buffering depends on the layer's name and on the platform, so only
+	 * store it if the user has changed it
+	 */
+	protected static void exportBuffering(final BaseLayer layer, final Element eLayer) {
+		final BaseLayer plainLayer = new BaseLayer();
+		plainLayer.setName(layer.getName());
+		if (layer.isBuffered() != plainLayer.isBuffered()) {
+			eLayer.setAttribute(BUFFERED, writeThis(layer.isBuffered()));
+		}
+	}
+
 	public static void exportLayer(final MWC.GUI.BaseLayer layer, final org.w3c.dom.Element parent,
 			final org.w3c.dom.Document doc) {
 		exportLayer("layer", layer, parent, doc);
@@ -111,6 +125,7 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 		eLayer.setAttribute(NAME, layer.getName());
 		eLayer.setAttribute("Visible", writeThis(layer.getVisible()));
 		eLayer.setAttribute("LineThickness", writeThis(layer.getLineThickness()));
+		exportBuffering(layer, eLayer);
 
 		// step through the components of the layer
 		final java.util.Enumeration<Editable> enumer = layer.elements();
@@ -236,6 +251,14 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 			@Override
 			public void setValue(final String name, final boolean val) {
 				_myLayer.setVisible(val);
+			}
+		});
+
+		// note: this has to follow the name, which sets the default buffering
+		addAttributeHandler(new HandleBooleanAttribute(BUFFERED) {
+			@Override
+			public void setValue(final String name, final boolean val) {
+				_myLayer.setBuffered(val);
 			}
 		});
 
