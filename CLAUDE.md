@@ -41,7 +41,6 @@ flowchart TD
 | File import (REP) | `Debrief.ReaderWriter.Replay.ImportReplay` |
 | File import (XML/DPF) | `Debrief.ReaderWriter.XML.DebriefXMLReaderWriter` |
 | Analysis operations | `org.mwc.debrief.core.ContextOperations.*` |
-| SATC genetic algorithm | `org.mwc.debrief.satc.core` |
 
 ## Project Overview
 
@@ -124,7 +123,6 @@ Key module namespaces:
 | `org.mwc.debrief.track_shift` | TMA and bearing analysis | HIGH - algorithms |
 | `org.mwc.cmap.plotViewer` | Plot/chart rendering | HIGH - spatial rendering |
 | `org.mwc.debrief.core` | Eclipse integration, context operations | MEDIUM - entry points |
-| `org.mwc.debrief.satc.core` | SATC genetic algorithm | HIGH - algorithm |
 
 ## Key Domain Classes
 
