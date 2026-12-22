@@ -16,12 +16,11 @@
 package org.mwc.debrief.core.loaders;
 
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.operation.IRunnableWithProgress;
-import org.mwc.debrief.core.DebriefPlugin;
 
 import Debrief.ReaderWriter.ais.ImportAIS;
 import MWC.GUI.Layers;
@@ -39,15 +38,13 @@ public class AISLoader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException {
 				try {
 					// ok - get loading going
 					final ImportAIS importer = new ImportAIS(layers);
 					importer.importThis(fileName, inputStream);
-				} catch (final RuntimeException e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Problem loading AIS datafile:" + fileName, e);
 				} catch (final Exception e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Problem loading AIS datafile:" + fileName, e);
+					throw new InvocationTargetException(e);
 				}
 
 			}

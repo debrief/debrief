@@ -39,8 +39,9 @@ import MWC.TacticalData.Fix;
 public class CLogFileImporter {
 
 	public interface CLog_Helper {
-		final String CANCEL_STRING = "<Pending>";
-
+		/**
+		 * @return name for the new track, or null to cancel the import
+		 */
 		String getTrackName();
 	}
 
@@ -243,15 +244,14 @@ public class CLogFileImporter {
 	 */
 	private boolean _resample = true;
 
+	/**
+	 * @return adds the data to the layers, or null if the user cancelled
+	 */
 	public Action importThis(final CLog_Helper helper, final InputStream is, final Layers layers,
 			final ErrorLogger logger) throws Exception {
 		final List<FixWrapper> brtData = readCLogData(is, logger);
 		final String trackName = helper.getTrackName();
-		if (CLog_Helper.CANCEL_STRING.equals(trackName)) {
-			// clear the fixes, to cancel the import
-			brtData.clear();
-		}
-		return new ImportCLogFileAction(brtData, trackName, layers);
+		return trackName == null ? null : new ImportCLogFileAction(brtData, trackName, layers);
 	}
 
 	private List<FixWrapper> readCLogData(final InputStream is, final ErrorLogger logger) throws IOException {

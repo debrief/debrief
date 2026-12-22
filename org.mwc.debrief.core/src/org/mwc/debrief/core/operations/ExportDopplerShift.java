@@ -15,11 +15,10 @@
 
 package org.mwc.debrief.core.operations;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Enumeration;
 
 import org.eclipse.core.runtime.IStatus;
@@ -104,9 +103,7 @@ public class ExportDopplerShift extends TimeControllerOperation {
 
 			// did it work?
 			if (dialog.getReturnCode() == Window.OK) {
-				if (exportPage.isPageComplete()) {
-					filePath = exportPage.getFileName();
-				}
+				filePath = exportPage.getFileName();
 
 				// now write the data to file
 				final String HOST_NAME = primaryTrack.getName();
@@ -115,24 +112,11 @@ public class ExportDopplerShift extends TimeControllerOperation {
 
 				final String fileName = filePath + File.separator + HOST_NAME + "_" + HOST_DATE + "." + FILE_SUFFIX;
 
-				BufferedWriter out = null;
 				try {
-					final FileWriter fOut = new FileWriter(fileName);
-					out = new BufferedWriter(fOut);
-					out.write(theData);
-					out.flush();
-				} catch (final FileNotFoundException e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Unable to find output file:" + fileName, e);
+					Files.writeString(Paths.get(fileName), theData);
 				} catch (final IOException e) {
 					DebriefPlugin.logError(IStatus.ERROR, "Whilst writing to output file:" + fileName, e);
-				} finally {
-					try {
-						if (out != null) {
-							out.close();
-						}
-					} catch (final IOException e) {
-						DebriefPlugin.logError(IStatus.ERROR, "Whilst closing output file:" + fileName, e);
-					}
+					CorePlugin.errorDialog(ACTION_NAME, "Couldn't write to " + fileName);
 				}
 			}
 		}

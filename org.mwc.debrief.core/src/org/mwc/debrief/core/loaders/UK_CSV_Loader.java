@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.lang.reflect.InvocationTargetException;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.util.Date;
@@ -192,14 +193,14 @@ public class UK_CSV_Loader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException {
 				try {
 					// ok, go for it.
 					importThis(theLayers, fileName, inputStream);
 				} catch (final RuntimeException e) {
 					CorePlugin.showMessage("Import CSV Track file",
 							"Failed to read:" + fileName + ". Please see error log.");
-					DebriefPlugin.logError(IStatus.ERROR, "Problem loading log:" + fileName, e);
+					throw new InvocationTargetException(e);
 				}
 			}
 		};

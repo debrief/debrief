@@ -135,6 +135,16 @@ public class DirectorySelectorWizardPage extends WizardPage {
 		return _filePath;
 	}
 
+	/**
+	 * the page can open with no folder (or one that has gone), before the user
+	 * changes anything
+	 */
+	@Override
+	public boolean isPageComplete() {
+		// (from Java 25 an empty path counts as the current directory)
+		return _filePath != null && !_filePath.isEmpty() && new File(_filePath).isDirectory();
+	}
+
 	private IPreferenceStore getPreferenceStore() {
 		return CorePlugin.getDefault().getPreferenceStore();
 	}

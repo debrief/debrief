@@ -658,7 +658,7 @@ public class FlatFilenameWizardPage extends WizardPage {
 		}
 
 		if (_fileVersion.equals(FlatFileExporter.UPDATED_VERSION)) {
-			if (_speedOfSound != null) {
+			if (_speedOfSound == null) {
 				updateStatus("Speed of sound must be specified");
 				return;
 			}

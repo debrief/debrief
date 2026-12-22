@@ -18,12 +18,11 @@ package org.mwc.debrief.core.loaders;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.operation.IRunnableWithProgress;
-import org.mwc.debrief.core.DebriefPlugin;
 
 import Debrief.ReaderWriter.Nisida.ImportNisida;
 import MWC.GUI.Layers;
@@ -66,11 +65,11 @@ public class NisidaLoader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException {
 				try {
 					ImportNisida.importThis(inputStream,  layers);
 				} catch (final Exception e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Problem loading AIS datafile:" + fileName, e);
+					throw new InvocationTargetException(e);
 				}
 			}
 		};

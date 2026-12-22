@@ -25,7 +25,7 @@ Prefer the first that fits:
 1. **Text from Debrief**, compared before and after (table below).
 2. **The saved plot.** A `.dpf` is XML: save, then `xmllint --format plot.dpf` and `diff`. Ignore two differences: `Created` always changes, and the name of a `TrackSegment` can.
 3. **The Edit menu.** Its Undo entry names the last operation, such as *Undo Drag NELSON:176° 2091 m*. If it doesn't change, the operation didn't happen.
-4. **The error log**, `<workspace>/.metadata/.log`. It shows failures. It doesn't prove success: loaders write "Successfully loaded" even after *Cancel*.
+4. **The error log**, `<workspace>/.metadata/.log`. It shows failures, cancelled imports ("User cancelled loading") and most successful ones ("Successfully loaded"). A few loaders catch their own errors, so check the data too.
 5. **A screenshot**, only for what is purely visual.
 
 | Text source | How to get it | What it holds |

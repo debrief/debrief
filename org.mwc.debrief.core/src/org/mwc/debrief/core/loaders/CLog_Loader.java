@@ -15,11 +15,11 @@
 package org.mwc.debrief.core.loaders;
 
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.jface.dialogs.IInputValidator;
@@ -29,7 +29,6 @@ import org.eclipse.jface.window.Window;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.mwc.cmap.core.CorePlugin;
-import org.mwc.debrief.core.DebriefPlugin;
 import org.osgi.service.prefs.BackingStoreException;
 
 import Debrief.ReaderWriter.FlatFile.CLogFileImporter;
@@ -67,7 +66,7 @@ public class CLog_Loader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException, InterruptedException {
 				final CLogFileImporter importer = new CLogFileImporter();
 
 				// get the last filename used
@@ -80,7 +79,7 @@ public class CLog_Loader extends CoreLoader {
 
 					@Override
 					public String getTrackName() {
-						final AtomicReference<String> res = new AtomicReference<String>(CLog_Helper.CANCEL_STRING);
+						final AtomicReference<String> res = new AtomicReference<String>();
 						Display.getDefault().syncExec(new Runnable() {
 							@Override
 							public void run() {
@@ -121,11 +120,16 @@ public class CLog_Loader extends CoreLoader {
 					// ok - get loading going
 					final Action importAction = importer.importThis(helper, inputStream, layers,
 							CorePlugin.getToolParent());
+					if (importAction == null) {
+						throw new InterruptedException();
+					}
 
 					final WrapDebriefAction dAction = new WrapDebriefAction(importAction);
 					CorePlugin.run(dAction);
+				} catch (final InterruptedException e) {
+					throw e;
 				} catch (final Exception e) {
-					DebriefPlugin.logError(IStatus.ERROR, "Problem loading AIS datafile:" + fileName, e);
+					throw new InvocationTargetException(e);
 				}
 			}
 		};

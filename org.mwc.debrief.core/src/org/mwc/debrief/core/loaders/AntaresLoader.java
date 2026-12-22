@@ -19,6 +19,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -68,6 +69,7 @@ public class AntaresLoader extends CoreLoader {
 			@Override
 			public void run(final IProgressMonitor arg0) throws InvocationTargetException, InterruptedException {
 
+				final AtomicBoolean cancelled = new AtomicBoolean();
 				Display.getDefault().syncExec(new Runnable() {
 					@Override
 					public void run() {
@@ -99,9 +101,14 @@ public class AntaresLoader extends CoreLoader {
 
 								ErrorDialog.openError(active, "Error", "File Imported with errors", multiStatus);
 							}
+						} else {
+							cancelled.set(true);
 						}
 					}
 				});
+				if (cancelled.get()) {
+					throw new InterruptedException();
+				}
 			}
 		};
 	}

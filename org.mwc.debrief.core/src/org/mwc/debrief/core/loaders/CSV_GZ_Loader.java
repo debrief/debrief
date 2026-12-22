@@ -16,6 +16,7 @@
 package org.mwc.debrief.core.loaders;
 
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -40,7 +41,7 @@ public class CSV_GZ_Loader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException {
 				// quick check, is this a KMZ
 				if (fileName.toLowerCase().endsWith("csv.gz")) {
 					// get a logger
@@ -50,6 +51,7 @@ public class CSV_GZ_Loader extends CoreLoader {
 						new Import_CSV_GZ().doZipImport(layers, inputStream, fileName, logger);
 					} catch (final RuntimeException re) {
 						CorePlugin.showMessage("Import CSV.GZ", "Failed to load file:" + re.getMessage());
+						throw new InvocationTargetException(re);
 					}
 				}
 			}
