@@ -60,6 +60,13 @@ also needs Java 25, and says so if started on an older Java.
 - The Media Player's clock no longer jumps back to the start at the end of
   some sound-only files (seen with WMA): the last chunk of sound, which
   FFmpeg gives no timestamp, now carries on from the one before (#3400)
+- Importing and exporting no longer depends on the machine's regional
+  settings. On a PC set to a non-English language, dates with month names
+  (OTH-Gold, C-Log CSV, Word narratives such as "220000Z JUL 09") failed to
+  parse, and STRAND flat files and planning legs were written with comma
+  decimals. Outside GMT, Word narrative imports could put a time-only entry on
+  the wrong day (west of GMT) or the wrong hour (India and other half-hour
+  zones) (#3133)
 
 # Debrief 3.2.0
 

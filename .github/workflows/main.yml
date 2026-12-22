@@ -527,6 +527,80 @@ jobs:
             org.mwc.debrief.lite/temp.folder/headless-reports/
           if-no-files-found: ignore
 
+  # The legacy plugins' tests in time zones and locales other than the
+  # runners' UTC/en_US (#3133): analysts' machines run on BST, and some use
+  # comma decimals. Catches local-zone date maths and default-locale
+  # formatting in file import/export.
+  zone-locale-tests:
+    name: Tests in ${{ matrix.zone }} / ${{ matrix.locale }}
+    needs: changes
+    if: needs.changes.outputs.software == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - zone: Europe/London
+            locale: de-DE
+            jvm: -Duser.timezone=Europe/London -Duser.language=de -Duser.country=DE
+          - zone: America/New_York
+            locale: fr-FR
+            jvm: -Duser.timezone=America/New_York -Duser.language=fr -Duser.country=FR
+          - zone: Asia/Kolkata
+            locale: en-GB
+            jvm: -Duser.timezone=Asia/Kolkata -Duser.language=en -Duser.country=GB
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Cache the pinned Maven
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-dist-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Fetch the pinned Maven
+        run: |
+          for n in 1 2 3 4 5; do
+            ./mvnw --version && exit 0
+            echo "::warning::[attempt ${n}/5] the Maven wrapper could not fetch Maven"
+            [ "$n" = 5 ] || sleep $((15 * n))
+          done
+          echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
+          exit 1
+      - name: Restore Maven / Tycho cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.p2
+          key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
+          restore-keys: |
+            m2-tycho-
+      # A cache saved after a rate-limited run can hold *.lastUpdated markers,
+      # which stop Maven retrying those downloads for a day: drop them
+      - name: Drop failed-download markers from the Maven cache
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+      - name: Install the target platform
+        run: bash .github/scripts/mvn-retry.sh ./mvnw -B install -DskipTests -pl org.mwc.debrief.targetplatforms
+      - name: Run the legacy plugins' tests
+        run: >-
+          bash .github/scripts/mvn-retry.sh ./mvnw -B clean verify -fae
+          -pl org.mwc.debrief.thirdparty,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy,org.mwc.debrief.legacy
+          "-Dtest.jvm.extra=${{ matrix.jvm }}"
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zone-locale-test-reports-${{ strategy.job-index }}
+          path: '*/target/surefire-reports/'
+          if-no-files-found: ignore
+
   # The Debrief NG UI tests (SWTBot, org.mwc.debrief.ui.test): the RCP product's
   # workbench, driven under xvfb. Separate from the main build, like Lite's UI
   # tests, while it proves stable. See docs/testing/rcp-ui-suite-plan.md.

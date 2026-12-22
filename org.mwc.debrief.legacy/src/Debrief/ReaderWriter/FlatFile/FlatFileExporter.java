@@ -255,9 +255,9 @@ public class FlatFileExporter {
 			final double prdCourseAcc, final double prdSpdKts, final double prdSpdAcc, final double prdFreq,
 			final double prdFreqAcc) {
 
-		final NumberFormat dp2 = new DecimalFormat("0.00");
-		final NumberFormat dp1 = new DecimalFormat("0.0");
-		final NumberFormat dp0 = new DecimalFormat("0");
+		final NumberFormat dp2 = new DecimalFormat("0.00", new java.text.DecimalFormatSymbols(java.util.Locale.UK));
+		final NumberFormat dp1 = new DecimalFormat("0.0", new java.text.DecimalFormatSymbols(java.util.Locale.UK));
+		final NumberFormat dp0 = new DecimalFormat("0", new java.text.DecimalFormatSymbols(java.util.Locale.UK));
 
 		String res = null;
 		res = secs + tab + osStat + tab + dp2.format(osX_yds) + tab + dp2.format(osY_yds) + tab + dp2.format(spdKts)
@@ -530,8 +530,8 @@ public class FlatFileExporter {
 		// right, we're going to loop through the two tracks producing positions
 		// at all the specified times
 
-		final NumberFormat dp4 = new DecimalFormat("0.####");
-		final NumberFormat dopplerFormat = new DecimalFormat("0.########");
+		final NumberFormat dp4 = new DecimalFormat("0.####", new java.text.DecimalFormatSymbols(java.util.Locale.UK));
+		final NumberFormat dopplerFormat = new DecimalFormat("0.########", new java.text.DecimalFormatSymbols(java.util.Locale.UK));
 
 		// remember the primary interpolation
 		final boolean primaryInterp = primaryTrack.getInterpolatePoints();

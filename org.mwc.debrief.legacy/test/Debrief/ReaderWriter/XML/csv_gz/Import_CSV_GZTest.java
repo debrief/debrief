@@ -557,9 +557,8 @@ public class Import_CSV_GZTest {
 
 		final SensorContactWrapper res = importer.process(tokens.iterator(), logger);
 		assertNotNull(res, "should have fix");
-		// note: note including timezone in test, since Travis server
-		// was running UTC not GMT
-		assertTrue(res.getDTG().getDate().toString().startsWith("Wed Nov 20 11:22:33"), "DTG");
+		assertEquals("2019-11-20 11:22:33", new MWC.Utilities.TextFormatting.GMTDateFormat("yyyy-MM-dd HH:mm:ss")
+				.format(res.getDTG().getDate()), "DTG");
 		assertEquals(180d, res.getBearing(), "bearing");
 		assertEquals("789012345_2000", res.getSensorName(), "sensor");
 	}
