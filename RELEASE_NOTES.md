@@ -75,6 +75,10 @@ also needs Java 25, and says so if started on an older Java.
 - Reopening a plot saved with a narrowed time period keeps that period,
   instead of expanding it to all the data a moment later. Dropping more data
   onto a plot also keeps the period the analyst chose (#5133)
+- Export WMF saves to your home folder if no folder is set in Preferences. It
+  used to write to the root of the disk, or fail. The files are now named by
+  date and time, such as `d3_20261222_140312.wmf`, so an export can't
+  overwrite an earlier one, as names of minutes and seconds could
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number

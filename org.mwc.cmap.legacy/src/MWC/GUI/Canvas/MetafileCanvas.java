@@ -55,15 +55,22 @@ public class MetafileCanvas implements CanvasType, ShapeCanvasType {
 	// /////////////////////////////////
 	// member functions
 	// ////////////////////////////////
-	public static String getFileName() {
-		String name = "d3_";
-		final java.util.Date tNow = new java.util.Date();
+	/**
+	 * choose a file for a new export: named by the date and time (GMT), and never
+	 * one that already exists
+	 *
+	 * @param directory where to put it, or null for the working directory
+	 * @return path to the file
+	 */
+	static String newFileName(final String directory) {
+		final DateFormat df = new GMTDateFormat("yyyyMMdd_HHmmss");
+		final String stem = "d3_" + df.format(new java.util.Date());
 
-		final DateFormat df = new GMTDateFormat("mm_ss");
-
-		name = name + "_" + df.format(tNow) + ".wmf";
-
-		return name;
+		File res = new File(directory, stem + ".wmf");
+		for (int i = 2; res.exists(); i++) {
+			res = new File(directory, stem + "_" + i + ".wmf");
+		}
+		return res.getPath();
 	}
 
 	/**
@@ -91,6 +98,11 @@ public class MetafileCanvas implements CanvasType, ShapeCanvasType {
 	WMFGraphics g;
 
 	String _directory;
+
+	/**
+	 * the file this canvas writes to, once chosen
+	 */
+	private String _myFileName = null;
 
 	// remember the current colour, so we don't needlessly update the colour when
 // it's already the right one.
@@ -385,14 +397,15 @@ public class MetafileCanvas implements CanvasType, ShapeCanvasType {
 	}
 
 	public String getOutputFileName() throws IOException {
-		if (_writeToTmpFile) {
-			_outputFileName = java.io.File.createTempFile("debrief_plot_", ".wmf").getCanonicalPath();
-		} else {
-			_outputFileName = getFileName();
-
-			if (_directory != null)
-				_outputFileName = _directory + File.separator + _outputFileName;
+		// choose the name once, so that the file isWritable() creates is the one we fill
+		if (_myFileName == null) {
+			if (_writeToTmpFile) {
+				_myFileName = java.io.File.createTempFile("debrief_plot_", ".wmf").getCanonicalPath();
+			} else {
+				_myFileName = newFileName(_directory);
+			}
 		}
+		_outputFileName = _myFileName;
 		return _outputFileName;
 	}
 
