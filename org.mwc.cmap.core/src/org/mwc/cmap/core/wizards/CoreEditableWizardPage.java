@@ -96,6 +96,18 @@ abstract public class CoreEditableWizardPage extends WizardPage {
 		return res;
 	}
 
+	/**
+	 * show the current value in a drop-down list, if it hasn't been done already
+	 */
+	private static void selectCurrentValue(final Combo combo, final DebriefProperty property) {
+		if (combo.getSelectionIndex() == -1) {
+			final Object index = property.getValue();
+			if (index instanceof Integer) {
+				combo.select((Integer) index);
+			}
+		}
+	}
+
 	private final ISelection selection;
 
 	// the controls containing the user data
@@ -470,6 +482,9 @@ abstract public class CoreEditableWizardPage extends WizardPage {
 				if (newEditor != null) {
 					// set the initial value
 					initialiseEditor(myItem, thisD, thisProp.getDisplayName(), newEditor);
+					if (newEditor instanceof Combo) {
+						selectCurrentValue((Combo) newEditor, thisProp);
+					}
 
 					// ok, remember the editor, so we can handle enable/disable later on
 					_myEditors.add(newEditor);
