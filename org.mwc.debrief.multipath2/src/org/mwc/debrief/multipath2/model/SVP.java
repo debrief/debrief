@@ -124,16 +124,12 @@ public class SVP {
 					if (lastDepth != -1) {
 						// is this the first segment
 						if (runningMean == -1) {
-							// just check our whole depth isn't in the first segment.
-							double travelInThisSeg;
-							if (deepDepth < thisDepth) {
-								// yes, we just sep the two depths
-								travelInThisSeg = deepDepth - shallowDepth;
-							} else {
-								travelInThisSeg = thisDepth - shallowDepth;
-							}
+							// both depths may be in the first segment, so don't go past the
+							// deep one
+							final double endDepth = Math.min(deepDepth, thisDepth);
+							final double travelInThisSeg = endDepth - shallowDepth;
 							final double lowerSpeed = interp.interpolate(shallowDepth);
-							final double upperSpeed = thisSpeed;
+							final double upperSpeed = interp.interpolate(endDepth);
 							final double meanSpeed = (lowerSpeed + upperSpeed) / 2;
 							runningMean = meanSpeed * travelInThisSeg;
 						} else {

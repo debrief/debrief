@@ -21,6 +21,8 @@ import org.mwc.debrief.multipath2.model.SVP.*;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.ParseException;
 import java.util.HashMap;
 import java.util.StringTokenizer;
@@ -30,6 +32,7 @@ import org.mwc.debrief.multipath2.model.MultiPathModel.DataFormatException;
 import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
 import flanagan.interpolation.LinearInterpolation;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 // /////////////////////////////////////////////////
 // and the testing goes here
@@ -245,5 +248,20 @@ public class SVPTest {
 	@Test
 	public void testDummy() {
 
+	}
+
+	/** with a steady gradient, the mean speed is that at the middle depth */
+	@Test
+	public void testMeanSpeedInGradient(@TempDir final Path folder) throws Exception {
+		final Path file = folder.resolve("svp.csv");
+		Files.writeString(file, "0,1500\n50,1550\n100,1600\n");
+		final SVP svp = new SVP();
+		svp.load(file.toString());
+
+		assertEquals(1520, svp.getMeanSpeedBetween(10, 30), 0.001, "both in the first layer");
+		assertEquals(1520, svp.getMeanSpeedBetween(30, 10), 0.001, "going up");
+		assertEquals(1575, svp.getMeanSpeedBetween(60, 90), 0.001, "both in a lower layer");
+		assertEquals(1550, svp.getMeanSpeedBetween(20, 80), 0.001, "across layers");
+		assertEquals(1525, svp.getMeanSpeedBetween(0, 50), 0.001, "a whole layer");
 	}
 }
