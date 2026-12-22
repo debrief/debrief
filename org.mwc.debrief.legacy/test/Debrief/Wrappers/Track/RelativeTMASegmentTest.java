@@ -51,6 +51,8 @@ import MWC.GenericData.WorldSpeed;
 import MWC.GenericData.WorldVector;
 import MWC.TacticalData.Fix;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -120,6 +122,25 @@ public class RelativeTMASegmentTest {
 				assertEquals(1, stretch(bearing, drag), 0.01, msg + " outwards");
 				assertEquals(-1, stretch(bearing, drag + 180), 0.01, msg + " inwards");
 			}
+		}
+	}
+
+	/** every position has a location without waiting to be drawn, so the plot can be saved */
+	@Test
+	public final void testLengthenedLegHasLocations() {
+		final RelativeTMASegment leg = legAt(45);
+		// trim it at both ends, then put the positions back
+		final HiResDate start = leg.getDTG_Start();
+		final HiResDate end = leg.getDTG_End();
+		leg.setDTG_Start(new HiResDate(start.getDate().getTime() + 180000L));
+		leg.setDTG_End(new HiResDate(end.getDate().getTime() - 180000L));
+		assertEquals(4, leg.getData().size());
+		leg.setDTG_Start(start);
+		leg.setDTG_End(end);
+
+		assertTrue(leg.getData().size() >= 10, "positions are back");
+		for (final Editable item : leg.getData()) {
+			assertNotNull(((FixWrapper) item).getLocation(), item + " has no location");
 		}
 	}
 }
