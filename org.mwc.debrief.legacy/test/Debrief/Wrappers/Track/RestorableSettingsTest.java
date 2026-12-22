@@ -38,6 +38,7 @@ import MWC.GUI.BaseLayer;
 import MWC.GUI.Editable;
 import MWC.GUI.RestorableSettings;
 import MWC.GenericData.HiResDate;
+import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldLocation;
 import MWC.TacticalData.Fix;
 
@@ -55,6 +56,7 @@ public class RestorableSettingsTest {
 		track = new TrackWrapper();
 		track.setName("track");
 		sensor = new SensorWrapper("sensor");
+		sensor.setVisible(true);
 		solution = new TMAWrapper("solution");
 		for (int i = 0; i < 20; i++) {
 			// off the whole minute, so resampling moves them
@@ -81,12 +83,17 @@ public class RestorableSettingsTest {
 		for (final Editable item : Collections.list(track.getPositionIterator())) {
 			final FixWrapper fix = (FixWrapper) item;
 			res.append("\nfix ").append(System.identityHashCode(fix)).append(fix.getLabelShowing())
-					.append(fix.getSymbolShowing()).append(fix.getArrowShowing());
+					.append(fix.getSymbolShowing()).append(fix.getArrowShowing()).append(fix.getCourseDegs())
+					.append(fix.getSpeed()).append(fix.getLabelLocation());
 			assertSame(track, fix.getTrackWrapper());
 		}
-		for (final Editable item : Collections.list(sensor.elements())) {
-			res.append("\ncut ").append(System.identityHashCode(item));
-			assertSame(sensor, ((SensorContactWrapper) item).getSensor());
+		for (final Editable item : Collections.list(track.getSensors().elements())) {
+			final SensorWrapper thisSensor = (SensorWrapper) item;
+			res.append("\nsensor ").append(thisSensor.getName()).append(thisSensor.getVisible());
+			for (final Editable cut : Collections.list(thisSensor.elements())) {
+				res.append("\ncut ").append(System.identityHashCode(cut));
+				assertSame(thisSensor, ((SensorContactWrapper) cut).getSensor());
+			}
 		}
 		for (final Editable item : Collections.list(solution.elements())) {
 			res.append("\nsolution ").append(System.identityHashCode(item));
@@ -118,6 +125,38 @@ public class RestorableSettingsTest {
 	public void testSegmentAndSensorSettings() throws Exception {
 		checkRestores((TrackSegment) track.getSegments().first(), "setResampleDataAt");
 		checkRestores(sensor, "setResampleDataAt");
+	}
+
+	private void checkCommandRestores(final RestorableSettings subject, final String command) throws Exception {
+		final String before = describe();
+		final var method = subject.getClass().getMethod(command);
+		final Runnable restore = subject.recordForUndo(method);
+		method.invoke(subject);
+		assertNotEquals(before, describe(), command + " makes a change");
+		restore.run();
+		assertEquals(before, describe(), command + " is undone");
+	}
+
+	@Test
+	public void testCommands() throws Exception {
+		checkCommandRestores(track, "calcCourseSpeed");
+		checkCommandRestores((BaseLayer) track.getSensors(), "hideChildren");
+
+		final TrackSegment leg = (TrackSegment) track.getSegments().first();
+		((FixWrapper) leg.first()).setVisible(false);
+		checkCommandRestores(leg, "deleteNonVisiblePositions");
+
+		// a gap of over half an hour, which splits the sensor
+		sensor.add(new SensorContactWrapper("track", new HiResDate(100 * MINUTE), null, 10d, null, null, null, null,
+				"late", 0, "sensor"));
+		checkCommandRestores((BaseLayer) track.getSensors(), "AutoSplitTracks");
+	}
+
+	/** an array's position can be asked for when the track has no positions left */
+	@Test
+	public void testArrayOffsetWithoutPositions() {
+		assertNull(WormInHoleOffset.getWormOffsetFor(new TrackWrapper(), new HiResDate(MINUTE),
+				new WorldDistance(100, WorldDistance.METRES)));
 	}
 
 	/** other settings can be undone by setting the old value */

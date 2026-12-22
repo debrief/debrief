@@ -20,7 +20,10 @@ import java.beans.MethodDescriptor;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.List;
 
 /**
  * this class is a collection of objects which may be plotted to a Chart
@@ -29,7 +32,7 @@ import java.util.Enumeration;
  * @see Plottables
  * @see Plottable
  */
-public class BaseLayer extends Plottables implements Layer, SupportsPropertyListeners {
+public class BaseLayer extends Plottables implements Layer, SupportsPropertyListeners, RestorableSettings {
 
 	// ///////////////////////////////////////////////////////////
 	// member variables
@@ -333,6 +336,28 @@ public class BaseLayer extends Plottables implements Layer, SupportsPropertyList
 	// ////////////////////////////////////////////////
 	// property change support
 	// ////////////////////////////////////////////////
+
+	@Override
+	public Runnable recordForUndo(final Method method) {
+		final String name = method.getName();
+		return "hideChildren".equals(name) || "revealChildren".equals(name) ? recordChildVisibility() : null;
+	}
+
+	/**
+	 * record which of our items are visible
+	 *
+	 * @return puts them back
+	 */
+	private Runnable recordChildVisibility() {
+		final List<Runnable> steps = new ArrayList<Runnable>();
+		final Enumeration<Editable> iter = this.elements();
+		while (iter.hasMoreElements()) {
+			final Plottable item = (Plottable) iter.nextElement();
+			final boolean visible = item.getVisible();
+			steps.add(() -> item.setVisible(visible));
+		}
+		return () -> steps.forEach(Runnable::run);
+	}
 
 	@FireReformatted
 	public void revealChildren() {

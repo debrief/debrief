@@ -80,6 +80,7 @@ public class SensorFusionView extends ViewPart implements ISelectionProvider, Fu
 
 		final private Layers _layers;
 		private final SplittableLayer _youSplitter;
+		private Runnable _restore;
 
 		public SplitSegmentsOperation(final SplittableLayer youSplitter, final Layers currentLayers) {
 			super("Auto-split sensor datasets");
@@ -89,24 +90,30 @@ public class SensorFusionView extends ViewPart implements ISelectionProvider, Fu
 
 		@Override
 		public boolean canRedo() {
-			return false;
+			return true;
 		}
 
 		@Override
 		public boolean canUndo() {
-			return false;
+			return true;
 		}
 
 		@Override
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
+			_restore = _youSplitter.recordSensors();
 			_youSplitter.AutoSplitTracks();
 
-			// ok, fire off a layers extended event to share the good news
-			if (_layers != null)
-				_layers.fireExtended();
+			fireExtended();
 
 			final IStatus res = new Status(IStatus.OK, Activator.PLUGIN_ID, "split sensor tracks successful", null);
 			return res;
+		}
+
+		/** share the good news */
+		private void fireExtended() {
+			if (_layers != null) {
+				_layers.fireExtended();
+			}
 		}
 
 		@Override
@@ -116,8 +123,11 @@ public class SensorFusionView extends ViewPart implements ISelectionProvider, Fu
 
 		@Override
 		public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
+			_restore.run();
+			fireExtended();
+
 			// register success
-			return new Status(IStatus.OK, Activator.PLUGIN_ID, "Undo trim sensors", null);
+			return new Status(IStatus.OK, Activator.PLUGIN_ID, "Undo split sensors", null);
 		}
 	}
 

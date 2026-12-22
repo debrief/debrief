@@ -16,8 +16,12 @@
 package Debrief.Wrappers.Track;
 
 import java.beans.MethodDescriptor;
+import java.lang.reflect.Method;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Vector;
 
 import Debrief.Wrappers.SensorContactWrapper;
@@ -147,6 +151,35 @@ public class SplittableLayer extends BaseLayer {
 			this.add(sensorWrapper);
 		}
 
+	}
+
+	@Override
+	public Runnable recordForUndo(final Method method) {
+		return "AutoSplitTracks".equals(method.getName()) ? recordSensors() : super.recordForUndo(method);
+	}
+
+	/**
+	 * record the sensors, before they're split
+	 *
+	 * @return puts them back, or null if we don't hold sensors
+	 */
+	public Runnable recordSensors() {
+		final Map<SensorWrapper, Runnable> sensors = new LinkedHashMap<SensorWrapper, Runnable>();
+		for (final Editable item : Collections.list(elements())) {
+			if (!(item instanceof SensorWrapper)) {
+				return null;
+			}
+			final SensorWrapper sensor = (SensorWrapper) item;
+			// splitting hands the cuts over to the new sensors
+			sensors.put(sensor, sensor.recordItems());
+		}
+		return () -> {
+			removeAllElements();
+			sensors.forEach((sensor, restoreCuts) -> {
+				add(sensor);
+				restoreCuts.run();
+			});
+		};
 	}
 
 	/**

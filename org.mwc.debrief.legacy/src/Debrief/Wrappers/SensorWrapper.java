@@ -878,8 +878,8 @@ public class SensorWrapper extends TacticalDataWrapper
 	}
 
 	@Override
-	public Runnable recordForUndo(final Method setter) {
-		if (!"setResampleDataAt".equals(setter.getName())) {
+	public Runnable recordForUndo(final Method method) {
+		if (!"setResampleDataAt".equals(method.getName())) {
 			return null;
 		}
 		final HiResDate frequency = _lastDataFrequency;

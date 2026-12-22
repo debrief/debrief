@@ -1065,8 +1065,8 @@ public class LightweightTrackWrapper extends PlainWrapper
 	}
 
 	@Override
-	public Runnable recordForUndo(final Method setter) {
-		switch (setter.getName()) {
+	public Runnable recordForUndo(final Method method) {
+		switch (method.getName()) {
 		case "setLabelFrequency":
 		case "setSymbolFrequency":
 		case "setArrowFrequency":

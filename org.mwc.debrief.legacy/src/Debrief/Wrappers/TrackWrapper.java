@@ -27,6 +27,7 @@ import java.beans.MethodDescriptor;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -3478,6 +3479,34 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 	private void setRelativePending() {
 		_relativeUpdatePending = true;
+	}
+
+	@Override
+	public Runnable recordForUndo(final Method method) {
+		return "calcCourseSpeed".equals(method.getName()) ? recordCourseSpeed() : super.recordForUndo(method);
+	}
+
+	/**
+	 * record the course and speed of each position, before they're calculated
+	 */
+	private Runnable recordCourseSpeed() {
+		final List<Runnable> steps = new ArrayList<Runnable>();
+		final Enumeration<Editable> iter = getPositionIterator();
+		while (iter.hasMoreElements()) {
+			final FixWrapper fix = (FixWrapper) iter.nextElement();
+			final double course = fix.getFix().getCourse();
+			final double speed = fix.getFix().getSpeed();
+			final Integer labelLocation = fix.getLabelLocation();
+			steps.add(() -> {
+				fix.getFix().setCourse(course);
+				fix.getFix().setSpeed(speed);
+				fix.setLabelLocation(labelLocation);
+			});
+		}
+		return () -> {
+			steps.forEach(Runnable::run);
+			setRelativePending();
+		};
 	}
 
 	/**

@@ -52,9 +52,12 @@ also needs Java 25, and says so if started on an older Java.
   folder (it came back empty), after *Keep port/starboard bearing* (it could
   swap the two bearings), and after changing *Label*, *Symbol* or *Arrow
   frequency* (it cleared any set one by one). Undoing a change made to several
-  items at once gives each its own value back, not the first one's. Keeping a
-  TMA leg's port or starboard bearings, and changing its cut colour, can now be
-  undone
+  items at once gives each its own value back, not the first one's
+- These can now be undone: *Calc Course & Speed*, *Delete positions not
+  currently visible*, *Hide* and *Reveal All Children*, *Convert leg into
+  standalone track*, auto-splitting a track's sensors, and a TMA leg's *Keep
+  Port/Starboard bearings*, *Restore ambiguous bearings*, *Calculate ambiguous bearing* and *Change sensor
+  cut color*
 - Slicing target legs over the whole period no longer depends on where the
   bearings lie on the compass. The curve fit could stop early, so the same
   data gave different legs when rotated, and crossing north could end a leg

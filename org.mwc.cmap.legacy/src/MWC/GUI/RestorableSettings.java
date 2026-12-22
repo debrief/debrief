@@ -18,17 +18,19 @@ package MWC.GUI;
 import java.lang.reflect.Method;
 
 /**
- * an item with settings that replace other data, such as resampling. Setting
- * the old value again doesn't undo these.
+ * an item with settings that replace other data, such as resampling, where
+ * setting the old value again doesn't undo the change. Also for commands on an
+ * item's right-click menu, which can only be undone if they're recorded here.
  */
 public interface RestorableSettings {
 
 	/**
-	 * record what a setter is about to change. Call this just before the setter.
+	 * record what a setter or command is about to change. Call this just before it
+	 * runs.
 	 *
-	 * @param setter the setter
-	 * @return an action that puts things back as they are now, or null if setting
-	 *         the old value again will do that
+	 * @param method the setter or command
+	 * @return an action that puts things back as they are now. Null if setting the
+	 *         old value again will do that, or if the command can't be undone
 	 */
-	Runnable recordForUndo(Method setter);
+	Runnable recordForUndo(Method method);
 }

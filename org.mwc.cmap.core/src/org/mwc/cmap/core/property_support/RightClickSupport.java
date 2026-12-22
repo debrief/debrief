@@ -253,6 +253,33 @@ public class RightClickSupport {
 				PlainImporterBase.clearBuffer();
 			}
 
+			final Runnable[] restore = recordForUndo();
+			if (restore == null) {
+				invokeMethod();
+			} else {
+				CorePlugin.run(new UndoableMethod(getText(), restore));
+			}
+		}
+
+		/**
+		 * record how the subjects are
+		 *
+		 * @return puts them back, or null if this method can't be undone
+		 */
+		private Runnable[] recordForUndo() {
+			final Runnable[] res = new Runnable[_subjects.length];
+			for (int i = 0; i < res.length; i++) {
+				if (_subjects[i] instanceof RestorableSettings) {
+					res[i] = ((RestorableSettings) _subjects[i]).recordForUndo(_method);
+				}
+				if (res[i] == null) {
+					return null;
+				}
+			}
+			return res;
+		}
+
+		private void invokeMethod() {
 			final int len = _subjects.length;
 
 			for (int cnt = 0; cnt < len; cnt++) {
@@ -268,6 +295,10 @@ public class RightClickSupport {
 				}
 			}
 
+			fireUpdate();
+		}
+
+		private void fireUpdate() {
 			// hmm, the method may have actually changed the data, we need to
 			// find out if it
 			// needs an extend
@@ -280,6 +311,40 @@ public class RightClickSupport {
 				_theLayers.fireModified(_topLayer);
 			}
 
+		}
+
+		/** running the method, when it can be undone */
+		private class UndoableMethod extends AbstractOperation {
+			private Runnable[] _restore;
+
+			UndoableMethod(final String title, final Runnable[] restore) {
+				super(title + " for " + (_subjects.length > 1 ? "multiple items" : _subjects[0].getName()));
+				_restore = restore;
+				if (CorePlugin.getUndoContext() != null) {
+					addContext(CorePlugin.getUndoContext());
+				}
+			}
+
+			@Override
+			public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) {
+				invokeMethod();
+				return Status.OK_STATUS;
+			}
+
+			@Override
+			public IStatus redo(final IProgressMonitor monitor, final IAdaptable info) {
+				_restore = recordForUndo();
+				return execute(monitor, info);
+			}
+
+			@Override
+			public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) {
+				for (final Runnable restore : _restore) {
+					restore.run();
+				}
+				fireUpdate();
+				return Status.OK_STATUS;
+			}
 		}
 	};
 

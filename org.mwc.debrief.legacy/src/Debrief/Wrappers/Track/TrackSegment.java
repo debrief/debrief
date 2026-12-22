@@ -1017,12 +1017,13 @@ public class TrackSegment extends BaseItemLayer
 	}
 
 	@Override
-	public Runnable recordForUndo(final Method setter) {
-		return "setResampleDataAt".equals(setter.getName()) ? recordPositions() : null;
+	public Runnable recordForUndo(final Method method) {
+		final String name = method.getName();
+		return "setResampleDataAt".equals(name) || "deleteNonVisiblePositions".equals(name) ? recordPositions() : null;
 	}
 
 	/**
-	 * record our positions, before they're resampled
+	 * record our positions, before they're resampled or deleted
 	 *
 	 * @return puts them back
 	 */

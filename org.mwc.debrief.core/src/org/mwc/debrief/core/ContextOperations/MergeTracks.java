@@ -16,6 +16,9 @@
 package org.mwc.debrief.core.ContextOperations;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.operations.IUndoableOperation;
@@ -56,6 +59,10 @@ public class MergeTracks implements RightClickContextItemGenerator {
 		 */
 		private final Layers _layers;
 		private final CoreTMASegment _target;
+		/** what we replaced the target with */
+		private TrackSegment _newSegment;
+		/** puts the positions, and the names of the legs, back */
+		private final List<Runnable> _undoSteps = new ArrayList<Runnable>();
 
 		public ConvertTrackOperation(final String title, final CoreTMASegment segment, final Layers theLayers) {
 			super(title);
@@ -65,27 +72,41 @@ public class MergeTracks implements RightClickContextItemGenerator {
 
 		@Override
 		public boolean canRedo() {
-			return false;
+			return true;
 		}
 
 		@Override
 		public boolean canUndo() {
-			return false;
+			return true;
 		}
 
 		@Override
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
+			_undoSteps.clear();
+			// (the new segment takes over the target's positions)
+			_undoSteps.add(_target.recordPositions());
+			for (final Editable item : Collections.list(_target.getWrapper().getSegments().elements())) {
+				final TrackSegment leg = (TrackSegment) item;
+				final String name = leg.getName();
+				_undoSteps.add(() -> leg.setName(name));
+			}
+
 			// create a non-TMA track
-			final TrackSegment newSegment = new TrackSegment(_target);
+			_newSegment = new TrackSegment(_target);
 
 			// now do some fancy footwork to remove the target from the wrapper,
 			// and
 			// replace it with our new segment
-			newSegment.getWrapper().removeElement(_target);
-			newSegment.getWrapper().add(newSegment);
+			_newSegment.getWrapper().removeElement(_target);
+			_newSegment.getWrapper().add(_newSegment);
 			fireModified();
 
 			return Status.OK_STATUS;
+		}
+
+		@Override
+		public IStatus redo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
+			return execute(monitor, info);
 		}
 
 		private void fireModified() {
@@ -94,8 +115,13 @@ public class MergeTracks implements RightClickContextItemGenerator {
 
 		@Override
 		public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			CorePlugin.logError(IStatus.INFO, "Undo not permitted for merge operation", null);
-			return null;
+			final TrackWrapper track = _newSegment.getWrapper();
+			track.removeElement(_newSegment);
+			track.add(_target);
+			_undoSteps.forEach(Runnable::run);
+			fireModified();
+
+			return Status.OK_STATUS;
 		}
 	}
 
