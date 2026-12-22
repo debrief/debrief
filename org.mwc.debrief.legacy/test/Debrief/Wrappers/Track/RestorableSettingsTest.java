@@ -22,7 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,11 +36,17 @@ import Debrief.Wrappers.SensorWrapper;
 import Debrief.Wrappers.TMAContactWrapper;
 import Debrief.Wrappers.TMAWrapper;
 import Debrief.Wrappers.TrackWrapper;
+import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackCoverageWrapper;
 import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper;
+import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper.DynamicShape;
+import Debrief.Wrappers.Track.TrackWrapper_Support.SegmentList;
 import MWC.GUI.BaseLayer;
 import MWC.GUI.Editable;
+import MWC.GUI.MessageProvider;
+import MWC.GUI.MessageProvider.TestableMessageProvider;
 import MWC.GUI.RestorableSettings;
 import MWC.GenericData.HiResDate;
+import MWC.GenericData.TimePeriod;
 import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldLocation;
 import MWC.TacticalData.Fix;
@@ -128,13 +137,18 @@ public class RestorableSettingsTest {
 	}
 
 	private void checkCommandRestores(final RestorableSettings subject, final String command) throws Exception {
-		final String before = describe();
+		checkCommandRestores(subject, command, this::describe);
+	}
+
+	private static void checkCommandRestores(final RestorableSettings subject, final String command,
+			final Supplier<String> description) throws Exception {
+		final String before = description.get();
 		final var method = subject.getClass().getMethod(command);
 		final Runnable restore = subject.recordForUndo(method);
 		method.invoke(subject);
-		assertNotEquals(before, describe(), command + " makes a change");
+		assertNotEquals(before, description.get(), command + " makes a change");
 		restore.run();
-		assertEquals(before, describe(), command + " is undone");
+		assertEquals(before, description.get(), command + " is undone");
 	}
 
 	@Test
@@ -150,6 +164,71 @@ public class RestorableSettingsTest {
 		sensor.add(new SensorContactWrapper("track", new HiResDate(100 * MINUTE), null, 10d, null, null, null, null,
 				"late", 0, "sensor"));
 		checkCommandRestores((BaseLayer) track.getSensors(), "AutoSplitTracks");
+	}
+
+	@Test
+	public void testMergeSegments() throws Exception {
+		final SegmentList segments = track.getSegments();
+		final TrackSegment second = new TrackSegment(TrackSegment.RELATIVE);
+		final TrackSegment third = new TrackSegment(TrackSegment.ABSOLUTE);
+		for (int i = 0; i < 5; i++) {
+			second.addFix(createFix(100 + i));
+			third.addFix(createFix(200 + i));
+		}
+		track.add(third);
+		track.add(second);
+		second.setName("my leg");
+		final List<Editable> before = Collections.list(segments.elements());
+		assertEquals(3, before.size());
+		final List<String> names = before.stream().map(Editable::getName).toList();
+		final List<Integer> sizes = before.stream().map(leg -> ((TrackSegment) leg).size()).toList();
+
+		checkCommandRestores(segments, "mergeAllSegments", () -> {
+			final List<Editable> now = Collections.list(segments.elements());
+			return now.size() + describe() + now.stream().map(Editable::getName).toList();
+		});
+
+		final List<Editable> after = Collections.list(segments.elements());
+		assertEquals(before, after);
+		assertEquals(names, after.stream().map(Editable::getName).toList());
+		assertEquals(sizes, after.stream().map(leg -> ((TrackSegment) leg).size()).toList());
+		for (final Editable leg : after) {
+			assertSame(track, ((TrackSegment) leg).getWrapper());
+			for (final Editable fix : Collections.list(((TrackSegment) leg).elements())) {
+				assertSame(leg, ((FixWrapper) fix).getSegment());
+			}
+		}
+	}
+
+	private static FixWrapper createFix(final int minute) {
+		return new FixWrapper(
+				new Fix(new HiResDate(minute * MINUTE), new WorldLocation(50 + minute * 0.01, -1, 0), 1, 2));
+	}
+
+	@Test
+	public void testTrim() {
+		final DynamicTrackShapeSetWrapper shapes = new DynamicTrackShapeSetWrapper("shapes");
+		shapes.add(new DynamicTrackCoverageWrapper("track", new HiResDate(MINUTE), new HiResDate(2 * MINUTE),
+				new ArrayList<DynamicShape>(), Color.red, 0, "shapes"));
+		track.add(shapes);
+		// this leg is trimmed away completely
+		final TrackSegment second = new TrackSegment(TrackSegment.ABSOLUTE);
+		second.addFix(createFix(100));
+		track.add(second);
+
+		final String before = describe();
+		final Runnable restore = track.recordForTrim();
+		track.trimTo(new TimePeriod.BaseTimePeriod(new HiResDate(5 * MINUTE), new HiResDate(8 * MINUTE)));
+		assertEquals(3, Collections.list(track.getPositionIterator()).size());
+		assertEquals(3, sensor.size());
+		assertEquals(3, solution.size());
+		assertEquals(0, shapes.size());
+		assertEquals(5 * MINUTE + 7000, track.getStartDTG().getDate().getTime(), "the track's period is up to date");
+
+		restore.run();
+		assertEquals(before, describe());
+		assertEquals(1, shapes.size());
+		assertEquals(1, second.size());
 	}
 
 	/** an array's position can be asked for when the track has no positions left */
@@ -210,5 +289,30 @@ public class RestorableSettingsTest {
 			assertEquals(10, cut.getBearing(), 0.001);
 			assertEquals(350, cut.getAmbiguousBearing(), 0.001);
 		}
+	}
+
+	/** we can't tell port from starboard if ownship isn't there, but the other cuts can be done */
+	@Test
+	public void testDitchWithoutHostPosition() {
+		final TestableMessageProvider messages = new TestableMessageProvider();
+		MessageProvider.Base.setProvider(messages);
+		final SensorContactWrapper good = (SensorContactWrapper) sensor.elements().nextElement();
+		final SensorContactWrapper.DitchAmbiguousBearing action = new SensorContactWrapper.DitchAmbiguousBearing(true,
+				"keep");
+		for (int i = 0; i < 2; i++) {
+			final SensorContactWrapper late = new SensorContactWrapper("track", new HiResDate((500 + i) * MINUTE), null,
+					10d, 350d, null, null, null, "late", 0, "sensor");
+			sensor.add(late);
+			action.execute(late);
+			assertTrue(late.getHasAmbiguousBearing());
+			assertEquals(10, late.getBearing(), 0.001);
+			assertFalse(late.keepStarboardBearing());
+			action.undo(late);
+			assertEquals(350, late.getAmbiguousBearing(), 0.001);
+		}
+		action.execute(good);
+		assertFalse(good.getHasAmbiguousBearing());
+		assertEquals(350, good.getBearing(), 0.001);
+		assertEquals(List.of(SensorContactWrapper.NO_HOST_POSITION), messages._messages, "one message for them all");
 	}
 }

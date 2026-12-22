@@ -20,8 +20,10 @@ import java.beans.MethodDescriptor;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
@@ -34,8 +36,10 @@ import MWC.GUI.FireExtended;
 import MWC.GUI.FireReformatted;
 import MWC.GUI.Layer;
 import MWC.GUI.Plottables;
+import MWC.GUI.RestorableSettings;
 import MWC.GUI.SupportsPropertyListeners;
 import MWC.GenericData.WorldLocation;
+import MWC.TacticalData.Fix;
 
 public class TrackWrapper_Support {
 
@@ -212,7 +216,7 @@ public class TrackWrapper_Support {
 	 * @author Administrator
 	 *
 	 */
-	final public static class SegmentList extends BaseItemLayer {
+	final public static class SegmentList extends BaseItemLayer implements RestorableSettings {
 
 		/**
 		 * class containing editable details of a track
@@ -372,6 +376,45 @@ public class TrackWrapper_Support {
 			this.addSegment(first);
 
 			// and fire some kind of update...
+		}
+
+		@Override
+		public Runnable recordForUndo(final Method method) {
+			return "mergeAllSegments".equals(method.getName()) ? recordSegments() : null;
+		}
+
+		/**
+		 * record our segments, and the positions in each
+		 *
+		 * @return puts them back
+		 */
+		private Runnable recordSegments() {
+			final List<Editable> segments = Collections.list(elements());
+			final List<Runnable> steps = new ArrayList<Runnable>();
+			final List<Runnable> names = new ArrayList<Runnable>();
+			for (final Editable item : segments) {
+				final TrackSegment segment = (TrackSegment) item;
+				steps.add(segment.recordPositions());
+				final String name = segment.getName();
+				names.add(() -> segment.setName(name));
+				if (!segment.isEmpty()) {
+					// joining a segment to the next one can turn its last position
+					final Fix last = ((FixWrapper) segment.last()).getFix();
+					final double course = last.getCourse();
+					final double speed = last.getSpeed();
+					steps.add(() -> {
+						last.setCourse(course);
+						last.setSpeed(speed);
+					});
+				}
+			}
+			return () -> {
+				removeAllElements();
+				steps.forEach(Runnable::run);
+				segments.forEach(this::add);
+				// adding a segment can rename its neighbours
+				names.forEach(Runnable::run);
+			};
 		}
 
 		@Override

@@ -3529,6 +3529,8 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 		steps.add(recordMarkers());
 		return () -> {
 			steps.forEach(Runnable::run);
+			// the start times may have changed, which the segments are sorted by
+			_theSegments.resortIfNeeded();
 			_lastDataFrequency = frequency;
 			if (!name.equals(getName())) {
 				setName(name);
@@ -3537,6 +3539,25 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 			flushPositionCache();
 			sortOutRelativePositions();
 		};
+	}
+
+	/**
+	 * record the data that {@link #trimTo(TimePeriod)} removes
+	 *
+	 * @return puts it back
+	 */
+	public Runnable recordForTrim() {
+		final List<Runnable> steps = new ArrayList<Runnable>();
+		steps.add(recordPositions());
+		for (final Editable item : Collections.list(_myDynamicShapes.elements())) {
+			final DynamicTrackShapeSetWrapper shapes = (DynamicTrackShapeSetWrapper) item;
+			final List<Editable> contents = Collections.list(shapes.elements());
+			steps.add(() -> {
+				shapes.removeAllElements();
+				contents.forEach(shapes::add);
+			});
+		}
+		return () -> steps.forEach(Runnable::run);
 	}
 
 	/**
