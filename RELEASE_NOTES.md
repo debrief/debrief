@@ -38,6 +38,11 @@ also needs Java 25, and says so if started on an older Java.
   decimals. Outside GMT, Word narrative imports could put a time-only entry on
   the wrong day (west of GMT) or the wrong hour (India and other half-hour
   zones) (#3133)
+- Dropping or opening a file that Debrief has no importer for now says so,
+  instead of silently loading nothing. For WECDIS `.L24` and `.L90` binary
+  recordings it explains that Debrief reads WECDIS's text `.log` format
+  instead (#5225). A REP or DSF file that Notepad saved as `.rep.txt` gets
+  a prompt to rename it (#2863)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
