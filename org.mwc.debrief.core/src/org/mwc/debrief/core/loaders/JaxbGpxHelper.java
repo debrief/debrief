@@ -19,6 +19,7 @@ import static org.mwc.debrief.core.loaders.GpxUtil.collectDirecotryPath;
 import static org.mwc.debrief.core.loaders.GpxUtil.getDocumentSource;
 import static org.mwc.debrief.core.loaders.GpxUtil.isGpx10;
 import static org.mwc.debrief.core.loaders.GpxUtil.isValid;
+import static org.mwc.debrief.core.loaders.GpxUtil.takeGpx10Motion;
 
 import java.io.File;
 import java.io.InputStream;
@@ -135,6 +136,10 @@ public class JaxbGpxHelper implements GpxHelper {
 			final DOMSource source = getDocumentSource(gpxStream);
 
 			final boolean isGpx10 = isGpx10(source);
+			// GPX 1.0 course and speed in a 1.1 file (#5046): keep them, but out of
+			// the way of validation and of the 1.1 unmarshaller
+			final List<double[]> motion = isGpx10 ? null
+					: takeGpx10Motion((org.w3c.dom.Document) source.getNode());
 			final boolean xmlValid = isValid(source, isGpx10);
 
 			if (!xmlValid) {
@@ -154,7 +159,7 @@ public class JaxbGpxHelper implements GpxHelper {
 				unmarshaller = GPX_1_1_JAXB_CTX.createUnmarshaller();
 				final GpxType gpxType = (GpxType) JAXBIntrospector
 						.getValue(unmarshaller.unmarshal(source.getNode()));
-				tracks = trackMapper.fromGpx(gpxType);
+				tracks = trackMapper.fromGpx(gpxType, motion);
 			}
 			for (final TrackWrapper track : tracks) {
 				layers.addThisLayer(track);
