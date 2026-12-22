@@ -31,6 +31,9 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- A REP file whose fixes run newest first now loads all of them. Only the
+  first fix used to load, because the import's resampling treated every
+  earlier time as too close to the last one (#5095)
 - A plot whose narrative holds text pasted from Word or other tools (line
   tabs, control characters, a stray `&`) now saves and reopens. Saving drops
   the characters XML forbids (a vertical tab or form feed becomes a line
