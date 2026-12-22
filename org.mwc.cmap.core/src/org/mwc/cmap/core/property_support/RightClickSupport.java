@@ -419,7 +419,7 @@ public class RightClickSupport {
 			}
 
 			// and tell everybody
-			// fireUpdate();
+			fireUpdate(_action.doFireExtended());
 
 			return res;
 		}
