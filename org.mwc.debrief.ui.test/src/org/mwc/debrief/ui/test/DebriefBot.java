@@ -458,6 +458,11 @@ final class DebriefBot {
 		for (int i = 0; i < sampleNames.length; i++) {
 			paths[i] = sampleFile(sampleNames[i]).getLocation().toOSString();
 		}
+		dropPathsOnPlot(editor, paths);
+	}
+
+	/** drop files, given by their full paths, on a plot, without waiting */
+	static void dropPathsOnPlot(final SWTBotEditor editor, final String... paths) throws Exception {
 		final CorePlotEditor plot = plotEditor(editor);
 		final Method drop = findMethod(plot.getClass(), "filesDropped", String[].class);
 		drop.setAccessible(true);

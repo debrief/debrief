@@ -178,7 +178,7 @@
         />
     </extension>
     <extension point="org.mwc.debrief.core.DebriefPlotLoader">
-        <loader class="org.mwc.debrief.core.loaders.NisidaLoader" extensions="txt" first_line="" name="Nisida Log File"        
+        <loader class="org.mwc.debrief.core.loaders.NisidaLoader" extensions="txt" name="Nisida Log File"        
         />
     </extension>
    <extension
