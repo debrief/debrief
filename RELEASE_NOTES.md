@@ -31,9 +31,6 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
-- Reopening a plot saved with a narrowed time period keeps that period,
-  instead of expanding it to all the data a moment later. Dropping more data
-  onto a plot also keeps the period the analyst chose (#5133)
 - A REP file whose fixes run newest first now loads all of them. Only the
   first fix used to load, because the import's resampling treated every
   earlier time as too close to the last one (#5095)
@@ -47,6 +44,9 @@ also needs Java 25, and says so if started on an older Java.
   recordings it explains that Debrief reads WECDIS's text `.log` format
   instead (#5225). A REP or DSF file that Notepad saved as `.rep.txt` gets
   a prompt to rename it (#2863)
+- Reopening a plot saved with a narrowed time period keeps that period,
+  instead of expanding it to all the data a moment later. Dropping more data
+  onto a plot also keeps the period the analyst chose (#5133)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
