@@ -567,6 +567,19 @@ jobs:
           done
           echo "::error::the Maven wrapper could not fetch Maven after 5 attempts"
           exit 1
+      - name: Restore Maven / Tycho cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.p2
+          key: m2-tycho-${{ hashFiles('org.mwc.debrief.targetplatforms/eclipse-latest.target', '**/pom.xml') }}
+          restore-keys: |
+            m2-tycho-
+      # A cache saved after a rate-limited run can hold *.lastUpdated markers,
+      # which stop Maven retrying those downloads for a day: drop them
+      - name: Drop failed-download markers from the Maven cache
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
       - name: Install the target platform
         run: bash .github/scripts/mvn-retry.sh ./mvnw -B install -DskipTests -pl org.mwc.debrief.targetplatforms
       - name: Run the legacy plugins' tests
