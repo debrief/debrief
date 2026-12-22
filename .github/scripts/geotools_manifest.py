@@ -17,9 +17,11 @@ dependency:
     mvn -pl org.mwc.cmap.geotools.libs generate-resources
     python3 .github/scripts/geotools_manifest.py
 
-With --check it changes nothing and exits 1 if the files are out of date.
+With --check it changes nothing, prints what would change, and exits 1 if the
+files are out of date.
 """
 import argparse
+import difflib
 import pathlib
 import re
 import sys
@@ -113,7 +115,10 @@ def main():
         new = fn(old)
         if new != old:
             stale.append(rel)
-            if not args.check:
+            if args.check:
+                print("\n".join(difflib.unified_diff(old.splitlines(), new.splitlines(),
+                                                     rel, rel + " (from the jars)", "", "", 1, "")))
+            else:
                 path.write_text(new)
     if args.check and stale:
         sys.exit("Out of date: %s. Run .github/scripts/geotools_manifest.py" % ", ".join(stale))
