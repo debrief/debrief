@@ -59,7 +59,6 @@ Export-Package:
    MWC.GUI.Properties,
    MWC.GUI",
  MWC.GUI.Canvas.AWT;uses:="MWC.GenericData,MWC.Algorithms,MWC.GUI",
- MWC.GUI.Canvas.Clip;uses:="MWC.GenericData,MWC.Algorithms,MWC.GUI",
  MWC.GUI.Canvas.Metafile;uses:="MWC.GenericData,MWC.Algorithms,MWC.GUI",
  MWC.GUI.Canvas.Swing;
   uses:="
@@ -152,7 +151,6 @@ Export-Package:
    com.bbn.openmap.layer.vpf,
    MWC.GUI",
  MWC.GUI.S57.features;uses:="MWC.GenericData,MWC.GUI",
- MWC.GUI.S57.support,
  MWC.GUI.Shapes;
   uses:="
    MWC.GenericData,
@@ -173,7 +171,6 @@ Export-Package:
    MWC.GUI.Properties,
    MWC.GUI.AWT,
    MWC.GUI",
- MWC.GUI.Swing.Spinner;uses:="javax.swing",
  MWC.GUI.TabPanel;uses:="javax.swing,MWC.GUI",
  MWC.GUI.Tools;uses:="MWC.GenericData,MWC.GUI",
  MWC.GUI.Tools.AWT;uses:="MWC.GUI",

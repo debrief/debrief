@@ -120,7 +120,6 @@ public class CorePlugin extends AbstractUIPlugin implements ClipboardOwner, Pref
 
 	public static final String OVERVIEW_PLOT = "org.mwc.cmap.overview.views.ChartOverview";
 
-	public final static String DIS_LISTENER_VIEW = "org.mwc.debrief.dis.views.DisListenerView";
 	public static final String STACKED_DOTS = "org.mwc.debrief.track_shift.views.StackedDotsView";
 	public static final String FREQ_RESIDUALS = "org.mwc.debrief.track_shift.views.FrequencyResidualsView";
 
@@ -261,6 +260,13 @@ public class CorePlugin extends AbstractUIPlugin implements ClipboardOwner, Pref
 	}
 
 	public static void errorDialog(final String title, final String msg) {
+		// in a test run (-DbuildMode=true) there is no one to close the dialog, and
+		// with no event loop syncExec would wait forever: log it instead
+		if (Boolean.getBoolean("buildMode")) {
+			logError(IStatus.ERROR, title + ": " + msg, null);
+			System.err.println(title + ": " + msg);
+			return;
+		}
 		Display.getDefault().syncExec(new Runnable() {
 			@Override
 			public void run() {

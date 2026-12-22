@@ -251,7 +251,7 @@ parallel team once M1 fixes the importer/exporter interfaces.
 
 | Build | Audit ref |
 |-------|-----------|
-| Additional importers: KML, NMEA(+radar), AIS, GPX, Antares, Nisida, OTH-Gold, BRT, PC Argos, PMRF, CSV variants | §1.1 |
+| Additional importers: KML, NMEA(+radar), AIS, GPX, Antares, Nisida, OTH-Gold, BRT, CSV variants | §1.1 |
 | Document importers (Word/ASW/narrative) | §1.1 |
 | Geospatial/background data: Natural Earth, VPF, DNC, ETOPO, shapefiles, GeoTIFF, chart library | §1.3 |
 | Extra projections: Mercator, GeoTools bridge | App. B |

@@ -12,12 +12,6 @@ Bundle-Localization: plugin
 Bundle-RequiredExecutionEnvironment: JavaSE-25
 Export-Package: com.topografix.gpx.v10,
  com.topografix.gpx.v11,
- javax.xml.bind,
- javax.xml.bind.annotation,
- javax.xml.bind.annotation.adapters,
- javax.xml.bind.attachment,
- javax.xml.bind.helpers,
- javax.xml.bind.util,
  org.mwc.debrief.core,
  org.mwc.debrief.core.ContextOperations,
  org.mwc.debrief.core.ContextOperations.ExportCSVPrefs,

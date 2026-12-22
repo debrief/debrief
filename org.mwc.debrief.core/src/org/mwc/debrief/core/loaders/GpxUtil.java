@@ -18,6 +18,8 @@ package org.mwc.debrief.core.loaders;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.Source;
@@ -32,6 +34,9 @@ import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Display;
 import org.mwc.cmap.core.CorePlugin;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import MWC.Utilities.ReaderWriter.XML.SafeXMLFactory;
@@ -93,6 +98,49 @@ public final class GpxUtil {
 			throws SAXException, IOException, ParserConfigurationException {
 		final Document document = SafeXMLFactory.newDocumentBuilder(true).parse(gpxStream);
 		return new DOMSource(document);
+	}
+
+	/**
+	 * Some GPX 1.1 files still give each track point GPX 1.0's {@code course}
+	 * (degrees) and {@code speed} (m/s) elements, which GPX 1.1 dropped (#5046).
+	 * Read them, one entry per {@code trkpt} in document order, holding
+	 * {course, speed} with NaN where a value is missing, and remove them so that
+	 * the document validates against the 1.1 schema.
+	 *
+	 * @return the values, or null if no track point has either element
+	 */
+	public static List<double[]> takeGpx10Motion(final Document document) {
+		final NodeList points = document.getElementsByTagNameNS("*", "trkpt");
+		final List<double[]> res = new ArrayList<>(points.getLength());
+		boolean found = false;
+		for (int i = 0; i < points.getLength(); i++) {
+			final double[] motion = { Double.NaN, Double.NaN };
+			final List<Node> toRemove = new ArrayList<>();
+			for (Node child = points.item(i).getFirstChild(); child != null; child = child.getNextSibling()) {
+				if (child instanceof Element) {
+					final String name = child.getLocalName() != null ? child.getLocalName() : child.getNodeName();
+					final int index = "course".equals(name) ? 0 : "speed".equals(name) ? 1 : -1;
+					if (index >= 0) {
+						motion[index] = parseOrNaN(child.getTextContent());
+						toRemove.add(child);
+						found = true;
+					}
+				}
+			}
+			for (final Node child : toRemove) {
+				child.getParentNode().removeChild(child);
+			}
+			res.add(motion);
+		}
+		return found ? res : null;
+	}
+
+	private static double parseOrNaN(final String text) {
+		try {
+			return Double.parseDouble(text.trim());
+		} catch (final NumberFormatException e) {
+			return Double.NaN;
+		}
 	}
 
 	public static boolean isGpx10(final Source source) {
