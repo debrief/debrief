@@ -144,7 +144,7 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 
 **No undo:** trimming a track (it warns only afterwards), generating a TUA ellipse, grouping tracks, merging segments.
 
-**View** holds the mouse modes, one at a time: *Drag TMA Segment*, *Drag Component*, *Drag Whole Feature*, *Measure*, *Pan*, *Zoom In* (Alt+1 to Alt+6). *Fit to window* and *Pan* are undoable, so an extra undo moves the map.
+**View** holds the mouse modes, one at a time: *Drag Track Segment*, *Drag Component*, *Drag Whole Feature*, *Measure*, *Pan*, *Zoom In* (Alt+1 to Alt+6). *Fit to window* and *Pan* are undoable, so an extra undo moves the map.
 
 ## Time
 
@@ -163,7 +163,7 @@ Not tried: record.
 `S2R/dodgy_track.rep` has a 9 minute gap, which the import reports, and three jumps near 0326 to 0337.
 
 1. In *Outline*, right-click the position after a jump > *Split track before 0337*. The track now shows *Positions (2 legs)*.
-2. *View > Drag TMA Segment*. In *Bearing Residuals*, set *Mouse Drag Mode* to *Translate*.
+2. *View > Drag Track Segment*. In *Bearing Residuals*, set *Mouse Drag Mode* to *Translate*.
 3. Drag the later leg by its first position until it meets the earlier one. **Evidence:** *Undo Drag 030337.25:-42° 2802 m*.
 4. Right-click *Positions (2 legs)* > *Merge all track segments*. All 156 positions are back in one segment.
 
@@ -200,7 +200,7 @@ Do this before generating a leg. Select the sensor with *Grid Editor* open: a ro
 
 ### Refining it
 
-*View > Drag TMA Segment* opens **Bearing Residuals**: measured and calculated bearings, the error, and target course and speed. *Mouse Drag Mode* sets what a drag does, and it must start on the leg's first or last position. A drag from the middle does nothing:
+*View > Drag Track Segment* opens **Bearing Residuals**: measured and calculated bearings, the error, and target course and speed. *Mouse Drag Mode* sets what a drag does, and it must start on the leg's first or last position. A drag from the middle does nothing:
 
 | Mode | Drag | Changes |
 |---|---|---|

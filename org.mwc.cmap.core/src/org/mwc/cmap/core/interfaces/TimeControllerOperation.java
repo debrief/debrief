@@ -130,7 +130,7 @@ public abstract class TimeControllerOperation {
 
 			final Enumeration<Editable> enumer = primaryTrack.getSensors().elements();
 			if (enumer == null) {
-				showMessage("Sorry, primary selection must be have sensor data");
+				showMessage("Sorry, primary selection must have sensor data");
 				return;
 			}
 
@@ -141,7 +141,7 @@ public abstract class TimeControllerOperation {
 			}
 
 			if (count == 0) {
-				showMessage("Sorry, primary selection must be have sensor data");
+				showMessage("Sorry, primary selection must have sensor data");
 				return;
 			}
 

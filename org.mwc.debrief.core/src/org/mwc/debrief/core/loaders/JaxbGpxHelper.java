@@ -86,7 +86,7 @@ public class JaxbGpxHelper implements GpxHelper {
 		final String direcotryPath = collectDirecotryPath();
 
 		if (direcotryPath == null) {
-			CorePlugin.errorDialog("Export to GPS", "You have to selected the directory to save the GPS file.");
+			CorePlugin.errorDialog("Export to GPS", "Please select the directory to save the GPS file in.");
 			return;
 		}
 

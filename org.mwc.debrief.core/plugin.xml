@@ -314,7 +314,7 @@
 
         <menuContribution locationURI="menu:org.mwc.debrief.core.EditorView?after=viewRadio">
             <command commandId="org.mwc.debrief.core.RadioHandler" icon="icons/16/SelectSegment.png"
-                label="Drag &amp;TMA Segment" style="radio" id="org.mwc.debrief.core.DragSegment">
+                label="Drag &amp;Track Segment" style="radio" id="org.mwc.debrief.core.DragSegment">
                 <parameter name="org.eclipse.ui.commands.radioStateParameter" value="DragSegment"> </parameter>
                 <visibleWhen checkEnabled="false">
                     <reference definitionId="org.mwc.debrief.activePlotEditor"> </reference>

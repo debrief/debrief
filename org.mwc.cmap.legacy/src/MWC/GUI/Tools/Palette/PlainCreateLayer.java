@@ -79,7 +79,7 @@ abstract public class PlainCreateLayer extends PlainTool {
 		 */
 		@Override
 		public String toString() {
-			return "New grid:" + _theLayer.getName();
+			return "Add " + _theLayer.getName();
 		}
 
 		/**

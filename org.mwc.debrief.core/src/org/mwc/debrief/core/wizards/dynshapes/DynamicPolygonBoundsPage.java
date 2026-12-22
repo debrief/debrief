@@ -67,7 +67,7 @@ public class DynamicPolygonBoundsPage extends DynamicShapeBaseWizardPage {
 		gd.minimumWidth = 125;
 		gd.minimumHeight = 150;
 		_coordinatesPolygon.setLayoutData(gd);
-		_coordinatesPolygon.setToolTipText("Top left of the dynamic rectangle");
+		_coordinatesPolygon.setToolTipText("Corners of the dynamic polygon");
 		_coordinatesPolygon.addModifyListener(new ModifyListener() {
 
 			@Override
