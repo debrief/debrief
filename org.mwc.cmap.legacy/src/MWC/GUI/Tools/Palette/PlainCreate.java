@@ -147,7 +147,7 @@ abstract public class PlainCreate extends PlainTool {
 		 */
 		@Override
 		public String toString() {
-			return "New grid:" + _theShape.getName();
+			return "Add " + _theShape.getName();
 		}
 
 		/**

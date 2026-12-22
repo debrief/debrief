@@ -90,7 +90,7 @@ public class SensorWrapper extends TacticalDataWrapper
 			try {
 				PropertyDescriptor[] res = { prop("Name", "the name for this sensor"),
 						prop("Visible", "whether this sensor data is visible"),
-						displayProp("LineThickness", "Line tickness", "the thickness to draw these sensor lines"),
+						displayProp("LineThickness", "Line thickness", "the thickness to draw these sensor lines"),
 						displayProp("DefaultColor", "Default color",
 								"the default colour to plot this set of sensor data"),
 						displayReadOnlyProp("Coverage", "Start/Finish DTG", "the time coverage for this sensor"),

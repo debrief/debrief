@@ -180,7 +180,7 @@ public class ExportCSVPreferencesPage extends FieldEditorPreferencePage implemen
 
 		if ((fileName == null) || (fileName.length() == 0)) {
 			MessageDialog.openInformation(Display.getCurrent().getActiveShell(), "Edit CSV Dropdowns file",
-					"CSV Dropdowns file not assigned, \nplease create file as descried in Debrief help,"
+					"CSV Dropdowns file not assigned, \nplease create file as described in Debrief help,"
 							+ "\nand select it using the above Browse button");
 			return false;
 		}

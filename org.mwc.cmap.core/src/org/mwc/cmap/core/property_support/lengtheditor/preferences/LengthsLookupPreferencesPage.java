@@ -174,7 +174,7 @@ public class LengthsLookupPreferencesPage extends FieldEditorPreferencePage impl
 		final String fileName = getFileName();
 		if ((fileName == null) || (fileName.length() == 0)) {
 			MessageDialog.openInformation(Display.getCurrent().getActiveShell(), "Edit Array Offsets file",
-					"Array offsets file not assigned, \nplease create file as descried in Debrief help (link button below),"
+					"Array offsets file not assigned, \nplease create file as described in Debrief help (link button below),"
 							+ "\nand select it using the above Browse button");
 		} else {
 			final File file = new File(fileName);

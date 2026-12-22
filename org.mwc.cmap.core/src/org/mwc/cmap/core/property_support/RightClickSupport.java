@@ -221,6 +221,8 @@ public class RightClickSupport {
 	 * @author ian.mayo
 	 */
 	private static class SubjectMethod extends Action {
+		private final String _title;
+
 		private final Editable[] _subjects;
 
 		private final Method _method;
@@ -238,7 +240,9 @@ public class RightClickSupport {
 		 */
 		public SubjectMethod(final String title, final Editable[] subject, final Method method, final Layer topLayer,
 				final Layers theLayers) {
-			super(title);
+			// (a single & would underline the next letter)
+			super(title.replace("&", "&&"));
+			_title = title;
 			_subjects = subject;
 			_method = method;
 			_topLayer = topLayer;
@@ -258,7 +262,7 @@ public class RightClickSupport {
 			if (restore == null) {
 				invokeMethod();
 			} else {
-				CorePlugin.run(new UndoableMethod(getText(), restore));
+				CorePlugin.run(new UndoableMethod(_title, restore));
 			}
 
 			// some shapes don't have a REP format, so say why nothing's on the clipboard

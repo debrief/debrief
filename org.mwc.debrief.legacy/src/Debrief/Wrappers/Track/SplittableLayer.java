@@ -52,7 +52,7 @@ public class SplittableLayer extends BaseLayer {
 			final MethodDescriptor mds[] = super.getMethodDescriptors();
 
 			final MethodDescriptor newMeds[] = new MethodDescriptor[] {
-					method(c, "AutoSplitTracks", null, "Auto slice to segements") };
+					method(c, "AutoSplitTracks", null, "Auto slice to segments") };
 
 			final MethodDescriptor resMeds[] = new MethodDescriptor[mds.length + newMeds.length];
 			System.arraycopy(mds, 0, resMeds, 0, mds.length);

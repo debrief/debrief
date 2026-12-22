@@ -107,6 +107,9 @@ also needs Java 25, and says so if started on an older Java.
   separately, so a second visible sensor can't affect the result, and
   undoing it restores the original bearings. The first leg generated for a
   target now starts 2nm from ownship on 135, as intended, rather than on 019
+- Wording: the *View* menu says *Drag Track Segment*, as the toolbar and the
+  help do. Furthest-on circles are no longer listed as range rings, undoing a
+  new shape no longer calls it a grid, and several spelling mistakes are gone
 - With two plots open, each keeps its own time period. Switching between them
   gave the plot you left the other's period, so *Move to end* could stop at the
   wrong time or jump years away, and *Filter plot to time period* could hide
