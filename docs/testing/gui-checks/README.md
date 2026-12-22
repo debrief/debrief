@@ -29,23 +29,34 @@ Every push to `develop` builds the products and keeps them for 7 days.
 
    ```bash
    xattr -dr com.apple.quarantine DebriefNG.app
-   open DebriefNG.app
+   open DebriefNG.app --args -data ~/debrief-gui-check/workspace
    ```
+
+   `-data` keeps the check away from your own `~/.DebriefNG` workspace.
 
 If the build has expired, re-run that run's jobs, or use a newer one.
 
 ## Before the first check
 
 - Use a new, empty workspace, so that nothing is left over from earlier work.
-- *File → New → Debrief Project*, with *Add Debrief Samples* ticked. The scripts call this project `demo`; its sample files are in `sample_data`.
-- Copy the contents of [files/](files/) into the project's folder on disk, then select the project in *Project Explorer* and choose *File → Refresh*.
+- Make a folder for the project, such as `~/debrief-gui-check/files`, and copy the contents of [files/](files/) into it.
+- Debrief asks for a project when it first starts in a new workspace. Choose that folder, with *Add Debrief Samples* ticked. The sample files are then in `sample_data`.
+- Close the *Welcome* page with the arrow on its right-hand side.
 - *Project Explorer* and *Time Controller* are tabs in the top left; *Outline* is bottom left.
 
 ## Steps that every script uses
 
 - **Track mode.** Loading a REP file with a new track asks *Select track mode*. Choose *Over The Ground* and press *OK*, unless the script says otherwise.
 - **Dropping a file on a plot.** Drag it from *Project Explorer* onto the map area of the open plot. If that drag doesn't take, drag it from Finder and say so in the result.
-- **Closing a plot.** Choose *Don't Save*, unless the script says otherwise.
+- **Closing a plot.** Choose *File → Close All Editors*, then *Don't Save*, unless the script says otherwise.
+
+## When Claude runs them by computer use
+
+- **Someone has to be at the Mac for the setup.** macOS asks for *Accessibility* and *Screen Recording* permission, and Claude can't click in a native folder chooser. After that the checks run in the background, and the Mac stays free to use.
+- **Dragging a file or a marker** works in the background as a drag through several points, with the first moves only a few pixels long. A straight two-point drag may not start.
+- **Switching tabs** (*Project Explorer*, *Time Controller*): an ordinary click does nothing. A one-pixel drag on the tab works.
+- **Dialogs are separate windows.** After each step, list Debrief's windows: a screenshot of the main window doesn't show them. *Save As* is a sheet on the main window, and it can be filled in.
+- **When nothing happens, read the log** at `<workspace>/.metadata/.log` before judging. It shows whether the drop arrived, and any exception behind it.
 
 ## Rules for running a script
 
@@ -58,11 +69,9 @@ If the build has expired, re-run that run's jobs, or use a newer one.
 
 | Script | PR | Status |
 |---|---|---|
-| [unreadable-files.md](unreadable-files.md) | #5425 | not run yet |
-| [import-warnings.md](import-warnings.md) | #5426 | not run yet |
-| [filtered-period.md](filtered-period.md) | #5427 | not run yet |
-
-The scripts were written from the code, not from a run of the product, so expect the first batch to correct some of the steps.
+| [unreadable-files.md](unreadable-files.md) | #5425 | **failed** on `e635b98`, 22 Dec 2026: no dialog for either file. Run again once the fix is in |
+| [import-warnings.md](import-warnings.md) | #5426 | passed on `e635b98`, 22 Dec 2026 |
+| [filtered-period.md](filtered-period.md) | #5427 | passed on `e635b98`, 22 Dec 2026 |
 
 ## Template
 

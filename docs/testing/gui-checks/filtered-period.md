@@ -18,7 +18,7 @@
 ## B. Drop more data
 
 1. With `gui_period.dpf` still open, drag `boat2.rep` onto the plot. Answer *Select track mode* if it asks.
-   - **Expect:** `COLLINGWOOD` is added to *Outline*.
+   - **Expect:** `COLLINGWOOD` is added to *Outline*. Its whole track is drawn, not just the chosen period; that isn't part of this check.
 2. Look at *Time Controller* again.
    - **Expect:** the range slider's two markers still show the times from step 3 of part A, give or take a minute.
 3. Close the plot without saving, and delete `gui_period.dpf`.
