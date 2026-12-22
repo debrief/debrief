@@ -67,6 +67,8 @@ also needs Java 25, and says so if started on an older Java.
   target now starts 2nm from ownship on 135, as intended, rather than on 019
 - The built-in coastline is drawn whichever folder Debrief is started from.
   It used to be empty unless that was Debrief's own folder
+- Exporting to a SAM flat file now writes the sensor type shown in the wizard.
+  Until a type was clicked, the file had a blank type and an aft depth of 0
 - Dropping or opening a file that Debrief has no importer for now says so,
   instead of silently loading nothing. For WECDIS `.L24` and `.L90` binary
   recordings it explains that Debrief reads WECDIS's text `.log` format

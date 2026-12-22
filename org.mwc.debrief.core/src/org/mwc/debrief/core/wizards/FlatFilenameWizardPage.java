@@ -298,7 +298,9 @@ public class FlatFilenameWizardPage extends WizardPage {
 		_sensor1TypeEditor.setPreferenceStore(getPreferenceStore());
 		_sensor1TypeEditor.setPage(this);
 		_sensor1TypeEditor.load();
-		_sensorType1 = getPreferenceStore().getString(sensor1Key);
+		// use the type that is shown. The editor selects the first one if the
+		// preference is empty, or holds a type from the other file format
+		_sensorType1 = _sensor1TypeEditor.getSelectionValue();
 
 		@SuppressWarnings("unused")
 		final Label lbl = new Label(container, SWT.None);
@@ -442,7 +444,7 @@ public class FlatFilenameWizardPage extends WizardPage {
 			_sensor2TypeEditor.setPreferenceStore(getPreferenceStore());
 			_sensor2TypeEditor.setPage(this);
 			_sensor2TypeEditor.load();
-			_sensorType2 = getPreferenceStore().getString(sensor2Key);
+			_sensorType2 = _sensor2TypeEditor.getSelectionValue();
 
 			@SuppressWarnings("unused")
 			final Label lbl2 = new Label(container, SWT.None);
