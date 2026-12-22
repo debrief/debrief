@@ -50,7 +50,7 @@ import MWC.GenericData.WorldLocation;
 import MWC.GenericData.WorldSpeed;
 import MWC.GenericData.WorldVector;
 import MWC.TacticalData.Fix;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -97,6 +97,16 @@ public class RelativeTMASegmentTest {
 		return leg;
 	}
 
+	/** drag a leg by 1nm, and see how much further away it is (nm) */
+	private static double stretch(final double legBearing, final double dragBearing) {
+		final RelativeTMASegment leg = legAt(legBearing);
+		final double before = leg.getDetectionRange().getValueIn(WorldDistance.NM);
+		// bearings of drags are in the range -180..180
+		leg.fanStretch(new WorldVector(Math.toRadians(Math.IEEEremainder(dragBearing, 360)),
+				new WorldDistance(1, WorldDistance.NM), new WorldDistance(0, WorldDistance.METRES)));
+		return leg.getDetectionRange().getValueIn(WorldDistance.NM) - before;
+	}
+
 	/**
 	 * dragging away from ownship moves the leg away, wherever it is on the compass
 	 * and whichever side of its bearing the drag is
@@ -105,19 +115,10 @@ public class RelativeTMASegmentTest {
 	public final void testFanStretchDirection() {
 		for (int bearing = 0; bearing < 360; bearing += 5) {
 			for (final int side : new int[] { -20, -10, 10, 20 }) {
-				for (final boolean outwards : new boolean[] { true, false }) {
-					final RelativeTMASegment leg = legAt(bearing);
-					final double before = leg.getDetectionRange().getValueIn(WorldDistance.NM);
-					final double dragBearing = bearing + side + (outwards ? 0 : 180);
-
-					// bearings of drags are in the range -180..180
-					leg.fanStretch(new WorldVector(Math.toRadians(Math.IEEEremainder(dragBearing, 360)),
-							new WorldDistance(1, WorldDistance.NM), new WorldDistance(0, WorldDistance.METRES)));
-
-					final double after = leg.getDetectionRange().getValueIn(WorldDistance.NM);
-					assertTrue(outwards ? after > before + 0.5 : after < before - 0.5, "leg on " + bearing
-							+ " dragged towards " + dragBearing + " went from " + before + " to " + after + "nm");
-				}
+				final double drag = bearing + side;
+				final String msg = "leg on " + bearing + " dragged on " + drag;
+				assertEquals(1, stretch(bearing, drag), 0.01, msg + " outwards");
+				assertEquals(-1, stretch(bearing, drag + 180), 0.01, msg + " inwards");
 			}
 		}
 	}

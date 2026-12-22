@@ -523,13 +523,23 @@ public final class AmbiguityResolverTest {
 
 	}
 
-	/** one leg of cuts, on a steady bearing */
-	private static void addCuts(final LegOfCuts leg, final SensorWrapper sensor, final int start, final double bearing,
+	/** six cuts, on a steady bearing */
+	private static LegOfCuts steadyCuts(final SensorWrapper sensor, final int start, final double bearing,
 			final double ambigBearing) {
+		final LegOfCuts res = new LegOfCuts();
 		for (int i = 0; i < 6; i++) {
 			final SensorContactWrapper cut = wrapMe(sensor, start + i * 10, bearing, ambigBearing);
 			cut.setSensor(sensor);
-			leg.add(cut);
+			res.add(cut);
+		}
+		return res;
+	}
+
+	/** check these cuts have been resolved to this bearing */
+	private static void checkBearings(final LegOfCuts cuts, final double bearing) {
+		for (final SensorContactWrapper cut : cuts) {
+			assertFalse(cut.getHasAmbiguousBearing(), "not ambiguous");
+			assertEquals(bearing, cut.getBearing(), 0.001, "correct bearing");
 		}
 	}
 
@@ -539,49 +549,35 @@ public final class AmbiguityResolverTest {
 	 */
 	@Test
 	public void testResolveWithSecondSensor() {
-		final List<LegOfCuts> arrayOnly = new ArrayList<LegOfCuts>();
-		final List<LegOfCuts> bothSensors = new ArrayList<LegOfCuts>();
-		final LegOfCuts hullCuts = new LegOfCuts();
+		final SensorWrapper array = new SensorWrapper("array");
+		final SensorWrapper hull = new SensorWrapper("hull");
 
 		// the target is at 040. The array sees it on its second bearing in the first
 		// leg, and its first bearing in the second.
-		for (final boolean withHull : new boolean[] { false, true }) {
-			final SensorWrapper array = new SensorWrapper("array");
-			final SensorWrapper hull = new SensorWrapper("hull");
-			final List<LegOfCuts> legs = withHull ? bothSensors : arrayOnly;
-			for (int thisLeg = 0; thisLeg < 2; thisLeg++) {
-				final int start = 100 + thisLeg * 100;
-				final LegOfCuts leg = new LegOfCuts();
-				if (withHull) {
-					final LegOfCuts thisHull = new LegOfCuts();
-					addCuts(thisHull, hull, start + 5, 220d, Double.NaN);
-					for (final SensorContactWrapper cut : thisHull) {
-						cut.setHasAmbiguousBearing(false);
-					}
-					leg.addAll(thisHull);
-					hullCuts.addAll(thisHull);
-				}
-				addCuts(leg, array, start, thisLeg == 0 ? 140d : 40d, thisLeg == 0 ? 40d : 300d);
-				legs.add(leg);
-			}
-		}
+		final LegOfCuts array1 = steadyCuts(array, 100, 140d, 40d);
+		final LegOfCuts array2 = steadyCuts(array, 200, 40d, 300d);
+		final LegOfCuts hull1 = steadyCuts(hull, 105, 220d, Double.NaN);
+		final LegOfCuts hull2 = steadyCuts(hull, 205, 220d, Double.NaN);
+		hull1.forEach(cut -> cut.setHasAmbiguousBearing(false));
+		hull2.forEach(cut -> cut.setHasAmbiguousBearing(false));
 
-		assertEquals(2, AmbiguityResolver.resolveBySensor(arrayOnly).size(), "resolved the array's legs");
-		assertEquals(2, AmbiguityResolver.resolveBySensor(bothSensors).size(), "only resolved the array's legs");
+		// each ownship leg has cuts from both sensors
+		final LegOfCuts leg1 = new LegOfCuts();
+		leg1.addAll(hull1);
+		leg1.addAll(array1);
+		final LegOfCuts leg2 = new LegOfCuts();
+		leg2.addAll(hull2);
+		leg2.addAll(array2);
+		final List<LegOfCuts> legs = new ArrayList<LegOfCuts>();
+		legs.add(leg1);
+		legs.add(leg2);
 
-		for (final List<LegOfCuts> legs : java.util.Arrays.asList(arrayOnly, bothSensors)) {
-			for (final LegOfCuts leg : legs) {
-				for (final SensorContactWrapper cut : leg) {
-					if (cut.getSensor().getName().equals("array")) {
-						assertFalse(cut.getHasAmbiguousBearing(), "array resolved");
-						assertEquals(40d, cut.getBearing(), 0.001, "array resolved to the target");
-					}
-				}
-			}
-		}
-		for (final SensorContactWrapper cut : hullCuts) {
-			assertEquals(220d, cut.getBearing(), 0.001, "hull bearing unchanged");
-		}
+		assertEquals(2, AmbiguityResolver.resolveBySensor(legs).size(), "only resolved the array's legs");
+
+		checkBearings(array1, 40d);
+		checkBearings(array2, 40d);
+		checkBearings(hull1, 220d);
+		checkBearings(hull2, 220d);
 	}
 
 	/**

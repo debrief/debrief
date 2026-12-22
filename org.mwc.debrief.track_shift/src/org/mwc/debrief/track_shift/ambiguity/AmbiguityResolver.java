@@ -42,6 +42,9 @@ import MWC.GenericData.TimePeriod;
 import MWC.GenericData.Watchable;
 
 public class AmbiguityResolver {
+	/** we need this many cuts to fit a curve */
+	private static final int MIN_CUTS_FOR_CURVE = 3;
+
 	static class LegPermutation {
 		final private double[] coreSlopeEarly;
 		final private double[] ambigSlopeEarly;
@@ -391,18 +394,11 @@ public class AmbiguityResolver {
 	 * @return list of resolved legs of data, each from just one sensor
 	 */
 	public static List<ResolvedLeg> resolveBySensor(final List<LegOfCuts> legs) {
-		// we need this many cuts to fit a curve
-		final int minCuts = 3;
-
 		// split the legs by sensor
 		final Map<SensorWrapper, List<LegOfCuts>> sensors = new LinkedHashMap<SensorWrapper, List<LegOfCuts>>();
 		for (final LegOfCuts leg : legs) {
-			final Map<SensorWrapper, LegOfCuts> thisLeg = new LinkedHashMap<SensorWrapper, LegOfCuts>();
-			for (final SensorContactWrapper cut : leg) {
-				thisLeg.computeIfAbsent(cut.getSensor(), key -> new LegOfCuts()).add(cut);
-			}
-			for (final Map.Entry<SensorWrapper, LegOfCuts> entry : thisLeg.entrySet()) {
-				if (entry.getValue().size() >= minCuts) {
+			for (final Map.Entry<SensorWrapper, LegOfCuts> entry : splitBySensor(leg).entrySet()) {
+				if (entry.getValue().size() >= MIN_CUTS_FOR_CURVE) {
 					sensors.computeIfAbsent(entry.getKey(), key -> new ArrayList<LegOfCuts>()).add(entry.getValue());
 				}
 			}
@@ -417,15 +413,16 @@ public class AmbiguityResolver {
 		return res;
 	}
 
-	private static boolean hasAmbiguousCuts(final List<LegOfCuts> legs) {
-		for (final LegOfCuts leg : legs) {
-			for (final SensorContactWrapper cut : leg) {
-				if (cut.getHasAmbiguousBearing()) {
-					return true;
-				}
-			}
+	private static Map<SensorWrapper, LegOfCuts> splitBySensor(final LegOfCuts leg) {
+		final Map<SensorWrapper, LegOfCuts> res = new LinkedHashMap<SensorWrapper, LegOfCuts>();
+		for (final SensorContactWrapper cut : leg) {
+			res.computeIfAbsent(cut.getSensor(), key -> new LegOfCuts()).add(cut);
 		}
-		return false;
+		return res;
+	}
+
+	private static boolean hasAmbiguousCuts(final List<LegOfCuts> legs) {
+		return legs.stream().flatMap(List::stream).anyMatch(SensorContactWrapper::getHasAmbiguousBearing);
 	}
 
 	private static List<ResolvedLeg> resolveLegacy(final List<LegOfCuts> legs) {
