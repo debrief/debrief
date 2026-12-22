@@ -1705,6 +1705,11 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			} catch (final RuntimeException e) {
 				CorePlugin.logError(IStatus.ERROR, "Problem loading data file:" + fileName, e);
 			}
+		} else {
+			// say so, rather than silently loading nothing (#5225)
+			CorePlugin.logError(IStatus.WARNING, "No importer for:" + fileName, null);
+			CorePlugin.errorDialog(Debrief.ReaderWriter.UnreadableFile.TITLE,
+					Debrief.ReaderWriter.UnreadableFile.messageFor(fileName));
 		}
 	}
 
