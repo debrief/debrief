@@ -37,6 +37,7 @@ import MWC.GUI.ExtendedCanvasType;
 import MWC.GUI.FireExtended;
 import MWC.GUI.FireReformatted;
 import MWC.GUI.Griddable;
+import MWC.GUI.MessageProvider;
 import MWC.GUI.Plottable;
 import MWC.GUI.TimeStampedDataItem;
 import MWC.GUI.ToolParent;
@@ -59,12 +60,19 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 		implements Watchable, CanvasType.MultiLineTooltipProvider, Editable.DoNotHighlightMe, TimeStampedDataItem,
 		ExcludeFromRightClickEdit {
 
+	/** why we can't choose between the bearings of a cut */
+	public static final String NO_HOST_POSITION = "Some cuts were left alone: their track has no position at that time, "
+			+ "so Debrief can't tell which bearing is to port.";
+
 	public static class DitchAmbiguousBearing implements SubjectAction {
 		private final boolean _keepPort;
 		private final String _title;
 
 		/** how each subject was, for undo */
 		private final Map<Editable, Runnable> _previous = new IdentityHashMap<Editable, Runnable>();
+
+		/** whether we've said that we can't do some cuts (once is enough) */
+		private boolean _warned = false;
 
 		/**
 		 * create an instance of this operation
@@ -88,7 +96,10 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 			_previous.put(subject, contact.recordState());
 
 			// go for it
-			contact.ditchBearing(_keepPort);
+			if (!contact.ditchBearing(_keepPort) && !_warned) {
+				_warned = true;
+				MessageProvider.Base.show(_title, NO_HOST_POSITION, MessageProvider.WARNING);
+			}
 		}
 
 		@Override
@@ -539,12 +550,24 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 		};
 	}
 
-	private final void ditchBearing(final boolean isPort) {
+	/**
+	 * drop one of our ambiguous bearings
+	 *
+	 * @param isPort whether to keep the port one
+	 * @return false if there's no ownship position at our time, so we can't tell
+	 *         which is which. We're left as we were.
+	 */
+	private final boolean ditchBearing(final boolean isPort) {
+		final Boolean toPort = findBearingToPort();
+		if (toPort == null) {
+			return false;
+		}
+
 		// cool, we have a course - we can go for it. remember the bearings
 		final double bearing1 = getBearing();
 		final double bearing2 = getAmbiguousBearing();
 
-		if (isBearingToPort() == isPort) {
+		if (toPort == isPort) {
 			setBearing(bearing1);
 			setAmbiguousBearing(bearing2);
 		} else {
@@ -557,6 +580,7 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 
 		// remember we're morally ambiguous
 		setHasAmbiguousBearing(false);
+		return true;
 	}
 
 	/**
@@ -924,11 +948,20 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 	}
 
 	public final boolean isBearingToPort() {
+		return Boolean.TRUE.equals(findBearingToPort());
+	}
+
+	/**
+	 * find which side our first bearing is on
+	 *
+	 * @return null if ownship doesn't have a position at our time
+	 */
+	private Boolean findBearingToPort() {
 		if (_cachedPortBearing == null) {
 			// get the origin
 			final Watchable[] list = _mySensor._myHost.getNearestTo(_DTG, false);
 			Watchable wa = null;
-			if (list.length > 0) {
+			if (list != null && list.length > 0) {
 				wa = list[0];
 			}
 
@@ -949,12 +982,20 @@ public final class SensorContactWrapper extends SnailDrawTMAContact.PlottableWra
 		return _cachedPortBearing;
 	}
 
-	public final void keepPortBearing() {
-		ditchBearing(true);
+	/**
+	 * @return false if we were left alone, since ownship has no position at our
+	 *         time
+	 */
+	public final boolean keepPortBearing() {
+		return ditchBearing(true);
 	}
 
-	public final void keepStarboardBearing() {
-		ditchBearing(false);
+	/**
+	 * @return false if we were left alone, since ownship has no position at our
+	 *         time
+	 */
+	public final boolean keepStarboardBearing() {
+		return ditchBearing(false);
 	}
 
 	/**

@@ -16,7 +16,7 @@
 package org.mwc.debrief.core.ContextOperations;
 
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.List;
 
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.operations.IUndoableOperation;
@@ -55,15 +55,20 @@ public class TrimTrack implements RightClickContextItemGenerator {
 		 */
 		private final ArrayList<TrackWrapper> _tracks;
 
+		/**
+		 * the period we trim to, kept for redo
+		 */
+		private TimePeriod _period;
+
+		/**
+		 * puts back what we removed
+		 */
+		private final List<Runnable> _undoSteps = new ArrayList<Runnable>();
+
 		public TrimTrackOperation(final String title, final Layers layers, final ArrayList<TrackWrapper> tracks) {
 			super("Trim track(s)");
 			_layers = layers;
 			_tracks = tracks;
-		}
-
-		@Override
-		public boolean canUndo() {
-			return false;
 		}
 
 		@Override
@@ -74,34 +79,36 @@ public class TrimTrack implements RightClickContextItemGenerator {
 				CorePlugin.errorDialog("Trim Tracks",
 						"The Time Controller must be used to specify the trimmed time period.\n"
 								+ "Please open the Time Controller View.");
-			} else {
-				// ok, try to get the time
-				final TimePeriod period = part.getAdapter(TimePeriod.class);
+				return Status.CANCEL_STATUS;
+			}
 
-				if (period != null)
+			// ok, try to get the time
+			_period = part.getAdapter(TimePeriod.class);
+			return _period == null ? Status.CANCEL_STATUS : trim();
+		}
 
-				{
-					final Iterator<TrackWrapper> iter = _tracks.iterator();
-					while (iter.hasNext()) {
-						final TrackWrapper thisT = iter.next();
-						thisT.trimTo(period);
-					}
+		@Override
+		public IStatus redo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
+			return trim();
+		}
 
-					CorePlugin.errorDialog("Trim Tracks",
-							"This has been a destructive change, data has been deleted.\nPlease use Save-As "
-									+ "if you don't wish to overwrite the orginal (full-extent) datafile");
-				}
+		private IStatus trim() {
+			_undoSteps.clear();
+			for (final TrackWrapper track : _tracks) {
+				_undoSteps.add(track.recordForTrim());
+				track.trimTo(_period);
 			}
 
 			// sorted, do the update
 			_layers.fireExtended();
-
 			return Status.OK_STATUS;
 		}
 
 		@Override
 		public IStatus undo(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
-			return null;
+			_undoSteps.forEach(Runnable::run);
+			_layers.fireExtended();
+			return Status.OK_STATUS;
 		}
 
 	}

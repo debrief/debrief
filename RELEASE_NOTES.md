@@ -63,6 +63,14 @@ also needs Java 25, and says so if started on an older Java.
   standalone track*, auto-splitting a track's sensors, and a TMA leg's *Keep
   Port/Starboard bearings*, *Restore ambiguous bearings*, *Calculate ambiguous bearing* and *Change sensor
   cut color*
+- *Trim track to Time Period* and *Merge all track segments* can now be undone
+- Keeping the port or starboard bearings no longer stops at a cut whose track
+  has no position at that time. Debrief does the rest, and says that some were
+  left alone
+- *Export Shape* says so when an item has no REP format (range rings and
+  furthest-on circles, for example). It used to do nothing
+- A copied position keeps its label, so *Paste* says which position it will
+  paste
 - Slicing target legs over the whole period no longer depends on where the
   bearings lie on the compass. The curve fit could stop early, so the same
   data gave different legs when rotated, and crossing north could end a leg

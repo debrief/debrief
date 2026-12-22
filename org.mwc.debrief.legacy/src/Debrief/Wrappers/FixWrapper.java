@@ -1384,6 +1384,8 @@ public class FixWrapper extends PlainWrapper implements Watchable, CanvasType.Mu
 		result.setSymbolShowing(template.getSymbolShowing());
 		result.setArrowShowing(template.getArrowShowing());
 		result.setLabelLocation(template.getLabelLocation());
+		result.setLabel(template.getLabel());
+		result.setUserLabelSupplied(template.getUserLabelSupplied());
 
 		final Color col = template.getActualColor();
 		if (col != null) {

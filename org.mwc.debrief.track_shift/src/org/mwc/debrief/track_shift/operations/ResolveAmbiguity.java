@@ -52,7 +52,10 @@ import MWC.GenericData.Watchable;
 public class ResolveAmbiguity implements RightClickContextItemGenerator {
 
 	private static interface IOperator {
-		public void operate(SensorContactWrapper contact);
+		/**
+		 * @return false if this cut had to be left alone
+		 */
+		public boolean operate(SensorContactWrapper contact);
 	}
 
 	private static class OperateOnSourceSensor extends CMAPOperation {
@@ -93,6 +96,7 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 		public IStatus execute(final IProgressMonitor monitor, final IAdaptable info) throws ExecutionException {
 			_undoSteps.clear();
 			_tracks.clear();
+			boolean skipped = false;
 			for (final RelativeTMASegment t : _segments) {
 				final SensorWrapper sensor = t.getReferenceSensor();
 
@@ -102,13 +106,17 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 					for (final Editable contact : items) {
 						final SensorContactWrapper cut = (SensorContactWrapper) contact;
 						_undoSteps.push(cut.recordState());
-						_operator.operate(cut);
+						skipped |= !_operator.operate(cut);
 					}
 					_tracks.add(sensor.getHost());
 				}
 			}
 
 			fireUpdates();
+
+			if (skipped) {
+				CorePlugin.showMessage(getLabel(), SensorContactWrapper.NO_HOST_POSITION);
+			}
 
 			return Status.OK_STATUS;
 		}
@@ -148,8 +156,9 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 					CorePlugin.run(new OperateOnSourceSensor(theLayers, "Change color to " + t.name, segments,
 							new IOperator() {
 								@Override
-								public void operate(final SensorContactWrapper contact) {
+								public boolean operate(final SensorContactWrapper contact) {
 									contact.setColor(t.getColor());
+									return true;
 								}
 							}));
 				}
@@ -221,23 +230,24 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 					ambigSegments, new IOperator() {
 
 						@Override
-						public void operate(final SensorContactWrapper contact) {
-							contact.keepPortBearing();
+						public boolean operate(final SensorContactWrapper contact) {
+							return contact.keepPortBearing();
 						}
 					}));
 			parent.add(wrapThis(theLayers, "Keep Starboard bearings", "icons/16/sensor_contact_inv.png",
 					"Keep Starboard bearings", ambigSegments, new IOperator() {
 
 						@Override
-						public void operate(final SensorContactWrapper contact) {
-							contact.keepStarboardBearing();
+						public boolean operate(final SensorContactWrapper contact) {
+							return contact.keepStarboardBearing();
 						}
 					}));
-			parent.add(wrapThis(theLayers, "Restore ambiguous bearing bearings", "icons/16/ascend.png",
+			parent.add(wrapThis(theLayers, "Restore ambiguous bearings", "icons/16/ascend.png",
 					"Restore ambiguous bearings", ambigSegments, new IOperator() {
 						@Override
-						public void operate(final SensorContactWrapper contact) {
+						public boolean operate(final SensorContactWrapper contact) {
 							contact.setHasAmbiguousBearing(true);
+							return true;
 						}
 					}));
 
@@ -257,10 +267,11 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 				"Generate ambiguous bearings (for testing)", segments, new IOperator() {
 
 					@Override
-					public void operate(final SensorContactWrapper contact) {
+					public boolean operate(final SensorContactWrapper contact) {
 						// ok, we need to find the ownship course
 						final Watchable[] nearest = contact.getSensor().getHost().getNearestTo(contact.getDTG(), false);
-						if (nearest != null && nearest.length > 0) {
+						final boolean found = nearest != null && nearest.length > 0;
+						if (found) {
 							final FixWrapper fix = (FixWrapper) nearest[0];
 							final double course = fix.getCourseDegs();
 							final double brg = contact.getBearing();
@@ -278,6 +289,7 @@ public class ResolveAmbiguity implements RightClickContextItemGenerator {
 							contact.setAmbiguousBearing(ambigBrg);
 							contact.setHasAmbiguousBearing(true);
 						}
+						return found;
 					}
 				});
 	}

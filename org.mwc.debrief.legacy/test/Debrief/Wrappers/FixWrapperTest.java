@@ -135,6 +135,21 @@ public final class FixWrapperTest {
 	/**
 	 * Test method for {@link Debrief.Wrappers.TrackWrapper#add(MWC.GUI.Editable)} .
 	 */
+	/** copy and paste use a clone, and show its name */
+	@Test
+	public void testCloneKeepsLabel() {
+		final FixWrapper fix = TrackWrapper_Test.createFix2(100, 1, 1, 2, 3);
+		fix.resetName();
+		assertFalse(fix.getName().isEmpty());
+		assertEquals(fix.getName(), ((FixWrapper) fix.clone()).getName());
+
+		fix.setLabel("mine");
+		fix.setUserLabelSupplied(true);
+		final FixWrapper copy = (FixWrapper) fix.clone();
+		assertEquals("mine", copy.getName());
+		assertTrue(copy.getUserLabelSupplied());
+	}
+
 	@Test
 	public void testInterpolate() {
 		FixWrapper fw1 = TrackWrapper_Test.createFix2(100, 1, 1, 2, 3);

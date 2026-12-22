@@ -53,6 +53,13 @@ public abstract class PlainImporterBase implements PlainImporter {
 	}
 
 	/**
+	 * whether nothing has been exported since the buffer was cleared
+	 */
+	public static boolean isBufferEmpty() {
+		return _beingExported == null;
+	}
+
+	/**
 	 * the layers object being created/extended in this process
 	 */
 	private Layers _theLayers;

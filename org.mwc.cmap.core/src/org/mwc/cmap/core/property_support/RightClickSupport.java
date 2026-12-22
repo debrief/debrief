@@ -249,7 +249,8 @@ public class RightClickSupport {
 		public void run() {
 			// SPECIAL HANDLING. If this is the exportThis() method
 			// call, we should clear the output buffer first
-			if ("exportThis".equals(_method.getName()) || "exportShape".equals(_method.getName())) {
+			final boolean isExport = "exportThis".equals(_method.getName()) || "exportShape".equals(_method.getName());
+			if (isExport) {
 				PlainImporterBase.clearBuffer();
 			}
 
@@ -258,6 +259,12 @@ public class RightClickSupport {
 				invokeMethod();
 			} else {
 				CorePlugin.run(new UndoableMethod(getText(), restore));
+			}
+
+			// some shapes don't have a REP format, so say why nothing's on the clipboard
+			if (isExport && PlainImporterBase.isBufferEmpty()) {
+				CorePlugin.showMessage(getText(),
+						"There is nothing here that can be exported to REP format.");
 			}
 		}
 
