@@ -133,7 +133,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			if (isChecked()) {
 				final HiResDate tNow = _myTemporalDataset.getTime();
 				if (tNow != null) {
-					final TimePeriod period = _controllablePeriod.getPeriod();
+					final TimePeriod period = _controllablePeriod == null ? null : _controllablePeriod.getPeriod();
 					if (period != null) {
 						_wholePanel.setEnabled(true);
 
@@ -199,10 +199,16 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 						_slideManager.resetRange(stepRange.getStartDTG(), stepRange.getEndDTG());
 
 						// now the slider selector bar thingy
+						final TimeProvider dataset = _myTemporalDataset;
 						Display.getDefault().asyncExec(new Runnable() {
 
 							@Override
 							public void run() {
+								// another plot may have been selected in the meantime
+								if (dataset != _myTemporalDataset) {
+									return;
+								}
+
 								// ok, double-check we're enabled
 								_wholePanel.setEnabled(true);
 
@@ -1751,7 +1757,8 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 				 */
 				TimePeriod timeP = _myTemporalDataset.getPeriod();
 				if (_filterToSelectionAction != null && _filterToSelectionAction.isChecked()) {
-					final TimePeriod filteredPeriod = _controllablePeriod.getPeriod();
+					final TimePeriod filteredPeriod = _controllablePeriod == null ? null
+							: _controllablePeriod.getPeriod();
 					if (filteredPeriod != null) {
 						timeP = filteredPeriod;
 					}
@@ -1945,8 +1952,10 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 
 					_controllablePeriod.setPeriod(period);
 
-					// are we set to filter, but we're not loading new data...
-					if (_filterToSelectionAction.isChecked() && !_isLoadingNewPlot) {
+					// are we set to filter, but we're not loading new data... (there's no
+					// filter action yet while this view is opening)
+					if (_filterToSelectionAction != null && _filterToSelectionAction.isChecked()
+							&& !_isLoadingNewPlot) {
 						_controllablePeriod.performOperation(ControllablePeriod.FILTER_TO_TIME_PERIOD);
 
 						// and trim down the range of our slider manager
@@ -2032,6 +2041,10 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			@Override
 			public void eventTriggered(final String type, final Object part, final IWorkbenchPart parentPart) {
 				if (_myTemporalDataset != part) {
+					// the slider updates below also set the selected period. Make sure it's
+					// the new plot's: the ControllablePeriod callback only comes later
+					storeControllablePeriod(parentPart.getAdapter(ControllablePeriod.class));
+
 					// ok, stop listening to the old one
 					if (_myTemporalDataset != null) {
 						// right, we were looking at something, and now
@@ -2261,21 +2274,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			@Override
 			public void eventTriggered(final String type, final Object part, final IWorkbenchPart parentPart) {
 
-				if (_controllablePeriod != part) {
-					// right, we're clearly not running a simulation here, clear the
-					// simulation object
-					// that gets uses as a flag
-					_steppableTime = null;
-
-					// implementation here.
-					final ControllablePeriod ct = (ControllablePeriod) part;
-					_controllablePeriod = ct;
-					checkTimeEnabled();
-
-					// ok, we've got all the normal controls, make the ui do it's
-					// stuff
-					reformatUI(true);
-				}
+				storeControllablePeriod((ControllablePeriod) part);
 			}
 
 		});
@@ -2429,6 +2428,28 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 						}
 					}
 				});
+	}
+
+	/**
+	 * use the period of this plot, instead of that of the previous one
+	 *
+	 * @param period the plot's period, or null if it doesn't have one
+	 */
+	private void storeControllablePeriod(final ControllablePeriod period) {
+		if (_controllablePeriod != period) {
+			_controllablePeriod = period;
+
+			if (period != null) {
+				// right, we're clearly not running a simulation here, clear the
+				// simulation object that gets used as a flag
+				_steppableTime = null;
+
+				checkTimeEnabled();
+
+				// ok, we've got all the normal controls, make the ui do its stuff
+				reformatUI(true);
+			}
+		}
 	}
 
 	protected void setVCREnabled(final boolean enable) {

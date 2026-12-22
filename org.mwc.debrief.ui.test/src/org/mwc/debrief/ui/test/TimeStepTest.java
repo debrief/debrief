@@ -15,6 +15,7 @@
 package org.mwc.debrief.ui.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.RGB;
@@ -25,10 +26,15 @@ import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.junit5.SWTBotJunit5Extension;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotButton;
+import org.eclipse.ui.IEditorPart;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import MWC.GenericData.TimePeriod;
+import MWC.TacticalData.temporal.ControllablePeriod;
+import MWC.TacticalData.temporal.TimeProvider;
 
 /**
  * Scenario 4 of docs/testing/rcp-ui-suite-plan.md: step through time with the
@@ -75,6 +81,32 @@ public class TimeStepTest {
 		assertEquals("95/12/12 05:01", next, "a small step forward is a minute");
 		assertEquals(start, back, "a small step back returns to the start");
 		assertEquals("95/12/12 11:45", end, "the end of sample.dpf");
+	}
+
+	/** switching between plots used to give each plot the other's time period */
+	@Test
+	void eachPlotKeepsItsPeriod() throws Exception {
+		DebriefBot.showView(VIEW_ID);
+		final SWTBotEditor sample = DebriefBot.openSample("sample.dpf");
+		final SWTBotEditor boat = DebriefBot.openSample("boat1t.dpf");
+		sample.setFocus();
+		boat.setFocus();
+		sample.setFocus();
+
+		checkSelectedPeriod(sample);
+		checkSelectedPeriod(boat);
+	}
+
+	/** the period selected for a plot must be within that of its data */
+	private static void checkSelectedPeriod(final SWTBotEditor editor) {
+		final TimePeriod[] periods = UIThreadRunnable.syncExec(() -> {
+			final IEditorPart part = editor.getReference().getEditor(false);
+			return new TimePeriod[] { part.getAdapter(TimeProvider.class).getPeriod(),
+					part.getAdapter(ControllablePeriod.class).getPeriod() };
+		});
+		final String message = editor.getTitle() + " has " + periods[0] + " but " + periods[1] + " is selected";
+		assertTrue(periods[0].contains(periods[1].getStartDTG()), message);
+		assertTrue(periods[0].contains(periods[1].getEndDTG()), message);
 	}
 
 	/**
