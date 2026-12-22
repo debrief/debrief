@@ -30,6 +30,7 @@ import MWC.Utilities.ReaderWriter.XML.Features.TimeDisplayPainterHandler;
 public class DynamicLayerHandler extends MWCXMLReader implements LayerHandlerExtension {
 	private static final String VISIBLE = "Visible";
 	private static final String NAME = "Name";
+	private static final String LINE_THICKNESS = "LineThickness";
 	public static final String TYPE = "dynamicLayer";
 	private Layers _theLayers;
 	private DynamicLayer _myLayer;
@@ -52,6 +53,12 @@ public class DynamicLayerHandler extends MWCXMLReader implements LayerHandlerExt
 			@Override
 			public void setValue(final String name, final String value) {
 				_name = value;
+			}
+		});
+		addAttributeHandler(new HandleIntegerAttribute(LINE_THICKNESS) {
+			@Override
+			public void setValue(final String name, final int value) {
+				_myLayer.setLineThickness(value);
 			}
 		});
 		addHandler(new TimeDisplayPainterHandler() {
@@ -97,6 +104,7 @@ public class DynamicLayerHandler extends MWCXMLReader implements LayerHandlerExt
 
 		eLayer.setAttribute(NAME, dl.getName());
 		eLayer.setAttribute(VISIBLE, writeThis(dl.getVisible()));
+		eLayer.setAttribute(LINE_THICKNESS, writeThis(dl.getLineThickness()));
 
 		// step through the components of the layer
 		final java.util.Enumeration<Editable> enumer = theLayer.elements();

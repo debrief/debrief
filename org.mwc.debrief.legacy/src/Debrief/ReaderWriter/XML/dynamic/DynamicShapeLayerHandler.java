@@ -118,6 +118,13 @@ public class DynamicShapeLayerHandler extends MWCXMLReader implements LayerHandl
 			final ShapeWrapper sw = (ShapeWrapper) plottable;
 			final DynamicShapeWrapper dsw = new DynamicShapeWrapper(sw.getLabel(), sw.getShape(), sw.getColor(),
 					sw.getStartDTG(), _myLayer.getName());
+			// the constructor only takes the basics, copy the other settings
+			dsw.setEndDTG(sw.getEndDTG());
+			dsw.setVisible(sw.getVisible());
+			dsw.setLabelVisible(sw.getLabelVisible());
+			dsw.setLabelLocation(sw.getLabelLocation());
+			dsw.setLabelColor(sw.getLabelColor());
+			dsw.setFont(sw.getFont());
 			addThis(dsw);
 		} else {
 			Application.logError2(ToolParent.WARNING,

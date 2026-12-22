@@ -40,6 +40,7 @@ public class CompositeTrackHandler extends TrackHandler {
 	private static final String START_TIME = "StartTime";
 	private static final String SYMBOL_INTERVAL = "SymbolIntervalMillis";
 	private static final String LABEL_INTERVAL = "LabelIntervalMillis";
+	private static final String ARROW_INTERVAL = "ArrowIntervalMillis";
 
 	private static void exportCompositeTrackObject(final TrackWrapper track, final Element trk, final Document doc) {
 		final Enumeration<Editable> allItems = track.elements();
@@ -81,25 +82,24 @@ public class CompositeTrackHandler extends TrackHandler {
 		// we also wish to store the symbol and label frequencies - they're more
 		// effective in
 		// planning charts
-		long symInt = track.getSymbolFrequency().getMicros();
-		long labInt = track.getLabelFrequency().getMicros();
+		trk.setAttribute(SYMBOL_INTERVAL, writeThis(toMillis(track.getSymbolFrequency())));
+		trk.setAttribute(LABEL_INTERVAL, writeThis(toMillis(track.getLabelFrequency())));
+		trk.setAttribute(ARROW_INTERVAL, writeThis(toMillis(track.getArrowFrequency())));
+	}
 
-		if (symInt != TimeFrequencyPropertyEditor.SHOW_ALL_FREQUENCY)
-			symInt /= 1000;
-		if (labInt != TimeFrequencyPropertyEditor.SHOW_ALL_FREQUENCY)
-			labInt /= 1000;
+	private static HiResDate fromMillis(final String value) {
+		final long millis = Long.parseLong(value);
+		return new HiResDate(0, millis == TimeFrequencyPropertyEditor.SHOW_ALL_FREQUENCY ? millis : millis * 1000);
+	}
 
-		trk.setAttribute(SYMBOL_INTERVAL, writeThis(symInt));
-		trk.setAttribute(LABEL_INTERVAL, writeThis(labInt));
+	private static long toMillis(final HiResDate frequency) {
+		final long micros = frequency.getMicros();
+		return micros == TimeFrequencyPropertyEditor.SHOW_ALL_FREQUENCY ? micros : micros / 1000;
 	}
 
 	protected WorldLocation _origin;
 
 	protected HiResDate _startTime;
-
-	protected Integer _symInt;
-
-	protected Integer _labInt;
 
 	public CompositeTrackHandler(final Layers theLayers) {
 		super(theLayers, COMPOSITE_TRACK);
@@ -124,16 +124,24 @@ public class CompositeTrackHandler extends TrackHandler {
 			}
 		});
 
+		// note: the frequencies are set before the track has any legs, so they don't
+		// replace the formatting that was stored with each position
 		addAttributeHandler(new HandleAttribute(SYMBOL_INTERVAL) {
 			@Override
 			public void setValue(final String name, final String value) {
-				_symInt = Integer.parseInt(value);
+				_myTrack.setSymbolFrequency(fromMillis(value));
 			}
 		});
 		addAttributeHandler(new HandleAttribute(LABEL_INTERVAL) {
 			@Override
 			public void setValue(final String name, final String value) {
-				_labInt = Integer.parseInt(value);
+				_myTrack.setLabelFrequency(fromMillis(value));
+			}
+		});
+		addAttributeHandler(new HandleAttribute(ARROW_INTERVAL) {
+			@Override
+			public void setValue(final String name, final String value) {
+				_myTrack.setArrowFrequency(fromMillis(value));
 			}
 		});
 
@@ -155,8 +163,6 @@ public class CompositeTrackHandler extends TrackHandler {
 		// and do some resetting
 		_origin = null;
 		_startTime = null;
-		_symInt = null;
-		_labInt = null;
 	}
 
 	@Override

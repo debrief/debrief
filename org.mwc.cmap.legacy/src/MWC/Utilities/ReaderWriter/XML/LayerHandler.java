@@ -23,6 +23,7 @@ import org.xml.sax.Attributes;
 import MWC.GUI.BaseLayer;
 import MWC.GUI.Editable;
 import MWC.GUI.Layer;
+import MWC.GUI.Layers;
 import MWC.GUI.Layers.NeedsToKnowAboutLayers;
 import MWC.GUI.Plottable;
 import MWC.GUI.Shapes.ChartBoundsWrapper;
@@ -39,6 +40,8 @@ import MWC.Utilities.ReaderWriter.XML.Features.VPFDatabaseHandler;
 public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 
 	public static final String NAME = "Name";
+
+	private static final String BUFFERED = "Buffered";
 
 	static public final String NARRATIVE_LAYER = "Narratives";
 
@@ -96,6 +99,20 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 		}
 	}
 
+	/**
+	 * only store buffering if it differs from the default. Chart Features is
+	 * buffered where the platform draws that correctly, so never store that it is
+	 * on: that would carry one machine's choice to another
+	 */
+	protected static void exportBuffering(final BaseLayer layer, final Element eLayer) {
+		final BaseLayer plainLayer = new BaseLayer();
+		plainLayer.setName(layer.getName());
+		final boolean platformChoice = layer.isBuffered() && Layers.CHART_FEATURES.equals(layer.getName());
+		if (layer.isBuffered() != plainLayer.isBuffered() && !platformChoice) {
+			eLayer.setAttribute(BUFFERED, writeThis(layer.isBuffered()));
+		}
+	}
+
 	public static void exportLayer(final MWC.GUI.BaseLayer layer, final org.w3c.dom.Element parent,
 			final org.w3c.dom.Document doc) {
 		exportLayer("layer", layer, parent, doc);
@@ -111,6 +128,7 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 		eLayer.setAttribute(NAME, layer.getName());
 		eLayer.setAttribute("Visible", writeThis(layer.getVisible()));
 		eLayer.setAttribute("LineThickness", writeThis(layer.getLineThickness()));
+		exportBuffering(layer, eLayer);
 
 		// step through the components of the layer
 		final java.util.Enumeration<Editable> enumer = layer.elements();
@@ -236,6 +254,14 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 			@Override
 			public void setValue(final String name, final boolean val) {
 				_myLayer.setVisible(val);
+			}
+		});
+
+		// note: this has to follow the name, which sets the default buffering
+		addAttributeHandler(new HandleBooleanAttribute(BUFFERED) {
+			@Override
+			public void setValue(final String name, final boolean val) {
+				_myLayer.setBuffered(val);
 			}
 		});
 

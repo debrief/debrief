@@ -72,17 +72,15 @@ abstract public class FontHandler extends MWCXMLReader {
 	@Override
 	public void elementClosed() {
 		// produce a font from these parameters
-		// create the plain font
-		java.awt.Font _res = new java.awt.Font(_family, java.awt.Font.PLAIN, _size);
-
-		// correct the styling, if there is any!
+		// (a font can be both bold and italic)
+		int style = java.awt.Font.PLAIN;
 		if (_isBold)
-			_res = _res.deriveFont(java.awt.Font.BOLD);
+			style |= java.awt.Font.BOLD;
 		if (_isItalic)
-			_res = _res.deriveFont(java.awt.Font.ITALIC);
+			style |= java.awt.Font.ITALIC;
 
 		// pass the font onto the listener
-		setFont(_res);
+		setFont(new java.awt.Font(_family, style, _size));
 
 		_family = null;
 		_size = 0;

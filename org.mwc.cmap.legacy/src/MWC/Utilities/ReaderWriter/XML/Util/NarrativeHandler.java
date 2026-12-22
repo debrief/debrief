@@ -42,6 +42,8 @@ public final class NarrativeHandler extends MWCXMLReader {
 
 		private static final String _myType1 = "narrative_entry";
 
+		private static final String VISIBLE = "Visible";
+
 		public static void exportEntry(final NarrativeEntry Entry, final Element parent, final Document doc) {
 
 			final Element eEntry = doc.createElement(_myType1);
@@ -54,6 +56,11 @@ public final class NarrativeHandler extends MWCXMLReader {
 			if (typeStr != null)
 				eEntry.setAttribute("Type", typeStr);
 
+			if (!Entry.getVisible()) {
+				// they're visible by default
+				eEntry.setAttribute(VISIBLE, writeThis(false));
+			}
+
 			parent.appendChild(eEntry);
 
 		}
@@ -63,6 +70,8 @@ public final class NarrativeHandler extends MWCXMLReader {
 		private String _track;
 
 		protected String _type;
+
+		private boolean _visible;
 
 		public EntryHandler() {
 			// inform our parent what type of class we are
@@ -89,6 +98,13 @@ public final class NarrativeHandler extends MWCXMLReader {
 				}
 			});
 
+			addAttributeHandler(new HandleBooleanAttribute(VISIBLE) {
+				@Override
+				public void setValue(final String name, final boolean value) {
+					_visible = value;
+				}
+			});
+
 			addAttributeHandler(new HandleAttribute("Dtg") {
 				@Override
 				public void setValue(final String name, final String value) {
@@ -108,6 +124,7 @@ public final class NarrativeHandler extends MWCXMLReader {
 		public final void elementClosed() {
 			// create the new object
 			final NarrativeEntry ne = new NarrativeEntry(_track, _type, _dtg, _entry);
+			ne.setVisible(_visible);
 
 			// pass it to the parent
 			addEntry(ne);
@@ -121,6 +138,7 @@ public final class NarrativeHandler extends MWCXMLReader {
 			_dtg = null;
 			_track = "";
 			_type = null;
+			_visible = true;
 
 			super.handleOurselves(name, atts);
 		}

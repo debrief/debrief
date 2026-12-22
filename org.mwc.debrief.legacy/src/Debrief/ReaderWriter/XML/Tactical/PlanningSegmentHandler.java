@@ -51,6 +51,7 @@ abstract public class PlanningSegmentHandler extends MWC.Utilities.ReaderWriter.
 	public static final String NAME = "Name";
 	public static final String LINE_STYLE = "LineStyle";
 	private static final String CALC_MODEL = "calcModel";
+	private static final String DEPTH_METRES = "DepthMetres";
 
 	public static Element exportThisClosingSegment(final Document doc, final Element trk,
 			final PlanningSegment segment) {
@@ -88,6 +89,13 @@ abstract public class PlanningSegmentHandler extends MWC.Utilities.ReaderWriter.
 		DurationHandler.exportDuration(ps.getDuration(), segE, doc);
 		segE.setAttribute(COURSE, writeThis(ps.getCourse()));
 
+		// note: this is an attribute because older versions of Debrief ignore an
+		// attribute they don't know, but can't open a file with an unknown element
+		final double depth = ps.getDepth().getValueIn(WorldDistance.METRES);
+		if (depth != 0d) {
+			segE.setAttribute(DEPTH_METRES, writeThis(depth));
+		}
+
 		// also output the positions
 		final Collection<Editable> pts = seg.getData();
 		for (final Iterator<Editable> iterator = pts.iterator(); iterator.hasNext();) {
@@ -107,6 +115,8 @@ abstract public class PlanningSegmentHandler extends MWC.Utilities.ReaderWriter.
 	private WorldDistance _length;
 
 	private double _course;
+
+	private double _depthMetres = 0d;
 
 	private int _calcModel;
 
@@ -172,6 +182,12 @@ abstract public class PlanningSegmentHandler extends MWC.Utilities.ReaderWriter.
 				_course = value;
 			}
 		});
+		addAttributeHandler(new HandleDoubleAttribute(DEPTH_METRES) {
+			@Override
+			public void setValue(final String name, final double value) {
+				_depthMetres = value;
+			}
+		});
 		addHandler(new ColourHandler() {
 			@Override
 			public void setColour(final Color res) {
@@ -234,9 +250,11 @@ abstract public class PlanningSegmentHandler extends MWC.Utilities.ReaderWriter.
 		segment.setVectorLabelVisible(_vectorLabelVisible);
 		segment.setName(_name);
 		segment.setLineStyle(_lineStyle);
+		segment.setDepthSilent(new WorldDistance(_depthMetres, WorldDistance.METRES));
 
 		addSegment(segment);
 		segment = null;
+		_depthMetres = 0d;
 
 		// drop the fixes
 		_fixes.clear();

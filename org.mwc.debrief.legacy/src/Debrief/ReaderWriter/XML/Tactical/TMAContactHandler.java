@@ -40,6 +40,8 @@ abstract public class TMAContactHandler extends MWC.Utilities.ReaderWriter.XML.M
 
 	private static final String MY_NAME = "tma_solution";
 
+	private static final String VECTOR_SHOWING = "VectorShowing";
+
 	/**
 	 * class which contains list of textual representations of label locations
 	 */
@@ -97,6 +99,11 @@ abstract public class TMAContactHandler extends MWC.Utilities.ReaderWriter.XML.M
 
 		eFix.setAttribute("EllipseShowing", writeThis(contact.getEllipseVisible()));
 		eFix.setAttribute("SymbolShowing", writeThis(contact.getSymbolVisible()));
+
+		if (contact.getVectorVisible()) {
+			// they're hidden by default
+			eFix.setAttribute(VECTOR_SHOWING, writeThis(true));
+		}
 
 		// where is the label?
 		lp.setValue(contact.getLabelLocation());
@@ -223,6 +230,13 @@ abstract public class TMAContactHandler extends MWC.Utilities.ReaderWriter.XML.M
 			@Override
 			public void setValue(final String name, final boolean value) {
 				_thisSolution.setEllipseVisible(value);
+			}
+		});
+
+		addAttributeHandler(new HandleBooleanAttribute(VECTOR_SHOWING) {
+			@Override
+			public void setValue(final String name, final boolean value) {
+				_thisSolution.setVectorVisible(value);
 			}
 		});
 

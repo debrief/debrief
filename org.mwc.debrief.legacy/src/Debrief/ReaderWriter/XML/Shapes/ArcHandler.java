@@ -89,12 +89,17 @@ abstract public class ArcHandler extends CircleHandler {
 
 	@Override
 	public PlainShape getShape() {
-		PlainShape res = null;
+		final ArcShape res;
 		if (_radiusDist != null)
 			res = new ArcShape(super._centre, _radiusDist, _centreBearing, _arcWidth, _plotOrigin, _plotSpokes);
 		else
 			res = new ArcShape(super._centre, new WorldDistance(super._radius * 1000, WorldDistance.YARDS),
 					_centreBearing, _arcWidth, _plotOrigin, _plotSpokes);
+
+		if (_filled != null)
+			res.setFilled(_filled.booleanValue());
+		if (_semiTransparent != null)
+			res.setSemiTransparent(_semiTransparent.booleanValue());
 
 		return res;
 	}
