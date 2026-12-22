@@ -41,66 +41,51 @@ public class UiProbe {
 
   private static void exec(final Display d, final String[] p, final StringBuilder out) {
     switch (p[0]) {
-    case "tree":
-      for (final Shell s : d.getShells()) {
-        if (s.isVisible()) {
-          control(s, 0, out);
-        }
-      }
-      break;
-    case "menus":
-      for (final Shell s : d.getShells()) {
-        if (s.isVisible() && s.getMenuBar() != null) {
-          menu(s.getMenuBar(), 0, out);
-        }
-      }
-      break;
-    case "popup": {
-      final Menu m = popup();
-      if (m == null) {
-        out.append("(no popup menu is open)");
-      } else {
-        menu(m, 0, out);
-      }
-      break;
+    case "tree" -> visible(d).forEach(s -> control(s, 0, out));
+    case "menus" -> visible(d).stream().filter(s -> s.getMenuBar() != null).forEach(s -> menu(s.getMenuBar(), 0, out));
+    case "popup" -> showPopup(out);
+    case "pickmenu" -> pick(d, menuBar(d), p[1], out);
+    case "pickpopup" -> pick(d, popup(), p[1], out);
+    case "closepopup" -> closePopups();
+    case "show" -> visible(d).stream().anyMatch(s -> show(s, p[1]));
+    case "part" -> activePart(out);
+    case "commands" -> commands(out);
+    default -> out.append("ERROR unknown command ").append(p[0]);
     }
-    case "pickmenu": {
-      Menu bar = null;
-      for (final Shell s : d.getShells()) {
-        if (s.isVisible() && s.getMenuBar() != null) {
-          bar = s.getMenuBar();
-        }
+  }
+
+  private static java.util.List<Shell> visible(final Display d) {
+    return Arrays.stream(d.getShells()).filter(Shell::isVisible).toList();
+  }
+
+  private static Menu menuBar(final Display d) {
+    Menu bar = null;
+    for (final Shell s : visible(d)) {
+      if (s.getMenuBar() != null) {
+        bar = s.getMenuBar();
       }
-      pick(d, bar, p[1], out);
-      break;
     }
-    case "pickpopup":
-      pick(d, popup(), p[1], out);
-      break;
-    case "closepopup":
-      while (popup() != null) {
-        final Menu m = open.pop();
-        m.setVisible(false);
-      }
-      break;
-    case "show":
-      for (final Shell s : d.getShells()) {
-        if (s.isVisible() && show(s, p[1])) {
-          return;
-        }
-      }
-      break;
-    case "part": {
-      final var page = org.eclipse.ui.PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
-      out.append(page.getActivePart() == null ? "(none)" : page.getActivePart().getTitle()).append('\n');
-      break;
+    return bar;
+  }
+
+  private static void showPopup(final StringBuilder out) {
+    final Menu m = popup();
+    if (m == null) {
+      out.append("(no popup menu is open)");
+    } else {
+      menu(m, 0, out);
     }
-    case "commands":
-      commands(out);
-      break;
-    default:
-      out.append("ERROR unknown command ").append(p[0]);
+  }
+
+  private static void closePopups() {
+    while (popup() != null) {
+      open.pop().setVisible(false);
     }
+  }
+
+  private static void activePart(final StringBuilder out) {
+    final var part = org.eclipse.ui.PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().getActivePart();
+    out.append(part == null ? "(none)" : part.getTitle()).append('\n');
   }
 
   /** scroll the tree item of this name into view */
@@ -270,47 +255,81 @@ public class UiProbe {
     if (r.width <= 1 || r.height <= 1) {
       return;
     }
-    final String type = c.getClass().getSimpleName().isEmpty() ? c.getClass().getSuperclass().getSimpleName() : c.getClass().getSimpleName();
-    final String tip = c.getToolTipText();
-    final String off = c.isEnabled() ? "" : "-";
     int next = depth + 1;
+    if (c instanceof ToolBar t) {
+      toolBar(t, depth, out);
+      next = depth;
+    } else if (!textual(c, depth, out, r) && !valued(c, depth, out, r) && !holder(c, depth, out, r)) {
+      next = other(c, depth, out, r);
+    }
+    if (c instanceof Composite k) {
+      for (final Control child : k.getChildren()) {
+        control(child, next, out);
+      }
+    }
+  }
+
+  private static String off(final Control c) {
+    return c.isEnabled() ? "" : "-";
+  }
+
+  private static String tick(final boolean tickable, final boolean ticked) {
+    if (!tickable) {
+      return "";
+    }
+    return ticked ? "(x)" : "( )";
+  }
+
+  /** controls that are mostly a text */
+  private static boolean textual(final Control c, final int depth, final StringBuilder out, final Rectangle r) {
+    final String tip = c.getToolTipText();
+    if (c instanceof Label l) {
+      if (!l.getText().isEmpty()) {
+        line(out, depth, "Label", l.getText(), tip, off(c), r);
+      }
+    } else if (c instanceof CLabel l) {
+      line(out, depth, "Label", l.getText(), tip, off(c), r);
+    } else if (c instanceof Text t) {
+      line(out, depth, "Text", t.getText(), tip, (t.getEditable() ? "" : "read-only") + off(c), r);
+    } else if (c instanceof StyledText t) {
+      line(out, depth, "StyledText", t.getText(0, Math.max(0, Math.min(3000, t.getCharCount()) - 1)), tip, off(c), r);
+    } else if (c instanceof Link t) {
+      line(out, depth, "Link", t.getText(), tip, off(c), r);
+    } else if (c instanceof Group t) {
+      line(out, depth, "Group", t.getText(), tip, off(c), r);
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /** controls that hold a choice or a number */
+  private static boolean valued(final Control c, final int depth, final StringBuilder out, final Rectangle r) {
+    final String tip = c.getToolTipText();
+    if (c instanceof Button b) {
+      button(b, depth, out, r);
+    } else if (c instanceof Combo t) {
+      line(out, depth, "Combo", t.getText(), tip, Arrays.toString(t.getItems()) + off(c), r);
+    } else if (c instanceof CCombo t) {
+      line(out, depth, "Combo", t.getText(), tip, Arrays.toString(t.getItems()) + off(c), r);
+    } else if (c instanceof Spinner t) {
+      line(out, depth, "Spinner", t.getText(), tip, t.getMinimum() + ".." + t.getMaximum() + off(c), r);
+    } else if (c instanceof Scale t) {
+      line(out, depth, "Scale", "" + t.getSelection(), tip, t.getMinimum() + ".." + t.getMaximum() + off(c), r);
+    } else if (c instanceof Slider t) {
+      line(out, depth, "Slider", "" + t.getSelection(), tip, t.getMinimum() + ".." + t.getMaximum() + off(c), r);
+    } else if (c instanceof org.eclipse.swt.widgets.List t) {
+      line(out, depth, "List", String.join(" | ", t.getItems()), tip, Arrays.toString(t.getSelection()), r);
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /** controls that hold items or other controls */
+  private static boolean holder(final Control c, final int depth, final StringBuilder out, final Rectangle r) {
     if (c instanceof Shell s) {
       line(out, depth, "Shell", s.getText(), null, s == s.getDisplay().getActiveShell() ? "active" : "", r);
-    } else if (c instanceof Button b) {
-      final int st = b.getStyle();
-      final boolean check = (st & (SWT.CHECK | SWT.RADIO | SWT.TOGGLE)) != 0;
-      line(out, depth, (st & SWT.CHECK) != 0 ? "Check" : (st & SWT.RADIO) != 0 ? "Radio" : "Button", b.getText(), tip, (check ? b.getSelection() ? "(x)" : "( )" : "") + off, r);
-    } else if (c instanceof Label l) {
-      if (l.getText().isEmpty()) { return; }
-      line(out, depth, "Label", l.getText(), tip, off, r);
-    } else if (c instanceof CLabel l) {
-      line(out, depth, "Label", l.getText(), tip, off, r);
-    } else if (c instanceof Text t) {
-      line(out, depth, "Text", t.getText(), tip, (t.getEditable() ? "" : "read-only") + off, r);
-    } else if (c instanceof StyledText t) {
-      line(out, depth, "StyledText", t.getText(0, Math.max(0, Math.min(3000, t.getCharCount()) - 1)), tip, off, r);
-    } else if (c instanceof Combo t) {
-      line(out, depth, "Combo", t.getText(), tip, Arrays.toString(t.getItems()) + off, r);
-    } else if (c instanceof CCombo t) {
-      line(out, depth, "Combo", t.getText(), tip, Arrays.toString(t.getItems()) + off, r);
-    } else if (c instanceof Spinner t) {
-      line(out, depth, "Spinner", t.getText(), tip, t.getMinimum() + ".." + t.getMaximum() + off, r);
-    } else if (c instanceof Scale t) {
-      line(out, depth, "Scale", "" + t.getSelection(), tip, t.getMinimum() + ".." + t.getMaximum() + off, r);
-    } else if (c instanceof Slider t) {
-      line(out, depth, "Slider", "" + t.getSelection(), tip, t.getMinimum() + ".." + t.getMaximum() + off, r);
-    } else if (c instanceof Link t) {
-      line(out, depth, "Link", t.getText(), tip, off, r);
-    } else if (c instanceof Group t) {
-      line(out, depth, "Group", t.getText(), tip, off, r);
-    } else if (c instanceof ToolBar t) {
-      for (final ToolItem i : t.getItems()) {
-        final boolean check = (i.getStyle() & (SWT.CHECK | SWT.RADIO)) != 0;
-        if ((i.getStyle() & SWT.SEPARATOR) == 0) {
-          line(out, depth, (i.getStyle() & SWT.DROP_DOWN) != 0 ? "ToolDrop" : "Tool", i.getText(), i.getToolTipText(), (check ? i.getSelection() ? "(x)" : "( )" : "") + (i.isEnabled() ? "" : "-"), abs(t, i.getBounds()));
-        }
-      }
-      next = depth;
     } else if (c instanceof CTabFolder t) {
       for (final CTabItem i : t.getItems()) {
         line(out, depth, "Tab", i.getText(), i.getToolTipText(), i == t.getSelection() ? "(selected)" : "", abs(t, i.getBounds()));
@@ -320,31 +339,69 @@ public class UiProbe {
         line(out, depth, "Tab", i.getText(), i.getToolTipText(), Arrays.asList(t.getSelection()).contains(i) ? "(selected)" : "", abs(t, i.getBounds()));
       }
     } else if (c instanceof Tree t) {
-      final StringBuilder cols = new StringBuilder();
-      for (final TreeColumn k : t.getColumns()) { cols.append(k.getText()).append(" | "); }
-      line(out, depth, "Tree", cols.toString(), tip, "", r);
-      final int[] n = {0};
-      items(t, t.getItems(), new HashSet<>(Arrays.asList(t.getSelection())), depth + 1, out, n);
+      tree(t, depth, out, r);
     } else if (c instanceof Table t) {
-      final StringBuilder cols = new StringBuilder();
-      for (final TableColumn k : t.getColumns()) { cols.append(k.getText()).append(" | "); }
-      line(out, depth, "Table", cols.toString(), tip, t.getItemCount() + " rows", r);
-      for (int i = 0; i < Math.min(60, t.getItemCount()); i++) {
-        final TableItem k = t.getItem(i);
-        line(out, depth + 1, "Row", row(k::getText, t.getColumnCount()), null, ((t.getStyle() & SWT.CHECK) != 0 ? k.getChecked() ? "(x)" : "( )" : "") + (t.isSelected(i) ? "*" : ""), abs(t, k.getBounds()));
-      }
-    } else if (c instanceof org.eclipse.swt.widgets.List t) {
-      line(out, depth, "List", String.join(" | ", t.getItems()), tip, Arrays.toString(t.getSelection()), r);
-    } else if (!(c instanceof Composite) || !c.getClass().getName().startsWith("org.eclipse.") && ((Composite) c).getChildren().length == 0) {
-      line(out, depth, type, null, tip, off, r);
+      table(t, depth, out, r);
     } else {
-      next = depth;
-      if (tip != null && !tip.isEmpty()) { line(out, depth, type, null, tip, off, r); }
+      return false;
     }
-    if (c instanceof Composite k) {
-      for (final Control child : k.getChildren()) {
-        control(child, next, out);
+    return true;
+  }
+
+  /** anything else: a custom control gets a line, a plain container only if it has a tooltip. Returns its children's depth */
+  private static int other(final Control c, final int depth, final StringBuilder out, final Rectangle r) {
+    final Class<?> k = c.getClass();
+    final String type = k.getSimpleName().isEmpty() ? k.getSuperclass().getSimpleName() : k.getSimpleName();
+    final String tip = c.getToolTipText();
+    final boolean custom = !(c instanceof Composite p) || !k.getName().startsWith("org.eclipse.") && p.getChildren().length == 0;
+    if (custom || tip != null && !tip.isEmpty()) {
+      line(out, depth, type, null, tip, off(c), r);
+    }
+    return custom ? depth + 1 : depth;
+  }
+
+  private static void button(final Button b, final int depth, final StringBuilder out, final Rectangle r) {
+    final int st = b.getStyle();
+    String type = "Button";
+    if ((st & SWT.CHECK) != 0) {
+      type = "Check";
+    } else if ((st & SWT.RADIO) != 0) {
+      type = "Radio";
+    }
+    final boolean tickable = (st & (SWT.CHECK | SWT.RADIO | SWT.TOGGLE)) != 0;
+    line(out, depth, type, b.getText(), b.getToolTipText(), tick(tickable, b.getSelection()) + off(b), r);
+  }
+
+  private static void toolBar(final ToolBar t, final int depth, final StringBuilder out) {
+    for (final ToolItem i : t.getItems()) {
+      if ((i.getStyle() & SWT.SEPARATOR) == 0) {
+        final boolean tickable = (i.getStyle() & (SWT.CHECK | SWT.RADIO)) != 0;
+        line(out, depth, (i.getStyle() & SWT.DROP_DOWN) != 0 ? "ToolDrop" : "Tool", i.getText(), i.getToolTipText(),
+            tick(tickable, i.getSelection()) + (i.isEnabled() ? "" : "-"), abs(t, i.getBounds()));
       }
+    }
+  }
+
+  private static void tree(final Tree t, final int depth, final StringBuilder out, final Rectangle r) {
+    final StringBuilder cols = new StringBuilder();
+    for (final TreeColumn k : t.getColumns()) {
+      cols.append(k.getText()).append(" | ");
+    }
+    line(out, depth, "Tree", cols.toString(), t.getToolTipText(), "", r);
+    items(t, t.getItems(), new HashSet<>(Arrays.asList(t.getSelection())), depth + 1, out, new int[] {0});
+  }
+
+  private static void table(final Table t, final int depth, final StringBuilder out, final Rectangle r) {
+    final StringBuilder cols = new StringBuilder();
+    for (final TableColumn k : t.getColumns()) {
+      cols.append(k.getText()).append(" | ");
+    }
+    line(out, depth, "Table", cols.toString(), t.getToolTipText(), t.getItemCount() + " rows", r);
+    final boolean tickable = (t.getStyle() & SWT.CHECK) != 0;
+    for (int i = 0; i < Math.min(60, t.getItemCount()); i++) {
+      final TableItem k = t.getItem(i);
+      line(out, depth + 1, "Row", row(k::getText, t.getColumnCount()), null,
+          tick(tickable, k.getChecked()) + (t.isSelected(i) ? "*" : ""), abs(t, k.getBounds()));
     }
   }
 
