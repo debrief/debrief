@@ -5,7 +5,7 @@
 The register is split in two files with the same columns and a shared id sequence:
 
 - `findings.csv`: rows in actively maintained code (Debrief and CMAP plugins, track_shift, Lite, build and CI). These are candidates for logic fixes.
-- `findings-legacy.csv`: rows in packages kept for reference only and not scheduled for logic fixes: ASSET (`org.mwc.asset.*`), Pepys (`org.mwc.debrief.pepys`), DIS (`org.mwc.debrief.dis`) and GND (`org.mwc.debrief.GNDManager`, `org.mwc.gnd.demonstrator`). They are kept because supply-chain and security rows there still matter if the plugin ships, and because some rows explain behaviour analysts may see.
+- `findings-legacy.csv`: rows in packages kept for reference only and not scheduled for logic fixes: ASSET (`org.mwc.asset.*`), Pepys (`org.mwc.debrief.pepys`), DIS (`org.mwc.debrief.dis`, since removed in 3.3.0) and GND (`org.mwc.debrief.GNDManager`, `org.mwc.gnd.demonstrator`). They are kept because supply-chain and security rows there still matter if the plugin ships, and because some rows explain behaviour analysts may see.
 
 Open either CSV in a spreadsheet, sort and filter on the metadata columns, edit descriptions, and transfer accepted rows to GitHub issues (see the last section).
 

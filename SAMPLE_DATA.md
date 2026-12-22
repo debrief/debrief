@@ -636,8 +636,6 @@ Designed for time-synchronized image overlay during track playback.
 
 | File | Size | Description |
 |------|-----:|-------------|
-| `control.inp` | 153 B | DIS (Distributed Interactive Simulation) control input |
-| `control_other.inp` | 152 B | Alternative DIS control input |
 | `lookup_test_control.xml` | 1.2 KB | Lookup control/test configuration |
 | `for_gpx.xml` | 238 KB | Debrief XML formatted for GPX export testing |
 
@@ -669,13 +667,6 @@ Eclipse P2 repository update tooling (not maritime data).
 | `compositeArtifacts.xml` | 930 B | P2 composite artifacts descriptor |
 | `compositeContent.xml` | 930 B | P2 composite content descriptor |
 | `p2.index` | 136 B | P2 repository index |
-
-#### Network Sender Scripts
-
-| File | Size | Description |
-|------|-----:|-------------|
-| `sender.sh` | 960 B | Linux script for DIS PDU generation |
-| `sender.bat` | 1.0 KB | Windows script for DIS PDU generation |
 
 ---
 

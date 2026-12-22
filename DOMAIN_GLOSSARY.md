@@ -209,7 +209,6 @@ classDiagram
 
 **Classes**:
 - `org.mwc.debrief.satc.core` - Core genetic algorithm
-- `Debrief.ReaderWriter.FlatFile.ImportSATC` - File importer
 
 **Location**: `org.mwc.debrief.satc.core/`
 

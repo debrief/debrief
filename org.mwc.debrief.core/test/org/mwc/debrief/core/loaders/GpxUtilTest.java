@@ -83,4 +83,27 @@ public class GpxUtilTest {
 		assertFalse(isGpx10(source));
 		assertTrue(isValid(source, false));
 	}
+
+	/** #5046: GPX 1.0 course and speed are read from a 1.1 file and removed */
+	@Test
+	public void takeGpx10MotionFromGpx11() throws Exception {
+		final String xml = "<gpx version=\"1.1\" creator=\"t\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><trkseg>"
+				+ "<trkpt lat=\"1\" lon=\"2\"><ele>3</ele><course>226.0</course><speed>286.0</speed></trkpt>"
+				+ "<trkpt lat=\"1\" lon=\"2\"><speed>junk</speed></trkpt>"
+				+ "<trkpt lat=\"1\" lon=\"2\"/></trkseg></trk></gpx>";
+		final DOMSource source = getDocumentSource(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+		final java.util.List<double[]> motion = takeGpx10Motion((Document) source.getNode());
+		assertEquals(3, motion.size());
+		assertArrayEquals(new double[] { 226d, 286d }, motion.get(0));
+		assertTrue(Double.isNaN(motion.get(1)[0]) && Double.isNaN(motion.get(1)[1]));
+		assertTrue(Double.isNaN(motion.get(2)[0]));
+		final String left = asString(source);
+		assertFalse(left.contains("course") || left.contains("speed"), left);
+		assertTrue(isValid(source, false), "valid GPX 1.1 once they are removed");
+
+		final DOMSource plain = getDocumentSource(
+				new ByteArrayInputStream("<gpx version=\"1.1\"><trk><trkseg><trkpt lat=\"1\" lon=\"2\"/></trkseg></trk></gpx>"
+						.getBytes(StandardCharsets.UTF_8)));
+		assertNull(takeGpx10Motion((Document) plain.getNode()));
+	}
 }
