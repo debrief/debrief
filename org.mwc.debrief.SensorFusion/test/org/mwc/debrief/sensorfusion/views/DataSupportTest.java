@@ -191,4 +191,34 @@ public final class DataSupportTest {
 		assertNotNull(res);
 		assertEquals(1, res.size());
 	}
+
+	/** cuts that point at the other track are kept, wherever that is on the compass */
+	@Test
+	public void testKeepSensorsPointingAtTrack() {
+		final HiResDate time = new HiResDate(100, 0);
+		for (int toTrack = 0; toTrack < 360; toTrack += 10) {
+			final WorldLocation origin = new WorldLocation(0, 0, 0);
+			final TrackWrapper primary = new TrackWrapper();
+			primary.addFix(new FixWrapper(new Fix(time, origin, 0, 0)));
+			final TrackWrapper secondary = new TrackWrapper();
+			secondary.addFix(new FixWrapper(new Fix(time, origin.add(new WorldVector(Math.toRadians(toTrack),
+					new WorldDistance(5, WorldDistance.NM), null)), 0, 0)));
+
+			final SensorWrapper near = sensorOn(toTrack + 40, time);
+			final SensorWrapper away = sensorOn(toTrack + 180, time);
+			primary.add(near);
+			primary.add(away);
+
+			final ArrayList<SensorWrapper> res = DataSupport.trimToSensorNearSubjectTracks(primary,
+					new WatchableList[] { secondary });
+			assertEquals(java.util.List.of(away), res, "track on " + toTrack);
+		}
+	}
+
+	private static SensorWrapper sensorOn(final int bearing, final HiResDate time) {
+		final SensorWrapper res = new SensorWrapper("sensor on " + bearing);
+		res.add(new SensorContactWrapper("track", time, null, Double.valueOf(bearing % 360), null, null, null, 0,
+				res.getName()));
+		return res;
+	}
 }
