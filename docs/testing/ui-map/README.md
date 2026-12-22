@@ -203,16 +203,16 @@ Not tried: slicing into legs, multistatics, *Resolve Bearing Ambiguity*, TMA fro
 |---|---|---|---|
 | Calculated data | Time Controller's view menu | Clipboard text: tote values for each step | |
 | Flat file, SAM | the same | `<primary>_<ddHHmm>.txt`, a row a second. 46 of 47 cuts matched the `.dsf`; the last falls on the final second of the period, which isn't written | Needs exactly one visible sensor on the primary and one secondary. Positions are in yards |
-| Flat file, SAM twin sensor | the same | A row for each ownship position, with depths and Doppler | One or two visible sensors. **Click the sensor type**, even if it looks chosen |
+| Flat file, SAM twin sensor | the same | A row for each ownship position, with depths and Doppler | One or two visible sensors |
 | Doppler shift | the same | `.csv` of measured and predicted frequency | `NaN` where the cuts have no frequency. No message on success |
 | GPX | *File > Export GPX*, or right-click a track | `debrief_export.gpx`: 328 points for two tracks of 164 | Asks for a folder, not a name |
 | UK exchange format | Right-click a track > *Export Track to CSV Text format* | `.csv`, a row for each position | First tick it in *Preferences > Maritime Analysis > CSV Export Wizard*, and give it a lists file such as `other_formats/ExportWizard.csv` |
 | Bearings | Right-click the secondary > *Copy track to clipboard as offsets from...* | Debrief's own format, not text | Paste by right-clicking a track > *Create new track by adding clipboard bearings* |
-| WMF | *File > Export WMF* | A vector picture of the plot | Set the folder first in *Preferences > Maritime Analysis > WMF Export directory*. If it is blank, the file goes to the root of the disk. No message on success |
+| WMF | *File > Export WMF* | A vector picture of the plot | Goes to your home folder, as `d3_<date>_<time>.wmf`, unless *Preferences > Maritime Analysis > WMF Export directory* names another. No message on success |
 | RTF | *File > Export image as WMF embedded in RTF* | The same picture on the clipboard, for Word | |
 | GeoPDF | *File > Export to GeoPDF* | A PDF with map coordinates, a layer for each track and one for each time step | Warns above 100 steps. No message on success |
 
-The flat file, Doppler and WMF exports overwrite a file of the same name without asking.
+The flat file and Doppler exports overwrite a file of the same name without asking.
 
 Not tried: *Export Shape*, printing, *Export to MSWord*, recording to PowerPoint.
 
