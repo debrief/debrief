@@ -23,6 +23,7 @@ import org.xml.sax.Attributes;
 import MWC.GUI.BaseLayer;
 import MWC.GUI.Editable;
 import MWC.GUI.Layer;
+import MWC.GUI.Layers;
 import MWC.GUI.Layers.NeedsToKnowAboutLayers;
 import MWC.GUI.Plottable;
 import MWC.GUI.Shapes.ChartBoundsWrapper;
@@ -99,13 +100,15 @@ public class LayerHandler extends MWCXMLReader implements PlottableExporter {
 	}
 
 	/**
-	 * the default buffering depends on the layer's name and on the platform, so only
-	 * store it if the user has changed it
+	 * only store buffering if it differs from the default. Chart Features is
+	 * buffered where the platform draws that correctly, so never store that it is
+	 * on: that would carry one machine's choice to another
 	 */
 	protected static void exportBuffering(final BaseLayer layer, final Element eLayer) {
 		final BaseLayer plainLayer = new BaseLayer();
 		plainLayer.setName(layer.getName());
-		if (layer.isBuffered() != plainLayer.isBuffered()) {
+		final boolean platformChoice = layer.isBuffered() && Layers.CHART_FEATURES.equals(layer.getName());
+		if (layer.isBuffered() != plainLayer.isBuffered() && !platformChoice) {
 			eLayer.setAttribute(BUFFERED, writeThis(layer.isBuffered()));
 		}
 	}

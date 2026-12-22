@@ -199,6 +199,22 @@ public class SavedSettingsTest {
 		assertEquals(START, resLabel.getEndDTG().getDate().getTime());
 	}
 
+	/** each platform decides if it buffers Chart Features, but it can be turned off */
+	@Test
+	public void chartFeaturesBuffering() throws Exception {
+		final BaseLayer platformDefault = new BaseLayer();
+		platformDefault.setName(Layers.CHART_FEATURES);
+		final BaseLayer chart = new BaseLayer();
+		chart.setName(Layers.CHART_FEATURES);
+
+		chart.setBuffered(true);
+		assertEquals(platformDefault.isBuffered(),
+				((BaseLayer) saveAndReopen(chart).findLayer(Layers.CHART_FEATURES)).isBuffered(), "not stored");
+
+		chart.setBuffered(false);
+		assertFalse(((BaseLayer) saveAndReopen(chart).findLayer(Layers.CHART_FEATURES)).isBuffered(), "still off");
+	}
+
 	@Test
 	public void narrativeEntry() throws Exception {
 		final NarrativeWrapper narrative = new NarrativeWrapper("Narratives");
