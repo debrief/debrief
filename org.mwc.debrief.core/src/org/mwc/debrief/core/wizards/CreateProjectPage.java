@@ -80,6 +80,9 @@ public class CreateProjectPage extends WizardPage {
 	private Button locationButton;
 	private Button addDebriefSamplesButton;
 
+	/** whether the chosen folder is for a new project, rather than an existing one */
+	private boolean forNewProject = true;
+
 	private Wizard wizard;
 	private final boolean showAskMeButton;
 
@@ -201,6 +204,18 @@ public class CreateProjectPage extends WizardPage {
 		}
 	}
 
+	/**
+	 * an existing project may well have the samples, so don't copy them in again
+	 * unless the user asks. The user's own choice is kept while they look at new
+	 * folders.
+	 */
+	private void offerSamples(final boolean newProject) {
+		if (newProject != forNewProject) {
+			forNewProject = newProject;
+			addDebriefSamplesButton.setSelection(newProject);
+		}
+	}
+
 	boolean okPressed() {
 		try {
 			createProject();
@@ -243,10 +258,12 @@ public class CreateProjectPage extends WizardPage {
 			wizard.setWindowTitle(IMPORT_PROJECT);
 			setTitle(IMPORT_PROJECT);
 			getShell().setText(IMPORT_PROJECT_TITLE);
+			offerSamples(false);
 		} else {
 			wizard.setWindowTitle(CREATE_A_PROJECT);
 			setTitle(CREATE_A_PROJECT);
 			getShell().setText(CREATE_PROJECT_TITLE);
+			offerSamples(true);
 		}
 
 		return true;

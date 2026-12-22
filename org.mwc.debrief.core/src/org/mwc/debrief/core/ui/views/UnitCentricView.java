@@ -14,6 +14,7 @@
  *******************************************************************************/
 package org.mwc.debrief.core.ui.views;
 
+import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Enumeration;
@@ -30,6 +31,7 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.IWorkbenchPart;
@@ -55,6 +57,7 @@ import MWC.GenericData.WatchableList;
 import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldLocation;
 import MWC.GenericData.WorldVector;
+import MWC.TacticalData.TrackDataProvider.TrackDataListener;
 import MWC.TacticalData.TrackDataProvider;
 import MWC.TacticalData.temporal.TimeProvider;
 
@@ -720,6 +723,21 @@ public class UnitCentricView extends ViewPart implements PropertyChangeListener,
 
 	private UnitCentricChart _myOverviewChart;
 
+	/** the primary track we last fitted the view to */
+	private WatchableList _fittedPrimary;
+
+	/**
+	 * the tracks are drawn relative to the primary, so fit them in again when it
+	 * changes
+	 */
+	private final TrackDataListener _trackDataListener = (primary, secondaries) -> Display.getDefault()
+			.asyncExec(() -> {
+				if (primary != _fittedPrimary && !_myOverviewChart.getCanvasControl().isDisposed()) {
+					_fittedPrimary = primary;
+					fitTargetToWindow();
+				}
+			});
+
 	private final FlatProjection _myProjection;
 
 	private long _snailLength = 1000 * 60 * 30;
@@ -796,6 +814,8 @@ public class UnitCentricView extends ViewPart implements PropertyChangeListener,
 
 			@Override
 			public void canvasResized() {
+				noteScreenSize();
+
 				// just check we have a plot
 				if (_targetLayers != null) {
 					super.canvasResized();
@@ -815,6 +835,8 @@ public class UnitCentricView extends ViewPart implements PropertyChangeListener,
 	@Override
 	public void dispose() {
 		super.dispose();
+
+		setTrackDataProvider(null);
 
 		// force us to stop listening to shape
 		stopListeningIfDifferentTo(null, _selectionHelper, this);
@@ -986,6 +1008,8 @@ public class UnitCentricView extends ViewPart implements PropertyChangeListener,
 	 * @param parentPart the part containing the plot
 	 */
 	protected void plotSelected(final Layers provider, final IWorkbenchPart parentPart) {
+		noteScreenSize();
+
 		// ok, clear the map area
 		_myOverviewChart.getCanvas().getProjection().setDataArea(null);
 
@@ -997,6 +1021,31 @@ public class UnitCentricView extends ViewPart implements PropertyChangeListener,
 
 		// and stop listening
 		stopListeningIfDifferentTo(null, _selectionHelper, this);
+	}
+
+	/**
+	 * the projection can't scale the data until it knows how big the chart is, and
+	 * the view may have got its size before a plot was opened
+	 */
+	private void noteScreenSize() {
+		final Dimension size = _myOverviewChart.getScreenSize();
+		if (size != null && size.width > 0 && size.height > 0) {
+			_myOverviewChart.getCanvas().getProjection().setScreenArea(size);
+		}
+	}
+
+	/**
+	 * watch this provider, so we redraw when a primary track is assigned
+	 */
+	private void setTrackDataProvider(final TrackDataProvider provider) {
+		if (_trackDataProvider != null) {
+			_trackDataProvider.removeTrackDataListener(_trackDataListener);
+		}
+		_trackDataProvider = provider;
+		_fittedPrimary = provider == null ? null : provider.getPrimaryTrack();
+		if (provider != null) {
+			provider.addTrackDataListener(_trackDataListener);
+		}
 	}
 
 	@Override
@@ -1049,14 +1098,11 @@ public class UnitCentricView extends ViewPart implements PropertyChangeListener,
 				// is this different to our current one?
 				if (!provider.equals(_trackDataProvider)) {
 					// ok, remember it
-					_trackDataProvider = provider;
+					setTrackDataProvider(provider);
 
 					// and trigger update
+					// (which says so if there isn't a primary track)
 					_myOverviewChart.update();
-					if (_trackDataProvider.getPrimaryTrack() == null) {
-						CorePlugin.logError(IStatus.WARNING, "Unit centric view is missing primary track", null);
-						CorePlugin.showMessage("Unit Centric View", "Please assign a primary track");
-					}
 				}
 			}
 		});
@@ -1069,7 +1115,7 @@ public class UnitCentricView extends ViewPart implements PropertyChangeListener,
 				// is this our current one?
 				if (provider.equals(_trackDataProvider)) {
 					// ok, drop it
-					_trackDataProvider = null;
+					setTrackDataProvider(null);
 
 					// and refresh
 					_myOverviewChart.update();

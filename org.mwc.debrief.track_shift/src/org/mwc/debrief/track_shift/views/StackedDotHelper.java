@@ -1600,16 +1600,20 @@ public final class StackedDotHelper {
 							predictedFreq = thisD.getPredictedFrequency(speedOfSound);
 						}
 
-						final double thisError = thisD.calculateFreqError(measuredFreq, predictedFreq);
-						final Color predictedColor = halfWayColor(calcColor, thisColor);
-						final ColouredDataItem pFreq = new ColouredDataItem(thisMilli, predictedFreq, predictedColor,
-								true, null, true, true, thisD.getTarget());
+						// there's only a prediction for a TMA track. A NaN here would stop the
+						// chart showing the measured values too
+						if (!Double.isNaN(predictedFreq)) {
+							final double thisError = thisD.calculateFreqError(measuredFreq, predictedFreq);
+							final Color predictedColor = halfWayColor(calcColor, thisColor);
+							final ColouredDataItem pFreq = new ColouredDataItem(thisMilli, predictedFreq,
+									predictedColor, true, null, true, true, thisD.getTarget());
 
-						final ColouredDataItem eFreq = new ColouredDataItem(thisMilli, thisError, thisColor, false,
-								null, true, true);
-						safelyAddItem(predictedValuesColl, sensorName, pFreq);
+							final ColouredDataItem eFreq = new ColouredDataItem(thisMilli, thisError, thisColor,
+									false, null, true, true);
+							safelyAddItem(predictedValuesColl, sensorName, pFreq);
 
-						safelyAddItem(dotPlotData, sensorName, eFreq);
+							safelyAddItem(dotPlotData, sensorName, eFreq);
+						}
 					} // if we have a target
 				} // if we have a base frequency
 			} catch (final SeriesException e) {

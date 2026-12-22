@@ -45,6 +45,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Enumeration;
@@ -310,6 +311,10 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 	 */
 	private final TrackDataProvider _trackDataProvider;
 
+	/** the primary and secondary tracks when we last looked */
+	private WatchableList _lastPrimary;
+	private WatchableList[] _lastSecondaries;
+
 	/**
 	 * The job used to handle large changes in layers
 	 */
@@ -372,7 +377,12 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		_trackDataProvider.addTrackDataListener(new TrackDataListener() {
 			@Override
 			public void tracksUpdated(final WatchableList primary, final WatchableList[] secondaries) {
-				fireDirty();
+				// we also get told when the layers are refreshed, such as just after
+				// opening. That's not a change in itself
+				if (primary != _lastPrimary || !Arrays.equals(secondaries, _lastSecondaries)) {
+					rememberTracks();
+					fireDirty();
+				}
 			}
 		});
 
@@ -606,7 +616,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		final ILabelProvider theLabels = new LabelProvider();
 
 		// collate the dialog
-		final ListDialog list = new ListDialog(Display.getCurrent().getActiveShell());
+		final ListDialog list = new ListDialog(getEditorSite().getShell());
 		list.setContentProvider(theVals);
 		list.setLabelProvider(theLabels);
 		list.setInput(tArr);
@@ -1106,14 +1116,10 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		if (getEditorInput() instanceof FileEditorInput) {
 			// this has been loaded from the navigator
 			final IFile oldFile = ((FileEditorInput) getEditorInput()).getFile();
-			// dialog.setOriginalFile(oldFile);
 
-			final IPath oldPath = oldFile.getFullPath();
-			final IPath newStart = oldPath.removeFileExtension();
-			final IPath newPath = newStart.addFileExtension("dpf");
-			final File asFile = newPath.toFile();
-			final String newName = asFile.getName();
-			dialog.setOriginalName(newName);
+			// start in the same folder, as a plot file
+			final IPath newPath = oldFile.getFullPath().removeFileExtension().addFileExtension("dpf");
+			dialog.setOriginalFile(workspace.getRoot().getFile(newPath));
 		} else if (getEditorInput() instanceof FileStoreEditorInput) {
 			// this has been dragged from an explorer window
 			final FileStoreEditorInput fi = (FileStoreEditorInput) getEditorInput();
@@ -1424,6 +1430,12 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		setSite(site);
 		setInputWithNotify(input);
 
+		// a saved plot doesn't need saving until something in it changes. Other
+		// files do, since the plot hasn't been stored yet
+		if (isPlotFile(input.getName())) {
+			startIgnoringDirtyCalls();
+		}
+
 		// and start the load
 		loadThisFile(input);
 
@@ -1435,6 +1447,29 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		if (icon != null) {
 			this.setTitleImage(icon.createImage());
 		}
+	}
+
+	private static boolean isPlotFile(final String name) {
+		final String lowerCase = name.toLowerCase();
+		return lowerCase.endsWith(".dpf") || lowerCase.endsWith(".xml");
+	}
+
+	@Override
+	public void createPartControl(final Composite parent) {
+		super.createPartControl(parent);
+
+		// we're open: notice changes from now on
+		rememberTracks();
+		stopIgnoringDirtyCalls();
+	}
+
+	/**
+	 * note the current primary and secondary tracks, so we know when they change
+	 */
+	private void rememberTracks() {
+		_lastPrimary = _trackDataProvider.getPrimaryTrack();
+		final WatchableList[] secondaries = _trackDataProvider.getSecondaryTracks();
+		_lastSecondaries = secondaries == null ? null : secondaries.clone();
 	}
 
 	/**
@@ -1508,6 +1543,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		// we
 		// don't want
 		// to start off with a dirty plot
+		final boolean alreadyIgnoring = isIgnoringDirtyCalls();
 		startIgnoringDirtyCalls();
 
 		// and update the time management bits
@@ -1526,7 +1562,11 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		assignPrimaryIfApplicable(_myLayers, _trackDataProvider);
 
 		// done - now we can process dirty calls again
-		stopIgnoringDirtyCalls();
+		if (!alreadyIgnoring) {
+			stopIgnoringDirtyCalls();
+		}
+
+		reportMissingCharts();
 	}
 
 	/**

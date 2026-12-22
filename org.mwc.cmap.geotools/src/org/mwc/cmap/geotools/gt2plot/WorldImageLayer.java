@@ -173,6 +173,9 @@ public class WorldImageLayer extends GeoToolsLayer {
 	 */
 	private static final long serialVersionUID = 1L;
 
+	/** added to the name of a layer whose file is missing */
+	private static final String NOT_FOUND = " (Not found)";
+
 	/**
 	 * flag for if file exists
 	 * 
@@ -195,7 +198,8 @@ public class WorldImageLayer extends GeoToolsLayer {
 	private transient boolean _isGeoReferenced;
 
 	public WorldImageLayer(final String layerName, final String fileName) {
-		super(ChartBoundsWrapper.WORLDIMAGE_TYPE, layerName, fileName);
+		// (saving a plot used to store the suffix)
+		super(ChartBoundsWrapper.WORLDIMAGE_TYPE, layerName.replace(NOT_FOUND, ""), fileName);
 
 		final File testIfExists = new File(fileName);
 		_fileExists = testIfExists.exists();
@@ -376,6 +380,6 @@ public class WorldImageLayer extends GeoToolsLayer {
 
 	@Override
 	public String getName() {
-		return _fileExists ? super.getName() : super.getName() + " (Not found)";
+		return _fileExists ? super.getName() : super.getName() + NOT_FOUND;
 	}
 }
