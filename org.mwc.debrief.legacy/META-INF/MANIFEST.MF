@@ -32,15 +32,6 @@ Export-Package:
    MWC.GUI.Tools.Swing,
    MWC.GUI,
    javax.swing",
- Debrief.GUI.Panels;
-  uses:="MWC.GUI.Properties,
-   MWC.GUI.Properties.Swing,
-   javax.swing.table,
-   Debrief.GUI.Tote,
-   MWC.GenericData,
-   MWC.GUI,
-   MWC.TacticalData,
-   javax.swing",
  Debrief.GUI.Tote;
   uses:="MWC.GUI.Properties,
    MWC.Utilities.Timer,
@@ -56,7 +47,6 @@ Export-Package:
  Debrief.GUI.Tote.AWT;
   uses:="MWC.GUI.Properties,
    MWC.GUI.Properties.AWT,
-   Debrief.Tools.Tote,
    Debrief.GUI.Tote,
    MWC.GUI,
    MWC.GenericData",
@@ -78,7 +68,6 @@ Export-Package:
  Debrief.GUI.Tote.Swing;
   uses:="MWC.GUI.Properties,
    MWC.GUI.Tools.Swing,
-   Debrief.Tools.Tote,
    Debrief.GUI.Tote,
    MWC.GenericData,
    MWC.GUI.Properties.Swing,
@@ -128,12 +117,6 @@ Export-Package:
  Debrief.Testing;uses:="junit.framework",
  Debrief.ReaderWriter.NMEA;uses:="junit.framework,MWC.GUI",
  Debrief.ReaderWriter.Nisida,
- Debrief.ReaderWriter.PCArgos;
-  uses:="MWC.GUI.Properties,
-   MWC.Utilities.ReaderWriter,
-   MWC.GUI,
-   MWC.GenericData,
-   javax.swing",
  Debrief.ReaderWriter.Replay;
   uses:="MWC.Utilities.ReaderWriter,
    MWC.GenericData,
@@ -189,7 +172,6 @@ Export-Package:
    junit.framework,
    MWC.GUI,
    MWC.TacticalData",
- Debrief.ReaderWriter.XML.Util;uses:="MWC.Utilities.ReaderWriter.XML",
  Debrief.ReaderWriter.XML.csv_gz,
  Debrief.ReaderWriter.XML.dynamic,
  Debrief.ReaderWriter.XML.extensions;
@@ -205,7 +187,6 @@ Export-Package:
  Debrief.ReaderWriter.powerPoint.test,
  Debrief.Tools.FilterOperations;
   uses:="MWC.GUI.Properties,
-   Debrief.Tools.Tote,
    Debrief.GUI.Tote,
    org.jfree.data.general,
    MWC.GenericData,
@@ -234,8 +215,7 @@ Export-Package:
    MWC.GenericData,
    MWC.GUI,
    MWC.GUI.Tools",
- Debrief.Tools.Tote;uses:="MWC.GenericData,MWC.GUI,MWC.GUI.Tools",
- Debrief.Tools.Tote.Calculations;uses:="Debrief.Tools.Tote,MWC.GenericData,MWC.GUI",
+ Debrief.Tools.Tote.Calculations;uses:="MWC.GenericData,MWC.GUI",
  Debrief.Wrappers;
   uses:="Debrief.Wrappers.Track,
    MWC.GUI.Shapes.Symbols,

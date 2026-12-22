@@ -233,10 +233,6 @@ Library.
          version="0.0.0"/>
 
    <plugin
-         id="org.mwc.debrief.dis"
-         version="0.0.0"/>
-
-   <plugin
          id="org.eclipse.emf.ecore"
          version="0.0.0"/>
 
