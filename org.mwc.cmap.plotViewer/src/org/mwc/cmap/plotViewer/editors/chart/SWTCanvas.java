@@ -228,7 +228,7 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 	private long lastRun = 0;
 
 	/** whether a redraw is already due shortly */
-	private volatile boolean _redrawWaiting = false;
+	private boolean _redrawWaiting;
 
 	/**
 	 * default constructor.
@@ -518,16 +518,17 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 	 */
 	private void redrawLater(final int millis) {
 		final Display display = Display.getDefault();
-		if (display == null || _redrawWaiting) {
-			return;
-		}
-		_redrawWaiting = true;
-		display.asyncExec(() -> display.timerExec(millis, () -> {
-			_redrawWaiting = false;
-			if (_myCanvas != null && !_myCanvas.isDisposed()) {
-				redraw();
+		display.asyncExec(() -> {
+			if (!_redrawWaiting) {
+				_redrawWaiting = true;
+				display.timerExec(millis, () -> {
+					_redrawWaiting = false;
+					if (_myCanvas != null && !_myCanvas.isDisposed()) {
+						redraw();
+					}
+				});
 			}
-		}));
+		});
 	}
 
 	@Override

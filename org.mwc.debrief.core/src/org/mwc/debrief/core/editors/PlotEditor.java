@@ -51,6 +51,7 @@ import java.util.Date;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Vector;
 
 import org.eclipse.core.commands.Command;
@@ -1450,7 +1451,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 	}
 
 	private static boolean isPlotFile(final String name) {
-		final String lowerCase = name.toLowerCase();
+		final String lowerCase = name.toLowerCase(Locale.ROOT);
 		return lowerCase.endsWith(".dpf") || lowerCase.endsWith(".xml");
 	}
 
