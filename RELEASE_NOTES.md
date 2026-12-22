@@ -8,6 +8,9 @@ also needs Java 25, and says so if started on an older Java.
 
 ### New features
 
+- GPX 1.1 files whose track points carry GPX 1.0's `course` and `speed`
+  elements (as some aircraft and vessel systems write) now import those
+  values, instead of leaving every fix at course 0, speed 0 (#5046)
 - The Time Controller menu has "Add DTG and viewport as bookmark": going to
   that bookmark restores the plot area as well as the time (#5148)
 
@@ -16,6 +19,8 @@ also needs Java 25, and says so if started on an older Java.
 - DIS (Distributed Interactive Simulation) support is retired. It was added
   for a brief trial. The DIS Listener view, its preferences page, "Run In
   Simulator" for `.inp` files, and the sample sender scripts are gone
+- About 25,000 lines of unused code are gone from the legacy modules, among them
+  the PC Argos and PMRF range data importers, which no menu opened
 - Two-digit REP years are now read as 1970–2069 (was 1950–2049), since no
   Debrief data predates 1970. A file holding a two-digit year from 1950–1969
   now loads as 2050–2069. XML plot files write four-digit years for dates
@@ -26,6 +31,16 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- A plot whose narrative holds text pasted from Word or other tools (line
+  tabs, control characters, a stray `&`) now saves and reopens. Saving drops
+  the characters XML forbids (a vertical tab or form feed becomes a line
+  break), and opening an older plot that has them, or one re-saved in
+  Windows-1252, repairs them and says how many were fixed (#5112, #5012, #442)
+- Dropping or opening a file that Debrief has no importer for now says so,
+  instead of silently loading nothing. For WECDIS `.L24` and `.L90` binary
+  recordings it explains that Debrief reads WECDIS's text `.log` format
+  instead (#5225). A REP or DSF file that Notepad saved as `.rep.txt` gets
+  a prompt to rename it (#2863)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number

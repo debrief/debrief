@@ -48,7 +48,6 @@ flowchart BT
         CORE[org.mwc.debrief.core]
         PLOT[org.mwc.cmap.plotViewer]
         SHIFT[org.mwc.debrief.track_shift]
-        SATC[org.mwc.debrief.satc.core]
         GT2[org.mwc.cmap.gt2Plot]
         NAT[org.mwc.cmap.naturalearth]
     end
@@ -60,7 +59,6 @@ flowchart BT
     PLOT --> CLEG
     SHIFT --> DLEG
     SHIFT --> CORE
-    SATC --> DLEG
     GT2 --> CLEG
     NAT --> CLEG
 ```

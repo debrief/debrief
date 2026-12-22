@@ -169,7 +169,6 @@ classDiagram
 | Antares | `.txt` | `ImportAntares` | Military format |
 | Nisida | `.txt` | `ImportNisida` | Naval format |
 | OTH-Gold | `.txt` | `OTH_Importer` | Over-the-horizon radar |
-| SATC | - | `ImportSATC` | SATC scenario files |
 
 ### REP File Parsing Flow
 
