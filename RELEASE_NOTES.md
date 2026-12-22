@@ -34,6 +34,9 @@ also needs Java 25, and says so if started on an older Java.
 - Reopening a plot saved with a narrowed time period keeps that period,
   instead of expanding it to all the data a moment later. Dropping more data
   onto a plot also keeps the period the analyst chose (#5133)
+- A REP file whose fixes run newest first now loads all of them. Only the
+  first fix used to load, because the import's resampling treated every
+  earlier time as too close to the last one (#5095)
 - A plot whose narrative holds text pasted from Word or other tools (line
   tabs, control characters, a stray `&`) now saves and reopens. Saving drops
   the characters XML forbids (a vertical tab or form feed becomes a line
