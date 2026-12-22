@@ -38,6 +38,11 @@ also needs Java 25, and says so if started on an older Java.
 - REP import warns about unusual gaps in a track's positions (more than
   five times its usual interval, and at least 2 minutes), listing when they
   start and end, so a missing period is noticed before DR analysis (#1362)
+- Slicing target legs over the whole period no longer depends on where the
+  bearings lie on the compass. The curve fit could stop early, so the same
+  data gave different legs when rotated, and crossing north could end a leg
+  in the wrong place. Legs after a gap of over 10 minutes in the bearings
+  now get the right times (#2820)
 - A REP file whose fixes run newest first now loads all of them. Only the
   first fix used to load, because the import's resampling treated every
   earlier time as too close to the last one (#5095)

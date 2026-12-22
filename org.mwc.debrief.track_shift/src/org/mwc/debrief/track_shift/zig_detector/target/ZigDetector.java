@@ -135,6 +135,13 @@ public class ZigDetector
     public void eventAt(long time, double score, double threshold);
   }
 
+  /**
+   * the arctan fit only converges reliably with times in seconds. In millis the
+   * coefficients are so small that the answer depended on where the bearings
+   * happened to lie on the compass
+   */
+  private static final double MILLIS_PER_SEC = 1000d;
+
   static class FlanaganArctan implements MinimisationFunction
   {
     private static double calcForecast(final double[] params,
@@ -157,11 +164,15 @@ public class ZigDetector
 
     final private List<Double> _bearings;
 
+    /** converts the times to the units used for the fit */
+    final private double _timeDivisor;
+
     public FlanaganArctan(final List<Long> beforeTimes,
-        final List<Double> beforeBearings)
+        final List<Double> beforeBearings, final double timeDivisor)
     {
       _times = beforeTimes;
       _bearings = beforeBearings;
+      _timeDivisor = timeDivisor;
     }
 
     // evaluation function
@@ -173,7 +184,8 @@ public class ZigDetector
       // ok, loop through the data
       for (int i = 0; i < _times.size(); i++)
       {
-        final double thisForecast = calcForecast(params, _times.get(i));
+        final double thisForecast = calcForecast(params, _times.get(i)
+            / _timeDivisor);
         final double thisMeasured = _bearings.get(i);
         double thisError = thisForecast - thisMeasured;
         if (thisError > 180)
@@ -844,7 +856,7 @@ public class ZigDetector
       
       // adjust the times to start at zero
       final Minimisation optimiser = optimiseThis(zeroTimes, bearings,
-          optimiseTolerance);
+          optimiseTolerance, MILLIS_PER_SEC);
 
       // check it worked
       if (!optimiser.getConvStatus())
@@ -954,11 +966,14 @@ public class ZigDetector
       final int newEnd = Math.min(thisLeg.end + extraLeg, outerTimes.size() - 1);
       List<Long> tmpTimes = outerTimes.subList(thisLeg.start, newEnd);
       List<Double> tmpBearings = outerBearings.subList(thisLeg.start, newEnd);
-      walkThisEnd(upHelper, tmpTimes, tmpBearings, coeff, thisLeg, downHelper);
+      final long timeOrigin = times.get(0);
+      walkThisEnd(upHelper, tmpTimes, tmpBearings, coeff, timeOrigin, thisLeg,
+          downHelper);
 
       tmpTimes = outerTimes.subList(newStart, thisLeg.end);
       tmpBearings = outerBearings.subList(newStart, thisLeg.end);
-      walkThisEnd(downHelper, tmpTimes, tmpBearings, coeff, thisLeg, upHelper);
+      walkThisEnd(downHelper, tmpTimes, tmpBearings, coeff, timeOrigin,
+          thisLeg, upHelper);
 
       lastLeg = new TPeriod(thisLeg.start, thisLeg.end);
     }
@@ -1082,13 +1097,15 @@ public class ZigDetector
   }
 
   final static private Minimisation optimiseThis(final List<Long> times,
-      final List<Double> bearings, final double optimiserTolerance)
+      final List<Double> bearings, final double optimiserTolerance,
+      final double timeDivisor)
   {
     // Create instance of Minimisation
     final Minimisation min = new Minimisation();
 
     // Create instace of class holding function to be minimised
-    final FlanaganArctan funct = new FlanaganArctan(times, bearings);
+    final FlanaganArctan funct = new FlanaganArctan(times, bearings,
+        timeDivisor);
 
     // initial estimates
     final double firstBearing = bearings.get(0);
@@ -1214,7 +1231,7 @@ public class ZigDetector
 
   private static void walkThisEnd(final Helpers.WalkHelper helper,
       final List<Long> times, final List<Double> bearings, final double[] coeff,
-      final TPeriod thisLeg, final Helpers.WalkHelper otherHelper)
+      final long timeOrigin, final TPeriod thisLeg, final Helpers.WalkHelper otherHelper)
   {
 
     // System.out.println("Walking " + helper.toString() + " leg:" + thisLeg);
@@ -1227,17 +1244,13 @@ public class ZigDetector
       {
         final int i = walker.next();
         final long thisT = times.get(i);
-        double measuredB = bearings.get(i);
-        final double predictedB = FlanaganArctan.calcForecast(coeff, thisT);
+        final double measuredB = bearings.get(i);
+        final double predictedB = FlanaganArctan.calcForecast(coeff, (thisT
+            - timeOrigin) / MILLIS_PER_SEC);
 
-        final boolean largeError = Math.abs(measuredB - predictedB) > 100;
-        final boolean oppositeSides = measuredB < 0 && predictedB > 0;
-        if (oppositeSides && largeError)
-        {
-          measuredB += 360d;
-        }
-
-        final double error = predictedB - measuredB;
+        // the measured bearings are unwrapped, but the forecast is 0..360: take
+        // the shortest way round, so crossing north doesn't look like divergence
+        final double error = Math.IEEEremainder(predictedB - measuredB, 360d);
 
         final boolean thisAbove = error > 0;
 
@@ -1376,7 +1389,7 @@ public class ZigDetector
             + increment);
 
         final Minimisation optimiser = optimiseThis(times, bearings,
-            optimiseTolerance);
+            optimiseTolerance, 1d);
         final double score = optimiser.getMinimum();
         final double[] coeff = optimiser.getParamValues();
         for (int i = 0; i < times.size(); i++)
@@ -1488,6 +1501,9 @@ public class ZigDetector
     sliceIntoBlocks(fullTimes, fullBearings, slicedTimes, slicedBearings,
         sepMillis);
 
+    // where the current block starts in the full dataset
+    int blockStart = 0;
+
     // ok, now loop through them
     final int len = slicedTimes.size();
     for (int thisSlice = 0; thisSlice < len; thisSlice++)
@@ -1500,6 +1516,9 @@ public class ZigDetector
 
       // give the times a zero offset
       final List<Long> zeroTimes = prepareTimes(legTimes);
+
+      // the legs in this block, indexed from the start of the block
+      final List<TPeriod> blockLegs = new ArrayList<TPeriod>();
 
       // initialise the list
       sliceQueue.add(new TPeriod(0, zeroTimes.size() - 1));
@@ -1518,7 +1537,7 @@ public class ZigDetector
                 + " from " + outerPeriod.toString(fullTimes) + " score:"
                 + score);
             // get rid of this period of data, create legs either side.
-            handleNewSlices(sliceQueue, legs, outerPeriod, innerPeriod, 5,
+            handleNewSlices(sliceQueue, blockLegs, outerPeriod, innerPeriod, 5,
                 false);
           }
         };
@@ -1561,11 +1580,18 @@ public class ZigDetector
             System.out.println("bad");
           }
           showLeg("STORING:", fullTimes, thisLeg);
-          handleNewSlices(sliceQueue, legs, outerPeriod, thisLeg, 5, true);
+          handleNewSlices(sliceQueue, blockLegs, outerPeriod, thisLeg, 5, true);
         }
 
         // return;
       }
+
+      // the caller needs indexes into the full dataset (#2820)
+      for (final TPeriod leg : blockLegs)
+      {
+        legs.add(new TPeriod(blockStart + leg.start, blockStart + leg.end));
+      }
+      blockStart += legTimes.size();
     }
   }
 
