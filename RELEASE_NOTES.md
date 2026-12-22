@@ -81,6 +81,10 @@ also needs Java 25, and says so if started on an older Java.
   separately, so a second visible sensor can't affect the result, and
   undoing it restores the original bearings. The first leg generated for a
   target now starts 2nm from ownship on 135, as intended, rather than on 019
+- With two plots open, each keeps its own time period. Switching between them
+  gave the plot you left the other's period, so *Move to end* could stop at the
+  wrong time or jump years away, and *Filter plot to time period* could hide
+  all of its data
 - The built-in coastline is drawn whichever folder Debrief is started from.
   It used to be empty unless that was Debrief's own folder
 - Exporting to a SAM flat file now writes the sensor type shown in the wizard.
