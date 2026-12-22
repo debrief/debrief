@@ -586,12 +586,14 @@ jobs:
       # which stop Maven retrying those downloads for a day: drop them
       - name: Drop failed-download markers from the Maven cache
         run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
-      - name: Install the target platform
-        run: bash .github/scripts/mvn-retry.sh ./mvnw -B install -DskipTests -pl org.mwc.debrief.targetplatforms
+      # Build the target platform along with the plugins, rather than running
+      # 'install' on it first: the shared cache comes from a 'verify' build, so
+      # it doesn't hold the install plugin's dependencies, and each of these
+      # jobs would have to download them from Maven Central
       - name: Run the legacy plugins' tests
         run: >-
           bash .github/scripts/mvn-retry.sh ./mvnw -B clean verify -fae
-          -pl org.mwc.debrief.thirdparty,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy,org.mwc.debrief.legacy
+          -pl org.mwc.debrief.targetplatforms,org.mwc.debrief.thirdparty,org.mwc.cmap.jfreechart,org.mwc.cmap.legacy,org.mwc.debrief.legacy
           "-Dtest.jvm.extra=${{ matrix.jvm }}"
       - name: Upload test reports
         if: failure()
