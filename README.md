@@ -1,6 +1,6 @@
 ### Project Status
 
-[![Continuous Build Status](https://travis-ci.org/debrief/debrief.svg?branch=master)](https://travis-ci.org/debrief/debrief/builds)
+[![Debrief CI](https://github.com/debrief/debrief/actions/workflows/main.yml/badge.svg?branch=develop)](https://github.com/debrief/debrief/actions/workflows/main.yml)
 
 ## New in Debrief
 * Jan 2019 - Beta availability of Debrief with Scripting.
