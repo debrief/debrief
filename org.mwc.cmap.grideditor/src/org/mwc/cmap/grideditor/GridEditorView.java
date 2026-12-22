@@ -42,13 +42,6 @@ import MWC.GUI.GriddableSeriesMarker;
 
 public class GridEditorView extends ViewPart {
 
-	private static void activateOutlineView(final CorePlotEditor editor) {
-		final IContentOutlinePage outline = (IContentOutlinePage) editor.getAdapter(IContentOutlinePage.class);
-		if (outline != null) {
-			outline.setFocus();
-		}
-	}
-
 	private static GriddableWrapper extractGriddableSeries(final ISelection selection) {
 		GriddableWrapper res = null;
 
@@ -135,8 +128,7 @@ public class GridEditorView extends ViewPart {
 			public void eventTriggered(final String type, final Object instance, final IWorkbenchPart parentPart) {
 				if (instance instanceof CorePlotEditor) {
 					displayedPlot = (CorePlotEditor) instance;
-					// activate the outline view
-					activateOutlineView((CorePlotEditor) instance);
+					showOutlineSelection(displayedPlot);
 				}
 			}
 
@@ -220,6 +212,18 @@ public class GridEditorView extends ViewPart {
 		// set up action handlers that operate on the current context
 		myUndoAction = new UndoActionHandler(this.getSite(), myUndoSupport.getUndoContext());
 		myRedoAction = new RedoActionHandler(this.getSite(), myUndoSupport.getUndoContext());
+	}
+
+	/**
+	 * show what is selected in this plot's Outline. Don't do it by moving the focus
+	 * to Outline: the drag modes only work while the plot is the active part
+	 */
+	private void showOutlineSelection(final CorePlotEditor editor) {
+		final IContentOutlinePage outline = (IContentOutlinePage) editor.getAdapter(IContentOutlinePage.class);
+		// the page has no control until Outline has shown this plot
+		if (outline != null && outline.getControl() != null && !outline.getControl().isDisposed()) {
+			handleWorkspaceSelectionChanged(outline.getSelection());
+		}
 	}
 
 	public void refreshUndoContext() {
