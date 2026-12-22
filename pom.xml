@@ -99,11 +99,6 @@
     <module>org.mwc.debrief.site</module>
 -->
     <module>org.mwc.debrief.product</module>
-    <!--
-    <module>org.mwc.debrief.satc.core</module>
-    <module>org.mwc.debrief.satc.integration</module>
-    <module>org.mwc.debrief.limpet_integration</module>
-    -->
   </modules>
 
   <!-- JUnit 6 for each plugin's tests in test/ (test scope: never shipped) -->

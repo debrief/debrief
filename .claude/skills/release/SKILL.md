@@ -41,6 +41,16 @@ python3 -m pytest contribs/PyScripts/tests -q   # pip install pytest if missing
 Require: on `develop`, clean working tree, up to date with `origin/develop`,
 tests green. If any of these fail, stop and say why.
 
+Also stop if any merged PR still has the `needs-gui-check` label. This must
+print nothing:
+
+```bash
+gh api 'repos/debrief/debrief/issues?labels=needs-gui-check&state=closed&per_page=100' \
+  --jq '.[] | select(.pull_request.merged_at) | "#\(.number) \(.title)"'
+```
+
+If it lists any, their checks in `docs/testing/gui-checks/` have to pass first.
+
 Report the current version (`about.mappings` `0=`) and the baseline release
 (`mcp__github__list_releases`, first entry that is neither draft nor
 prerelease).
