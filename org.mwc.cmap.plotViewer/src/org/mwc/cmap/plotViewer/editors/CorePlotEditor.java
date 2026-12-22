@@ -27,7 +27,6 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
-import java.net.MalformedURLException;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
@@ -710,7 +709,7 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 		canvas.addControlListener(new ControlAdapter() {
 			@Override
 			public void controlResized(final ControlEvent e) {
-				final org.eclipse.swt.graphics.Point size = canvas.getSize();
+				final Point size = canvas.getSize();
 				if (size.x > 0 && size.y > 0) {
 					canvas.removeControlListener(this);
 					_myChart.rescale();

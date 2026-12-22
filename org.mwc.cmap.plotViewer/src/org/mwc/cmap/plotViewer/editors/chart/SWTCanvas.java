@@ -508,6 +508,10 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 		}
 	}
 
+	public void redraw(final int x, final int y, final int width, final int height, final boolean b) {
+		_myCanvas.redraw(x, y, width, height, b);
+	}
+
 	/**
 	 * we've only just redrawn, so do it again shortly. Without this, the last of
 	 * several quick changes could stay off the screen
@@ -524,10 +528,6 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 				redraw();
 			}
 		}));
-	}
-
-	public void redraw(final int x, final int y, final int width, final int height, final boolean b) {
-		_myCanvas.redraw(x, y, width, height, b);
 	}
 
 	@Override
