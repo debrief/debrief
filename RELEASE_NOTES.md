@@ -38,6 +38,11 @@ also needs Java 25, and says so if started on an older Java.
 - REP import warns about unusual gaps in a track's positions (more than
   five times its usual interval, and at least 2 minutes), listing when they
   start and end, so a missing period is noticed before DR analysis (#1362)
+- Dropping or opening a file that Debrief has no importer for now says so,
+  instead of silently loading nothing. For WECDIS `.L24` and `.L90` binary
+  recordings it explains that Debrief reads WECDIS's text `.log` format
+  instead (#5225). A REP or DSF file that Notepad saved as `.rep.txt` gets
+  a prompt to rename it (#2863)
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
