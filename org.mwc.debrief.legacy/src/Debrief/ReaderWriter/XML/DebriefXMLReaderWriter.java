@@ -101,6 +101,9 @@ public final class DebriefXMLReaderWriter extends MWC.Utilities.ReaderWriter.XML
 			final Transformer tr = tF.newTransformer();
 			tr.setOutputProperty(OutputKeys.INDENT, "yes");
 
+			// characters XML 1.0 forbids would make the file unreadable (#5112)
+			MWC.Utilities.ReaderWriter.XML.XmlChars.cleanTree(doc);
+
 			final DOMSource source = new DOMSource(doc);
 			final StreamResult result = new StreamResult(os);
 
