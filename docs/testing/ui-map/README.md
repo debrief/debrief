@@ -2,7 +2,7 @@
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5460. Not yet compared with macOS or Windows, except where it says so.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. Not yet compared with macOS or Windows, except where it says so.
 
 | Section | What it covers |
 |---|---|
@@ -313,7 +313,7 @@ Not tried: recording to PowerPoint.
 - **Sensors arrive hidden** unless the wizard was told otherwise.
 - **After swapping a plugin in a build, start with `-clean`**, or Debrief runs its cached copy of the old one.
 
-- **Undo can report success and not restore the data exactly**, as after dragging the end or centre of a TMA leg. Compare saved files instead of trusting the menu.
+- **Undo can report success and not restore the data exactly.** Compare saved files instead of trusting the menu.
 
 ## Coverage
 
