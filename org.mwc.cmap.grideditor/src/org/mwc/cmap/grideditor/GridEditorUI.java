@@ -25,18 +25,23 @@ import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.TableColumn;
 import org.mwc.cmap.grideditor.chart.ChartDataManager;
 import org.mwc.cmap.grideditor.chart.Date2ValueManager;
 import org.mwc.cmap.grideditor.chart.GriddableItemChartComponent;
 import org.mwc.cmap.grideditor.chart.JFreeChartComposite;
 import org.mwc.cmap.grideditor.data.ChartComponentFactory;
+import org.mwc.cmap.grideditor.data.GriddableWrapper;
 import org.mwc.cmap.grideditor.table.GridEditorTable;
 import org.mwc.cmap.grideditor.table.TableModel;
 import org.mwc.cmap.grideditor.table.actons.GridEditorActionGroup;
 import org.mwc.cmap.gridharness.data.GriddableItemDescriptor;
 import org.mwc.cmap.gridharness.data.GriddableSeries;
 
+import MWC.GUI.Layer;
+import MWC.GUI.Layers;
+import MWC.GUI.Layers.DataListener;
 import MWC.GUI.TimeStampedDataItem;
 
 public class GridEditorUI extends Composite {
@@ -77,6 +82,91 @@ public class GridEditorUI extends Composite {
 
 	}
 
+	/**
+	 * keeps us up to date with changes made outside the grid, such as dragging the
+	 * track. The series only tells us about changes made in the grid.
+	 */
+	private class LayersWatcher implements DataListener, PropertyChangeListener {
+
+		/** wait for a burst of changes to finish, since long tracks are slow to show */
+		private static final int DELAY_MILLIS = 200;
+
+		private final GriddableSeries mySeries;
+
+		private final Layers myLayers;
+
+		private boolean myRefreshPending;
+
+		/** the chart has already been told about changes made in the grid */
+		private boolean myChangedInGrid;
+
+		public LayersWatcher(final GriddableSeries series, final Layers layers) {
+			mySeries = series;
+			myLayers = layers;
+			mySeries.addPropertyChangeListener(this);
+			myLayers.addDataExtendedListener(this);
+			myLayers.addDataModifiedListener(this);
+			myLayers.addDataReformattedListener(this);
+		}
+
+		@Override
+		public void dataExtended(final Layers theData) {
+			layersChanged();
+		}
+
+		@Override
+		public void dataModified(final Layers theData, final Layer changedLayer) {
+			layersChanged();
+		}
+
+		@Override
+		public void dataReformatted(final Layers theData, final Layer changedLayer) {
+			layersChanged();
+		}
+
+		public void dispose() {
+			mySeries.removePropertyChangeListener(this);
+			myLayers.removeDataExtendedListener(this);
+			myLayers.removeDataModifiedListener(this);
+			myLayers.removeDataReformattedListener(this);
+		}
+
+		/** note: files get loaded in a background thread */
+		private void layersChanged() {
+			final Display display = Display.getDefault();
+			if (!display.isDisposed()) {
+				display.asyncExec(() -> {
+					if (!myRefreshPending) {
+						myRefreshPending = true;
+						display.timerExec(DELAY_MILLIS, this::refresh);
+					}
+				});
+			}
+		}
+
+		@Override
+		public void propertyChange(final PropertyChangeEvent evt) {
+			myChangedInGrid = true;
+		}
+
+		private void refresh() {
+			if (isDisposed() || myLayersWatcher != this) {
+				return;
+			}
+			if (myTable.getTableViewer().isCellEditorActive()) {
+				// don't disturb the user, try again shortly
+				getDisplay().timerExec(DELAY_MILLIS, this::refresh);
+				return;
+			}
+			myRefreshPending = false;
+			myTable.getTableViewer().refresh(true);
+			if (!myChangedInGrid && myChartedColumn != null && !myChartedColumn.isDisposed()) {
+				updateChart(myChartedColumn);
+			}
+			myChangedInGrid = false;
+		}
+	}
+
 	private final SashForm mySashForm;
 
 	private final GridEditorTable myTable;
@@ -86,6 +176,11 @@ public class GridEditorUI extends Composite {
 	private GriddableSeries myInput;
 
 	private ChartRefresher myChartRefresher;
+
+	private LayersWatcher myLayersWatcher;
+
+	/** the column that the chart is showing, or null if there's no chart */
+	private TableColumn myChartedColumn;
 
 	public GridEditorUI(final Composite parent, final GridEditorActionGroup actionGroup) {
 		super(parent, SWT.NONE);
@@ -109,6 +204,8 @@ public class GridEditorUI extends Composite {
 		myTable.setVisible(false);
 
 		mySashForm.setWeights(new int[] { 50, 50 });
+
+		addDisposeListener(e -> disposeLayersWatcher());
 	}
 
 	public ChartDataManager createChartDataManager(final GriddableItemDescriptor descriptor) {
@@ -122,6 +219,13 @@ public class GridEditorUI extends Composite {
 			return new Date2ValueManager(descriptor, chartable);
 		}
 		return null;
+	}
+
+	private void disposeLayersWatcher() {
+		if (myLayersWatcher != null) {
+			myLayersWatcher.dispose();
+			myLayersWatcher = null;
+		}
 	}
 
 	private void disposeRefresher() {
@@ -152,6 +256,15 @@ public class GridEditorUI extends Composite {
 		}
 
 		disposeRefresher();
+		disposeLayersWatcher();
+		myChartedColumn = null;
+
+		if (input instanceof GriddableWrapper) {
+			final Layers layers = ((GriddableWrapper) input).getWrapper().getLayers();
+			if (layers != null) {
+				myLayersWatcher = new LayersWatcher(input, layers);
+			}
+		}
 
 		myInput = input;
 		myTable.setInput(input);
@@ -192,6 +305,7 @@ public class GridEditorUI extends Composite {
 
 	private void updateChart(final TableColumn tableColumn) {
 		final boolean shown = showChart(tableColumn);
+		myChartedColumn = shown ? tableColumn : null;
 		myChart.setVisible(shown);
 		refreshSashForm();
 		myChart.forceRedraw();

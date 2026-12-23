@@ -1012,20 +1012,16 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 								final IFile file = ((IFileEditorInput) getEditorInput()).getFile();
 
-								try (InputStream source = new FileInputStream(tmpFile)) {
-									file.setContents(source, true, true, monitor);
-								}
+								writeContents(file, tmpFile, monitor);
 							} else if (input instanceof FileRevisionEditorInput) {
 								CorePlugin.logError(IStatus.INFO, "Performing FileRevisionEditorInput save", null);
 
 								final FileRevisionEditorInput frei = (FileRevisionEditorInput) input;
 								final IFile file = getFile(frei);
 
-								try (InputStream source = new FileInputStream(tmpFile)) {
-									file.setContents(source, true, true, monitor);
-									final FileEditorInput newInput = new FileEditorInput(file);
-									setInputWithNotify(newInput);
-								}
+								writeContents(file, tmpFile, monitor);
+								final FileEditorInput newInput = new FileEditorInput(file);
+								setInputWithNotify(newInput);
 							} else if (input instanceof FileStoreEditorInput) {
 
 								CorePlugin.logError(IStatus.INFO, "Performing FileStoreEditorInput save", null);
@@ -1037,10 +1033,12 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 								// create pointers to the existing file, and the backup file
 								final IFileStore existingFile = EFS.getLocalFileSystem().getStore(_p);
-								try (OutputStream out = existingFile.openOutputStream(EFS.OVERWRITE, monitor);
-										InputStream source = new FileInputStream(tmpFile)) {
-									source.transferTo(out);
-								}
+								SafeOverwrite.run(existingFile.toLocalFile(EFS.NONE, null), () -> {
+									try (OutputStream out = existingFile.openOutputStream(EFS.OVERWRITE, monitor);
+											InputStream source = new FileInputStream(tmpFile)) {
+										source.transferTo(out);
+									}
+								});
 							}
 						}
 					}
@@ -1154,12 +1152,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 				// file as it was
 				final ByteArrayOutputStream os = new ByteArrayOutputStream();
 				doSaveTo(os, new NullProgressMonitor());
-				final InputStream source = new ByteArrayInputStream(os.toByteArray());
-				if (file.exists()) {
-					file.setContents(source, true, true, null);
-				} else {
-					file.create(source, true, null);
-				}
+				writeContents(file, new ByteArrayInputStream(os.toByteArray()), null);
 
 				// also make this new file our input
 				final IFileEditorInput newInput = new FileEditorInput(file);
@@ -1189,6 +1182,38 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		DebriefEclipseXMLReaderWriter.exportThis(this, os, version);
 	}
 
+	private static void writeContents(final IFile file, final File source, final IProgressMonitor monitor)
+			throws Exception {
+		try (InputStream is = new FileInputStream(source)) {
+			writeContents(file, is, monitor);
+		}
+	}
+
+	/**
+	 * write this to the file. If that fails, any earlier version is put back
+	 */
+	private static void writeContents(final IFile file, final InputStream source, final IProgressMonitor monitor)
+			throws Exception {
+		final IPath location = file.getLocation();
+		try {
+			SafeOverwrite.run(location == null ? null : location.toFile(), () -> {
+				if (file.exists()) {
+					file.setContents(source, true, true, monitor);
+				} else {
+					file.create(source, true, monitor);
+				}
+			});
+		} catch (final Exception e) {
+			// the file on disk may have been put back, so let the workspace catch up
+			try {
+				file.refreshLocal(IResource.DEPTH_ZERO, null);
+			} catch (final CoreException e2) {
+				e.addSuppressed(e2);
+			}
+			throw e;
+		}
+	}
+
 	/**
 	 * tell the user that the plot hasn't been saved. Without this, the only sign is
 	 * in the error log.
@@ -1196,8 +1221,12 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 	private static void reportSaveFailure(final String fileName, final Exception e) {
 		CorePlugin.logError(IStatus.ERROR, "Failed to save " + fileName, e);
 		final String reason = e.getMessage() == null ? e.toString() : e.getMessage();
-		CorePlugin.errorDialog("Save plot", "The plot has NOT been saved to " + fileName
-				+ ". Any earlier version of that file is unchanged.\n\nReason: " + reason
+		final String earlier = e instanceof SafeOverwrite.NotRestoredException
+				? "That file is now damaged. The earlier version is in "
+						+ ((SafeOverwrite.NotRestoredException) e).getBackup() + "."
+				: "Any earlier version of that file is unchanged.";
+		CorePlugin.errorDialog("Save plot", "The plot has NOT been saved to " + fileName + ". " + earlier
+				+ "\n\nReason: " + reason
 				+ "\n\nThe error log has the details (Window > Show View > Error Log).");
 	}
 

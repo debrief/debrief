@@ -202,4 +202,67 @@ public final class RightClickSupportTest {
 		assertNotNull(props, "found some data");
 		assertEquals(14, props.length, "found right matches");
 	}
+
+	/** otherwise the plot isn't marked as changed, and doesn't get redrawn */
+	@Test
+	public final void testUndoAndRedoTellTheLayers() throws ExecutionException {
+		final int[] updates = { 0 };
+		final Layers layers = new Layers();
+		layers.addDataReformattedListener(new Layers.DataListener() {
+			@Override
+			public void dataExtended(final Layers theData) {
+			}
+
+			@Override
+			public void dataModified(final Layers theData, final Layer changedLayer) {
+			}
+
+			@Override
+			public void dataReformatted(final Layers theData, final Layer changedLayer) {
+				updates[0]++;
+			}
+		});
+		final SubjectAction rename = new SubjectAction() {
+			@Override
+			public boolean doFireExtended() {
+				return false;
+			}
+
+			@Override
+			public void execute(final Editable subject) {
+				((SensorWrapper) subject).setName("after");
+			}
+
+			@Override
+			public boolean isEnabled() {
+				return true;
+			}
+
+			@Override
+			public boolean isRedoable() {
+				return true;
+			}
+
+			@Override
+			public boolean isUndoable() {
+				return true;
+			}
+
+			@Override
+			public void undo(final Editable subject) {
+				((SensorWrapper) subject).setName("before");
+			}
+		};
+		final SensorWrapper sensor = new SensorWrapper("before");
+		final UndoableAction operation = new UndoableAction("Rename", new Editable[] { sensor }, rename, layers, null);
+
+		operation.execute(null, null);
+		assertEquals(1, updates[0], "told about the change");
+		operation.undo(null, null);
+		assertEquals("before", sensor.getName());
+		assertEquals(2, updates[0], "told about the undo");
+		operation.redo(null, null);
+		assertEquals("after", sensor.getName());
+		assertEquals(3, updates[0], "told about the redo");
+	}
 }
