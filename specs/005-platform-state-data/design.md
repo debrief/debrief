@@ -208,19 +208,15 @@ This is the layout used under sensors. `TrackHandler` (and so `CompositeTrackHan
 | Plot **with** state values, opened in an earlier Debrief | **The file fails to load**, because earlier versions reject an unknown element under a track. Tested on the released 3.2.0 and 3.1.46 code: the track is lost too |
 | REP file with `;STATE:` lines, opened in an earlier Debrief | Loads. Each line is skipped, and reported by versions that list import problems |
 
-Earlier versions reject unknown **elements** but ignore unknown **attributes**. New optional attributes, such as the settings added in #5456, therefore open cleanly in 3.2.0 and 3.1.46. This gives a choice:
+**Decision (23 December 2026)**: write `<AdditionalData>` under a track only if that track has at least one state reading. An empty "State" folder, or a series with no readings, writes nothing. A plot shared with someone on an earlier version is therefore a problem only if it holds state values. The release notes and manual say so.
 
-| Layout | Opens in earlier versions? | Cost |
-|---|---|---|
-| Elements, as above (default) | No | None: existing handlers, and readable XML |
-| One `State` attribute on the track, holding all readings as text. Tested with 10,000 readings on 3.2.0 and 3.1.46 | Yes, without the state values | A second format to write and maintain, and XML that is hard to read. Saving in the earlier version drops the values without warning |
-
-Use elements unless AEUK share plots with people on earlier versions. With elements, the release notes and manual should say that a plot with state values needs this version or later.
+The handlers check `PlatformStates` for readings before creating the element. Tests save a track that never had readings, and one whose readings have all been deleted, and check that neither file contains `<AdditionalData>` under the track.
 
 ## Alternatives considered
 
 | Option | Why not |
 |---|---|
+| Hold all readings as text in one attribute on the track. Earlier versions ignore unknown attributes, so the plot would open there | A second format to write and maintain, XML that is hard to read, and saving in the earlier version would drop the values without warning |
 | Add pitch to the position line or to `FixWrapper` | Rejected in the issue: every new value would change the core format |
 | A new store and DPF element, separate from measured data | Repeats code that exists, and has the same compatibility limit |
 | Follow `Core_TA_Handler`, using the `RepReader` extension point | Absent from Lite, holds data in a shared static object, doesn't sort, and adds duplicates when a file is loaded twice |

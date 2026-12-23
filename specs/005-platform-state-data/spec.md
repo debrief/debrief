@@ -82,7 +82,7 @@ As an analyst, I am told which `;STATE:` lines were not used, and why.
 - **Same name with different units on two tracks**: allowed. They are separate rows and separate XY choices.
 - **Readings outside the track's own time span**: stored and plotted, but the tote shows a value only while the track has a position.
 - **Angles that wrap**, such as a heading from 359 to 1: interpolated as plain numbers. Units are free text, so Debrief can't tell that they wrap. The manual says so.
-- **A plot with state values opened in an earlier Debrief** fails to load, because earlier versions reject unknown elements in a DPF file. The release notes and manual must say so. [design.md](./design.md#compatibility) gives an alternative layout that avoids this, at a cost. Plots without state values are unaffected.
+- **A plot with state values opened in an earlier Debrief** fails to load, because earlier versions reject unknown elements in a DPF file. The release notes and manual must say so. Plots without state values are unaffected, because nothing extra is written for them (FR-007).
 - **Copying, renaming or deleting a track** takes its state values with it.
 
 ## Requirements
@@ -95,7 +95,7 @@ As an analyst, I am told which `;STATE:` lines were not used, and why.
 - **FR-004** [R4]: The XY plot's list of values MUST include each distinct name and units on the selected tracks. The graph MUST use the times of the readings, not of the positions.
 - **FR-005** [R5]: Between readings, the value MUST be interpolated in a straight line if the track is set to interpolate, and otherwise held from the last reading. Outside the first and last reading, no value MUST be shown.
 - **FR-006** *(added)*: XY lines MUST join readings with straight lines whatever the track's setting, as XY plots do now.
-- **FR-007** [R6]: Series MUST be saved in DPF files and listed under the track in the Outline view. A track with no state values MUST look the same in the Outline, and be saved the same, as today.
+- **FR-007** [R6]: Series MUST be saved in DPF files and listed under the track in the Outline view. A track with no state values MUST look the same in the Outline, and be saved the same, as today. The new DPF element MUST be written only for a track that has at least one reading, so that other plots still open in earlier versions.
 - **FR-008** [R7]: An unknown track, a value that isn't a number (including `NaN` and infinity) and an incomplete triple MUST be reported in the import problems list, with the line number or a count per missing track.
 - **FR-009** [R8]: All of this MUST work for full tracks and for tracks inside layers.
 - **FR-010** *(added)*: Debrief Lite MUST load `;STATE:` lines without an error, and MUST NOT lose the values when it opens and saves a DPF file. Showing them in Lite is out of scope.
@@ -151,7 +151,7 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 | The format examples, quotes, `NULL`, two names on a line, state before positions, each fault | Unit test, `org.mwc.debrief.legacy/test` | FR-001, FR-002, FR-008 |
 | Interpolate, hold, and before and after the readings | Unit test | FR-005 |
 | Same file twice; out-of-order readings; copied track | Unit test | Edge cases |
-| DPF round trip for a track and a track in a layer; sample files unchanged | Unit test, and existing round-trip tests | FR-007, FR-009, SC-002, SC-004 |
+| DPF round trip for a track and a track in a layer; sample files unchanged; no new element for a track with no readings, or whose readings were all deleted | Unit test, and existing round-trip tests | FR-007, FR-009, SC-002, SC-004 |
 | Lite loads the REP file, and saves the DPF with the values | Lite headless test | FR-010 |
 | XY data points against the readings | Unit test, `org.mwc.cmap.xyplot/test` | FR-004, FR-006 |
 | Tote rows while stepping | SWTBot, extend `ToteTest` | FR-003 |
