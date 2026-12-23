@@ -1,6 +1,6 @@
-# Cross Section follows its line, and KML and BRT imports can be undone
+# Cross Section follows its line, KML and BRT imports can be undone, and XY plots follow hidden tracks
 
-**PR:** #5479. **Files:** `section.rep`, `19951212050000.kml` and `cuts.brt` from this folder's `files/`, and `boat1.rep` from `sample_data`. **Time:** about 12 minutes.
+**PR:** #5479. **Files:** `section.rep`, `19951212050000.kml` and `cuts.brt` from this folder's `files/`, and `boat1.rep` from `sample_data`. `boat2.rep` from `sample_data` too, for part C. **Time:** about 15 minutes.
 
 Copy the three files into the project folder, then right-click the project in *Project Explorer* and choose *Refresh*.
 
@@ -32,8 +32,18 @@ Copy the three files into the project folder, then right-click the project in *P
    - **Expect:** the sensor is gone from `NELSON`.
 6. Close both plots without saving, and delete `gui_section.dpf` and `gui_undo.dpf`.
 
+## C. XY plot dialogs and hidden tracks
+
+1. Double-click `boat1.rep`, then drag `boat2.rep` onto the plot. Answer *Select track mode* each time.
+2. In *Outline*, select both tracks, right-click > *View XY plot*. Choose *Range* in the list and press **Enter** (not *OK*).
+   - **Expect:** the *Select primary* page opens. Press **Enter** again.
+   - **Expect:** a *Range vs Time* graph opens.
+3. In *Outline*, select the track that is not the primary, and press *Hide selected items* in the Outline toolbar.
+   - **Expect:** its line leaves the graph, which is now empty. *Reveal selected items* brings it back.
+4. Close the plot without saving.
+
 **Pass:** every **Expect** above holds.
 
-**Fail looks like:** in A, the axis keeps 21 km until another item is clicked and then the line again, or the view says *Waiting for line* after switching back or restarting (the old behaviour). In B, the *Undo* entry names something else, or the track or sensor stays.
+**Fail looks like:** in A, the axis keeps 21 km until another item is clicked and then the line again, or the view says *Waiting for line* after switching back or restarting (the old behaviour). In B, the *Undo* entry names something else, or the track or sensor stays. In C, Enter closes a dialog with no graph, or the hidden track's line stays.
 
 VPF colours and points, ETOPO settings and *Load Chart* for a missing file need chart data that isn't on the Mac. They were checked on Linux (see the PR).

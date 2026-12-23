@@ -196,7 +196,7 @@ An XY plot (the manual says "time-variable plot") is a graph of one measure agai
 1. Set the period in the *Time Controller*. The graph uses the period as it is now, and doesn't change when the period does.
 2. In *Outline*, select one or more tracks (Ctrl+click for more). Labels and shapes count too: they have no times, so their absolute measures are two points, at the start and end of the period.
 3. Right-click > *View XY plot*.
-4. Choose the measure from the list and press *OK*. *Cancel* is the default button, so Enter closes the dialog with no graph.
+4. Choose the measure from the list and press *OK* (or Enter: *OK* is the default button, here and on the primary page).
 5. For a relative measure, choose the primary track. For *Doppler*, two more pages ask for the transmitted frequency (f-nought) and the speed of sound.
 
 If the graph has a primary track, its period is also cut to that track's own period.
@@ -237,7 +237,7 @@ All 13 are always listed. With one track selected, a relative measure ends in "Y
 - The marker is hidden, except when the time is centred.
 - With *Display fixed duration* and *Centre Window* on, it shows that length of time around the current time. *Centre Window* does nothing by itself, because there is no length to centre.
 
-**Listen for data changes** (tooltip *Auto-sync with calculated track data*) is on for a new graph. A resample, a new colour or a hidden position shows at once, and so does its undo. With it off the graph keeps its old data until it is turned on again. Hiding a whole track does not remove its line.
+**Listen for data changes** (tooltip *Auto-sync with calculated track data*) is on for a new graph. A resample, a new colour or a hidden position shows at once, and so does its undo. With it off the graph keeps its old data until it is turned on again. Hiding a whole track removes its line, and revealing it brings the line back. If nothing is left to draw, the graph is empty.
 
 ### Two plots open
 
@@ -275,7 +275,7 @@ Graphs reopen with their lines, formatting and toggles. One that wasn't followin
 
 **Colours** come from the data: each part of a line has the colour of its positions, and the legend has the colour of the first. Change them on the track. There is no colour property.
 
-The manual's *RelativeTimes* and *DateTickUnits* are not offered.
+*Relative times* is listed only once a time zero has been set.
 
 ### What is kept
 

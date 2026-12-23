@@ -85,6 +85,17 @@ also needs Java 25, and says so if started on an older Java.
   again on returning to that plot and after a restart. You used to have to
   select another item and then the line again, and choose the line after every
   restart. The view is now in the user guide
+- Reopening a plot that has a TMA leg whose host track doesn't cover the leg
+  says that the leg was removed, and how to keep it. Only the log used to say so
+- A `.csv.gz` file that can't be read is no longer logged as "Successfully
+  loaded"
+- Hiding a whole track removes its line from an XY plot, as hiding a position
+  removes that point. When nothing is left to draw, the graph is emptied instead
+  of keeping its old lines
+- In the XY plot's measure and primary track dialogs, Enter now means *OK*. It
+  used to cancel
+- The user guide's XY plot section names the right menu entry (*View XY plot*)
+  and lists the properties the graph actually has
 - Making the same XY plot again from a second plot ties it to that plot. Its
   time marker, and closing it, used to stay with the first (#4516)
 - *Debrief tutorial* on the Welcome page opens the *Introduction to Debrief*
