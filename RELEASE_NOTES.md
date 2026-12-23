@@ -20,9 +20,18 @@ also needs Java 25, and says so if started on an older Java.
   that plot, and are saved in its DPF file, apart from the two import settings.
   Earlier versions treat the lines as comments. See *Plot settings* in the user
   guide, and `display_settings.rep` in the sample data (#5467)
+- An XY plot can follow the open plot. Turn on *Follow open plot* on its
+  toolbar, and it shows the same calculation, for the tracks with the same
+  names, from whichever plot you switch to. It says which plot it shows, and
+  which tracks that plot doesn't have. *Lock time period* keeps the same time
+  axis for every plot. See *Comparing plots with one time-variable plot* in the
+  user guide (#4516)
 
 ### Behaviour changes
 
+- XY plots that are open when Debrief closes open again when it restarts, with
+  their lines and formatting. They used to be closed. One that wasn't following
+  the open plot is a saved copy, and says so (#4516)
 - DIS (Distributed Interactive Simulation) support is retired. It was added
   for a brief trial. The DIS Listener view, its preferences page, "Run In
   Simulator" for `.inp` files, and the sample sender scripts are gone
@@ -55,6 +64,8 @@ also needs Java 25, and says so if started on an older Java.
 - The chart library, ETOPO and VPF commands, and the NMEA radar import, say so if
   their data or settings are missing, and where to set them. They used to do
   nothing
+- Making the same XY plot again from a second plot ties it to that plot. Its
+  time marker, and closing it, used to stay with the first (#4516)
 - *Debrief tutorial* on the Welcome page opens the *Introduction to Debrief*
   tutorial. The link used to do nothing
 - The *Advanced Analysis* tutorial supplied with Debrief is up to date. It adds

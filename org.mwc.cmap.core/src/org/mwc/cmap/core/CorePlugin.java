@@ -61,9 +61,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IPageLayout;
 import org.eclipse.ui.IViewPart;
-import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbench;
-import org.eclipse.ui.IWorkbenchListener;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchWindow;
@@ -715,34 +713,6 @@ public class CorePlugin extends AbstractUIPlugin implements ClipboardOwner, Pref
 	 */
 	private Clipboard _myClipboard;
 
-	/**
-	 * special-case handler that ensures that XY Plot views are closed when the app
-	 * closes. XY-Plot views are "special" views because we don't wish them to
-	 * persist between sessions.
-	 */
-	private final IWorkbenchListener workbenchListener = new IWorkbenchListener() {
-
-		@Override
-		public void postShutdown(final IWorkbench workbench) {
-		}
-
-		@Override
-		public boolean preShutdown(final IWorkbench workbench, final boolean forced) {
-			final IWorkbenchWindow[] windows = PlatformUI.getWorkbench().getWorkbenchWindows();
-			for (final IWorkbenchWindow window : windows) {
-				final IWorkbenchPage page = window.getActivePage();
-				final IViewReference[] viewReferences = page.getViewReferences();
-				for (final IViewReference viewReference : viewReferences) {
-					final String id = viewReference.getId();
-					if (XY_PLOT.equals(id)) {
-						page.hideView(viewReference);
-					}
-				}
-			}
-			return true;
-		}
-	};
-
 	private Font _defaultFont;
 
 	/**
@@ -883,11 +853,6 @@ public class CorePlugin extends AbstractUIPlugin implements ClipboardOwner, Pref
 	public void start(final BundleContext context) throws Exception {
 		super.start(context);
 
-		// we have an ongoing problem with the window that RCP provides for a floated XY
-		// Plot staying behind after the view itself has closed, and
-		// after the app has closed/re-opened.
-		PlatformUI.getWorkbench().addWorkbenchListener(workbenchListener);
-
 		// hack to initialise the TIFF importers. I believe we're having classpath
 		// issues,
 		// if we don't try to get an image reader right at the start of the app,
@@ -951,7 +916,6 @@ public class CorePlugin extends AbstractUIPlugin implements ClipboardOwner, Pref
 	@Override
 	public void stop(final BundleContext context) throws Exception {
 		super.stop(context);
-		PlatformUI.getWorkbench().removeWorkbenchListener(workbenchListener);
 		plugin = null;
 		resourceBundle = null;
 	}

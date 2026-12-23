@@ -89,6 +89,11 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 	 */
 	private boolean _centreWindow;
 
+	/**
+	 * the period to return to when the axes are reset, or null to fit the data
+	 */
+	private Range _lockedPeriod;
+
 	// ////////////////////////////////////////////////
 	// constructor
 	// ////////////////////////////////////////////////
@@ -198,6 +203,14 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 		return getDomainAxis() instanceof DateAxis ? theTime / 1000 : theTime;
 	}
 
+	private void fitTimeAxis() {
+		if (_lockedPeriod != null) {
+			getDomainAxis().setRange(_lockedPeriod);
+		} else {
+			getDomainAxis().setAutoRange(true);
+		}
+	}
+
 	public Duration getFixedDuration() {
 		return _fixedDuration;
 	}
@@ -292,6 +305,15 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 	}
 
 	/**
+	 * @param period the period to show all of, as values on the time axis, or null
+	 *               to fit the data. It doesn't change the axis until the next time
+	 *               it is reset
+	 */
+	public void setLockedPeriod(final Range period) {
+		_lockedPeriod = period;
+	}
+
+	/**
 	 * @param line whether to actually show the line
 	 */
 	public void setShowLine(final boolean line) {
@@ -315,7 +337,7 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 
 		final ValueAxis axis = getDomainAxis();
 		if (_resetAxes) {
-			axis.setAutoRange(true);
+			fitTimeAxis();
 			_resetAxes = false;
 		}
 
@@ -341,7 +363,7 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 
 	@Override
 	public void zoom(final double percent) {
-		this.getDomainAxis().setAutoRange(true);
+		fitTimeAxis();
 		this.getRangeAxis().setAutoRange(true);
 	}
 }

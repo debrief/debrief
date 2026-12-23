@@ -15,7 +15,10 @@
 
 package org.mwc.cmap.xyplot;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 
 import org.eclipse.core.runtime.IAdaptable;
@@ -37,50 +40,30 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.ui.IEditorPart;
-import org.eclipse.ui.IViewPart;
 import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
-import org.jfree.data.general.AbstractSeriesDataset;
 import org.mwc.cmap.core.CorePlugin;
 import org.mwc.cmap.core.property_support.RightClickSupport.RightClickContextItemGenerator;
+import org.mwc.cmap.xyplot.recipe.CalculationCatalogue;
+import org.mwc.cmap.xyplot.recipe.PlotSource;
+import org.mwc.cmap.xyplot.recipe.RecipeBinder;
+import org.mwc.cmap.xyplot.recipe.TrackBinding;
+import org.mwc.cmap.xyplot.recipe.XYPlotRecipe;
 import org.mwc.cmap.xyplot.views.XYPlotView;
-import org.mwc.cmap.xyplot.views.XYPlotView.DatasetProvider;
-import org.mwc.cmap.xyplot.wizards.DopplerPlotWizard;
 
-import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3;
 import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3.CalculationHolder;
 import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3.CalculationWizard;
-import Debrief.Tools.Tote.Calculations.atbCalc;
-import Debrief.Tools.Tote.Calculations.bearingCalc;
-import Debrief.Tools.Tote.Calculations.bearingRateCalc;
-import Debrief.Tools.Tote.Calculations.courseCalc;
-import Debrief.Tools.Tote.Calculations.courseDeltaAverageCalc;
-import Debrief.Tools.Tote.Calculations.courseDeltaRateRateCalc;
-import Debrief.Tools.Tote.Calculations.depthCalc;
-import Debrief.Tools.Tote.Calculations.dopplerCalc;
-import Debrief.Tools.Tote.Calculations.rangeCalc;
-import Debrief.Tools.Tote.Calculations.relBearingCalc;
-import Debrief.Tools.Tote.Calculations.speedCalc;
-import Debrief.Tools.Tote.Calculations.speedDeltaAverageCalc;
-import Debrief.Tools.Tote.Calculations.speedRateRateCalc;
 import Debrief.Wrappers.TacticalDataWrapper;
-import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.GUI.Editable;
 import MWC.GUI.Layer;
 import MWC.GUI.Layers;
-import MWC.GUI.JFreeChart.BearingRateFormatter;
-import MWC.GUI.JFreeChart.CourseFormatter;
-import MWC.GUI.JFreeChart.DepthFormatter;
-import MWC.GUI.JFreeChart.RelBearingFormatter;
-import MWC.GUI.JFreeChart.formattingOperation;
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
 import MWC.GenericData.WatchableList;
-import MWC.TacticalData.temporal.TimeProvider;
 import MWC.Tools.Tote.toteCalculation;
 
 /**
@@ -192,9 +175,9 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 	private static HashMap<String, Integer> _pastSelections;
 
 	/**
-	 * the operations we provide
+	 * the last settings that the user gave for a calculation, by its key
 	 */
-	private Vector<CalculationHolder> _theOperations;
+	private static final Map<String, Map<String, String>> _pastSettings = new HashMap<>();
 
 	/**
 	 * constructor - just initialise ourselves
@@ -202,60 +185,8 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 	public XYPlotGeneratorButtons() {
 		super();
 
-		if (_theOperations == null) {
-
-			_theOperations = new Vector<CalculationHolder>(0, 1);
-
-			_theOperations.addElement(new CalculationHolder(new depthCalc(), new DepthFormatter(), false, 0));
-			_theOperations.addElement(new CalculationHolder(new courseCalc(), new CourseFormatter(), false, 360));
-			_theOperations.addElement(new CalculationHolder(new courseDeltaAverageCalc(), null, false, 0));
-			_theOperations.addElement(new CalculationHolder(new courseDeltaRateRateCalc(), null, false, 0));
-			_theOperations.addElement(new CalculationHolder(new speedCalc(), null, false, 0));
-			_theOperations.addElement(new CalculationHolder(new speedDeltaAverageCalc(), null, false, 0));
-			_theOperations.addElement(new CalculationHolder(new speedRateRateCalc(), null, false, 0));
-			_theOperations.addElement(new CalculationHolder(new rangeCalc(), null, true, 0));
-			_theOperations.addElement(new CalculationHolder(new bearingCalc(), new CourseFormatter(), true, 360));
-			_theOperations
-					.addElement(new CalculationHolder(new bearingRateCalc(), new BearingRateFormatter(), true, 180));
-			_theOperations.addElement(new CalculationHolder(new dopplerCalc(), null, true, 0, new DopplerPlotWizard()));
-
-			// provide extra formatting to the y-axis if we're plotting in uk format
-			// (-180...+180).
-			// but not for US format
-			formattingOperation theFormatter = null;
-			if (relBearingCalc.useUKFormat()) {
-				theFormatter = new RelBearingFormatter();
-			} else
-				theFormatter = null;
-
-			// and add the relative bearing calcuation
-			_theOperations.addElement(
-					new ShowTimeVariablePlot3.CalculationHolder(new relBearingCalc(), theFormatter, true, 180));
-			_theOperations
-					.addElement(new ShowTimeVariablePlot3.CalculationHolder(new atbCalc(), theFormatter, true, 180));
-		}
-
 		if (_pastSelections == null)
 			_pastSelections = new HashMap<String, Integer>();
-	}
-
-	private TimePeriod calculateOuterPeriod(final Vector<WatchableList> theTracks) {
-		TimePeriod outerPeriod = null;
-
-		for (final WatchableList track : theTracks) {
-			final HiResDate start = track.getStartDTG();
-			final HiResDate end = track.getEndDTG();
-			if (start != null && end != null) {
-				if (outerPeriod == null) {
-					final TimePeriod thisP = new TimePeriod.BaseTimePeriod(start, end);
-					outerPeriod = thisP;
-				} else {
-					outerPeriod.extend(start);
-					outerPeriod.extend(end);
-				}
-			}
-		}
-		return outerPeriod;
 	}
 
 	/**
@@ -299,53 +230,6 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 				return;
 			} else {
 				final Action viewPlot = new Action("View XY plot") {
-					public DatasetProvider createDatasetProvider(final Layers theLayers,
-							final ShowTimeVariablePlot3.CalculationHolder theHolder, final WatchableList thePrimary,
-							final Vector<WatchableList> theTracks, final HiResDate finalStart,
-							final HiResDate finalEnd) {
-						final DatasetProvider prov = new DatasetProvider() {
-
-							@Override
-							public AbstractSeriesDataset getDataset(final boolean liveUpdates) {
-								// it isn't obvious which end time value to use
-								final HiResDate newEnd;
-
-								// if we're tracking live updates, then we need to work to the time of the last
-								// point on the primary track
-								if (!liveUpdates) {
-									// not live - that's easy then
-									newEnd = finalEnd;
-								} else {
-									// do we have a primary track?
-									if (thePrimary != null && thePrimary.getStartDTG() != null
-											&& !thePrimary.getStartDTG().equals(thePrimary.getEndDTG())) {
-										// yes, we can take the time from the primary
-										newEnd = thePrimary.getEndDTG();
-									} else {
-										// ok, we'll have to loop through the data
-										// work out the last time
-										final HiResDate thisEnd = getEarliestEndTime(theTracks);
-										newEnd = thisEnd != null ? thisEnd : finalEnd;
-									}
-								}
-
-								return ShowTimeVariablePlot3.getDataSeries(thePrimary, theHolder, theTracks, finalStart,
-										newEnd, null);
-							}
-
-							@Override
-							public Layers getLayers() {
-								return theLayers;
-							}
-
-							@Override
-							public toteCalculation getToteCalc() {
-								return theHolder._theCalc;
-							}
-						};
-						return prov;
-					}
-
 					@Override
 					public void run() {
 
@@ -354,10 +238,6 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 						final IWorkbenchPage page = win.getActivePage();
 
 						final IEditorPart editor = page.getActiveEditor();
-
-						// get ready for the start/end times
-						HiResDate startTime;
-						HiResDate endTime;
 
 						try {
 
@@ -375,14 +255,13 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 
 							// ok, sort out what we're plotting
 							// find out what the user wants to view
-							final ShowTimeVariablePlot3.CalculationHolder choice = getChoice();
+							final String calcKey = getChoice();
 
 							// did user cancel?
-							if (choice == null)
+							if (calcKey == null)
 								return;
 
-							// the axis shows the units, so keep to them
-							final ShowTimeVariablePlot3.CalculationHolder theHolder = withFixedUnits(choice);
+							final CalculationHolder theHolder = createCalculation(calcKey);
 
 							// retrieve the necessary input data
 							final toteCalculation myOperation = theHolder._theCalc;
@@ -436,28 +315,25 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 								}
 							}
 
-							// and the plot itself
-							final String plotId = "org.mwc.cmap.xyplot.views.XYPlotView";
-							final IViewPart newPart = page.showView(plotId, theTitle, IWorkbenchPage.VIEW_ACTIVATE);
+							// remember any settings, to offer them next time
+							if (wizard != null) {
+								_pastSettings.put(calcKey, CalculationCatalogue.paramsOf(myOperation));
+							}
 
-							// put our subjects into a vector
-							final Vector<WatchableList> theTracks = new Vector<WatchableList>(0, 1);
+							// put our subjects into a list
+							final List<WatchableList> theTracks = new ArrayList<>();
+							final List<String> secondaryNames = new ArrayList<>();
 							for (int i = 0; i < subjects.length; i++) {
-								final Editable thisS = subjects[i];
-								theTracks.add((WatchableList) thisS);
+								final WatchableList thisS = (WatchableList) subjects[i];
+								theTracks.add(thisS);
+								if (thisS != thePrimary) {
+									secondaryNames.add(thisS.getName());
+								}
 							}
 
 							// ///////////////////////////////////
 							// NOW for the time range
 							// ///////////////////////////////////
-
-							// have a go at determining the plot id
-							final TimeProvider tp = editor.getAdapter(TimeProvider.class);
-							String thePlotId = null;
-							if (tp != null) {
-								thePlotId = tp.getId();
-							}
-
 							final IAdaptable timeC = timeRef.getView(true);
 
 							// that's it, now get the data
@@ -468,8 +344,8 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 								return;
 							}
 
-							startTime = period.getStartDTG();
-							endTime = period.getEndDTG();
+							final HiResDate startTime = period.getStartDTG();
+							final HiResDate endTime = period.getEndDTG();
 
 							if ((startTime.greaterThan(endTime)) || (startTime.equals(endTime))) {
 								final String title = "XY Plot";
@@ -478,65 +354,26 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 								return;
 							}
 
-							// aah. does the primary track have it's own time period?
-							if (thePrimary != null) {
-								// hmm, see if we have a singleton primary track
-								if (thePrimary.getStartDTG() == null || thePrimary.getEndDTG() == null
-										|| thePrimary.getStartDTG().equals(thePrimary.getEndDTG())) {
-									// ok, it's a singleton. Find the outer bounds of the other data
-									final TimePeriod outerPeriod = calculateOuterPeriod(theTracks);
+							final XYPlotRecipe recipe = new XYPlotRecipe(calcKey,
+									CalculationCatalogue.paramsOf(myOperation),
+									thePrimary == null ? null : thePrimary.getName(), secondaryNames);
 
-									if (outerPeriod != null) {
-										startTime = outerPeriod.getStartDTG();
-										endTime = outerPeriod.getEndDTG();
-									}
-								} else {
+							// and the plot itself
+							final String plotId = "org.mwc.cmap.xyplot.views.XYPlotView";
+							final XYPlotView plotter = (XYPlotView) page.showView(plotId, theTitle,
+									IWorkbenchPage.VIEW_ACTIVATE);
 
-									// ok trim the time period to the shorter of the primary period and the time
-									// controller period
-									if (thePrimary.getStartDTG() != null) {
-										startTime = (startTime.greaterThan(thePrimary.getStartDTG())) ? startTime
-												: thePrimary.getStartDTG();
-									}
+							try {
+								plotter.showPlot(theTitle, new RecipeBinder(recipe, theHolder),
+										TrackBinding.of(thePrimary, theTracks), period,
+										PlotSource.of(editor, theLayers));
+							} catch (final RuntimeException ex) {
+								ex.printStackTrace();
+								// show the error message
+								CorePlugin.errorDialog("Generate XY Plot", ex.getMessage());
 
-									if (thePrimary.getEndDTG() != null) {
-										endTime = (endTime.lessThan(thePrimary.getEndDTG())) ? endTime
-												: thePrimary.getEndDTG();
-									}
-								}
-							}
-
-							final HiResDate finalStart = startTime;
-							final HiResDate finalEnd = endTime;
-
-							final DatasetProvider prov = createDatasetProvider(theLayers, theHolder, thePrimary,
-									theTracks, finalStart, finalEnd);
-
-							// ok, try to retrieve the view
-							final IViewReference plotRef = page.findViewReference(plotId, theTitle);
-							if (plotRef == null) {
-								CorePlugin.logError(IStatus.ERROR, "Faled to find existing plot", null);
-							} else {
-
-								final XYPlotView plotter = (XYPlotView) plotRef.getView(true);
-
-								try {
-									plotter.showPlot(theTitle, prov,
-											myOperation.toString() + " (" + myOperation.getUnits() + ")",
-											theHolder._theFormatter, thePlotId);
-								} catch (final RuntimeException ex) {
-									ex.printStackTrace();
-									// show the error message
-									CorePlugin.errorDialog("Generate XY Plot", ex.getMessage());
-
-									// and remove the view from the screen
-									page.hideView(newPart);
-
-									// lastly - try to ditch the view
-									newPart.dispose();
-
-									return;
-								}
+								// and remove the view from the screen
+								page.hideView(plotter);
 							}
 
 						} catch (final PartInitException e) {
@@ -557,24 +394,31 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 
 	}
 
-	ShowTimeVariablePlot3.CalculationHolder getChoice() {
+	private static CalculationHolder createCalculation(final String key) {
+		return CalculationCatalogue.create(key, _pastSettings.getOrDefault(key, Map.of()));
+	}
+
+	/**
+	 * ask which calculation to show
+	 *
+	 * @return its key, or null if the user cancels
+	 */
+	String getChoice() {
+		final List<String> keys = CalculationCatalogue.keys();
 
 		// and create the title
-		final String[] choices = new String[_theOperations.size()];
-		final Object[] results = new Object[_theOperations.size()];
-		for (int i = 0; i < _theOperations.size(); i++) {
-			final ShowTimeVariablePlot3.CalculationHolder thisC = _theOperations.elementAt(i);
-			choices[i] = thisC.toString();
-			results[i] = thisC;
+		final String[] choices = new String[keys.size()];
+		for (int i = 0; i < choices.length; i++) {
+			choices[i] = createCalculation(keys.get(i)).toString();
 		}
 
 		final GetSelection dialog = new GetSelection("View time-variable plot", "Please select the attribute to view",
-				choices, results);
+				choices, keys.toArray());
 
 		final int selection = dialog.open();
-		ShowTimeVariablePlot3.CalculationHolder res;
+		String res;
 		if (selection == 0) {
-			res = (ShowTimeVariablePlot3.CalculationHolder) dialog._result;
+			res = (String) dialog._result;
 
 			// right, remember what was selected
 			_pastSelections.put(choices[0], new Integer(dialog._resultIndex));
@@ -583,45 +427,6 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 			res = null;
 		}
 		return res;
-	}
-
-	/**
-	 * a range calculation uses the units of the active plot, or else the user's
-	 * preference. Either may change while the XY plot is open (#5467)
-	 */
-	private static CalculationHolder withFixedUnits(final CalculationHolder holder) {
-		if (holder._theCalc instanceof rangeCalc) {
-			return new CalculationHolder(new rangeCalc(holder._theCalc.getUnits()), holder._theFormatter,
-					holder._isRelative, holder._clipMax, holder.getWizard());
-		}
-		return holder;
-	}
-
-	private HiResDate getEarliestEndTime(final Vector<WatchableList> theTracks) {
-		HiResDate thisEnd = null;
-		for (final WatchableList thisTrack : theTracks) {
-			// check it's not a singleton
-			if (thisTrack instanceof LightweightTrackWrapper) {
-				final LightweightTrackWrapper track = (LightweightTrackWrapper) thisTrack;
-				if (track.isSinglePointTrack()) {
-					// ok, ignore the time bounds, move on to the next one
-					continue;
-				}
-			}
-
-			final HiResDate thisTrackEnd = thisTrack.getEndDTG();
-
-			if (thisEnd == null) {
-				thisEnd = thisTrackEnd;
-			} else {
-				if (thisTrackEnd != null) {
-					if (thisEnd.lessThan(thisTrackEnd)) {
-						thisEnd = thisTrackEnd;
-					}
-				}
-			}
-		}
-		return thisEnd;
 	}
 
 	protected WatchableList getPrimary(final Editable[] subjects) {
