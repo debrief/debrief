@@ -933,6 +933,7 @@ and so on....</programlisting></para>
           </itemizedlist>
 
           <para>To have Debrief reload the file each time your model writes it, choose <guimenuitem>Watch run.rep</guimenuitem> from the same menu, so that it is ticked. Debrief waits until the file has stopped changing for 2 seconds, then reloads it without asking, and says so in the status line at the bottom of the window. Problems go to the log, and Debrief keeps watching even if one reload fails or the file is briefly deleted. Choose the item again to stop. A REP file can turn watching on itself, with <literal>watch_file</literal> in its plot settings (<xref linkend="replay_format_settings"/>).</para>
+          <para>A plot doesn&apos;t reload by itself unless it is watching. If you opened the plot from the REP file itself, and Debrief notices that the file has changed (for example when you refresh the <guilabel>Project Explorer</guilabel>), it offers to reload it in the same way.</para>
         </sect2>
       </sect1>
 

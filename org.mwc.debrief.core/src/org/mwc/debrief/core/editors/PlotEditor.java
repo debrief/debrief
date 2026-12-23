@@ -2073,6 +2073,19 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 	@Override
 	public void reload(final IFile file) {
+		// a REP file this plot loaded is reloaded in place, so the user's
+		// formatting is kept and they are asked first (#1793)
+		final RepSource source = sourceFor(file);
+		if (source != null) {
+			Display.getDefault().asyncExec(() -> {
+				final ReloadSupport support = _reloadSupport;
+				// a watched file reloads by itself
+				if (support != null && !support.isWatched(source)) {
+					support.reload(source, PlatformUI.getWorkbench().getModalDialogShellProvider().getShell());
+				}
+			});
+			return;
+		}
 		final IWorkbenchPage page = getSite().getPage();
 		closeEditor(false);
 		Display.getDefault().asyncExec(new Runnable() {
@@ -2089,6 +2102,20 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			}
 		});
 
+	}
+
+	/** the REP file this plot loaded from that file, or null */
+	private RepSource sourceFor(final IFile file) {
+		if (_reloadSupport == null || file.getLocation() == null) {
+			return null;
+		}
+		final File changed = file.getLocation().toFile();
+		for (final RepSource source : _reloadSupport.getRegistry().getSources()) {
+			if (new File(source.getPath()).equals(changed)) {
+				return source;
+			}
+		}
+		return null;
 	}
 
 	@Override

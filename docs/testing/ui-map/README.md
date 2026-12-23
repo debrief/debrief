@@ -161,7 +161,7 @@ None of these can be undone.
 
 **Reloading a REP file** (#1793, PR #5482). Right-click anything that came from a `.rep`, `.dsf` or `.dtf` file in *Outline* or on the map: the menu ends with *Reload <file>* and a *Watch <file>* checkbox. Reload asks first (*Don't ask again* sets a preference), reads the file again with the answers given at load time, so no import questions, and reports what it removed. Names, colours, line styles and label settings the user changed are kept, and the undo history is cleared. A missing file says so and changes nothing. *Watch* reloads without asking about 2 seconds after the file stops changing; the status line says when. A file that starts with `;;DEBRIEF_SETTING: watch_file true` is watched from the moment it loads. Evidence: *Outline* item counts (`Sensor:S1 (5 cuts)`), the status line text, the Time Controller's slider range, a saved DPF. Neither the plot nor the watch survives closing it.
 
-**Trap:** an open plot whose own file (the one it was opened from) changes on disk is closed and reopened, without saving, when Eclipse notices the change, for example after *F5* in *Project Explorer*. That predates Reload.
+When Eclipse notices that a REP file the plot loaded has changed (for example after *F5* in *Project Explorer*), the plot reloads it in the same way, asking first unless it is watched. Other plots whose own file changes, such as a DPF, are still closed and reopened without saving.
 
 ## Tracks
 
