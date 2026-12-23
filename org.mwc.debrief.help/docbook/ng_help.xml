@@ -7386,6 +7386,60 @@ and entry type can be multi-word if surrounded by quotes (").
             </note>
           </para>
         </sect2>
+        <sect2 xml:id="replay_state_values">
+          <title>State Values (pitch, battery and other readings)</title>
+
+          <para><indexterm>
+              <primary>REP file format</primary>
+              <secondary>state values</secondary>
+            </indexterm><indexterm>
+              <primary>Pitch</primary>
+            </indexterm>A <code>;STATE:</code> line records readings for a track at a time, such as its pitch, roll or shaft rate. A line holds one or more readings, each as a name, a value and its units. You can use any name and any units: Debrief keeps them as written, and doesn't convert or check them. Names and units are case-sensitive, so <code>pitch</code> and <code>Pitch</code> are different values. The format is: <screen width="70">
+            <markup>
+;STATE: YYMMDD HHMMSS.SSS TRACKNAME NAME VALUE UNITS [...]
+;; [...] is more readings: NAME VALUE UNITS, as often as needed
+;; examples
+;STATE: 951212 050000.000 NELSON pitch -2.5 degs roll 1.0 degs
+;STATE: 951212 050100.000 NELSON pitch -3.0 degs
+;STATE: 951212 050100.000 "HMS NELSON" "shaft rate" 12.5 rpm
+;STATE: 951212 050100.000 NELSON snorting 1 -
+            </markup>
+            </screen></para>
+          <itemizedlist>
+            <listitem>
+              <para>Separate the fields with spaces or tabs. Put a track name, value name or units that contains a space in double quotes.</para>
+            </listitem>
+            <listitem>
+              <para>Units are required. Use <code>-</code> for a value with no units.</para>
+            </listitem>
+            <listitem>
+              <para>Write numbers with a decimal point, whatever your computer's language settings. <code>NULL</code> as a value means there is no reading at that time.</para>
+            </listitem>
+            <listitem>
+              <para>The track can be a full track or a track in a layer, and the lines can come before or after its positions, or in a later file. Readings that arrive out of time order are sorted. Where two readings of one value have the same time, the later one wins, also when a file is loaded again.</para>
+            </listitem>
+            <listitem>
+              <para>A track keeps the units it first had for a name. A reading of that name in other units isn't loaded. Debrief lists it among the problems it found in the file, as it does for a reading that isn't a number, a reading with no units, and lines for a track that isn't in the plot.</para>
+            </listitem>
+          </itemizedlist>
+          <para><emphasis role="bold">Using the values.</emphasis> Once loaded, the values appear in three places:</para>
+          <itemizedlist>
+            <listitem>
+              <para>The <emphasis role="bold">Tote</emphasis> has a row for each name and units held by the tracks on it, such as <emphasis role="italic">pitch (degs)</emphasis>. It shows each track's value at the current time. Between readings, the value is held from the last reading, or worked out in a straight line if the track is set to <emphasis role="italic">Interpolate points</emphasis>. The cell is blank before a track's first reading, after its last one, and when the track has no position at that time. Tracks in layers always hold.</para>
+            </listitem>
+            <listitem>
+              <para>The <emphasis role="bold">XY plot</emphasis> (<guimenuitem>View XY plot</guimenuitem> on the right-click menu of one or more tracks) offers each name and units held by the selected tracks, after the usual measures. The graph has a point at the time of each reading, not at the times of the positions, joined with straight lines. It follows the plot and reopens after a restart like the other measures.</para>
+            </listitem>
+            <listitem>
+              <para>The <emphasis role="bold">Outline</emphasis> view lists the values under the track, in <emphasis role="italic">Additional data</emphasis>, then <emphasis role="italic">State</emphasis>, with the number of readings in each. A track without state values looks as it always has.</para>
+            </listitem>
+          </itemizedlist>
+          <para>Debrief doesn't know which values are angles, so a value that wraps, such as a heading from 359 to 1, is worked out between readings as a plain number.</para>
+          <note>
+            <para>The values are saved in the plot file. A plot that holds state values can't be opened in a Debrief earlier than 3.3.0. Plots without state values are unaffected. Debrief Lite loads and saves the values, but doesn't show them.</para>
+          </note>
+          <para>The sample data has <filename>state_values_demo.rep</filename>, a made-up engagement between a diesel submarine and the nuclear submarine hunting it, with pitch, battery charge, battery drain, radiated noise and snorting. All its figures are invented.</para>
+        </sect2>
         <sect2 xml:id="replay_format_annotations">
           <title>Formatting helpers</title>
           <para> Entries can be included in REP files to help format data as it is loaded. These commands can specify the frequency at which labels/symbols are shown, or perform other presentation configuration, either on specific tracks/layers or for all data. <screenshot>

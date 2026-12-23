@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debrief: pitch and other state values (#1415)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+/* Same look as the AEUK release deck: admiralty-chart colours, Overpass,
+   one idea per slide, the finding as the title, evidence below */
+:root{--sea:#bfe3ee;--land:#fbfbf2;--brown:#a8551b;--ink:#13242e;--mag:#d6127e;--night:#0d1c24}
+.reveal-viewport{background:var(--land)}
+.reveal{font-family:Overpass,system-ui,sans-serif;color:var(--ink);font-size:30px}
+.reveal h1,.reveal h2{font-family:Overpass,sans-serif;font-weight:800;color:var(--ink);text-transform:none;letter-spacing:0;line-height:1.05;text-wrap:balance}
+.reveal h1{font-size:2.1em}.reveal h2{font-size:1.45em;margin-bottom:.5em}
+.reveal p,.reveal li{line-height:1.4}
+.reveal .tag{display:inline-block;font-size:.55em;font-weight:600;color:var(--brown);border:2px solid var(--brown);border-radius:4px;padding:0 .4em;margin-left:.3em;vertical-align:middle}
+.reveal section{text-align:left}
+.title-band{background:var(--night);color:var(--land)}
+.reveal .title-band h1{color:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.pair figure{margin:0}.pair img{width:100%;max-height:430px;object-fit:contain;background:#fff;border-radius:6px;margin:0;box-shadow:0 2px 0 var(--brown)}
+figcaption{font-size:.6em;font-weight:600;margin-top:.3em}
+.bad-t{color:#b3261e}.good-t{color:#1d6b3a}
+.ch{width:100%;background:#fff;border-radius:6px;border:1px solid #d9d2bf}
+.ch text{font:13px Overpass,sans-serif;fill:#4a5a63}.ch .grid{stroke:#e8e2d0}
+.ch .bad{fill:none;stroke:#b3261e;stroke-width:3}.ch circle.bad{fill:#b3261e}
+.ch .good{fill:none;stroke:#1d6b3a;stroke-width:3}.ch circle.good{fill:#1d6b3a;stroke:none}
+.reveal pre{width:100%;box-shadow:none;font-size:.5em;margin:0 0 .6em;white-space:pre}
+.reveal pre code{display:block;white-space:pre;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--night);color:#e6f2f5;padding:16px;border-radius:6px;max-height:none;line-height:1.5}
+.reveal table{font-size:.6em;width:100%}.reveal table th{color:var(--brown)}
+.reveal table td,.reveal table th{border-bottom:1px solid #d9d2bf;padding:.3em .5em}
+.small{font-size:.62em;color:#4a5a63}
+.problem{font-size:.62em;background:#fff;border-left:6px solid var(--mag);padding:.45em .8em;margin:-.2em 0 .7em;border-radius:0 4px 4px 0}
+.problem b{color:var(--mag);margin-right:.4em}
+.sym img{width:300px;max-width:100%}
+.shot{width:100%;max-height:520px;object-fit:contain;border-radius:6px;box-shadow:0 2px 0 var(--brown);background:#fff}
+.one{display:grid;grid-template-columns:1fr;gap:8px}
+.rep{white-space:pre}.rep .st{color:#ffd27a;font-weight:600}.rep .cm{color:#8fb3c4}
+.side{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}
+.illus{font-size:.5em;font-weight:600;color:var(--mag);letter-spacing:.04em;text-transform:uppercase}
+.reveal pre.rep code{font-size:1.15em}
+.k{color:#ffd479}.v{color:#9be7a7}.u{color:#8fd3ff}
+</style></head><body>
+<div class="reveal"><div class="slides">
+
+<section class="title-band" data-background-color="#0d1c24">
+<h1>Pitch, battery, noise: any reading, on any track</h1>
+<p>A new REP line, <code>;STATE:</code>, for Debrief 3.3.0 <span class="tag" style="color:#f0b27a;border-color:#f0b27a">#1415</span></p>
+<p class="small" style="color:#bfe3ee">The engagement in this deck is made up. Its platforms, numbers and physics are invented to show the feature, and describe nothing real.</p>
+</section>
+
+<section>
+<h2>Analysts asked for pitch. They get any timed value.</h2>
+<p class="problem"><b>The ask</b>&ldquo;One of my next studies involves torpedo on sub, which will ultimately involve pitch on both platforms. Could it be a REP input?&rdquo;</p>
+<ul>
+<li>Positions carry course, speed and depth only. Anything else had nowhere to go.</li>
+<li>Now a track holds <b>named series</b>: pitch, roll, shaft rate, battery charge, radiated noise&hellip;</li>
+<li>Any name, any units, kept exactly as written. No fixed list to maintain.</li>
+<li>Readings have their <b>own times</b>, between or beyond the positions.</li>
+</ul>
+</section>
+
+<section>
+<h2>One line, one or more readings</h2>
+<pre class="rep"><code>;STATE: YYMMDD HHMMSS.SSS TRACKNAME  NAME VALUE UNITS  [NAME VALUE UNITS ...]
+
+;STATE: 951212 050000.000 NELSON <span class="k">pitch</span> <span class="v">-2.5</span> <span class="u">degs</span> <span class="k">roll</span> <span class="v">1.0</span> <span class="u">degs</span>
+;STATE: 951212 050100.000 NELSON <span class="k">pitch</span> <span class="v">-3.0</span> <span class="u">degs</span>
+;STATE: 951212 050100.000 "HMS NELSON" <span class="k">"shaft rate"</span> <span class="v">12.5</span> <span class="u">rpm</span>
+;STATE: 951212 050100.000 NELSON <span class="k">snorting</span> <span class="v">1</span> <span class="u">-</span>
+;STATE: 951212 050200.000 NELSON <span class="k">pitch</span> <span class="v">NULL</span> <span class="u">degs</span></code></pre>
+<table>
+<tr><th>Rule</th><th>So</th></tr>
+<tr><td>Quotes</td><td>A track, name or units with a space goes in double quotes</td></tr>
+<tr><td>Units</td><td>Required; <code>-</code> means none. A track keeps the units it first had for a name</td></tr>
+<tr><td>Numbers</td><td>Decimal point, whatever the machine&rsquo;s language. <code>NULL</code> = no reading</td></tr>
+<tr><td>Order</td><td>Before or after the positions, or in a later file. Sorted; at the same time the later line wins</td></tr>
+</table>
+</section>
+
+<section>
+<h2>The sample: a diesel sub, and the nuke hunting it</h2>
+<p class="illus">Illustrative only: fictional platforms, invented formulas</p>
+<div class="side">
+<figure><img class="shot" src="img/plot.png" alt="The two tracks on the Debrief plot"><figcaption>state_values_demo.rep, five hours, loaded in Debrief</figcaption></figure>
+<div class="small">
+<p><b>KESTREL</b> (diesel) runs on its battery: drain = 40 kW + 25 kW per knot. It comes up to periscope depth to <b>snort</b>: the diesels charge the battery, and make it loud. Then it goes deep and creeps.</p>
+<p><b>HARRIER</b> (nuclear) hunts it. Its noise rises with speed: 115 dB + 1 dB per knot, so always louder than KESTREL on battery (95 dB + 1.5 dB per knot), but not than KESTREL snorting (128 dB).</p>
+<p>Pitch follows every change of depth.</p>
+</div></div>
+</section>
+
+<section>
+<h2>The input: readings between the positions</h2>
+<figure><pre class="rep" style="font-size:.42em"><code><span class="st">;STATE: 270315 053830.000 KESTREL pitch 5.1 degs battery 19.6 % &quot;battery drain&quot; 140 kW &quot;radiated noise&quot; 101.0 dB snorting 0 -</span>
+<span class="st">;STATE: 270315 053830.000 HARRIER pitch -0.1 degs &quot;radiated noise&quot; 123.0 dB</span>
+270315 053900.000 KESTREL SC 49 54 47.29 N 16 19 28.24 W 045.0  4.0  18.0
+270315 053900.000 HARRIER SA 49 37 26.86 N 16 18 01.21 W 355.0  8.0 150.0
+<span class="cm">;NARRATIVE: 270315 054000.000 KESTREL Snorting: diesels charging the battery, and much louder</span>
+270315 054000.000 KESTREL SC 49 54 50.12 N 16 19 23.85 W 045.0  5.0  18.0
+270315 054000.000 HARRIER SA 49 37 34.82 N 16 18 02.29 W 355.0  8.0 150.0
+<span class="st">;STATE: 270315 054030.000 KESTREL pitch 0.3 degs battery 20.3 % &quot;battery drain&quot; 165 kW &quot;radiated noise&quot; 128.0 dB snorting 1 -</span>
+<span class="st">;STATE: 270315 054030.000 HARRIER pitch -0.2 degs &quot;radiated noise&quot; 123.0 dB</span>
+270315 054100.000 KESTREL SC 49 54 53.66 N 16 19 18.36 W 045.0  5.0  18.0</code></pre><figcaption>Positions on the minute; <code>;STATE:</code> lines every two minutes, at half past</figcaption></figure>
+</section>
+
+<section>
+<h2>The tote gets a row for each value</h2>
+<figure><img class="shot" src="img/tote.png" alt="The tote with state value rows"><figcaption>One row per name and units on the tracks on the tote. Blank where a track has no such value</figcaption></figure>
+<p class="small">Between readings the value is held, or interpolated if the track is set to <i>Interpolate points</i>. Nothing is shown before the first reading or after the last.</p>
+</section>
+
+<section>
+<h2>Each value is a new XY plot measure</h2>
+<div class="pair" style="grid-template-columns:1fr 2.2fr">
+<figure><img src="img/xy_choice.png" alt="The measure list with state values added"><figcaption>Offered after the usual measures, for the selected tracks</figcaption></figure>
+<figure><img src="img/xy_noise.png" alt="Radiated noise of both boats"><figcaption>Radiated noise: KESTREL is loudest only while snorting</figcaption></figure>
+</div>
+<p class="small">Points sit at the readings&rsquo; own times, not the positions&rsquo;. The graph follows the open plot and reopens after a restart, like any other measure.</p>
+</section>
+
+<section>
+<h2>The battery story, straight from the file</h2>
+<figure><img class="shot" src="img/xy_battery.png" alt="KESTREL battery charge"><figcaption>KESTREL battery (%): drains on transit, charges while snorting, drops again in the sprint away</figcaption></figure>
+</section>
+
+<section>
+<h2>The Outline lists them; the plot file keeps them</h2>
+<div class="side">
+<figure><img class="shot" src="img/outline.png" alt="The Outline view with state values under a track"><figcaption>Under the track, in Additional data: one entry per name, with its number of readings</figcaption></figure>
+<div>
+<pre><code>&lt;track Name="KESTREL" ...&gt;
+  &lt;AdditionalData&gt;
+    &lt;DataFolder Name="State"&gt;
+      &lt;TimeSeriesDouble Name="pitch"
+          Units="degs"&gt;
+        &lt;Item Index="1805083230000"
+              Value="0.0"/&gt;</code></pre>
+<p class="small">The layout sensors already use for measured data. Written <b>only for a track with readings</b>, so every other plot still opens in earlier versions.</p>
+</div></div>
+</section>
+
+<section>
+<h2>Every line that isn&rsquo;t loaded is accounted for</h2>
+<figure><img class="shot" src="img/problems.png" alt="The import problems list"><figcaption>A value that isn&rsquo;t a number, units that clash with the plot, and an unknown track, each reported; the good readings still load</figcaption></figure>
+</section>
+
+<section>
+<h2>What to know before you share a plot</h2>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Plot with state values, opened in Debrief before 3.3.0</td><td class="bad-t">Won&rsquo;t open: older versions reject the new element</td></tr>
+<tr><td>Plot without state values, any version</td><td class="good-t">No change: nothing extra is written</td></tr>
+<tr><td>REP file with <code>;STATE:</code> lines in an older Debrief</td><td class="good-t">Loads; the <code>;STATE:</code> lines are skipped</td></tr>
+<tr><td>Debrief Lite</td><td>Loads and saves the values, doesn&rsquo;t show them</td></tr>
+<tr><td>Headings that wrap, 359&deg; to 1&deg;</td><td>Worked out as plain numbers: units are free text</td></tr>
+</table>
+<p class="small">Not in scope: drawing pitch on the map, using it in calculations, editing readings, exporting to REP.</p>
+</section>
+
+<section>
+<h2>Checked</h2>
+<ul>
+<li>24 new unit tests: every example and fault in the spec, hold and interpolate, a 10,000-reading plot saved and reopened exactly, nothing written for tracks without readings, merged tracks keep their values.</li>
+<li>Lite: REP to plot file and back, every reading unchanged.</li>
+<li>The sample file loads with no problems, and its story holds: HARRIER always louder than KESTREL on battery.</li>
+<li>Tote and XY plot driven in a running Linux build for these screenshots.</li>
+</ul>
+<p class="small">Spec and design: <code>specs/005-platform-state-data</code>. Pull request #5477.</p>
+</section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>{Reveal.initialize({hash:false,width:1280,height:800,margin:0.05,transition:'fade'});}</script>
+</body></html>

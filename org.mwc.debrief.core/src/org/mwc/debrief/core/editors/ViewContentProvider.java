@@ -39,6 +39,8 @@ import Debrief.Wrappers.Extensions.AdditionalProvider;
 import Debrief.Wrappers.Extensions.AdditionalProvider.ExistingChildrenMayNeedToBeWrapped;
 import Debrief.Wrappers.Extensions.AdditionalProviderWrapper;
 import Debrief.Wrappers.Extensions.ExtensionContentProvider;
+import Debrief.Wrappers.Extensions.PlatformStates;
+import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.GUI.BaseLayer;
 import MWC.GUI.Editable;
 import MWC.GUI.HasEditables;
@@ -144,8 +146,10 @@ public class ViewContentProvider implements IStructuredContentProvider, ITreeCon
 
 				final boolean childrenHaveBeenWrapped;
 
-				// is this a data provider?
-				if (thisL instanceof AdditionalProvider) {
+				// is this a data provider? A track only shows its data if it has some
+				// state values, so ordinary tracks look as they always have (#1415)
+				if (thisL instanceof AdditionalProvider && !(thisL instanceof LightweightTrackWrapper
+						&& !PlatformStates.of((AdditionalProvider) thisL).hasReadings())) {
 					final AdditionalProvider container = (AdditionalProvider) thisL;
 					final AdditionalData additionalData = container.getAdditionalData();
 

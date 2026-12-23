@@ -27,11 +27,14 @@ import org.w3c.dom.Element;
 import org.xml.sax.Attributes;
 
 import Debrief.GUI.Frames.Application;
+import Debrief.ReaderWriter.XML.extensions.StateDataHandler;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.SensorWrapper;
 import Debrief.Wrappers.TMAWrapper;
 import Debrief.Wrappers.TrackWrapper;
 import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper;
+import Debrief.Wrappers.Extensions.Measurements.DataFolder;
+
 import Debrief.Wrappers.Track.AbsoluteTMASegment;
 import Debrief.Wrappers.Track.DynamicInfillSegment;
 import Debrief.Wrappers.Track.ICompositeTrackSegment;
@@ -184,6 +187,9 @@ public class TrackHandler extends MWC.Utilities.ReaderWriter.XML.MWCXMLReader {
 			WorldDistanceHandler.exportDistance(SYMBOL_WIDTH, track.getSymbolWidth(), trk, doc);
 		}
 
+		// state values, such as pitch, only if there are any (#1415)
+		StateDataHandler.exportStates(track, trk, doc);
+
 		// first output any sensor data
 		final Enumeration<Editable> sensors = track.getSensors().elements();
 
@@ -260,6 +266,13 @@ public class TrackHandler extends MWC.Utilities.ReaderWriter.XML.MWCXMLReader {
 
 		// store the layers object, so that we can add ourselves to it
 		_theLayers = theLayers;
+
+		addHandler(new StateDataHandler() {
+			@Override
+			public void storeFolder(final DataFolder folder) {
+				_myTrack.getAdditionalData().add(folder);
+			}
+		});
 
 		addHandler(new SensorHandler() {
 			@Override

@@ -17,6 +17,11 @@ package org.mwc.cmap.tote.views;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import org.eclipse.core.runtime.IConfigurationElement;
@@ -43,6 +48,7 @@ import org.eclipse.swt.events.MouseEvent;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.FontData;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -72,7 +78,12 @@ import org.mwc.cmap.core.ui_support.PartMonitor;
 import org.mwc.cmap.tote.TotePlugin;
 import org.mwc.cmap.tote.calculations.CalculationLoaderManager;
 
+import Debrief.Tools.Tote.Calculations.StateCalc;
 import Debrief.Wrappers.FixWrapper;
+import Debrief.Wrappers.Extensions.AdditionalProvider;
+import Debrief.Wrappers.Extensions.PlatformStates;
+import Debrief.Wrappers.Extensions.PlatformStates.StateKey;
+
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.Watchable;
 import MWC.GenericData.WatchableList;
@@ -99,7 +110,9 @@ public class ToteView extends ViewPart {
 
 		@Override
 		public Object[] getElements(final Object inputElement) {
-			return _myCalculations.toArray();
+			final List<toteCalculation> res = new ArrayList<toteCalculation>(_myCalculations);
+			res.addAll(_stateCalculations);
+			return res.toArray();
 		}
 
 		@Override
@@ -441,6 +454,12 @@ public class ToteView extends ViewPart {
 	 * our current set of calculations
 	 */
 	Vector<toteCalculation> _myCalculations = null;
+
+	/**
+	 * a row for each state value, such as pitch, of the tracks on the tote
+	 * (#1415). They change with the tracks
+	 */
+	final List<toteCalculation> _stateCalculations = new ArrayList<toteCalculation>();
 
 	/**
 	 * the temporal dataset controlling the narrative entry currently displayed
@@ -946,6 +965,10 @@ public class ToteView extends ViewPart {
 		}
 		_tableViewer.getTable().setRedraw(false);
 
+		// the rows for state values depend on the tracks, so do them before the rows
+		// are coloured
+		updateStateRows();
+
 		// and update the table column layout
 		updateTableLayout();
 
@@ -1092,6 +1115,56 @@ public class ToteView extends ViewPart {
 			System.out.println("not updating. table is disposed");
 	}
 
+	/**
+	 * one row for each distinct state value name and units of the tracks on the
+	 * tote (#1415)
+	 */
+	private void updateStateRows() {
+		final Set<StateKey> keys = new LinkedHashSet<StateKey>();
+		if (_trackData != null) {
+			final List<WatchableList> tracks = new ArrayList<WatchableList>();
+			tracks.add(_trackData.getPrimaryTrack());
+			final WatchableList[] secs = _trackData.getSecondaryTracks();
+			if (secs != null) {
+				tracks.addAll(Arrays.asList(secs));
+			}
+			for (final WatchableList track : tracks) {
+				if (track instanceof AdditionalProvider) {
+					keys.addAll(PlatformStates.of((AdditionalProvider) track).keys());
+				}
+			}
+		}
+		final List<StateKey> current = new ArrayList<StateKey>();
+		for (final toteCalculation calc : _stateCalculations) {
+			current.add(((StateCalc) calc).getKey());
+		}
+		if (!current.equals(new ArrayList<StateKey>(keys))) {
+			_stateCalculations.clear();
+			for (final StateKey key : keys) {
+				_stateCalculations.add(new StateCalc(key));
+			}
+			if (_tableViewer.getInput() != null) {
+				_tableViewer.refresh();
+			}
+		}
+	}
+
+	/** the width that the longest row title needs */
+	private int titleWidth(final Table tbl) {
+		final GC gc = new GC(tbl);
+		try {
+			int res = 0;
+			for (final Object calc : _tableViewer.getContentProvider() == null ? new Object[0]
+					: ((IStructuredContentProvider) _tableViewer.getContentProvider()).getElements(this)) {
+				res = Math.max(res, gc.textExtent(((toteCalculation) calc).getTitle()).x);
+			}
+			// the titles are shown in bold
+			return res * 115 / 100 + 16;
+		} finally {
+			gc.dispose();
+		}
+	}
+
 	private void updateTableLayout() {
 		// check we have some data
 		// if (_trackData == null)
@@ -1115,8 +1188,9 @@ public class ToteView extends ViewPart {
 		final TableLayout layout = new TableLayout();
 		tbl.setLayout(layout);
 
-		// first put in the labels
-		layout.addColumnData(new ColumnWeightData(5, true));
+		// first put in the labels, wide enough for the longest, such as the name of
+		// a state value (#1415)
+		layout.addColumnData(new ColumnWeightData(5, titleWidth(tbl), true));
 		final TableColumn tc0 = new TableColumn(tbl, SWT.NONE);
 		tc0.setText("Attribute");
 

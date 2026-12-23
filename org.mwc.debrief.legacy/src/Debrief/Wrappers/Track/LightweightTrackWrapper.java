@@ -29,6 +29,8 @@ import java.util.List;
 import java.util.Vector;
 
 import Debrief.Wrappers.FixWrapper;
+import Debrief.Wrappers.Extensions.AdditionalData;
+import Debrief.Wrappers.Extensions.AdditionalProvider;
 import Debrief.Wrappers.Track.TrackWrapper_Support.FixSetter;
 import MWC.GUI.CanvasType;
 import MWC.GUI.Editable;
@@ -60,7 +62,8 @@ import MWC.GenericData.WorldLocation;
 import MWC.Utilities.Errors.Trace;
 
 public class LightweightTrackWrapper extends PlainWrapper
-		implements WatchableList, Plottable, Layer, IsTransientForChildren, ICantContainLayers, RestorableSettings {
+		implements WatchableList, Plottable, Layer, IsTransientForChildren, ICantContainLayers, RestorableSettings,
+		AdditionalProvider {
 
 	public class LightweightTrackInfo extends Editable.EditorType {
 		public LightweightTrackInfo(final LightweightTrackWrapper data) {
@@ -203,6 +206,19 @@ public class LightweightTrackWrapper extends PlainWrapper
 	private HiResDate _lastArrowFrequency = new HiResDate(0);
 
 	private transient EditorType _myEditor;
+
+	/**
+	 * extra data, such as state values (#1415). Made when first needed
+	 */
+	private AdditionalData _additionalData;
+
+	@Override
+	public AdditionalData getAdditionalData() {
+		if (_additionalData == null) {
+			_additionalData = new AdditionalData();
+		}
+		return _additionalData;
+	}
 
 	public LightweightTrackWrapper() {
 		// no-op constructor
