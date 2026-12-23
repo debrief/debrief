@@ -259,6 +259,23 @@ Change events come from a `WatchService` on the folder, with a check of size and
 
 Each step is one pull request.
 
+## As built
+
+Built in PR #5482, on `develop` at 2056e4a4. It differs from the design above in these ways:
+
+| Design | As built | Why |
+|---|---|---|
+| `ImportContext`, with `DialogContext` and `ReplayContext`, records each item as `ImportReplay` loads it | `LoadRecorder` notes the plot before a load and compares it after. `ImportReplay` gained only `setFixedImportSettings` (answers in place of questions), `getImportSettings`, a lock round each import, and the `watch_file` setting | The comparison needs no change to the most used importer, and finds items however they were added |
+| Stand-in tracks only for a sensor-only file | A stand-in for every plot track the file didn't create, and for each host name the file used | Positions for a stand-in show that two sources feed one track, which is refused |
+| `ReloadCommand` and `RepFileWatcher` | `ReloadSupport` in `org.mwc.debrief.core.reload`, one per plot editor, and `ReloadRepFile` for the menu. The settling rule is `FileSettler`, in legacy, tested with a fake clock | Fewer classes |
+| `WatchService`, with a 2-second check as a fallback | Only a check of size and time, every 0.5 s | The check alone covers network drives and files that are deleted and written again |
+| Restorers taken before applying, to roll back if applying throws | No rollback. Reading and planning, which hold every check, run before the plot is touched | Applying runs simple steps on objects already checked |
+| Registry held by the plot editor | Held in a weak map keyed by the plot's `Layers` (`RepSourceRegistry.of`), released when the editor closes | Right-click generators are given the layers, not the editor |
+| `;FORMAT_` lines replace the file's old formatters | Formatters from the first load stay; the reload applies the file's ones only to its scratch copy | Matched items keep their own formatting anyway |
+| An item deleted by hand stops watching once nothing from the file is left | Checked when the file next changes, and the status line says watching stopped | There is no change event for the plot to hang it on |
+
+Annotations matched by name copy their formatting through a fixed list of properties (`FormatCopier`); lightweight tracks inside layers are replaced as annotations, so the tote and XY plots don't follow them. Positions keep the segment names and looks when the file has as many legs as before.
+
 ## With the other two features
 
 - [005](../005-platform-state-data/design.md) stores state values on the track. `RepReloader` replaces them along with positions, matched by name and units.

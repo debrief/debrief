@@ -301,6 +301,29 @@ public class RepSettingsTest {
 		assertFalse(ImportReplay.isContentImportable(";; dear all\nsee you on Monday"));
 	}
 
+	/** watch_file belongs to the file that holds it, not to the plot (#1793) */
+	@Test
+	void watchFileBelongsToTheFile() {
+		assertEquals(Boolean.TRUE, value("watch_file true"));
+		assertEquals(Boolean.FALSE, value("watch_file FALSE"));
+		refused("watch_file yes", "watch_file", "true, false");
+
+		assertEquals(List.of(), load(";;DEBRIEF_SETTING: import_mode OTG\n;;DEBRIEF_SETTING: watch_file true\n" + fixes("NELSON", 0, 2)));
+		assertEquals(Boolean.TRUE, _importer.takeLoadedSettings().get(Setting.WATCH_FILE));
+		assertNull(_plot.get(Setting.WATCH_FILE), "the next file isn't watched because of this one");
+
+		// another file, without the line
+		load(fixes("HOOD", 0, 2));
+		assertNull(_importer.takeLoadedSettings().get(Setting.WATCH_FILE));
+
+		// a file with no data can't be watched
+		final List<String> problems = load(";;DEBRIEF_SETTING: watch_file true\n;; nothing else\n");
+		assertEquals(1, problems.size(), problems.toString());
+		assertTrue(problems.get(0).contains("watch_file has no effect in a file with no data"), problems.get(0));
+		final RepSettings loaded = _importer.takeLoadedSettings();
+		assertTrue(loaded == null || loaded.get(Setting.WATCH_FILE) == null);
+	}
+
 	/**
 	 * files without settings load as they did: the same data, and the same problems,
 	 * with the settings lines read or ignored

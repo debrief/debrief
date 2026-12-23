@@ -89,6 +89,7 @@ Claude can't use the native folder chooser behind *Browse* in the *Create a proj
 | [filtered-period.md](filtered-period.md) | #5427 | passed on `e635b98`, 22 Dec 2026 |
 | [paste-tracks.md](paste-tracks.md) | #5440 | passed on the Linux build of `3a51034`, 23 Dec 2026 |
 | [oddities-78-86.md](oddities-78-86.md) | #5479 | A and C passed on the Linux build of `3a51034`, 23 Dec 2026. B failed there with *Cross Section* still open (no *Undo* entry for the import); passed on that build with the fix patched in. Run again on a `develop` build that has the fix |
+| [reload-rep.md](reload-rep.md) | #5482 | not yet run on a `develop` build |
 
 ## Template
 

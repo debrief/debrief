@@ -861,6 +861,80 @@ and so on....</programlisting></para>
             </screenshot>
           </figure>
         </sect2>
+
+        <sect2 xml:id="reload_rep_file">
+          <title>Reloading a REP file</title>
+
+          <para><indexterm>
+              <primary>Reload REP file</primary>
+            </indexterm><indexterm>
+              <primary>Watch file</primary>
+            </indexterm>If you run a model again and again, it writes a new REP file each time. You can load the new data into the plot you have already set up, without formatting it again. Right-click any item that came from the file, in the plot or in the <guilabel>Outline</guilabel> view, and choose <guimenuitem>Reload run.rep</guimenuitem> (with the name of your file).</para>
+
+          <para>Debrief reads the whole file again, and matches what it finds to what is in the plot by the names in the file:</para>
+          <informaltable>
+              <tgroup cols="2">
+                <colspec colname="c1" colwidth="1*"/>
+                <colspec colname="c2" colwidth="2*"/>
+                <thead>
+                  <row>
+                    <entry>What</entry>
+                    <entry>What happens</entry>
+                  </row>
+                </thead>
+                <tbody>
+                  <row>
+                    <entry>Tracks, sensors and TMA solutions</entry>
+                    <entry>They take the new data, and keep their colour, symbol, labels, line style, visibility and other settings. A track or sensor you renamed is still found, by its name in the file</entry>
+                  </row>
+                  <row>
+                    <entry>Positions</entry>
+                    <entry>A position at the same time as before keeps its label, symbol, colour and visibility. New positions follow the track&apos;s label and symbol intervals</entry>
+                  </row>
+                  <row>
+                    <entry>Annotations</entry>
+                    <entry>Matched by layer, type and name, and keep their formatting. If several share a name, they are matched in order, as long as there are as many as before</entry>
+                  </row>
+                  <row>
+                    <entry>Narrative entries and state values</entry>
+                    <entry>Replaced by those in the file</entry>
+                  </row>
+                  <row>
+                    <entry>Items new in the file</entry>
+                    <entry>Added</entry>
+                  </row>
+                  <row>
+                    <entry>Items no longer in the file</entry>
+                    <entry>Removed. Debrief lists them afterwards</entry>
+                  </row>
+                  <row>
+                    <entry>Items from elsewhere</entry>
+                    <entry>Left alone: shapes you drew, data from other files, and sensors or solutions you added to a track</entry>
+                  </row>
+                </tbody>
+              </tgroup>
+          </informaltable>
+          <itemizedlist>
+            <listitem>
+              <para>The file wins over changes you made in Debrief to its data, such as moved positions, or a trimmed or split track. Debrief warns you before reloading. Reloading can&apos;t be undone, and it clears the plot&apos;s undo history.</para>
+            </listitem>
+            <listitem>
+              <para>The answers you gave when you first loaded the file, such as the import mode and the sensor details, are used again. Debrief doesn&apos;t ask them again.</para>
+            </listitem>
+            <listitem>
+              <para>The current time stays where it is if it is still inside the data. Otherwise it moves to the start. The tote and open XY plots carry on with the new data.</para>
+            </listitem>
+            <listitem>
+              <para>If the file is missing or can&apos;t be read, Debrief says so, and nothing in the plot changes. If two files hold positions for one track, Debrief can&apos;t tell them apart, so it won&apos;t reload either of them.</para>
+            </listitem>
+            <listitem>
+              <para>Reload is there until you close the plot. A plot saved as a <filename>.dpf</filename> file doesn&apos;t remember where its data came from, so once it is closed and opened again, load the REP file into it as usual.</para>
+            </listitem>
+          </itemizedlist>
+
+          <para>To have Debrief reload the file each time your model writes it, choose <guimenuitem>Watch run.rep</guimenuitem> from the same menu, so that it is ticked. Debrief waits until the file has stopped changing for 2 seconds, then reloads it without asking, and says so in the status line at the bottom of the window. Problems go to the log, and Debrief keeps watching even if one reload fails or the file is briefly deleted. Choose the item again to stop. A REP file can turn watching on itself, with <literal>watch_file</literal> in its plot settings (<xref linkend="replay_format_settings"/>).</para>
+          <para>A plot doesn&apos;t reload by itself unless it is watching. If you opened the plot from the REP file itself, and Debrief notices that the file has changed (for example when you refresh the <guilabel>Project Explorer</guilabel>), it offers to reload it in the same way.</para>
+        </sect2>
       </sect1>
 
 
@@ -7591,6 +7665,10 @@ and entry type can be multi-word if surrounded by quotes (").
                     <entry>range_units</entry>
                     <entry>yd, kyd, nm, km, m</entry>
                   </row>
+                  <row>
+                    <entry>watch_file</entry>
+                    <entry>true, false. Reload this file whenever it changes (<xref linkend="reload_rep_file"/>)</entry>
+                  </row>
                 </tbody>
               </tgroup>
           </informaltable>
@@ -7603,6 +7681,9 @@ and entry type can be multi-word if surrounded by quotes (").
             </listitem>
             <listitem>
               <para><literal>import_mode</literal> and <literal>import_interval</literal> must come before the first position in the file. They also apply to other files that you add to the plot while it is open. If you set just one of them, new tracks use OTG or all of the positions for the other, without asking. When a file adds positions to a track that is already in the plot, Debrief asks for the interval unless <literal>import_interval</literal> is set.</para>
+            </listitem>
+            <listitem>
+              <para><literal>watch_file</literal> belongs to the file that holds it, not to the plot. It is read when the file is first loaded, so if you then turn <guimenuitem>Watch</guimenuitem> off, it stays off. It has no effect in a file that holds no data.</para>
             </listitem>
             <listitem>
               <para>If there is a mistake in a line, Debrief tells you the line number and the values it can have, and loads the rest of the file.</para>

@@ -78,6 +78,7 @@ import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
+import org.eclipse.jface.action.IStatusLineManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.IMessageProvider;
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -158,6 +159,7 @@ import org.mwc.debrief.core.interfaces.IPlotLoader.CompleteListener;
 import org.mwc.debrief.core.interfaces.IPlotLoader.DeferredPlotLoader;
 import org.mwc.debrief.core.loaders.LoaderManager;
 import org.mwc.debrief.core.loaders.ReplayLoader;
+import org.mwc.debrief.core.reload.ReloadSupport;
 import org.mwc.debrief.core.loaders.xml_handlers.DebriefEclipseXMLReaderWriter;
 import org.mwc.debrief.core.operations.ExportDopplerShift;
 import org.mwc.debrief.core.operations.ExportTimeDataToClipboard;
@@ -169,6 +171,9 @@ import org.osgi.framework.Bundle;
 import Debrief.GUI.Tote.Painters.TotePainter;
 import Debrief.ReaderWriter.Replay.ImportReplay;
 import Debrief.ReaderWriter.Replay.RepSettings;
+import Debrief.ReaderWriter.Replay.RepSettings.Setting;
+import Debrief.ReaderWriter.Replay.reload.LoadRecorder;
+import Debrief.ReaderWriter.Replay.reload.RepSource;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.SensorContactWrapper;
 import Debrief.Wrappers.SensorWrapper;
@@ -374,6 +379,9 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 	 * an object to look after all of the time bits
 	 */
 	private final TimeManager _timeManager;
+
+	/** reloads and watches the REP files loaded into this plot (#1793) */
+	private ReloadSupport _reloadSupport;
 
 	private final org.mwc.cmap.core.interfaces.TimeControllerOperation.TimeControllerOperationStore _timeControllerOperations;
 
@@ -945,6 +953,12 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			_outlinePage.dispose();
 			_outlinePage = null;
 		}
+
+		// stop watching REP files, and forget them
+		if (_reloadSupport != null) {
+			_reloadSupport.dispose();
+			_reloadSupport = null;
+		}
 	}
 
 	public void disposePlotPropertySheetPage() {
@@ -1345,6 +1359,8 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			res = _timePreferences;
 		} else if (adapter == RepSettings.class) {
 			res = _repSettings;
+		} else if (adapter == ReloadSupport.class) {
+			res = getReloadSupport();
 		} else if (adapter == PlotPreferences.class) {
 			res = _plotPreferences;
 		} else if (adapter == ControllableTime.class) {
@@ -1732,6 +1748,57 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		}
 	}
 
+	/** reloads and watches the REP files loaded into this plot, made when needed */
+	private ReloadSupport getReloadSupport() {
+		if (_reloadSupport == null) {
+			_reloadSupport = new ReloadSupport(new ReloadSupport.Host() {
+				@Override
+				public Layers getLayers() {
+					return _myLayers;
+				}
+
+				@Override
+				public IStatusLineManager getStatusLine() {
+					return getEditorSite() == null ? null : getEditorSite().getActionBars().getStatusLineManager();
+				}
+
+				@Override
+				public void reloaded() {
+					repFileReloaded();
+				}
+			});
+		}
+		return _reloadSupport;
+	}
+
+	/**
+	 * a REP file has been loaded again (#1793). Keep the time if it's in the new
+	 * period, forget the undo history (it refers to data that has gone), and mark
+	 * the plot as changed
+	 */
+	private void repFileReloaded() {
+		final TimePeriod period = getPeriodFor(_myLayers);
+		if (period != null) {
+			_timeManager.setPeriod(this, period);
+			final HiResDate now = _timeManager.getTime();
+			if (now == null || !period.contains(now)) {
+				_timeManager.setTime(this, period.getStartDTG(), true);
+			}
+		}
+		CorePlugin.getHistory().dispose(getUndoContext(), true, true, true);
+		fireDirty();
+	}
+
+	/** whether this is a REP file on disk, so it can be loaded again */
+	private static boolean isReloadable(final String fileName) {
+		if (fileName == null) {
+			return false;
+		}
+		final String lower = fileName.toLowerCase(java.util.Locale.ROOT);
+		return (lower.endsWith(".rep") || lower.endsWith(".dsf") || lower.endsWith(".dtf"))
+				&& new File(fileName).isFile();
+	}
+
 	private void loadThisStream(final InputStream is, final String fileName) {
 		final CompleteListener listener = new CompleteListener() {
 			@Override
@@ -1749,6 +1816,9 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 				for (int i = 0; i < loaders.length; i++) {
 					final IPlotLoader thisLoader = loaders[i];
 
+					// note the plot, so we can tell what the file adds (#1793)
+					final LoadRecorder recorder = isReloadable(fileName) ? new LoadRecorder(_myLayers) : null;
+
 					// get it to load. Just in case it's an asychronous load
 					// operation, we
 					// rely on it calling us back (loadingComplete)
@@ -1756,68 +1826,9 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 					// special handling - popup a dialog to allow sensor name/color to be
 					// set if there's just one sensor
-					if (thisLoader instanceof DeferredPlotLoader) {
-						final DeferredPlotLoader ld = (DeferredPlotLoader) thisLoader;
-						final BaseLoader loader = ld.getLoader();
-						if (loader != null) {
-							if (loader instanceof ReplayLoader) {
-								final ReplayLoader rl = (ReplayLoader) loader;
-								final ImportReplay ir = rl.getReplayLoader();
-
-								// put the file's settings into effect. Do it first, since we may
-								// give up on the sensors
-								applyRepSettings(ir.takeLoadedSettings());
-
-								List<TrackWrapper> candidateHosts = null;
-
-								final Vector<SensorWrapper> sensors = ir.getPendingSensors();
-
-								// see if there are any sensors awaiting a host
-								if (sensors.size() >= 1) {
-									final Iterator<SensorWrapper> sIter = sensors.iterator();
-									while (sIter.hasNext()) {
-										final SensorWrapper sensor = sIter.next();
-										if (sensor.getHost() == null) {
-											// have we sorted out the hosts?
-											if (candidateHosts == null) {
-												candidateHosts = determineCandidateHosts();
-											}
-
-											if (candidateHosts.size() == 0) {
-												CorePlugin.showMessage("Loading sensor data",
-														"Sensor data can only be loaded after tracks");
-												return;
-											}
-
-											// ok, let the user choose
-											chooseHostFor(sensor, candidateHosts);
-										}
-									}
-								}
-								if (sensors.size() == 1) {
-									// generate a default sensor name
-									String defaultName = new File(fileName).getName();
-									if (defaultName.contains(".")) {
-										final int index = defaultName.lastIndexOf(".");
-										defaultName = defaultName.substring(0, index);
-									}
-
-									// see if there are any sensors awaiting a color
-									final SensorWrapper thisS = sensors.firstElement();
-									final boolean success = nameThisSensor(thisS, defaultName);
-
-									// does user wish to name/format sensor?
-									if (!success) {
-										// nope, cancel the import.
-										ir.clearPendingSensorList();
-									}
-								}
-
-								// ok, now we can store the pending sensors in their
-								// parent tracks
-								ir.storePendingSensors();
-							}
-						}
+					final ImportReplay ir = replayImporterOf(thisLoader);
+					if (ir != null && !afterReplayLoad(ir, fileName, recorder)) {
+						return;
 					}
 				}
 			} catch (final RuntimeException e) {
@@ -1828,6 +1839,96 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			CorePlugin.logError(IStatus.WARNING, "No importer for:" + fileName, null);
 			CorePlugin.errorDialog(Debrief.ReaderWriter.UnreadableFile.TITLE,
 					Debrief.ReaderWriter.UnreadableFile.messageFor(fileName));
+		}
+	}
+
+	/** the REP importer a loader used, or null if it isn't a REP loader */
+	private static ImportReplay replayImporterOf(final IPlotLoader thisLoader) {
+		if (thisLoader instanceof DeferredPlotLoader) {
+			final BaseLoader loader = ((DeferredPlotLoader) thisLoader).getLoader();
+			if (loader instanceof ReplayLoader) {
+				return ((ReplayLoader) loader).getReplayLoader();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * apply a REP file's settings, place and name its sensors, and remember where
+	 * its data came from
+	 *
+	 * @return false if the sensors couldn't be loaded, so loading stops
+	 */
+	private boolean afterReplayLoad(final ImportReplay ir, final String fileName, final LoadRecorder recorder) {
+		// put the file's settings into effect. Do it first, since we may
+		// give up on the sensors
+		final RepSettings loadedSettings = ir.takeLoadedSettings();
+		applyRepSettings(loadedSettings);
+
+		final Vector<SensorWrapper> sensors = ir.getPendingSensors();
+
+		// their names in the file, before the user can change them
+		if (recorder != null) {
+			recorder.noteSensors(sensors);
+		}
+
+		// see if there are any sensors awaiting a host
+		if (!chooseSensorHosts(sensors)) {
+			return false;
+		}
+		if (sensors.size() == 1 && !nameThisSensor(sensors.firstElement(), defaultSensorName(fileName))) {
+			// the user doesn't wish to name/format the sensor, so cancel the import.
+			ir.clearPendingSensorList();
+		}
+
+		// ok, now we can store the pending sensors in their
+		// parent tracks
+		ir.storePendingSensors();
+
+		// remember what came from the file, so it can be reloaded
+		if (recorder != null) {
+			rememberSource(recorder.finish(fileName, ir.getImportSettings()), loadedSettings);
+		}
+		return true;
+	}
+
+	/** let the user choose a track for each sensor with none; false if there are no tracks */
+	private boolean chooseSensorHosts(final Vector<SensorWrapper> sensors) {
+		List<TrackWrapper> candidateHosts = null;
+		for (final SensorWrapper sensor : sensors) {
+			if (sensor.getHost() == null) {
+				// have we sorted out the hosts?
+				if (candidateHosts == null) {
+					candidateHosts = determineCandidateHosts();
+				}
+
+				if (candidateHosts.isEmpty()) {
+					CorePlugin.showMessage("Loading sensor data", "Sensor data can only be loaded after tracks");
+					return false;
+				}
+
+				// ok, let the user choose
+				chooseHostFor(sensor, candidateHosts);
+			}
+		}
+		return true;
+	}
+
+	/** the file name without its folder or extension */
+	private static String defaultSensorName(final String fileName) {
+		final String name = new File(fileName).getName();
+		final int index = name.lastIndexOf('.');
+		return index >= 0 ? name.substring(0, index) : name;
+	}
+
+	/** keep a REP file's source for reloading, and watch it if the file asks */
+	private void rememberSource(final RepSource source, final RepSettings loadedSettings) {
+		if (source == null) {
+			return;
+		}
+		getReloadSupport().getRegistry().add(source);
+		if (loadedSettings != null && Boolean.TRUE.equals(loadedSettings.get(Setting.WATCH_FILE))) {
+			getReloadSupport().setWatched(source, true);
 		}
 	}
 
@@ -1972,6 +2073,19 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 	@Override
 	public void reload(final IFile file) {
+		// a REP file this plot loaded is reloaded in place, so the user's
+		// formatting is kept and they are asked first (#1793)
+		final RepSource source = sourceFor(file);
+		if (source != null) {
+			Display.getDefault().asyncExec(() -> {
+				final ReloadSupport support = _reloadSupport;
+				// a watched file reloads by itself
+				if (support != null && !support.isWatched(source)) {
+					support.reload(source, PlatformUI.getWorkbench().getModalDialogShellProvider().getShell());
+				}
+			});
+			return;
+		}
 		final IWorkbenchPage page = getSite().getPage();
 		closeEditor(false);
 		Display.getDefault().asyncExec(new Runnable() {
@@ -1988,6 +2102,20 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			}
 		});
 
+	}
+
+	/** the REP file this plot loaded from that file, or null */
+	private RepSource sourceFor(final IFile file) {
+		if (_reloadSupport == null || file.getLocation() == null) {
+			return null;
+		}
+		final File changed = file.getLocation().toFile();
+		for (final RepSource source : _reloadSupport.getRegistry().getSources()) {
+			if (new File(source.getPath()).equals(changed)) {
+				return source;
+			}
+		}
+		return null;
 	}
 
 	@Override
