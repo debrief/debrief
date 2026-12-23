@@ -1395,10 +1395,12 @@ public class XYPlotView extends ViewPart {
 				}
 				if (_follower.isFollowing()) {
 					showResult(result, false);
-				} else if (result.dataset() != null && _thePlot != null) {
+				} else if (_thePlot != null) {
 					// (if we failed in plot creation, maybe because a track was empty, then
 					// _thePlot may not have been created)
-					_dataset = result.dataset();
+					// Nothing to show (every track or position hidden) clears the graph,
+					// rather than leaving the old lines
+					_dataset = result.dataset() != null ? result.dataset() : new TimeSeriesCollection();
 					_thePlot.setDataset((XYDataset) _dataset);
 				}
 			}
