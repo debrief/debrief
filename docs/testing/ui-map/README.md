@@ -165,7 +165,7 @@ Not tried: record.
 
 ## XY plots
 
-An XY plot (the manual says "time-variable plot") is a graph of one measure against time, for one or more items chosen in *Outline*. It opens as a view under the map. Checked on 23 December 2026 against `develop` 5cbf9d0. It records today's behaviour as a baseline for [#4516](https://github.com/debrief/debrief/issues/4516).
+An XY plot (the manual says "time-variable plot") is a graph of one measure against time, for one or more items chosen in *Outline*. It opens as a view under the map. Checked on 23 December 2026 against `develop` 5cbf9d0. It records the behaviour, with the four display faults fixed in #5471, as a baseline for [#4516](https://github.com/debrief/debrief/issues/4516).
 
 ### Making one
 
@@ -188,7 +188,7 @@ If the graph has a primary track, its period is also cut to that track's own per
 
 All 13 are always listed. With one track selected, a relative measure ends in "You must have more than one track selected for this operation".
 
-**Which way round relative values are.** There is a line for each track except the primary. Its values are those **seen from the track that the line is named after**, not from the primary. With COLLINGWOOD as primary, the NELSON line of *COLLINGWOOD Bearing vs Time plot* is the bearing from NELSON to COLLINGWOOD. It matches the NELSON column of the *Track Tote*. To plot bearings from a track, choose the other one as primary.
+**Which way round relative values are.** There is a line for each track except the primary. Its values are those **seen from the track that the line is named after**, not from the primary. With COLLINGWOOD as primary, the NELSON line of *COLLINGWOOD Bearing vs Time plot* is the bearing from NELSON to COLLINGWOOD. It matches the NELSON column of the *Track Tote*. To plot bearings from a track, choose the other one as primary. This is intended (confirmed 23 December 2026).
 
 **Titles and tabs.** One track puts its name first (*NELSON Course vs Time plot*). A relative measure puts the primary first. Several tracks with an absolute measure give no name (*Course vs Time plot*).
 
@@ -200,7 +200,7 @@ All 13 are always listed. With one track selected, a relative measure ends in "Y
 |---|---|---|
 | Zoom in | Drag down and to the right over the area | Or right-click > *Zoom In* > both, domain (time) or range (value) axis |
 | Zoom out | Drag up or to the left, or *Scale the graph to show all data* | Both show everything. Right-click > *Zoom Out* goes one step |
-| Read a value | Click near a line | The crosshair jumps to the nearest point. Its time and value, top left, are **one click behind** until the graph is next redrawn |
+| Read a value | Click near a line | The crosshair jumps to the nearest point. Its time and value are at the top left |
 | Hide the crosshair | *Hide the crosshair from the graph* | Hides the text too |
 | Turn it on its side | *Switch axes* (*Plot as waterfall* in the view menu) | Time runs upwards |
 | See the points | *Show symbols* | |
@@ -209,10 +209,9 @@ All 13 are always listed. With one track selected, a relative measure ends in "Y
 
 **Grow times** (*Expand period covered in sync with scenario time*) ends the graph at the current time.
 
-- Nothing changes until the next time step. The graph then ends **one step behind** the *Time Controller*: at 06:30, with 10-minute steps, it ends at 06:20.
-- The marker is hidden, except with *Centre Window*.
-- With *Display fixed duration* and *Centre Window* on, it shows that length of time around the current time (also one step behind).
-- **Don't use *Centre Window* without *Display fixed duration*.** The graph goes blank at the next step, and turning either off doesn't bring it back. Close it and make it again.
+- It takes effect at once, and follows each time step.
+- The marker is hidden, except when the time is centred.
+- With *Display fixed duration* and *Centre Window* on, it shows that length of time around the current time. *Centre Window* does nothing by itself, because there is no length to centre.
 
 **Listen for data changes** (tooltip *Auto-sync with calculated track data*) is on for a new graph. A resample, a new colour or a hidden position shows at once, and so does its undo. With it off the graph keeps its old data until it is turned on again. Hiding a whole track does not remove its line.
 
@@ -233,7 +232,7 @@ Making the *same* graph (same measure and names) from a second plot reuses the v
 | Show legend | On by default with two lines or more |
 | Show symbols, Symbol size | Small, medium or large. The first line has squares, the second circles |
 | Label format | How times are written on the axis. Remembered for every later graph, also after a restart |
-| Data line width | **No effect.** Lines stay 3 pixels wide |
+| Data line width | Applies to every line, and to the legend |
 | Fixed duration, Display fixed duration, Centre Window | For [Grow times](#reading-and-moving-round-it) |
 | Window Size | Course and speed rates only. Recalculates the graph |
 

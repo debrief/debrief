@@ -31,6 +31,7 @@ import org.jfree.chart.plot.PlotRenderingInfo;
 import org.jfree.chart.plot.PlotState;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.xy.XYItemRenderer;
+import org.jfree.data.Range;
 import org.jfree.data.xy.XYDataset;
 
 import MWC.GUI.CanvasType;
@@ -134,6 +135,9 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 	@Override
 	public final void draw(final Graphics2D g2, final Rectangle2D plotArea, final Point2D anchor, final PlotState state,
 			final PlotRenderingInfo info) {
+		// sort out the period first, so that it is right in this drawing
+		updateTimeAxis();
+
 		super.draw(g2, plotArea, anchor, state, info);
 
 		// do we want to view the line?
@@ -168,56 +172,30 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 				// find the new x value
 				linePosition = dateAxis.dateToJava2D(new Date(theTime / 1000), dataArea, this.getDomainAxisEdge());
 
-				if (_resetAxes) {
-					dateAxis.setAutoRange(true);
-					_resetAxes = false;
-				}
-
-				if (isGrowWithTime()) {
-					long endMillis = theTime / 1000;
-					long startMillis;
-
-					if (_fixedDuration != null) {
-						startMillis = endMillis - _fixedDuration.getMillis();
-					} else {
-						startMillis = (long) dateAxis.getLowerBound();
-					}
-
-					// In case we need to centre it, we simply add the difference
-					if (isCentreWindow()) {
-						final long halfDuration = _fixedDuration.getMillis() / 2L;
-						startMillis += halfDuration;
-						endMillis += halfDuration;
-					}
-
-					final Date startDate = new Date(startMillis);
-					final Date endDate = new Date(endMillis);
-
-					dateAxis.setRange(startDate, endDate);
-				}
-
 			} else {
 				if (axis instanceof NumberAxis) {
 					final NumberAxis numberAxis = (NumberAxis) axis;
 					linePosition = numberAxis.valueToJava2D(theTime, dataArea, this.getDomainAxisEdge());
 
-					if (isGrowWithTime())
-						numberAxis.setRange(numberAxis.getRange().getLowerBound(), theTime);
-					else {
-						if (_resetAxes) {
-							numberAxis.setAutoRange(true);
-							_resetAxes = false;
-						}
-					}
-
 				}
 			}
 
 			// ok, finally draw the line - if we're not showing the growing plot
-			if (!isGrowWithTime() || (isGrowWithTime() && isCentreWindow()))
+			if (!isGrowWithTime() || isWindowCentred())
 				plotStepperLine(g2, linePosition, dataArea);
 
 		}
+	}
+
+	/**
+	 * the current time, as a value on the time axis
+	 */
+	private double currentAxisTime() {
+		long theTime = _currentTime.getMicros();
+		if (((CanBeRelativeToTimeStepper) this.getDomainAxis()).isRelativeTimes() && _myStepper != null) {
+			theTime -= _myStepper.getTimeZero().getMicros();
+		}
+		return getDomainAxis() instanceof DateAxis ? theTime / 1000 : theTime;
 	}
 
 	public Duration getFixedDuration() {
@@ -233,6 +211,14 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 
 	public boolean isCentreWindow() {
 		return _centreWindow;
+	}
+
+	/**
+	 * whether the current time is in the middle of the period shown. There is only
+	 * a middle when the length of the period is fixed
+	 */
+	private boolean isWindowCentred() {
+		return isCentreWindow() && _fixedDuration != null;
 	}
 
 	public boolean isGrowWithTime() {
@@ -317,6 +303,40 @@ public class StepperXYPlot extends XYPlot implements StepperListener {
 	 */
 	@Override
 	public final void steppingModeChanged(final boolean on) {
+	}
+
+	/**
+	 * set the period covered by the time axis, when it depends on the current time
+	 */
+	private void updateTimeAxis() {
+		if (!_showLine || _currentTime == null) {
+			return;
+		}
+
+		final ValueAxis axis = getDomainAxis();
+		if (_resetAxes) {
+			axis.setAutoRange(true);
+			_resetAxes = false;
+		}
+
+		if (isGrowWithTime()) {
+			final double now = currentAxisTime();
+			double start = axis.getLowerBound();
+			double end = now;
+			if (axis instanceof DateAxis && _fixedDuration != null) {
+				final long duration = _fixedDuration.getMillis();
+				if (isWindowCentred()) {
+					end += duration / 2L;
+				}
+				start = end - duration;
+			}
+
+			// (an axis can't show an empty period. That happens if the user zooms in, then
+			// goes to an earlier time.) Don't notify: we're about to draw it
+			if (start < end) {
+				axis.setRange(new Range(start, end), true, false);
+			}
+		}
 	}
 
 	@Override

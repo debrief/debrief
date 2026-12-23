@@ -32,6 +32,7 @@ import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.block.LineBorder;
 import org.jfree.chart.plot.Plot;
 import org.jfree.chart.plot.XYPlot;
+import org.jfree.chart.renderer.AbstractRenderer;
 import org.jfree.chart.renderer.xy.DefaultXYItemRenderer;
 import org.jfree.chart.title.LegendTitle;
 import org.jfree.ui.RectangleEdge;
@@ -548,13 +549,9 @@ public class NewFormattedJFreeChart extends JFreeChart implements MWC.GUI.Editab
 	public void setDataLineWidth(final int dataLineWidth) {
 		this._dataLineWidth = dataLineWidth;
 
-		// and update the data
-		final XYPlot thePlot = (XYPlot) getPlot();
-		final Stroke[] theStrokes = new Stroke[] { new BasicStroke(_dataLineWidth) };
-		for (int i = 0; i < theStrokes.length; i++) {
-			final Stroke stroke = theStrokes[i];
-			thePlot.getRenderer().setSeriesStroke(i, stroke);
-		}
+		// and update the data. This applies to every series, and wins over a stroke set
+		// for just one of them
+		((AbstractRenderer) getXYPlot().getRenderer()).setStroke(new BasicStroke(_dataLineWidth));
 	}
 
 	public void setDisplayFixedDuration(final boolean val) {

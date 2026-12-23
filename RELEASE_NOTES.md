@@ -74,6 +74,14 @@ also needs Java 25, and says so if started on an older Java.
 - Undoing a drag of a TMA leg puts it back exactly. After a *Shear* or a drag of
   the middle in *Stretch* mode, its course, speed or position was left slightly
   different
+- In time-variable (XY) plots:
+  - the graph no longer goes blank with *Grow times* and *Centre Window* on but
+    *Display fixed duration* off
+  - *Grow times* ends the graph at the current time, not one time step before
+    it, and takes effect as soon as it is pressed
+  - the time and value shown for the crosshair are those of the point just
+    clicked, not the one before
+  - *Data line width* works, for every line
 - An AIS ship that gives its name after its first positions now has one track.
   The early positions were left in a second track, named after its MMSI
 - *Filter to period* is remembered for each open plot. Turning it off was
