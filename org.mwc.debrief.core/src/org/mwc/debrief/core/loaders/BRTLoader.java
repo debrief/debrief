@@ -28,7 +28,6 @@ import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.PlatformUI;
-import org.mwc.cmap.core.CorePlugin;
 import org.mwc.debrief.core.wizards.ImportBRTDialog;
 
 import Debrief.ReaderWriter.BRT.BRTImporter;
@@ -110,7 +109,7 @@ public class BRTLoader extends CoreLoader {
 							throw new IllegalStateException("No cuts to load");
 						}
 						final IUndoableOperation operation = new WrapDebriefAction(action, theLayers);
-						CorePlugin.run(operation);
+						runOnUiThread(operation);
 					} else {
 						throw new InterruptedException();
 					}

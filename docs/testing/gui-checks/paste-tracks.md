@@ -10,7 +10,7 @@
    - **Expect:** a new entry, `Copy of Misc (5 items)`.
 4. Right-click `Track:Copy of NELSON`, and choose *Calculate track length (visible positions)*.
    - **Expect:** `Length of track Copy of NELSON is 136494.6034 yd`, the same as for `NELSON`.
-5. Expand `Track:Copy of NELSON`, then its *Positions*. Right-click `0502` and choose *Copy 0502*, then right-click *Positions* and choose *Paste*.
+5. Expand `Track:Copy of NELSON`, then its *Positions*. Right-click `0502` and choose *Copy 0502*, then right-click *Positions* and choose *Paste 0502*.
    - **Expect:** the entry is renamed `120500.00`, and its count goes from 402 to 403 positions.
 6. Look in the error log, `<workspace>/.metadata/.log`.
    - **Expect:** no "Whilst converting from native to java", and no "out of order".

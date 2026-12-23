@@ -9,17 +9,19 @@ Copy the three files into the project folder, then right-click the project in *P
 ## A. Cross Section follows the line
 
 1. Double-click `section.rep`. Answer *Select track mode* if it asks. Open *Window → Show View → Other… → CMAP → Cross Section*.
-   - **Expect:** the view says *Waiting for line*.
+   - **Expect:** the view says *Waiting for line*. Set its *Time period* (top right of the view) to *30 minutes*: with the default, *0 (current position)*, each track is a single point, not a line.
 2. In *Outline*, open *Annotations* and click `Line:section`. In *Time Controller*, drag the time slider to about the middle.
    - **Expect:** a blue `ALONG` line falling from about -10 m to -40 m, with a distance axis to about 21 km.
 3. With `Line:section` still selected, in *Properties* open *Line end* and change *6. Long Minutes* from 30 to 36. Press *Enter*.
    - **Expect:** without selecting anything else, the distance axis now ends at about 11 km.
 4. Click another plot's tab (open `boat1.rep` if there is none), then click back on `section.rep`.
    - **Expect:** the view shows the same graph as in step 3, not *Waiting for line*.
-5. Save the plot as `gui_section.dpf`, then quit Debrief (*Debrief NG → Quit*) and start it again. Click `gui_section.dpf`'s tab and move the time slider.
+5. Save the plot as `gui_section.dpf`, then quit Debrief (*Debrief NG → Quit* on a Mac, *File → Exit* elsewhere) and start it again. Click `gui_section.dpf`'s tab and move the time slider.
    - **Expect:** the graph comes back without selecting the line again.
 
 ## B. Imports can be undone
+
+Leave *Cross Section* open from part A. Until the fix that followed the first run of this check, an import made while it was open lost its *Undo* entry.
 
 1. Double-click `boat1.rep`. Answer *Select track mode*. Save it as `gui_undo.dpf`.
 2. Drag `19951212050000.kml` onto the plot.

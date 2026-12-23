@@ -24,8 +24,6 @@ import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 
-import org.mwc.cmap.core.CorePlugin;
-
 import Debrief.ReaderWriter.ImportedLayersAction;
 import Debrief.ReaderWriter.XML.KML.ImportKML;
 import MWC.GUI.Layers;
@@ -63,7 +61,7 @@ public class KMLLoader extends CoreLoader {
 				final ImportedLayersAction action = new ImportedLayersAction(imported, layers,
 						"Import " + new File(fileName).getName());
 				if (!action.isEmpty()) {
-					CorePlugin.run(new WrapDebriefAction(action, layers));
+					runOnUiThread(new WrapDebriefAction(action, layers));
 				}
 			}
 		};

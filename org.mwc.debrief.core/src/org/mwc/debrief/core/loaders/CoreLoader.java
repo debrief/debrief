@@ -17,12 +17,15 @@ package org.mwc.debrief.core.loaders;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 
+import org.eclipse.core.commands.operations.IUndoableOperation;
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.operation.IRunnableWithProgress;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.progress.IProgressService;
+import org.mwc.cmap.core.CorePlugin;
 import org.mwc.debrief.core.DebriefPlugin;
 import org.mwc.debrief.core.interfaces.IPlotLoader.BaseLoader;
 
@@ -65,6 +68,18 @@ public abstract class CoreLoader extends BaseLoader {
 	 * @return a runnable that will perform the import process
 	 * @throws Exception
 	 */
+	/**
+	 * run an import, and add it to the undo history, on the UI thread. The
+	 * importer itself runs on a worker thread, but running the import tells the
+	 * plot's views that it has changed, and a view that redraws then (such as
+	 * Cross Section) would fail, losing the undo entry.
+	 *
+	 * @param operation the import, wrapped so it can be undone
+	 */
+	protected static void runOnUiThread(final IUndoableOperation operation) {
+		Display.getDefault().syncExec(() -> CorePlugin.run(operation));
+	}
+
 	abstract protected IRunnableWithProgress getImporter(final IAdaptable target, final Layers layers,
 			final InputStream inputStream, final String fileName) throws Exception;
 
