@@ -2,7 +2,7 @@
 
 **Issue**: [#1793](https://github.com/debrief/debrief/issues/1793)
 **Created**: 2026-12-23
-**Status**: Requirements endorsed by AEUK (December 2026); not yet built. One question is open, see [Open Question](#open-question)
+**Status**: Requirements endorsed by AEUK (December 2026); not yet built
 **Input**: "It would be nice if I could 'refresh' a REP file. I rerun the same replication many times and currently have to reload the REP file each time, setting up the display each time."
 
 R-numbers in brackets are the requirements in the issue that AEUK endorsed. Requirements marked *(added)* come from checking the code, and fill a gap the issue left.
@@ -71,7 +71,7 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 - **FR-005** *(added)*: Annotations whose names repeat within a layer MUST be matched by type and order in the file, and only if the count is unchanged. Otherwise they are replaced, with the file's formatting.
 - **FR-006** [R4]: New items MUST be added, and items no longer in the file MUST be removed. A message MUST list the removals.
 - **FR-007** [R5]: Items that didn't come from this file MUST NOT change. This includes hand-drawn items, items from other files, and sensors or solutions added to a track from elsewhere.
-- **FR-008** *(added, see Open Question)*: Edits made in Debrief to data from the file, such as moved positions, trimmed or split tracks, are replaced by the file's data. The confirmation MUST say so.
+- **FR-008** *(added, see [Decisions](#decisions))*: Edits made in Debrief to data from the file, such as moved positions, trimmed or split tracks, are replaced by the file's data. The confirmation MUST say so.
 - **FR-009** [R6]: The current time MUST be kept if it is inside the plot's new time period; otherwise it moves to the start.
 - **FR-010** [R7]: Open XY plots, the tote and the Outline view MUST refresh, and the tote's primary and secondary choices MUST be kept.
 - **FR-011** *(added)*: Reload MUST reuse the answers given at first import (import mode, resampling interval, sensor host, name, range, offset and base frequency), and MUST NOT ask again.
@@ -106,9 +106,9 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 - **SC-004**: 100 writes in quick succession cause exactly one automatic reload.
 - **SC-005**: A failed reload leaves the saved DPF identical.
 
-## Open Question
+## Decisions
 
-**What should happen to edits made in Debrief to imported data?** Examples are dragged positions, a trimmed track, or a track split into legs. The issue covers display settings and hand-added items, but not this. The default written here (FR-008) is that the file wins and the confirmation warns about it. It is the simplest rule, and suits analysts who rerun a model.
+- **2026-12-23, Ian Mayo**: edits made in Debrief to imported data, such as dragged positions, a trimmed track or a track split into legs, are replaced by the file's data on reload, and the confirmation warns about it (FR-008). Refusing to reload edited tracks was considered and not chosen.
 
 ## Implementation Notes
 
