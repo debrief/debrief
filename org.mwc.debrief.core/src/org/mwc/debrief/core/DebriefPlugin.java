@@ -68,6 +68,7 @@ import org.mwc.debrief.core.ContextOperations.SplitTracksIntoLegs;
 import org.mwc.debrief.core.ContextOperations.TrimTrack;
 import org.mwc.debrief.core.creators.chartFeatures.InsertTrackSegment;
 import org.mwc.debrief.core.preferences.PrefsPage;
+import org.mwc.debrief.core.reload.ReloadRepFile;
 import org.mwc.debrief.core.ui.DebriefImageHelper;
 import org.mwc.debrief.core.ui.ImportNarrativeHelper;
 import org.mwc.debrief.core.ui.SWTEclipseHelper;
@@ -419,6 +420,7 @@ public class DebriefPlugin extends AbstractUIPlugin implements MessageProvider {
 		RightClickSupport.addRightClickGenerator(new CopyBearingsToClipboard());
 		RightClickSupport.addRightClickGenerator(new GeneratePasteRepClipboard());
 		RightClickSupport.addRightClickGenerator(new GenerateNewInsertSensorArcAction());
+		RightClickSupport.addRightClickGenerator(new ReloadRepFile());
 
 		// and the Replay importer/exporter (used to export items from the
 		// layer-manager)

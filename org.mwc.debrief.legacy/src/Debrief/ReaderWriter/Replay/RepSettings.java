@@ -76,7 +76,12 @@ public final class RepSettings {
 		/** String: one of the formats in DateFormatPropertyEditor */
 		NARRATIVE_TIME_FORMAT(RepSettings::readTimeFormat),
 		/** String: one of the units in UnitsPropertyEditor */
-		RANGE_UNITS(value -> oneOf(value, new UnitsPropertyEditor().getTags()));
+		RANGE_UNITS(value -> oneOf(value, new UnitsPropertyEditor().getTags())),
+		/**
+		 * Boolean: reload the file when it changes (#1793). It belongs to the file,
+		 * not to the plot
+		 */
+		WATCH_FILE(RepSettings::readBoolean);
 
 		/**
 		 * checks and converts the text of a value. It throws an

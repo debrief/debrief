@@ -127,6 +127,7 @@ Export-Package:
    MWC.GUI,
    MWC.TacticalData,
    MWC.GUI.Tools",
+ Debrief.ReaderWriter.Replay.reload,
  Debrief.ReaderWriter.Replay.extensions;
   uses:="MWC.Utilities.ReaderWriter,
    junit.framework,

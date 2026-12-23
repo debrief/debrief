@@ -35,6 +35,16 @@ also needs Java 25, and says so if started on an older Java.
   of Debrief**; other plots are unaffected. Debrief Lite loads and saves them
   but doesn't show them. See *State Values* in the user guide, and
   `state_values_demo.rep` in the sample data, a made-up engagement (#1415)
+- A REP file can be reloaded into the plot it was loaded into, keeping how
+  everything looks. Right-click anything from the file and choose
+  *Reload run.rep*: tracks, sensors and annotations take the new data and keep
+  their formatting, new items are added, and items no longer in the file are
+  removed and listed. Changes made in Debrief to the file's data are replaced,
+  after a warning, and the undo history is cleared. *Watch run.rep* reloads the
+  file each time it changes and settles, without asking, and
+  `;;DEBRIEF_SETTING: watch_file true` turns that on from the file. Reload is
+  offered until the plot is closed; a saved plot doesn't remember its REP
+  files. See *Reloading a REP file* in the user guide (#1793)
 
 ### Behaviour changes
 

@@ -738,6 +738,25 @@ public class ImportReplay extends PlainImporterBase {
 	/** whether we've met a position in this file */
 	private boolean _positionsRead;
 
+	/** whether this file held anything other than comments and settings */
+	private boolean _dataRead;
+
+	/** where watch_file was set in this file, for error reporting */
+	private int _watchLine;
+	private String _watchText;
+
+	/**
+	 * answers to use in place of asking the user, when a file is loaded again
+	 * (#1793). Null to ask, as usual
+	 */
+	private ImportSettings _fixedSettings;
+
+	/**
+	 * the line importers are shared, so only one file can be read at a time. A file
+	 * that is watched is read in the background (#1793)
+	 */
+	private static final Object IMPORT_LOCK = new Object();
+
 	/**
 	 * constructor, initialise Vector with the list of non-Fix items which we will
 	 * be reading in
@@ -1015,6 +1034,13 @@ public class ImportReplay extends PlainImporterBase {
 	 */
 	private final void importRep(final String fName, final InputStream is, final int numLines,
 			final MonitorProvider provider) {
+		synchronized (IMPORT_LOCK) {
+			importRepLocked(fName, is, numLines, provider);
+		}
+	}
+
+	private final void importRepLocked(final String fName, final InputStream is, final int numLines,
+			final MonitorProvider provider) {
 		// declare linecounter
 		int lineCounter = 0;
 		final Reader reader;
@@ -1036,13 +1062,14 @@ public class ImportReplay extends PlainImporterBase {
 				_fileSettings = new RepSettings();
 				_loadedSettings = null;
 				_positionsRead = false;
+				_dataRead = false;
 
 				// clear the output list
 				_newLayers.clear();
 				_existingTracksThatMoved.clear();
 
-				// clear the input settings
-				_importSettings = null;
+				// clear the input settings, unless we've been given them
+				_importSettings = _fixedSettings;
 				_lastImportedItem.clear();
 
 				// start a fresh list of problems
@@ -1075,9 +1102,17 @@ public class ImportReplay extends PlainImporterBase {
 				}
 				_currentLine = -1;
 
-				// the settings are good for the next file too
+				// a file with nothing in it can't be watched
+				if (Boolean.TRUE.equals(_fileSettings.get(Setting.WATCH_FILE)) && !_dataRead) {
+					_fileSettings.remove(Setting.WATCH_FILE);
+					_importProblems.add(_watchLine, "watch_file has no effect in a file with no data", _watchText);
+				}
+
+				// the settings are good for the next file too, apart from those that
+				// belong to the file
 				if (_plotSettings != null) {
 					_plotSettings.putAll(_fileSettings);
+					_plotSettings.remove(Setting.WATCH_FILE);
 					if (IMPORT_AS_DR.equals(_plotSettings.get(Setting.IMPORT_MODE))) {
 						_plotSettings.remove(Setting.IMPORT_INTERVAL);
 					}
@@ -1474,7 +1509,11 @@ public class ImportReplay extends PlainImporterBase {
 					importMode = ImportReplay.ASK_THE_AUDIENCE;
 				}
 
-				if (importMode.equals(ImportReplay.ASK_THE_AUDIENCE)) {
+				if (_fixedSettings != null) {
+					// we've been told the answers, don't ask
+					_importSettings = _fixedSettings;
+					importMode = _fixedSettings.importMode;
+				} else if (importMode.equals(ImportReplay.ASK_THE_AUDIENCE)) {
 					if (_myParent instanceof ProvidesModeSelector) {
 						final ProvidesModeSelector selector = (ProvidesModeSelector) _myParent;
 						_importSettings = selector.getSelectedImportMode(theTrack);
@@ -1751,6 +1790,7 @@ public class ImportReplay extends PlainImporterBase {
 			_importProblems.add(_currentLine, "Couldn't read " + (type.isEmpty() ? "position" : type) + " line", line);
 			return null;
 		}
+		_dataRead = true;
 
 		// see if we are going to do any special processing
 
@@ -1950,6 +1990,10 @@ public class ImportReplay extends PlainImporterBase {
 		}
 
 		_fileSettings.putAll(single);
+		if (setting == Setting.WATCH_FILE) {
+			_watchLine = _currentLine;
+			_watchText = line;
+		}
 		if (setting == Setting.IMPORT_INTERVAL) {
 			_intervalLine = _currentLine;
 			_intervalText = line;
@@ -1984,6 +2028,26 @@ public class ImportReplay extends PlainImporterBase {
 		final RepSettings res = _loadedSettings;
 		_loadedSettings = null;
 		return res;
+	}
+
+	/**
+	 * the answers used for the last file: how its positions were imported. Keep
+	 * them to load the file again without asking (#1793)
+	 *
+	 * @return the answers, or null if the file had no positions
+	 */
+	public ImportSettings getImportSettings() {
+		return _importSettings;
+	}
+
+	/**
+	 * use these answers in place of asking the user, as when a file is loaded again
+	 * (#1793)
+	 *
+	 * @param settings the answers, or null to ask as usual
+	 */
+	public void setFixedImportSettings(final ImportSettings settings) {
+		_fixedSettings = settings;
 	}
 
 	/** hold the values on a STATE line until the whole file is read (#1415) */

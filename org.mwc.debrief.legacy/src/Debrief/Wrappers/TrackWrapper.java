@@ -3397,6 +3397,25 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 
 	}
 
+	/**
+	 * swap our positions for those of another track, as when a REP file is loaded
+	 * again (#1793). Our sensors, solutions and formatting stay as they are
+	 *
+	 * @param source the track that gives up its positions
+	 */
+	public void replacePositions(final TrackWrapper source) {
+		for (final Editable segment : Collections.list(_theSegments.elements())) {
+			removeElement(segment);
+		}
+		for (final Editable segment : Collections.list(source.getSegments().elements())) {
+			source.removeElement(segment);
+			add(segment);
+		}
+		flushPeriodCache();
+		flushPositionCache();
+		sortOutRelativePositions();
+	}
+
 	public void removeFix(final FixWrapper fixToRemove) {
 		removeElement(fixToRemove);
 	}
