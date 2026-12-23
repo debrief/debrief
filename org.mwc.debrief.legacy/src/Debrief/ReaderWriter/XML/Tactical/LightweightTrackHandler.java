@@ -177,7 +177,6 @@ public abstract class LightweightTrackHandler extends MWC.Utilities.ReaderWriter
 		StateDataHandler.exportStates(track, trk, doc);
 
 		final Iterator<FixWrapper> allItems = track.iterator();
-
 		while (allItems.hasNext()) {
 			final FixWrapper next = allItems.next();
 			FixHandler.exportFix(next, trk, doc);

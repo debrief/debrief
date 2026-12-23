@@ -275,7 +275,6 @@ public class TrackHandler extends MWC.Utilities.ReaderWriter.XML.MWCXMLReader {
 		});
 
 		addHandler(new SensorHandler() {
-
 			@Override
 			public void addSensor(final Debrief.Wrappers.SensorWrapper sensor) {
 				addThis(sensor);

@@ -2044,7 +2044,6 @@ public class ImportReplay extends PlainImporterBase {
 	}
 
 	/** count a line we dropped because its track isn't loaded */
-
 	private void noteMissingHost(final String what, final String trackName) {
 		noteMissingHost(what, trackName, 1);
 	}
@@ -2053,7 +2052,6 @@ public class ImportReplay extends PlainImporterBase {
 	private void noteMissingHost(final String what, final String trackName, final int lines) {
 		_missingHosts.merge(what + "\u0000" + trackName, lines, Integer::sum);
 	}
-
 
 	/** one problem per missing track, saying how many lines it cost */
 	private void reportMissingHosts() {

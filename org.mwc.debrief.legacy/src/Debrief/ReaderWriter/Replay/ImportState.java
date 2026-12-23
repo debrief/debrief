@@ -167,36 +167,37 @@ public final class ImportState extends AbstractPlainLineImporter {
 		final String trackName = tokens.get(3);
 		final List<StateValue> values = new ArrayList<>();
 		final List<String> faults = new ArrayList<>();
-		int i = 4;
-		while (i < tokens.size()) {
+		if (tokens.size() == 4) {
+			faults.add("there are no values");
+		}
+		for (int i = 4; i < tokens.size(); i += 3) {
 			if (i + 2 >= tokens.size()) {
 				faults.add("\"" + String.join(" ", tokens.subList(i, tokens.size()))
 						+ "\" isn't a name, value and units");
-				break;
+			} else {
+				readValue(tokens.get(i), tokens.get(i + 1), tokens.get(i + 2), values, faults);
 			}
-			final String name = tokens.get(i);
-			final String valueText = tokens.get(i + 1);
-			final String units = tokens.get(i + 2);
-			i += 3;
-			if (NULL_VALUE.equals(valueText)) {
-				continue;
-			}
-			final double value;
-			try {
-				value = Double.parseDouble(valueText);
-			} catch (final NumberFormatException e) {
-				faults.add(name + ": \"" + valueText + "\" isn't a number");
-				continue;
-			}
-			if (Double.isNaN(value) || Double.isInfinite(value)) {
-				faults.add(name + ": \"" + valueText + "\" isn't a number");
-				continue;
-			}
-			values.add(new StateValue(name, value, units));
-		}
-		if (values.isEmpty() && faults.isEmpty() && tokens.size() == 4) {
-			faults.add("there are no values");
 		}
 		return new StateLine(time, trackName, values, faults);
 	}
+
+	/** read one name, value and units, into the values or the faults */
+	private static void readValue(final String name, final String valueText, final String units,
+			final List<StateValue> values, final List<String> faults) {
+		if (NULL_VALUE.equals(valueText)) {
+			return;
+		}
+		double value;
+		try {
+			value = Double.parseDouble(valueText);
+		} catch (final NumberFormatException e) {
+			value = Double.NaN;
+		}
+		if (Double.isNaN(value) || Double.isInfinite(value)) {
+			faults.add(name + ": \"" + valueText + "\" isn't a number");
+		} else {
+			values.add(new StateValue(name, value, units));
+		}
+	}
+
 }

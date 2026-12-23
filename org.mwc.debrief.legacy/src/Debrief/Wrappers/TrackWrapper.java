@@ -707,6 +707,22 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 	}
 
 	/**
+	 * give the track that receives merged items the state values of a merged
+	 * track (#1415)
+	 */
+	private static void copyStatesInto(final TrackWrapper source, final Layer receiver) {
+		final TrackWrapper target;
+		if (receiver instanceof TrackSegment) {
+			target = ((TrackSegment) receiver).getWrapper();
+		} else if (receiver instanceof TrackWrapper) {
+			target = (TrackWrapper) receiver;
+		} else {
+			return;
+		}
+		PlatformStates.of(source).copyInto(PlatformStates.of(target));
+	}
+
+	/**
 	 * perform a merge of the supplied tracks.
 	 *
 	 * @param target    the final recipient of the other items
@@ -762,12 +778,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 				// is it a plain segment?
 				if (thisL instanceof TrackWrapper) {
 					// keep its state values, such as pitch (#1415)
-					final TrackWrapper targetTrack = receiver instanceof TrackSegment
-							? ((TrackSegment) receiver).getWrapper()
-							: receiver instanceof TrackWrapper ? (TrackWrapper) receiver : null;
-					if (targetTrack != null) {
-						PlatformStates.of((TrackWrapper) thisL).copyInto(PlatformStates.of(targetTrack));
-					}
+					copyStatesInto((TrackWrapper) thisL, receiver);
 
 					// pass down through the positions/segments
 					final Enumeration<Editable> pts = thisL.elements();
@@ -777,7 +788,6 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 						if (obj instanceof SegmentList) {
 							final SegmentList sl = (SegmentList) obj;
 							final Enumeration<Editable> segs = sl.elements();
-
 							while (segs.hasMoreElements()) {
 								final TrackSegment ts = (TrackSegment) segs.nextElement();
 								receiver.add(ts);

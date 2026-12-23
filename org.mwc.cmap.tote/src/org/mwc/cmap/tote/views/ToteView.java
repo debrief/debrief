@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 
-
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.jface.action.Action;
@@ -1150,7 +1149,6 @@ public class ToteView extends ViewPart {
 	}
 
 	private void updateTableLayout() {
-
 		// check we have some data
 		// if (_trackData == null)
 		// {

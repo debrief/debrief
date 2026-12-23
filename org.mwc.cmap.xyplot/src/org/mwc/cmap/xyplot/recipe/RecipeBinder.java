@@ -75,29 +75,16 @@ public final class RecipeBinder {
 
 		AbstractSeriesDataset dataset = null;
 		if (period != null && !tracks.tracks().isEmpty() && (primaryName == null || primary != null)) {
-			TimePeriod toUse = locked ? period : periodFor(primary, tracks.tracks(), period);
+			final TimePeriod toUse = locked ? period : periodFor(primary, tracks.tracks(), period);
 			if (toUse.getStartDTG() != null && toUse.getEndDTG() != null) {
 				if (_holder._theCalc instanceof StateCalc) {
 					// state values are drawn at the times of their readings (#1415)
-					final StateCalc state = (StateCalc) _holder._theCalc;
-					if (!locked) {
-						// and readings after the last position are shown too
-						final HiResDate last = StateDataset.lastReading(state.getKey(), tracks.tracks());
-						if (last != null && last.greaterThan(toUse.getEndDTG())) {
-							toUse = new TimePeriod.BaseTimePeriod(toUse.getStartDTG(), last);
-						}
-					}
-					final AbstractSeriesDataset lines = StateDataset.build(state.getKey(), tracks.tracks(),
-							toUse.getStartDTG(), toUse.getEndDTG());
-					// as for the other calculations, no lines is no dataset
-					dataset = lines.getSeriesCount() > 0 ? lines : null;
-
+					dataset = stateLines((StateCalc) _holder._theCalc, tracks.tracks(), toUse, locked);
 				} else {
 					dataset = ShowTimeVariablePlot3.getDataSeries(primary, _holder, new Vector<>(tracks.tracks()),
 							toUse.getStartDTG(), toUse.getEndDTG(), null);
 				}
 			}
-
 		}
 
 		// which ones didn't get a line?
@@ -115,6 +102,26 @@ public final class RecipeBinder {
 		}
 
 		return new PlotResult(dataset, primaryName, tracks.missing(), tracks.ambiguous(), noData, locked);
+	}
+
+	/**
+	 * the lines of a state value, at the times of its readings (#1415)
+	 *
+	 * @return the lines, or null if there are none
+	 */
+	private static AbstractSeriesDataset stateLines(final StateCalc state, final List<WatchableList> tracks,
+			final TimePeriod period, final boolean locked) {
+		HiResDate end = period.getEndDTG();
+		if (!locked) {
+			// readings after the last position are shown too
+			final HiResDate last = StateDataset.lastReading(state.getKey(), tracks);
+			if (last != null && last.greaterThan(end)) {
+				end = last;
+			}
+		}
+		final AbstractSeriesDataset lines = StateDataset.build(state.getKey(), tracks, period.getStartDTG(), end);
+		// as for the other calculations, no lines is no dataset
+		return lines.getSeriesCount() > 0 ? lines : null;
 	}
 
 	/** find the recipe's tracks in a plot */

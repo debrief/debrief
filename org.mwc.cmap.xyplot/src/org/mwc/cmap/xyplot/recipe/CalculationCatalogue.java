@@ -148,7 +148,6 @@ public final class CalculationCatalogue {
 	}
 
 	/** the present settings of a calculation, to pass to {@link #create} */
-
 	public static Map<String, String> paramsOf(final toteCalculation calc) {
 		if (calc instanceof rangeCalc) {
 			return Map.of(UNITS, calc.getUnits());

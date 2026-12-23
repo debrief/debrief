@@ -221,7 +221,6 @@ public class LightweightTrackWrapper extends PlainWrapper
 	}
 
 	public LightweightTrackWrapper() {
-
 		// no-op constructor
 		_theLabel = new MWC.GUI.Shapes.TextLabel(new WorldLocation(0, 0, 0), null);
 		// set an initial location for the label
