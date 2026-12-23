@@ -217,20 +217,7 @@ public class TOPOHandler extends MWCXMLReader {
 		if (_contourDepths != null)
 			painter.setContourDepths(_contourDepths);
 
-		if (_lineThickness != null)
-			painter.setLineThickness(_lineThickness);
-		if (_bathyRes != null) {
-			final BoundedInteger res = painter.getBathyRes();
-			res.setCurrent(_bathyRes);
-			painter.setBathyRes(res);
-		}
-		if (_contourInterval != null) {
-			final BoundedInteger interval = painter.getContourGridInterval();
-			interval.setCurrent(_contourInterval);
-			painter.setContourGridInterval(interval);
-		}
-		if (_optimiseGrid != null)
-			painter.setContourOptimiseGrid(_optimiseGrid);
+		applyGridSettings(painter);
 
 		_theLayers.addThisLayer(painter);
 
@@ -246,6 +233,28 @@ public class TOPOHandler extends MWCXMLReader {
 		_bathyRes = null;
 		_contourInterval = null;
 		_optimiseGrid = null;
+	}
+
+	/**
+	 * apply the line and grid settings that were in the file
+	 */
+	private void applyGridSettings(final ETOPO_2_Minute painter) {
+		if (_lineThickness != null) {
+			painter.setLineThickness(_lineThickness);
+		}
+		if (_bathyRes != null) {
+			final BoundedInteger res = painter.getBathyRes();
+			res.setCurrent(_bathyRes);
+			painter.setBathyRes(res);
+		}
+		if (_contourInterval != null) {
+			final BoundedInteger interval = painter.getContourGridInterval();
+			interval.setCurrent(_contourInterval);
+			painter.setContourGridInterval(interval);
+		}
+		if (_optimiseGrid != null) {
+			painter.setContourOptimiseGrid(_optimiseGrid);
+		}
 	}
 
 }

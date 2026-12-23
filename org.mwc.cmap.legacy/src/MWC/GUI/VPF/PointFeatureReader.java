@@ -55,6 +55,65 @@ final class PointFeatureReader {
 	}
 
 	/**
+	 * the node table of one tile at a time, opened as the rows reach it
+	 */
+	private static final class NodeTables {
+		private final String _nodeTable;
+		private String _openFolder;
+		private DcwRecordFile _nodes;
+		private int _coordCol = -1;
+		private final List<Object> _row = new ArrayList<Object>();
+
+		NodeTables(final String nodeTable) {
+			_nodeTable = nodeTable;
+		}
+
+		void close() {
+			if (_nodes != null) {
+				_nodes.close();
+				_nodes = null;
+			}
+		}
+
+		/**
+		 * @return the position of this node in this tile folder, or null
+		 */
+		WorldLocation position(final String folder, final int node) throws FormatException {
+			if (!folder.equals(_openFolder)) {
+				close();
+				_openFolder = folder;
+				final String path = tableFile(folder, _nodeTable);
+				if (path != null) {
+					_nodes = new DcwRecordFile(path);
+					_coordCol = _nodes.whatColumn("coordinate");
+				}
+			}
+			if (_nodes == null || _coordCol < 0 || !_nodes.getRow(_row, node)) {
+				return null;
+			}
+			final Object coords = _row.get(_coordCol);
+			if (!(coords instanceof CoordFloatString)) {
+				return null;
+			}
+			final CoordFloatString point = (CoordFloatString) coords;
+			return new WorldLocation(point.getYasFloat(0), point.getXasFloat(0), 0);
+		}
+	}
+
+	/**
+	 * @return the column naming each row's node, and the node table it is in, or
+	 *         null if there isn't one
+	 */
+	private static String[] nodeColumn(final DcwRecordFile table) {
+		for (final String[] option : NODE_COLUMNS) {
+			if (table.whatColumn(option[0]) >= 0) {
+				return option;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * @param coveragePath the folder holding the coverage
 	 * @param cat          the library's coverage table, for the tiles
 	 * @param feature      the feature class, such as "elevp"
@@ -68,70 +127,48 @@ final class PointFeatureReader {
 		if (tablePath == null) {
 			return res;
 		}
-
 		final DcwRecordFile table = new DcwRecordFile(tablePath);
 		try {
-			int nodeCol = -1;
-			String nodeTable = null;
-			for (final String[] option : NODE_COLUMNS) {
-				nodeCol = table.whatColumn(option[0]);
-				if (nodeCol >= 0) {
-					nodeTable = option[1];
-					break;
-				}
-			}
-			if (nodeCol < 0) {
-				return res;
-			}
-			final int tileCol = table.whatColumn("tile_id");
-
-			String openTile = null;
-			DcwRecordFile nodes = null;
-			int coordCol = -1;
-			final List<Object> row = new ArrayList<Object>();
-			final List<Object> nodeRow = new ArrayList<Object>();
-			try {
-				while (table.parseRow(row)) {
-					String tileFolder = coveragePath;
-					if (tileCol >= 0 && cat != null && cat.isTiledCoverage()) {
-						final TileDirectory tile = cat.getTileWithID(((Number) row.get(tileCol)).intValue());
-						if (tile == null) {
-							continue;
-						}
-						tileFolder = new File(coveragePath, tile.toString()).getPath();
-					}
-					if (!tileFolder.equals(openTile)) {
-						if (nodes != null) {
-							nodes.close();
-							nodes = null;
-						}
-						openTile = tileFolder;
-						final String nodePath = tableFile(tileFolder, nodeTable);
-						if (nodePath != null) {
-							nodes = new DcwRecordFile(nodePath);
-							coordCol = nodes.whatColumn("coordinate");
-						}
-					}
-					if (nodes == null || coordCol < 0) {
-						continue;
-					}
-					if (nodes.getRow(nodeRow, ((Number) row.get(nodeCol)).intValue())) {
-						final Object coords = nodeRow.get(coordCol);
-						if (coords instanceof CoordFloatString) {
-							final CoordFloatString point = (CoordFloatString) coords;
-							res.add(new WorldLocation(point.getYasFloat(0), point.getXasFloat(0), 0));
-						}
-					}
-				}
-			} finally {
-				if (nodes != null) {
-					nodes.close();
-				}
+			final String[] node = nodeColumn(table);
+			if (node != null) {
+				readRows(table, table.whatColumn(node[0]), new NodeTables(node[1]), coveragePath,
+						cat != null && cat.isTiledCoverage() ? cat : null, res);
 			}
 		} finally {
 			table.close();
 		}
 		return res;
+	}
+
+	private static void readRows(final DcwRecordFile table, final int nodeCol, final NodeTables nodes,
+			final String coveragePath, final CoverageAttributeTable tiles, final List<WorldLocation> res)
+			throws FormatException {
+		final int tileCol = table.whatColumn("tile_id");
+		final List<Object> row = new ArrayList<Object>();
+		try {
+			while (table.parseRow(row)) {
+				final String folder = tileFolder(coveragePath, tiles, tileCol, row);
+				final WorldLocation loc = folder == null ? null
+						: nodes.position(folder, ((Number) row.get(nodeCol)).intValue());
+				if (loc != null) {
+					res.add(loc);
+				}
+			}
+		} finally {
+			nodes.close();
+		}
+	}
+
+	/**
+	 * @return the folder holding this row's tile, or null if its tile is unknown
+	 */
+	private static String tileFolder(final String coveragePath, final CoverageAttributeTable tiles,
+			final int tileCol, final List<Object> row) {
+		if (tiles == null || tileCol < 0) {
+			return coveragePath;
+		}
+		final TileDirectory tile = tiles.getTileWithID(((Number) row.get(tileCol)).intValue());
+		return tile == null ? null : new File(coveragePath, tile.toString()).getPath();
 	}
 
 	private PointFeatureReader() {
