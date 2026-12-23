@@ -208,6 +208,7 @@ Eclipse target platform defined in `org.mwc.debrief.targetplatforms/eclipse-late
 | [KEY_CLASSES.md](KEY_CLASSES.md) | The 25 critical classes with roles and relationships |
 | [RELEASING.md](RELEASING.md) | How to cut a release: version bumping, the release tag, recovery |
 | [docs/updating-user-docs.md](docs/updating-user-docs.md) | When and how to update the Reference Guide and the tutorials: read it before changing anything users see |
+| [docs/updating-system-docs.md](docs/updating-system-docs.md) | When and how to update the UI map, specs and designs, GUI checks and these developer documents: a PR that makes one wrong corrects it |
 | [docs/dependencies/plan.md](docs/dependencies/plan.md) | Third-party library plan: scanning, security bumps, move to Maven |
 
 Each core plugin and key package also has a README.md with detailed documentation.

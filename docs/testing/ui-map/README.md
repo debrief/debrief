@@ -20,6 +20,8 @@ Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a v
 
 Not mapped yet: recording to PowerPoint, and most of the ASSET plugins.
 
+Faults found while mapping, and what was decided for each, are in the [oddities list](oddities.md).
+
 ## Choosing evidence
 
 Prefer the first that fits:
