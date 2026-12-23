@@ -2,7 +2,7 @@
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen. Not yet compared with macOS or Windows, except where it says so.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5460. Not yet compared with macOS or Windows, except where it says so.
 
 | Section | What it covers |
 |---|---|
@@ -67,10 +67,10 @@ Sample files are in the product's `sample_data` folder.
 | Frequency residuals | `S2R/freq/MultiTonalFreqPlot.dpf` | *Window > Show View > Frequency Residuals* | Measured, predicted and base frequency, and an error plot |
 | Exports | `sen_tracks.rep`, `sen_frig_sensor.dsf` | See [Exports](#exports) | Rows against the source file |
 | Shapes | any plot | [Draw one](#drawing-and-chart-features), save, close, reopen, save again | The two files match. Right-click > *Export Shape* gives the same shape as a REP line |
-| Any editable property | a plot holding that kind of item | Change it in *Properties*, save, close, reopen | The value in the reopened plot, not only in the file: some are written and never read back |
+| Any editable property | a plot holding that kind of item | Change it in *Properties*, save, close, reopen | The value in the reopened plot, not only in the file: a value can be written and never read back |
 | Any undoable operation | any | Save, do it, undo, save, diff | No difference apart from `Created`. An enabled *Undo* doesn't prove that the data came back |
 | Bulk Sensor Manager | `sample_lots_of_sensors.dpf` | Press a toolbar button, save, diff | Count `sensor` and `sensor_contact`: 13 and 13,310 at the start |
-| Unit Centric View | `sample.dpf` | Go to 06:00 and press its zoom button | COLLINGWOOD's 0600 point is 29 km to port and 18 km ahead of NELSON (the view is heading up) |
+| Unit Centric View | `sample.dpf` | Go to 06:00 | COLLINGWOOD's 0600 point is 29 km to port and 18 km ahead of NELSON (the view is heading up) |
 | Images and media | `sample.dpf`, `other_formats/TimedImages`, `AirborneSound.mp3` | [Open them](#other-views) and click an image or play | The Time Controller moves to the image's time |
 | Measuring | any | *View > Measure range bearing*, drag | Range and bearing drawn by the line, only while the button is down |
 | Cut, copy, paste | `boat1.rep` | See [the paste check](../gui-checks/paste-tracks.md) | *Copy of...* in *Outline* |
@@ -100,7 +100,7 @@ After *Cancel*, *Project Explorer* is empty and offers links to add a project.
 
 **On a Mac, Claude can't use the folder chooser behind *Browse*.** Cancel the dialog and use the third route. The [GUI checks guide](../gui-checks/README.md#starting-debrief-without-help) has the full Mac steps.
 
-**Choosing a folder that already has a project file** changes the dialog to *Import Project*, but *Add Debrief Samples* stays ticked. Untick it, or the samples are copied in again.
+**Choosing a folder that already has a project file** changes the dialog to *Import Project*, and unticks *Add Debrief Samples*, so the samples aren't copied in again.
 
 ### Workspace
 
@@ -110,9 +110,10 @@ The workspace holds settings, the window layout and the error log. It is `~/.Deb
 
 - **Open:** double-click a file in *Project Explorer*. *File > Open File...* opens one outside the project.
 - **REP files** ask for *Select track mode* once for each new track. Tick *Automatically use this mode next time* to answer it once.
-- **Fit the plot** with *View > Fit to window*. A new REP plot can run off the edge.
-- **Save:** *File > Save* on a plot opened from REP shows a notice, then *Save As* with no folder chosen. Pick the folder and press *OK*. The editor is then the new `.dpf`, and later saves ask nothing.
-- **New, empty plot:** *File > New > Debrief Plot* asks for a name, then offers Natural Earth, scale, coastline and grid.
+- **Fit the plot** with *View > Fit to window*. A REP file opens already fitted.
+- **Save:** *File > Save* on a plot opened from REP shows a notice, then *Save As* in the REP file's own folder. Press *OK*. The editor is then the new `.dpf`, and later saves ask nothing.
+- **New, empty plot:** *File > New > Debrief Plot* asks for a name, then offers Natural Earth, scale, coastline and grid. It closes the *Welcome* page, which would hide the plot.
+- **Unsaved changes:** a saved plot opens unmarked, so an asterisk on its tab means that something has changed it.
 
 ## Import
 
@@ -142,7 +143,7 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 
 **Properties:** a text value such as *Name* opens a small editor with its own *OK*. *Return* adds a line and doesn't finish the edit.
 
-**No undo:** trimming a track (it warns only afterwards), generating a TUA ellipse, grouping tracks, merging segments.
+**No undo:** generating a TUA ellipse, grouping tracks.
 
 **View** holds the mouse modes, one at a time: *Drag Track Segment*, *Drag Component*, *Drag Whole Feature*, *Measure*, *Pan*, *Zoom In* (Alt+1 to Alt+6). *Fit to window* and *Pan* are undoable, so an extra undo moves the map.
 
@@ -173,7 +174,7 @@ To fill the gap from another source, as the tutorial does:
 2. Split Frigate after 0143, and drag the new track into the gap with *Drag Whole Feature*.
 3. Select both tracks > *Group tracks into Frigate*, then right-click *Positions (3 legs)* > *Merge all track segments*. **Evidence:** 164 positions.
 
-Don't use undo after a merge. The merge itself stays, and undo reverses the drag before it, so the jump comes back in one piece.
+*Undo* after the merge brings the legs back.
 
 ## TMA
 
@@ -219,7 +220,7 @@ The course and speed under the leg, the residuals and any infill all update. *Un
 
 ### Frequency
 
-**Frequency Residuals** does the same for frequency. It predicts only for a **TMA** target. With an ordinary track as secondary, both the prediction and the measured curve vanish, with no message. *Calculate the base frequency* fits the visible cuts. *Acoustic Source* picks a transmitter for multistatics.
+**Frequency Residuals** does the same for frequency. It predicts only for a **TMA** target. With an ordinary track as secondary, only the measured values are shown. *Calculate the base frequency* fits the visible cuts. *Acoustic Source* picks a transmitter for multistatics.
 
 Neither residuals view exports text. Work the residuals out from the exports.
 
@@ -232,7 +233,7 @@ Not tried: slicing into legs, multistatics, *Resolve Bearing Ambiguity*, TMA fro
 | Export | Where | What comes out | Watch for |
 |---|---|---|---|
 | Calculated data | Time Controller's view menu | Clipboard text: tote values for each step | |
-| Flat file, SAM | the same | `<primary>_<ddHHmm>.txt`, a row a second. 46 of 47 cuts matched the `.dsf`; the last falls on the final second of the period, which isn't written | Needs exactly one visible sensor on the primary and one secondary. Positions are in yards |
+| Flat file, SAM | the same | `<primary>_<ddHHmm>.txt`, a row a second. The final second of the period is included | Needs exactly one visible sensor on the primary and one secondary. Positions are in yards |
 | Flat file, SAM twin sensor | the same | A row for each ownship position, with depths and Doppler | One or two visible sensors |
 | Doppler shift | the same | `.csv` of measured and predicted frequency | `NaN` where the cuts have no frequency. No message on success |
 | GPX | *File > Export GPX*, or right-click a track | `debrief_export.gpx`: 328 points for two tracks of 164 | Asks for a folder, not a name |
@@ -241,11 +242,10 @@ Not tried: slicing into legs, multistatics, *Resolve Bearing Ambiguity*, TMA fro
 | WMF | *File > Export WMF* | A vector picture of the plot | Goes to your home folder, as `d3_<date>_<time>.wmf`, unless *Preferences > Maritime Analysis > WMF Export directory* names another. No message on success |
 | RTF | *File > Export image as WMF embedded in RTF* | The same picture on the clipboard, for Word | |
 | GeoPDF | *File > Export to GeoPDF* | A PDF with map coordinates, a layer for each track and one for each time step | Warns above 100 steps. No message on success |
+| Shapes | Right-click a shape or a whole layer > *Export Shape* | REP lines on the clipboard | Range rings and furthest-on circles have no REP form, so nothing is copied for them, and Debrief says so if that leaves nothing |
+| Narrative to Word | *Narrative Viewer* toolbar | `<first entry's time>.docx` in the folder you choose | Holds the entries that the filter shows. Adds a number if the file exists, and says where the file is |
 
 The flat file and Doppler exports overwrite a file of the same name without asking.
-
-| Shapes | Right-click a shape or a whole layer > *Export Shape* | REP lines on the clipboard | Range rings and furthest-on circles have no REP form, so they are left out, with no message |
-| Narrative to Word | *Narrative Viewer* toolbar | `<first entry's time>.docx` in the folder you choose | Holds every entry, not only those the filter shows. No message on success |
 
 *File > Print...* is greyed out for a plot: use GeoPDF or WMF.
 
@@ -263,13 +263,13 @@ Not tried: recording to PowerPoint.
 
 ## Sensors
 
-**Right-click a sensor:** resample, cut, copy, delete, merge with others, and the array centre mode. **Right-click a cut:** keep the port or starboard bearing, restore both, delete. *Keep port bearing* needs a host position at the time of the cut.
+**Right-click a sensor:** resample, cut, copy, delete, merge with others, and the array centre mode. **Right-click a cut:** keep the port or starboard bearing, restore both, delete. A cut with no host position at its time is left alone, with a message.
 
 **Bulk Sensor Manager** (*Window > Show View*) plots the bearing of every cut on the primary track against time, with the bearing to each secondary as a thick line. It needs a primary track with sensors. Its toolbar:
 
 | Button | What it does | Undo |
 |---|---|---|
-| Auto-split sensor segments | Breaks a sensor wherever there is a gap in time | No |
+| Auto-split sensor segments | Breaks a sensor wherever there is a gap in time | Yes |
 | Trim to track period | Removes sensors that lie wholly outside the track's period. It doesn't shorten one that overlaps | Yes |
 | Remove sensor data unrelated to Secondary Tracks | Removes each sensor with no cut within 45 degrees of a secondary track | Yes |
 
@@ -279,7 +279,7 @@ Not tried: recording to PowerPoint.
 
 **Multipath Analysis:** needs a primary and exactly one secondary. Drag a sound speed profile and an interval file (`.csv`) from *Project Explorer* onto its two labels. The slider sets the target's depth, and the wand finds the best one.
 
-**Unit Centric View:** the secondaries as seen from the primary, heading up, with range rings, a grid and a snail mode. It is blank until you press *Zoom the selected plot out*. While it is showing, any plot without a primary track opens a message box, so close it when driving by script.
+**Unit Centric View:** the secondaries as seen from the primary, heading up, with range rings, a grid and a snail mode. It draws as soon as it opens, and again when a primary track is assigned. Without one, the view says so.
 
 **Image Viewer:** right-click a folder in *Project Explorer* > *Load in image viewer*. Files must be named by time, such as `19951212_093600.jpg`. Clicking an image moves the plot to its time, and stepping the plot picks the nearest image.
 
@@ -313,7 +313,7 @@ Not tried: recording to PowerPoint.
 - **Sensors arrive hidden** unless the wizard was told otherwise.
 - **After swapping a plugin in a build, start with `-clean`**, or Debrief runs its cached copy of the old one.
 
-- **Undo can report success and not restore the data.** Compare saved files instead of trusting the menu.
+- **Undo can report success and not restore the data exactly**, as after dragging the end or centre of a TMA leg. Compare saved files instead of trusting the menu.
 
 ## Coverage
 
