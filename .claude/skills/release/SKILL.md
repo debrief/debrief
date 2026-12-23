@@ -169,6 +169,10 @@ and confirm:
 
 Report the release URL.
 
+Then list the documentation that is waiting for the website: the Reference Guide,
+any changed tutorial PDFs, and open pull requests in debrief/debrief.github.io.
+See `docs/updating-user-docs.md`. Ask before merging there, because it publishes.
+
 ## If something goes wrong
 
 - **Before the tag**: close the PR, `git checkout -- .`, nothing is published.

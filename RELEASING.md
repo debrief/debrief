@@ -28,6 +28,10 @@ gh api 'repos/debrief/debrief/issues?labels=needs-gui-check&state=closed&per_pag
 If it lists any, run their scripts first: see
 [docs/testing/gui-checks/README.md](docs/testing/gui-checks/README.md).
 
+Check too that the tutorial PDFs in
+`org.mwc.cmap.combined.feature/root_installs/` are up to date, because they ship
+with the product.
+
 ### 1. Preview what will change
 
 From a clean `develop` that is up to date with `origin`:
@@ -108,6 +112,12 @@ Debrief Lite zip and the Windows MSI — with `RELEASE_NOTES.md` as its body.
 
 Only release-shaped tags publish — `YYYYMMDD_N_N_N`, e.g. `20250307_3_1_44`. A
 scratch tag pushed to trigger a build will not ship a release.
+
+### 6. Update the website's documentation
+
+Once the release is published, put the Reference Guide and any changed tutorial
+PDFs on the website, and merge any website pull request that was waiting for the
+release. See [docs/updating-user-docs.md](docs/updating-user-docs.md).
 
 ## Version scheme
 
