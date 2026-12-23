@@ -1,0 +1,139 @@
+# Feature Specification: XY Plot Follows the Open Plot
+
+**Issue**: [#4516](https://github.com/debrief/debrief/issues/4516)
+**Created**: 2026-12-23
+**Status**: Requirements endorsed by AEUK (December 2026); not yet built
+**Input**: "When I swap between REP file tabs it would be useful if the XY plot updated to show the new data." Each simulation run is open in its own tab, and each run holds the same named tracks.
+
+R-numbers in brackets are the requirements in the issue that AEUK endorsed. Requirements marked *(added)* come from checking the code, and fill a gap the issue left.
+
+## User Scenarios & Testing
+
+### User Story 1 - Compare runs by switching tabs (Priority: P1)
+
+As an analyst with several simulation runs open, I switch plot tabs and the XY plot redraws the same calculation, for the same named tracks, from the run I am looking at.
+
+**Why this priority**: It is the original request. Without it, the analyst recreates the graph for every run.
+
+**Independent Test**: Open two plots that hold the same track names, create a range plot from the first, turn on Follow open plot, and switch tabs.
+
+**Acceptance Scenarios**:
+
+1. **Given** a range plot of NELSON and COLLINGWOOD made from `run_01.rep`, with Follow open plot on, **When** the analyst activates `run_02.rep`, **Then** the graph shows range from the positions in `run_02.rep` and the title names `run_02.rep`.
+2. **Given** the same graph with Follow open plot off, **When** the analyst activates `run_02.rep`, **Then** nothing in the graph changes.
+3. **Given** Follow open plot is on, **When** the analyst moves the time slider in `run_02.rep`, **Then** the graph's time marker follows it, and the slider of `run_01.rep` no longer moves it.
+4. **Given** Follow open plot is on, **When** the analyst closes `run_01.rep`, **Then** the XY plot stays open.
+
+### User Story 2 - Know what is missing (Priority: P2)
+
+As an analyst, I can see when the run on screen doesn't hold a track the graph needs, so I never read an old or partial graph as if it were complete.
+
+**Why this priority**: A graph that silently omits a track, or keeps the last run's data, gives a wrong result.
+
+**Independent Test**: Switch to a plot that lacks a secondary track, then to one that lacks the primary.
+
+**Acceptance Scenarios**:
+
+1. **Given** Follow open plot is on, **When** the new plot has no COLLINGWOOD, **Then** its series is left out and the subtitle reads "No COLLINGWOOD in run_07.rep".
+2. **Given** a relative calculation, **When** the new plot lacks the primary track, **Then** the graph is cleared and the subtitle names the missing primary.
+3. **Given** a cleared graph, **When** the analyst activates a plot that has the tracks, **Then** the full graph returns.
+
+### User Story 3 - Compare over the same period (Priority: P2)
+
+As an analyst, I lock the time axis, so that each run is drawn over the same period.
+
+**Independent Test**: Zoom to a period, turn on Lock time period, switch tabs, and compare the axis limits.
+
+**Acceptance Scenarios**:
+
+1. **Given** Lock time period is on, **When** the graph is rebuilt from another plot, **Then** the time axis keeps the same start and end, to the millisecond.
+2. **Given** Lock time period is off, **When** the graph is rebuilt, **Then** the time axis fits the new plot's data.
+
+### User Story 4 - Keep the settings after a restart (Priority: P3)
+
+As an analyst, I restart Debrief and an XY plot that was following still follows.
+
+**Independent Test**: Save the workbench state with both toggles on, restart, and switch tabs.
+
+**Acceptance Scenarios**:
+
+1. **Given** both toggles were on at exit, **When** Debrief restarts and the analyst activates a plot, **Then** both toggles are on and the graph rebuilds from that plot.
+
+### Edge Cases
+
+- **Same name twice**: a plot can hold a track and a track in a layer with the same name. The top-level track is used. If the name still matches more than one item, the item is treated as missing, and the subtitle says the name is ambiguous.
+- **Locked period outside the new run's data**: the axis stays locked, the graph is empty, and the subtitle says "No data in the locked period".
+- **Hi-res time mode** gives a numeric time axis; locking applies to it too.
+- **Rapid tab switching**: only the last activated plot is drawn.
+- **Doppler plots**: the frequency and speed of sound entered in the wizard are reused. The wizard doesn't open again.
+- **A plot with no time period**, for example one with no dated data, is treated as having no matching data.
+- **Data edited in the followed plot** updates the graph if "listen for data changes" is on, as today.
+
+## Requirements
+
+### Functional Requirements
+
+- **FR-001** [R1]: The XY plot toolbar MUST have a "Follow open plot" toggle, off by default. With it off, behaviour MUST be as today, including closing with the plot it was made from.
+- **FR-002** [R2]: With it on, activating another plot editor MUST rebuild the graph with the same calculation, the same primary and the same secondary tracks. Names MUST match exactly, including case.
+- **FR-003** [R3]: A secondary track that is missing MUST be left out and named in the subtitle. If the primary of a relative calculation is missing, the graph MUST be cleared and the subtitle MUST say why.
+- **FR-004** [R4]: The title MUST name the plot the data came from, for example "Range vs Time plot (run_07.rep)". A title the analyst has typed MUST NOT be overwritten; the plot name then goes in the subtitle.
+- **FR-005** [R5]: The toolbar MUST have a "Lock time period" toggle, off by default. When on, the time axis MUST keep its start and end on every rebuild, and data MUST be calculated for that window.
+- **FR-006** *(added)*: When unlocked, the calculation period MUST come from the newly activated plot, by the same rules as a new XY plot (the Time Controller period, trimmed to the primary track).
+- **FR-007** [R6]: With Follow open plot on, closing any plot MUST NOT close the XY plot. If the followed plot closes, the last graph stays until another plot is activated.
+- **FR-008** *(added)*: If Follow open plot is turned off, the XY plot MUST become tied to the plot it currently shows. If that plot has closed, the graph stays as a static copy.
+- **FR-009** [R7]: Activating a view, or an editor that isn't a plot, MUST change nothing.
+- **FR-010** *(added)*: The time marker, the data-change listeners and the close behaviour MUST move to the followed plot together. No listener may remain on the previous plot.
+- **FR-011** *(added)*: Colours, fonts, line width, axis orientation, relative times and symbol settings of the graph MUST survive a rebuild.
+- **FR-012** [R8]: Both toggles, and what is needed to rebuild (calculation, its parameters, track names, locked period), MUST be saved with the XY plot and restored.
+- **FR-013** *(added)*: The toggle MUST be disabled for XY plots that can't be rebuilt: sensor range plots, and plots saved by an earlier version.
+- **FR-014** [R-doc]: The user manual MUST describe both toggles.
+
+### Key Entities
+
+- **Plot recipe**: the calculation and its parameters, whether it is relative, the primary name, the ordered secondary names, and the locked period if there is one. It holds names, never track objects.
+
+### Out of Scope
+
+- Overlaying several runs on one graph.
+- Aligning runs that start at different times. Locking uses absolute time.
+- Cross-section plots, and Debrief Lite.
+
+## Success Criteria
+
+- **SC-001**: With 10 runs of the same tracks open, the analyst sees the graph for every run by activating each tab once, with no menu or dialog.
+- **SC-002**: For each run, the followed graph's data points are identical to those of an XY plot made afresh from that run over the same period.
+- **SC-003**: After 50 tab switches, each plot that isn't followed has no listener left by the XY plot.
+- **SC-004**: With both toggles off, all existing XY plot tests pass unchanged.
+
+## Implementation Notes
+
+Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PROPOSED** is a design suggestion.
+
+- **VERIFIED** `XYPlotView.editorListener` has an empty `partActivated`, and `partClosed` hides the view. `XYPlotView.editor` is whichever editor was active when the chart was first set up.
+- **VERIFIED** The `DatasetProvider` made in `XYPlotGeneratorButtons.createDatasetProvider` captures the `Layers`, the track objects and a fixed start and end time, so all three must be replaced.
+- **VERIFIED** `setupFiringChangesToChart()` returns early once `_timeListener` is set, and nothing removes that listener, even in `dispose()`. FR-010 needs a detach step.
+- **VERIFIED** After a restart the view holds only the saved dataset. There is no provider, so FR-012 needs the recipe in the memento.
+- **VERIFIED** `Layers.findLayer` ignores case at the top level, returns only the first match, and skips layers with more than 1,000 items, so it can't be used as it stands for FR-002.
+- **VERIFIED** The view's secondary ID is the title without a file name (`page.showView(plotId, theTitle, ...)`). Making the same graph from a second plot therefore reuses the first view. Change the display name for FR-004, not the ID.
+- **PROPOSED** Put the recipe and its name matching in a class with no SWT dependency, which builds a `DatasetProvider` from a recipe, a `Layers` and a period. `XYPlotGeneratorButtons` uses it for new plots too, which gives SC-002 by construction.
+- **PROPOSED** Take the period from the activated editor's own `TimeControlPreferences` (slider start and end), not the Time Controller view: the order in which the two views hear of the activation isn't guaranteed.
+- **PROPOSED** Store the recipe as plain memento strings and booleans, beside `DO_WATERFALL`. Leave the `XYPlotStateXml` allow-list alone. Identify the calculation by a stable key, not its display title.
+
+### Suggested order
+
+1. The recipe class, with new plots built through it (no visible change).
+2. Follow open plot, with listener handover and missing-track messages.
+3. Lock time period.
+4. Saving and restoring, then the manual.
+
+## Verification
+
+| What | How | Covers |
+|---|---|---|
+| Recipe rebuilt against a second `Layers`: all names, one missing, primary missing, wrong case, ambiguous name | Unit test, `org.mwc.cmap.xyplot/test` | FR-002, FR-003, SC-002 |
+| Recipe and toggles through the memento, and a memento from an earlier version | Unit test beside `XYPlotStateXmlTest` | FR-012, FR-013 |
+| Two plots, switch tabs, check title; close the first plot; toggle off | SWTBot, `org.mwc.debrief.ui.test` | FR-001, FR-004, FR-007 to FR-010 |
+| Locked axis limits before and after a switch | SWTBot | FR-005, FR-006 |
+| Formatting looks the same after a switch | GUI check script, `docs/testing/gui-checks/` | FR-011 |
+
+**Size**: M
