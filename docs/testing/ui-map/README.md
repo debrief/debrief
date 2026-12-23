@@ -2,7 +2,7 @@
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. The [XY plots](#xy-plots) section was mapped on 23 December. Not yet compared with macOS or Windows, except where it says so.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. [XY plots](#xy-plots), the remaining importers, *Drag Component*, *Zoom In*, [Cross Section](#cross-section) and [chart backdrops](#chart-backdrops) were mapped on 23 December. Not yet compared with macOS or Windows, except where it says so.
 
 | Section | What it covers |
 |---|---|
@@ -12,12 +12,13 @@ Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a v
 | [Repairing a track](#repairing-a-track) | Splitting, aligning and merging |
 | [TMA](#tma) | Sensor cuts to target legs, residuals, infill |
 | [Exports](#exports) | Every route out, and what each file holds |
-| [Drawing and chart features](#drawing-and-chart-features) | Shapes, dynamic shapes, time displays, chart backdrops |
+| [Drawing and chart features](#drawing-and-chart-features) | Shapes, dynamic shapes, time displays |
+| [Chart backdrops](#chart-backdrops) | Chart library, ETOPO and VPF, and the data each needs |
 | [Sensors](#sensors) | Sensor and cut operations, the Bulk Sensor Manager |
-| [Other views](#other-views) | Narrative Viewer, Multipath Analysis, Unit Centric View, images, audio and video |
+| [Other views](#other-views) | Narrative Viewer, Cross Section, Multipath Analysis, Unit Centric View, images, audio and video |
 | [Preferences](#preferences) | What each page sets |
 
-Not mapped yet: VPF and ETOPO charts (they need data files), recording to PowerPoint, and most of the ASSET plugins.
+Not mapped yet: recording to PowerPoint, and most of the ASSET plugins.
 
 ## Choosing evidence
 
@@ -76,6 +77,14 @@ Sample files are in the product's `sample_data` folder.
 | Bulk Sensor Manager | `sample_lots_of_sensors.dpf` | Press a toolbar button, save, diff | Count `sensor` and `sensor_contact`: 13 and 13,310 at the start |
 | Unit Centric View | `sample.dpf` | Go to 06:00 | COLLINGWOOD's 0600 point is 29 km to port and 18 km ahead of NELSON (the view is heading up) |
 | Images and media | `sample.dpf`, `other_formats/TimedImages`, `AirborneSound.mp3` | [Open them](#other-views) and click an image or play | The Time Controller moves to the image's time |
+| KML import | a file of `Placemark`s, each with a `TimeStamp` and a `MultiGeometry` | Drop it on a plot, save | One track for each id, with the file's positions, courses, speeds and times |
+| BRT import | a file of `time, bearing` lines inside a track's period | Drop it, step through the wizard, save | Each bearing is the track's course plus the one in the file. For a towed array, the ambiguous bearing is the course minus it |
+| Dragging a component | a plot with shapes | *View > Drag Component*, drag a corner, save, diff | Only that corner differs |
+| Zoom In | any | Drag a box, then undo | *Undo Zoom in operation*. The map returns to where it was |
+| Cross Section | tracks with depths, and a line | [Select the line](#cross-section), step the time | A screenshot, against distances worked out from the positions |
+| Chart library | [a folio](#chart-backdrops) | *Chart Features > Chart Library*, then *Load Chart* | The chart's corners against the grid, and its layer after reopening |
+| ETOPO | a file with known depths | *Chart Features > ETOPO*, show contours | Each contour on the longitude or latitude worked out from the file |
+| VPF | [the sample](#chart-backdrops) | Reveal *Roads* and *Lakes*, set a colour | They fill 97.75 to 97.5W, 31 to 31.25N, and are there after reopening |
 | Measuring | any | *View > Measure range bearing*, drag | Range and bearing drawn by the line, only while the button is down |
 | Cut, copy, paste | `boat1.rep` | See [the paste check](../gui-checks/paste-tracks.md) | *Copy of...* in *Outline* |
 
@@ -130,12 +139,21 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 | `.dpf`, `.xml` | Nothing | Yes |
 | `.gpx` | Nothing | 1.0 and 1.1 |
 | `.log` (NMEA) | Frequency for ownship and AIS, split into legs | Yes |
-| `.txt` | The contents choose the importer. Nisida and AIS ask nothing. Antares asks name, month and year. C-Log asks the track name. OTH-Gold asks about ellipses | All but NMEA radar |
-| `.csv` | Nothing | UK exchange format only |
-| `.docx`, `.doc`, `.pdf` | Which narrative types to import, and whether to trim to the tracks' period. Nothing is ticked at first | Word loaded. The others as far as the dialog |
+| `.txt` | The contents choose the importer. Nisida and AIS ask nothing. Antares asks name, month and year. C-Log asks the track name. OTH-Gold asks about ellipses | Yes |
+| `.csv` | Nothing. The contents choose between the UK exchange format and S2087 (a track named after the file, always blue) | Yes |
+| `.docx`, `.doc`, `.pdf` | Which narrative types to import, and whether to trim to the tracks' period. Nothing is ticked at first | Yes. 368 entries from the PDF, 371 from `.doc` |
 | `.csv.gz` (compressed C-Log) | Nothing. The name chooses what is read: `_OSD_` ownship, `_SystemTrack` other tracks, `SensorTrack` bearings. The part before the first `_` names the host track, which must already be there for bearings | All three samples in `other_formats/csv_gz` |
 | `.shp`, `.tif` | Nothing. Each becomes a layer, and the plot stores only the file's full path | Yes |
-| `.kml`, `.kmz`, `.brt` | | No |
+| `.kml`, `.kmz` | Nothing | Yes. See below |
+| `.brt` | Wizard: name, towed array or not, array offset, colour, default range, show once loaded. It asks for the track only when the plot has several and not exactly one of them is blue | Yes |
+
+**KML** comes in two forms. `Placemark`s holding a `MultiGeometry` and a `TimeStamp` become tracks named `<file>-<id>`. Any it can't read are listed in a dialog and the rest load. From a `.kmz`, the name is that of the file inside, usually `doc`. A `LineString`, as GPS loggers write, becomes one track whose times start at the present moment, a second apart. The start time in the file's name isn't used, though the manual says it is. Google's `gx:Track` isn't supported, and a message says so.
+
+**BRT:** a range of 0 draws bearings of no fixed length. Cuts outside the track's period are dropped without a message.
+
+**NMEA radar** (`$RATTM` lines in a `.txt`) needs the radar's position first, in *Preferences > Debrief-specific settings*. If it's blank, nothing loads and only the error log says why.
+
+None of these can be undone.
 
 ## Tracks
 
@@ -150,6 +168,10 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 **No undo:** generating a TUA ellipse, grouping tracks.
 
 **View** holds the mouse modes, one at a time: *Drag Track Segment*, *Drag Component*, *Drag Whole Feature*, *Measure*, *Pan*, *Zoom In* (Alt+1 to Alt+6). *Fit to window* and *Pan* are undoable, so an extra undo moves the map.
+
+**Drag Component** moves one part of a feature: the end of a line or vector, a corner of a polyline, polygon or rectangle, the edge of a circle or ellipse, or a planning leg's handles. Dragging the middle of a rectangle moves all of it. Undo restores all of these except a circle or ellipse, which comes back a different size.
+
+**Zoom In:** drag a box to fill the map with it. Dragging from bottom right to top left zooms **out** instead. A click does nothing.
 
 ## Time
 
@@ -355,7 +377,29 @@ Not tried: recording to PowerPoint.
 - **Track Segment** asks for a track, a name, a start time and a leg name.
 - **Dynamic Shapes** open a wizard: *Timings*, then *Bounds*, then *Styling*. *Next* stays grey until there is a start or an end time. A *Sensor Arc* also needs a track. They show only when the plot's time is inside their period.
 
-**Chart Features** menu: scale, grids, coastline and Natural Earth go to the *Chart Features* layer, and the two *Time Displays* to *Dynamic Features*. *Chart Library* needs a folder in *Preferences > Chart backdrops*. ETOPO needs its data file, and says so only in the error log.
+**Chart Features** menu: scale, grids, coastline and Natural Earth go to the *Chart Features* layer, and the two *Time Displays* to *Dynamic Features*. The rest are below.
+
+## Chart backdrops
+
+Three *Chart Features* need data that Debrief doesn't include. Set each folder in *Preferences > Maritime Analysis* first. **With no data, none of them shows a message.** The map just stays empty.
+
+| | Folder to set | What it must hold | Data for testing |
+|---|---|---|---|
+| Chart Library | *Chart backdrops* | One subfolder for each folio, holding `rasterExtents_ARCS_Export.shp` (the outlines, with the chart's file name as an attribute) and the GeoTIFFs | Made by script |
+| ETOPO | *ETOPO* | `ETOPO2.raw`: 10800 by 5400 big-endian 16-bit heights in metres, by row from 90N 180W | Made by script. The real file is NOAA's ETOPO2, not tried here |
+| VPF | *VPF* | A VMap or DCW library: the folder with `lat.` and `dht.` in it | VMap level 2 for part of Texas, 4 MB, in the [OGDI test suite](https://sourceforge.net/projects/ogdi/files/OGDI_Test_Suite/3.1/). Remove the stray last byte (a newline) of `texash/tileref/tileref.aft`, or Debrief draws none of it |
+
+**Chart Library:** choose a folio, and a layer of red outlines appears, one for each chart. Right-click an outline > *Load Chart* to add that chart as its own layer and zoom to it. Both come back when the plot is reopened. If the chart's file is missing, a *(Not found)* layer appears and only the log explains.
+
+**ETOPO:** depth shading, a key, and contours at the interval in *Properties*. It is opaque unless its transparency is set, so it can hide the chart outlines. *Line thickness* and *Bathy resolution* go back to their defaults on reopening.
+
+**VPF:** adds *VPF* > library > coverage (*Hydrography*, *Transportation*...) > feature type (*Roads*, *Lakes and Reservoirs*...). All are hidden at first, so reveal each level. Then:
+
+- **Set a colour.** Every type starts white, which can't be seen on the default background. White lakes also blank out the tracks under them.
+- **Reveal types one at a time.** If one of them isn't in the data, it stops the others in the same coverage from being drawn. The only sign is "Error painting VPF for first time" in the log. *Select all Children* and *Reveal* usually does this.
+- Point features (wells, landmarks, spot heights) are never drawn. Lines, areas and text are.
+
+Colours and visibility come back on reopening. Adding any of the three can be undone.
 
 ## Sensors
 
@@ -372,6 +416,18 @@ Not tried: recording to PowerPoint.
 ## Other views
 
 **Narrative Viewer:** new entry, search, highlight phrases, clip text, font size, export to Word. *Create new narrative entry* asks for track, time, type and text, one page each. Double-click an entry to go to its time.
+
+### Cross Section
+
+*Window > Show View > Other... > CMAP > Cross Section*. It shows the depth of each visible track against the distance along a line, at the current time.
+
+1. Draw a line (*Drawing > Line*) or import one, and select it in *Outline*. Until then the view says *Waiting for line*.
+2. Set a time. Each track is a point: kilometres from the start of the line, and height in metres, so depths are negative. A track beyond either end isn't shown.
+3. For a trail, choose a period (up to 2 hours) in the view's list. *Fade* makes older points paler.
+
+It follows the Time Controller. After changing the line, or coming back from another plot, select something else and then the line again: until then the distance axis keeps the old length, or the view is empty. A restart keeps the period but not the line. Right-click gives *Save as...*, *Print...* and zoom. There is no text copy.
+
+### The rest
 
 **Multipath Analysis:** needs a primary and exactly one secondary. Drag a sound speed profile and an interval file (`.csv`) from *Project Explorer* onto its two labels. The slider sets the target's depth, and the wand finds the best one.
 
@@ -411,16 +467,17 @@ Not tried: recording to PowerPoint.
 - **On Linux, the XY plot's clipboard commands need a full Java runtime** (`openjdk-25-jre`). With a headless one they do nothing, and only the log says so.
 - **After swapping a plugin in a build, start with `-clean`**, or Debrief runs its cached copy of the old one.
 
+- **A log entry of "Successfully loaded" doesn't prove that anything loaded.** A `.kmz` that isn't a zip file, a `.brt` whose cuts all miss the track's period and a cancelled Word import all leave one.
 - **Undo can report success and not restore the data exactly.** Compare saved files instead of trusting the menu.
 
 ## Coverage
 
 | | Listed in the code | Used here |
 |---|---|---|
-| Views | 18 | 14. Not used: Cross Section, Path editor, Live Data, Data Feed |
-| File loaders | 21 | 16, two of them only as far as their dialog |
-| Mouse modes | 6 | 4: TMA segment, whole feature, measure, pan |
-| Chart Features and Drawing commands | 28 | All but the VPF and ETOPO charts and the chart library, which need data files |
+| Views | 18 | 15. Not used: Path editor, Live Data, Data Feed |
+| File loaders | 21 | All |
+| Mouse modes | 6 | All |
+| Chart Features and Drawing commands | 28 | All. The chart library and ETOPO with made-up data |
 | Exports | 14 | 12 |
 | Preference pages | 14 | All opened. 2 changed: CSV Export Wizard, WMF Export directory |
 
