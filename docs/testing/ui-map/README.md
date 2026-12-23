@@ -2,7 +2,7 @@
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. [XY plots](#xy-plots), the remaining importers, *Drag Component*, *Zoom In*, [Cross Section](#cross-section) and [chart backdrops](#chart-backdrops) were mapped on 23 December, and the fixes to the oddities found then are included. Not yet compared with macOS or Windows, except where it says so.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. [XY plots](#xy-plots), the remaining importers, *Drag Component*, *Zoom In*, [Cross Section](#cross-section) and [chart backdrops](#chart-backdrops) were mapped on 23 December, and the fixes to the oddities found then are included, as is [reloading a REP file](#import) (#5482). Not yet compared with macOS or Windows, except where it says so.
 
 | Section | What it covers |
 |---|---|
@@ -158,6 +158,10 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 **NMEA radar** (`$RATTM` lines in a `.txt`) needs the radar's position first, in *Preferences > Debrief-specific settings*. If it's blank, nothing loads and a message says where to set it.
 
 All three can be undone and redone from the Edit menu, as *Import <file>*, *Import BRT <sensor>* and *Import NMEA radar*. A saved plot after undo matches the one before exactly.
+
+**Reloading a REP file** (#1793, PR #5482). Right-click anything that came from a `.rep`, `.dsf` or `.dtf` file in *Outline* or on the map: the menu ends with *Reload <file>* and a *Watch <file>* checkbox. Reload asks first (*Don't ask again* sets a preference), reads the file again with the answers given at load time, so no import questions, and reports what it removed. Names, colours, line styles and label settings the user changed are kept, and the undo history is cleared. A missing file says so and changes nothing. *Watch* reloads without asking about 2 seconds after the file stops changing; the status line says when. A file that starts with `;;DEBRIEF_SETTING: watch_file true` is watched from the moment it loads. Evidence: *Outline* item counts (`Sensor:S1 (5 cuts)`), the status line text, the Time Controller's slider range, a saved DPF. Neither the plot nor the watch survives closing it.
+
+When Eclipse notices that a REP file the plot loaded has changed (for example after *F5* in *Project Explorer*), the plot reloads it in the same way, asking first unless it is watched. Other plots whose own file changes, such as a DPF, are still closed and reopened without saving.
 
 ## Tracks
 

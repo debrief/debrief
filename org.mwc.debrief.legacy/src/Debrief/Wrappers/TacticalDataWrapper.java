@@ -389,6 +389,22 @@ abstract public class TacticalDataWrapper extends MWC.GUI.PlainWrapper
 	}
 
 	/**
+	 * swap our items for those of another set, as when a REP file is loaded again
+	 * (#1793). Our name and formatting stay as they are
+	 *
+	 * @param source the set that gives up its items
+	 */
+	public void replaceItems(final TacticalDataWrapper source) {
+		final List<Editable> items = new ArrayList<Editable>(source._myContacts);
+		source._myContacts.clear();
+		source.clearNearestCache();
+		_myContacts.clear();
+		_timePeriod = null;
+		clearNearestCache();
+		items.forEach(this::add);
+	}
+
+	/**
 	 * record our items, before they're resampled
 	 *
 	 * @return puts them back

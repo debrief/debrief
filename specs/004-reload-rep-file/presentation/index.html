@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debrief: reloading a REP file (#1793)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+/* Same look as the AEUK release deck: admiralty-chart colours, Overpass,
+   one idea per slide, the finding as the title, evidence below */
+:root{--sea:#bfe3ee;--land:#fbfbf2;--brown:#a8551b;--ink:#13242e;--mag:#d6127e;--night:#0d1c24}
+.reveal-viewport{background:var(--land)}
+.reveal{font-family:Overpass,system-ui,sans-serif;color:var(--ink);font-size:30px}
+.reveal h1,.reveal h2{font-family:Overpass,sans-serif;font-weight:800;color:var(--ink);text-transform:none;letter-spacing:0;line-height:1.05;text-wrap:balance}
+.reveal h1{font-size:2.1em}.reveal h2{font-size:1.45em;margin-bottom:.5em}
+.reveal p,.reveal li{line-height:1.4}
+.reveal .tag{display:inline-block;font-size:.55em;font-weight:600;color:var(--brown);border:2px solid var(--brown);border-radius:4px;padding:0 .4em;margin-left:.3em;vertical-align:middle}
+.reveal section{text-align:left}
+.title-band{background:var(--night);color:var(--land)}
+.reveal .title-band h1{color:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.pair figure{margin:0}.pair img{width:100%;max-height:430px;object-fit:contain;background:#fff;border-radius:6px;margin:0;box-shadow:0 2px 0 var(--brown)}
+figcaption{font-size:.6em;font-weight:600;margin-top:.3em}
+.bad-t{color:#b3261e}.good-t{color:#1d6b3a}
+.ch{width:100%;background:#fff;border-radius:6px;border:1px solid #d9d2bf}
+.ch text{font:13px Overpass,sans-serif;fill:#4a5a63}.ch .grid{stroke:#e8e2d0}
+.ch .bad{fill:none;stroke:#b3261e;stroke-width:3}.ch circle.bad{fill:#b3261e}
+.ch .good{fill:none;stroke:#1d6b3a;stroke-width:3}.ch circle.good{fill:#1d6b3a;stroke:none}
+.reveal pre{width:100%;box-shadow:none;font-size:.5em;margin:0 0 .6em;white-space:pre}
+.reveal pre code{display:block;white-space:pre;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--night);color:#e6f2f5;padding:16px;border-radius:6px;max-height:none;line-height:1.5}
+.reveal table{font-size:.6em;width:100%}.reveal table th{color:var(--brown)}
+.reveal table td,.reveal table th{border-bottom:1px solid #d9d2bf;padding:.3em .5em}
+.small{font-size:.62em;color:#4a5a63}
+.problem{font-size:.62em;background:#fff;border-left:6px solid var(--mag);padding:.45em .8em;margin:-.2em 0 .7em;border-radius:0 4px 4px 0}
+.problem b{color:var(--mag);margin-right:.4em}
+.sym img{width:300px;max-width:100%}
+.shot{width:100%;max-height:520px;object-fit:contain;border-radius:6px;box-shadow:0 2px 0 var(--brown);background:#fff}
+.one{display:grid;grid-template-columns:1fr;gap:8px}
+.rep{white-space:pre}.rep .st{color:#ffd27a;font-weight:600}.rep .cm{color:#8fb3c4}
+.side{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}
+.illus{font-size:.5em;font-weight:600;color:var(--mag);letter-spacing:.04em;text-transform:uppercase}
+.reveal pre.rep code{font-size:1.15em}
+.k{color:#ffd479}.v{color:#9be7a7}.u{color:#8fd3ff}
+.flow{width:100%;background:#fff;border-radius:6px;border:1px solid #d9d2bf}
+.flow text{font:15px Overpass,sans-serif;fill:#13242e}.flow .b{fill:#bfe3ee;stroke:#13242e;stroke-width:1.5}
+.flow .p{fill:#fbfbf2;stroke:#a8551b;stroke-width:1.5}.flow .g{fill:#e3f2e7;stroke:#1d6b3a;stroke-width:1.5}
+.flow .r{fill:#fbe3e1;stroke:#b3261e;stroke-width:1.5}.flow line,.flow path{stroke:#13242e;stroke-width:1.5;fill:none}
+.flow .lbl{font-size:12px;fill:#4a5a63}.flow .hd{font-weight:800;font-size:16px}
+.status{width:100%;max-width:620px;border:1px solid #d9d2bf;border-radius:4px}
+.tri{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px;align-items:start}.tri img{width:100%;border-radius:6px;box-shadow:0 2px 0 var(--brown);background:#fff}
+</style></head>
+<body>
+<div class="reveal"><div class="slides">
+
+<section class="title-band" data-background-color="#0d1c24">
+<h1>Reload a REP file, and keep the plot you built</h1>
+<p>Reload and Watch for Debrief 3.3.0 <span class="tag" style="color:#f0b27a;border-color:#f0b27a">#1793</span> <span class="tag" style="color:#f0b27a;border-color:#f0b27a">PR #5482</span></p>
+<p class="small" style="color:#bfe3ee">Screenshots from the Linux build, driven on 23 December 2026. The test tracks are made up.</p>
+</section>
+
+<section>
+<h2>Re-running a model used to mean rebuilding the plot</h2>
+<p class="problem"><b>Before</b>A simulation writes a REP file. The analyst loads it, renames tracks, sets colours, line styles and labels. The model runs again&hellip; and the only way to see the new data was to close the plot and start over.</p>
+<ul>
+<li><b>Reload</b> reads the file again into the same plot. The data is new, but how it looks is kept.</li>
+<li><b>Watch</b> does it by itself, each time the file is saved.</li>
+<li>The import questions (DR or OTG, sensor names, ranges) are <b>not asked again</b>: the first answers are reused.</li>
+</ul>
+</section>
+
+<section>
+<h2>Right-click anything that came from the file</h2>
+<div class="side">
+<figure><img class="shot" src="img/menu.png" alt="Right-click menu with Reload run.rep and Watch run.rep"><figcaption>The track's menu ends with Reload and a Watch checkbox</figcaption></figure>
+<div class="small">
+<p>On any track, sensor, TMA solution or annotation loaded from a <code>.rep</code>, <code>.dsf</code> or <code>.dtf</code> file, in <i>Outline</i> or on the map.</p>
+<p>The menu names the file, so with several files in one plot you can tell which one you'll reload.</p>
+<p>Only in the right-click menu, as decided. Nothing new on the toolbar.</p>
+</div></div>
+</section>
+
+<section>
+<h2>New data, same look</h2>
+<p class="small">The file changed: NELSON's positions moved, COLLINGWOOD was dropped and HOOD was added. In Debrief, NELSON had been renamed <b>Flagship</b>, made dotted, and given 2-minute labels.</p>
+<div class="pair">
+<figure><img style="max-height:470px" src="img/before.png" alt="The plot before reloading"><figcaption>Before: Flagship and COLLINGWOOD</figcaption></figure>
+<figure><img style="max-height:470px" src="img/after.png" alt="The plot after reloading"><figcaption class="good-t">After: Flagship in its new place, still called Flagship, still 2-minute labels, line style still Dotted in its menu. HOOD added, COLLINGWOOD gone</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>It asks first, then says what changed</h2>
+<div class="pair">
+<figure><img src="img/confirm.png" alt="Reload confirmation dialog"><figcaption>The file wins over hand edits to its data, so Debrief warns first. <i>Don't ask again</i> turns this off</figcaption></figure>
+<figure><img src="img/report.png" alt="Report listing the removed track"><figcaption>Anything no longer in the file is listed as removed</figcaption></figure>
+</div>
+<img class="status" src="img/status.png" alt="Status line: Reloaded run.rep at 15:09:09, 1 item removed">
+<p class="small">The status line keeps a note of the last reload. Undo history is cleared, since a reload can't be undone.</p>
+</section>
+
+<section>
+<h2>How Debrief matches the file to the plot</h2>
+<svg class="flow" viewBox="0 0 960 330" role="img" aria-label="Matching items in the file to items in the plot by their name in the file">
+<text x="40" y="30" class="hd">In run.rep now</text><text x="620" y="30" class="hd">In the plot</text>
+<rect class="b" x="40" y="50" width="250" height="44" rx="6"/><text x="56" y="77">NELSON (new positions)</text>
+<rect class="b" x="40" y="120" width="250" height="44" rx="6"/><text x="56" y="147">HOOD</text>
+<rect class="b" x="40" y="190" width="250" height="44" rx="6"/><text x="56" y="217">;TEXT: start line</text>
+<rect class="p" x="620" y="50" width="300" height="44" rx="6"/><text x="636" y="77">Flagship (was NELSON in the file)</text>
+<rect class="g" x="620" y="120" width="300" height="44" rx="6"/><text x="636" y="147">HOOD (added)</text>
+<rect class="p" x="620" y="190" width="300" height="44" rx="6"/><text x="636" y="217">start line (same place in order)</text>
+<rect class="r" x="620" y="260" width="300" height="44" rx="6"/><text x="636" y="287">COLLINGWOOD (removed, reported)</text>
+<path d="M290 72 L620 72"/><text x="380" y="64" class="lbl">same name in the file: data replaced, look kept</text>
+<path d="M290 142 L620 142"/><text x="400" y="134" class="lbl">new in the file: added</text>
+<path d="M290 212 L620 212"/><text x="380" y="204" class="lbl">annotations: matched by type, name and order</text>
+<text x="330" y="287" class="lbl">no longer in the file: removed</text>
+</svg>
+<table>
+<tr><th>Kept</th><th>Replaced from the file</th><th>Left alone</th></tr>
+<tr><td>Names you gave, colours, line style and width, labels, symbols, visibility</td><td>Positions, cuts, solution legs, state values, annotation positions and text</td><td>Anything you drew or loaded from elsewhere</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Watch: the plot follows the model</h2>
+<svg class="flow" viewBox="0 0 960 200" role="img" aria-label="Timeline: the file is written, Debrief waits until it has been still for two seconds, then reloads">
+<line x1="40" y1="110" x2="920" y2="110"/>
+<rect class="p" x="80" y="70" width="230" height="80" rx="6"/><text x="96" y="100">Model writes the file</text><text x="96" y="124" class="lbl">size and time keep changing</text>
+<rect class="b" x="350" y="70" width="230" height="80" rx="6"/><text x="366" y="100">Still for 2 seconds</text><text x="366" y="124" class="lbl">checked every half second</text>
+<rect class="g" x="620" y="70" width="280" height="80" rx="6"/><text x="636" y="100">Reload, no question asked</text><text x="636" y="124" class="lbl">read away from the screen, applied at once</text>
+<text x="80" y="185" class="lbl">A half-written file is never read. A failed read is reported in the status line, and watching carries on.</text>
+</svg>
+<pre class="rep"><code><span class="st">;;DEBRIEF_SETTING: watch_file true</span>
+951212 050000.000 VICTORY @A 22 00 00.00 N 21 41 52.37 W 0.0 4.0 0</code></pre>
+<p class="small">With this line at the top, a file is watched from the moment it loads. A file can only turn watching on for itself.</p>
+</section>
+
+<section>
+<h2>Watching, in practice</h2>
+<div class="side">
+<figure><img class="shot" src="img/watched.png" alt="Plot after a watched reload"><figcaption>The file was saved with HOOD renamed RODNEY: reloaded without a dialog; the Time Controller period follows</figcaption></figure>
+<div class="small">
+<img class="status" src="img/status_live.png" alt="Status line: Reloaded live.rep at 15:11:18">
+<p>A line appended to a file opened with <code>watch_file true</code>: the track and the time period grew within 3 seconds.</p>
+<p>If the file is deleted while watched, Debrief waits; it reloads when the file comes back.</p>
+<p>Watching stops when nothing from the file is left in the plot, or when the plot closes.</p>
+</div></div>
+</section>
+
+<section>
+<h2>Sensors and other answers aren't asked again</h2>
+<table>
+<tr><th>At first load you answered</th><th>On reload</th></tr>
+<tr><td>DR or OTG, and the resample interval</td><td>Same mode and interval, for every track</td></tr>
+<tr><td>Sensor wizard: name <b>S1</b>, colour, default range</td><td>Still <b>S1</b>, same colour and range. Tested: <code>Sensor:S1 (4 cuts)</code> became <code>(5 cuts)</code>, no wizard</td></tr>
+<tr><td>Which track a sensor with no host goes on</td><td>The same track</td></tr>
+</table>
+<p class="small">The answers are held with the plot while it is open. They aren't saved in the DPF: a saved plot doesn't follow its REP file (decided with the user).</p>
+</section>
+
+<section>
+<h2>When it can't, nothing changes</h2>
+<div class="pair">
+<figure><img src="img/missing.png" alt="Can't find the file; the plot hasn't changed"><figcaption>File missing: said plainly, plot untouched</figcaption></figure>
+<div class="small">
+<p>The whole file is read and checked <b>before</b> anything in the plot is touched, so a failure leaves the plot as it was:</p>
+<ul>
+<li>missing or unreadable file, or one with no data;</li>
+<li>a track fed by <b>two</b> files: Debrief can't tell their positions apart, so it refuses rather than guess;</li>
+<li>a sensor whose track has gone: reported, the rest reloads.</li>
+</ul>
+</div></div>
+</section>
+
+<section>
+<h2>Also fixed: plots that closed when their file changed</h2>
+<p class="problem"><b>Found while testing</b>Since 2015 (#1292), when Eclipse noticed a plot's own file had changed, it closed the plot <b>without saving</b> and opened it again. On macOS that happens just by clicking back into Debrief.</p>
+<table>
+<tr><th>Plot opened from</th><th>Before</th><th>Now</th></tr>
+<tr><td>A REP file</td><td class="bad-t">Closed, edits lost, reopened with all the import questions</td><td class="good-t">Reload prompt (or reloads silently if watched). Plot stays open</td></tr>
+<tr><td>A DPF file</td><td>Closed and reopened</td><td>Unchanged: still how Local History works</td></tr>
+</table>
+</section>
+
+<section>
+<h2>How it's built</h2>
+<svg class="flow" viewBox="0 0 960 250" role="img" aria-label="Components: LoadRecorder, RepSourceRegistry, RepReloader and FileSettler in the legacy layer; ReloadSupport and the menu in Debrief NG">
+<text x="40" y="28" class="hd">Debrief NG (Eclipse)</text>
+<rect class="p" x="40" y="40" width="270" height="56" rx="6"/><text x="56" y="64">ReloadRepFile</text><text x="56" y="84" class="lbl">right-click menu items</text>
+<rect class="p" x="340" y="40" width="300" height="56" rx="6"/><text x="356" y="64">ReloadSupport</text><text x="356" y="84" class="lbl">confirm, report, status line, watch timer</text>
+<rect class="p" x="670" y="40" width="250" height="56" rx="6"/><text x="686" y="64">PlotEditor</text><text x="686" y="84" class="lbl">records each REP load</text>
+<text x="40" y="136" class="hd">Legacy layer (no Eclipse): Debrief.ReaderWriter.Replay.reload</text>
+<rect class="b" x="40" y="150" width="210" height="70" rx="6"/><text x="56" y="176">LoadRecorder</text><text x="56" y="198" class="lbl">what a load added</text>
+<rect class="b" x="270" y="150" width="210" height="70" rx="6"/><text x="286" y="176">RepSourceRegistry</text><text x="286" y="198" class="lbl">files behind a plot</text>
+<rect class="b" x="500" y="150" width="210" height="70" rx="6"/><text x="516" y="176">RepReloader</text><text x="516" y="198" class="lbl">read, plan, apply</text>
+<rect class="b" x="730" y="150" width="190" height="70" rx="6"/><text x="746" y="176">FileSettler</text><text x="746" y="198" class="lbl">has it stopped changing?</text>
+
+</svg>
+<p class="small">Debrief NG calls down into the legacy layer, which knows nothing of Eclipse, so the reload rules are unit-tested without a screen. 16 new unit tests, including: formatting kept; hand-drawn items untouched; an unchanged file reloaded 20 times gives an identical DPF; every failure leaves the plot as it was.</p>
+</section>
+
+<section>
+<h2>Limits to know</h2>
+<ul class="small">
+<li>Reload lasts only while the plot is open. Reopening a saved DPF means loading the REP file into it again.</li>
+<li>Matching is by name <b>in the file</b>. A track renamed in the file counts as one removed and one added, so its formatting starts afresh.</li>
+<li>Hand edits to imported data (moved, trimmed or split positions) are replaced: the file wins.</li>
+<li>Reload asks to confirm before it checks the file is there, so a missing file costs two clicks.</li>
+<li>While a watched file is missing, the status line says nothing until it returns.</li>
+<li>Still to check on a Mac and on Windows: saves from editors that replace the file, and files on network shares (GUI check <code>reload-rep.md</code>).</li>
+</ul>
+</section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>Reveal.initialize({hash:true,width:1280,height:800,margin:0.05,transition:'fade'});</script>
+</body></html>

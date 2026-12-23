@@ -63,6 +63,7 @@ flowchart TD
 | `Debrief.Wrappers` | Domain model: TrackWrapper, FixWrapper, SensorWrapper, TMAWrapper |
 | `Debrief.Wrappers.Track` | Track segments: TrackSegment, TMA segments, PlanningSegment |
 | `Debrief.ReaderWriter.Replay` | REP format import/export |
+| `Debrief.ReaderWriter.Replay.reload` | Reloading a REP file into an open plot (#1793): `LoadRecorder` notes what a load added, `RepReloader` reads the file again and plans the changes, `FileSettler` decides when a watched file has stopped changing |
 | `Debrief.ReaderWriter.XML` | DPF/XML format handler |
 | `Debrief.GUI.Tote` | Tote display, snail painters |
 | `Debrief.Tools` | Operations, filters |
