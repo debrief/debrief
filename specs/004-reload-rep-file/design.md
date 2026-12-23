@@ -180,6 +180,17 @@ sequenceDiagram
     end
 ```
 
+### Menus
+
+Reload and Watch file sit together, in two places:
+
+| Where | Entries |
+|---|---|
+| *File > REP source files > run.rep* | *Reload*, and *Watch file* with a tick when it is on. One submenu for each REP file loaded into the active plot. Disabled if there are none |
+| Right-click an item that came from a REP file | *Reload run.rep*, and *Watch run.rep* with a tick when it is on |
+
+Watching belongs to the file, not to the item, so ticking it on one track turns it on for everything from that file, and both menus show the same state. The status line says when watching starts and stops, and reports each reload. There is no toolbar button, because a plot can hold several REP files and a button couldn't show which one it meant.
+
 ### Watch file (Phase 2)
 
 ```mermaid

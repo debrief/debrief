@@ -53,7 +53,7 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 
 ### Functional Requirements: Phase 1, Reload
 
-- **FR-001** [R1]: The analyst MUST be able to choose "Reload <file name>" from the right-click menu of an item that came from a REP file, and from a plot menu listing every REP file in the plot.
+- **FR-001** [R1]: The analyst MUST be able to choose "Reload <file name>" from the right-click menu of an item that came from a REP file, and from *File > REP source files*, which lists every REP file in the active plot. See [Menus](./design.md#menus).
 - **FR-002** [R2]: Debrief MUST re-read the whole file and match tracks, sensors, layers and annotations by the name they have in the file, exactly, within the same parent.
 - **FR-003** [R3]: A matched item MUST take the new data and keep its name on screen, colour, symbol, labels, line style, visibility, interpolation and snail settings. Values in the file's symbology MUST NOT override them.
 - **FR-004** *(added)*: Formatting on single positions (label, symbol, visibility, colour) MUST carry over to a position with the same time. Other new positions MUST follow the track's label and symbol intervals where they are known, and otherwise the import defaults.
@@ -71,7 +71,7 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 
 ### Functional Requirements: Phase 2, Watch file
 
-- **FR-016** [R10]: Each source file MUST have a "Watch file" setting, off by default. It lasts until the plot is closed.
+- **FR-016** [R10]: Each source file MUST have a "Watch file" setting, off by default, shown as a ticked menu entry beside Reload in both places (FR-001). It lasts until the plot is closed.
 - **FR-017** [R11]: With it on, a change on disk MUST trigger a reload once the file's size and modified time have been unchanged for 2 seconds. No dialog may open, including the confirmation and the import-problems list.
 - **FR-018** [R12]: The status line MUST say which file was reloaded, when, and whether lines were skipped or items removed. Details go to the log.
 - **FR-019** *(added)*: Watching MUST stop when the plot closes, and MUST survive the file being deleted and recreated, which is how many programs write.
