@@ -64,6 +64,27 @@ also needs Java 25, and says so if started on an older Java.
 - The chart library, ETOPO and VPF commands, and the NMEA radar import, say so if
   their data or settings are missing, and where to set them. They used to do
   nothing
+- ETOPO's *Line thickness*, *Bathy resolution*, *Contour grid interval* and
+  *Optimise grid interval* are saved with the plot. They went back to their
+  defaults on reopening
+- The ETOPO preferences page shows the transparency it draws with (solid) when
+  none is set, instead of 0
+- VPF feature types start in a colour for their theme (blue for hydrography,
+  brown for elevation, red for transportation and so on). They all started
+  white, which can't be seen on the default background
+- VPF point features, such as spot heights, wells and buildings, are drawn as
+  dots. They were never drawn
+- *Load Chart* for a chart whose file is missing says which file it looked for.
+  It used to add an empty *(Not found)* layer and only write to the log
+- KML, BRT and NMEA radar imports can be undone and redone from the Edit menu,
+  like other imports
+- BRT ambiguous bearings are given between 0 and 360 degrees. They could be
+  negative, such as -109 for 251
+- The Cross Section view's distance axis follows the line when it is moved or
+  resized. The view remembers the line chosen in each plot, so it shows it
+  again on returning to that plot and after a restart. You used to have to
+  select another item and then the line again, and choose the line after every
+  restart. The view is now in the user guide
 - Making the same XY plot again from a second plot ties it to that plot. Its
   time marker, and closing it, used to stay with the first (#4516)
 - *Debrief tutorial* on the Welcome page opens the *Introduction to Debrief*

@@ -3157,6 +3157,35 @@ and so on....</programlisting></para>
             </indexterm>time-variable plot shows absolute times (e.g. <computeroutput>12:34.00</computeroutput>). Some forms of analysis conducted with Debrief rely on the use of relative times. To show these relative times on the lower axis of the time-variable plot, select <guilabel>RelativeTimes</guilabel> from the time-variable plot property window. Once this mode is selected, times will be shown relative to the last time-zero value set. By default, the times are shown in a normal <computeroutput>HH:mm:ss</computeroutput> format, but the <guilabel>DateTickUnits</guilabel> drop-down list contains a number of display formats which specifically support presentation of elapsed times.</para>
         </sect2>
       </sect1>
+
+      <sect1 xml:id="cross_section">
+        <title>Cross Section view</title>
+
+        <para>The <indexterm>
+            <primary>Cross Section view</primary>
+          </indexterm><indexterm>
+            <primary>Depth</primary>
+            <secondary>along a line</secondary>
+          </indexterm>Cross Section view shows the depth of each visible track against the distance along a line drawn on the plot, at the current time. Use it to see how deep the participants are relative to each other along a chosen direction.</para>
+
+        <orderedlist>
+          <listitem>
+            <para>Open the view from <guimenu>Window</guimenu> &gt; <guimenuitem>Show View</guimenuitem> &gt; <guimenuitem>Other...</guimenuitem> &gt; <guimenuitem>CMAP</guimenuitem> &gt; <guimenuitem>Cross Section</guimenuitem>.</para>
+          </listitem>
+
+          <listitem>
+            <para>Draw a line on the plot (<guimenu>Drawing</guimenu> &gt; <guimenuitem>Line</guimenuitem>), or use one already in the plot, and select it in the Outline View. Until a line is selected the view says <emphasis>Waiting for line</emphasis>.</para>
+          </listitem>
+
+          <listitem>
+            <para>Set a time with the Time Controller (see <xref linkend="time_controller"/>). Each track is shown as a point: its distance in kilometres from the start of the line, and its height in metres, so depths are negative. A track beyond either end of the line isn&apos;t shown.</para>
+          </listitem>
+        </orderedlist>
+
+        <para>To see a trail, choose a period (up to 2 hours) in the list at the top of the view. <guilabel>Fade</guilabel> draws older points paler. The view follows the Time Controller as the time changes, and redraws when the line is moved or resized.</para>
+
+        <para>The view remembers the line chosen in each plot, so it shows it again when you return to that plot, and again after Debrief is restarted. Right-click the graph to save it as an image, print it or zoom.</para>
+      </sect1>
     </chapter>
 
     <chapter xml:id="exporting_data">
@@ -3694,7 +3723,7 @@ and so on....</programlisting></para>
             </screenshot>
           </figure>
 
-          <para>Right-click on the <guilabel>Coastlines</guilabel> entry, and from the <guilabel>Coastlines</guilabel> drop-down list, select <guilabel>Color</guilabel>, and then <guilabel>Light Grey</guilabel>. Note that <guilabel>White</guilabel> is the default colour for all VPF features.</para>
+          <para>Right-click on the <guilabel>Coastlines</guilabel> entry, and from the <guilabel>Coastlines</guilabel> drop-down list, select <guilabel>Color</guilabel>, and then <guilabel>Light Grey</guilabel>. Each feature type starts in a colour for its theme, such as blue for hydrography, brown for elevation and red for transportation, so the colour only needs changing when you want a different one. Point features, such as spot heights and wells, are drawn as dots.</para>
 
           <para>Next, right-click on the coastlines entry again, and make the <guilabel>coastline</guilabel> Visible.</para>
 
