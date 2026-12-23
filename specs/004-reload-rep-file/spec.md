@@ -47,13 +47,14 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 - **Current time outside the new data**: the time moves to the start of the new data.
 - **Primary or secondary track removed**: it leaves the tote, as it does when deleted by hand.
 - **Plot reopened from a DPF file**: Reload isn't offered, because the DPF doesn't record its sources. Loading the REP file into it behaves as today.
+- **Every item from a file deleted by hand**: there is nothing left to right-click, so watching that file stops, and the status line says so.
 - **Plot saved while open**: Reload stays available until the plot is closed.
 
 ## Requirements
 
 ### Functional Requirements: Phase 1, Reload
 
-- **FR-001** [R1]: The analyst MUST be able to choose "Reload <file name>" from the right-click menu of an item that came from a REP file, and from *File > REP source files*, which lists every REP file in the active plot. See [Menus](./design.md#menus).
+- **FR-001** [R1, changed]: The analyst MUST be able to choose "Reload <file name>" from the right-click menu of an item that came from a REP file, in the plot and in the Outline view. See [Menus](./design.md#menus).
 - **FR-002** [R2]: Debrief MUST re-read the whole file and match tracks, sensors, layers and annotations by the name they have in the file, exactly, within the same parent.
 - **FR-003** [R3]: A matched item MUST take the new data and keep its name on screen, colour, symbol, labels, line style, visibility, interpolation and snail settings. Values in the file's symbology MUST NOT override them.
 - **FR-004** *(added)*: Formatting on single positions (label, symbol, visibility, colour) MUST carry over to a position with the same time. Other new positions MUST follow the track's label and symbol intervals where they are known, and otherwise the import defaults.
@@ -71,11 +72,15 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 
 ### Functional Requirements: Phase 2, Watch file
 
-- **FR-016** [R10]: Each source file MUST have a "Watch file" setting, off by default, shown as a ticked menu entry beside Reload in both places (FR-001). It lasts until the plot is closed.
+- **FR-016** [R10]: Each source file MUST have a "Watch file" setting, off by default, shown as a ticked entry beside Reload in the right-click menu. It lasts until the plot is closed.
 - **FR-017** [R11]: With it on, a change on disk MUST trigger a reload once the file's size and modified time have been unchanged for 2 seconds. No dialog may open, including the confirmation and the import-problems list.
 - **FR-018** [R12]: The status line MUST say which file was reloaded, when, and whether lines were skipped or items removed. Details go to the log.
 - **FR-019** *(added)*: Watching MUST stop when the plot closes, and MUST survive the file being deleted and recreated, which is how many programs write.
-- **FR-020** [R-doc]: The user manual MUST cover Reload and Watch file, and list what is kept and what is replaced.
+- **FR-021** *(added)*: If settings lines in REP files ([006](../006-rep-display-settings/spec.md)) are in Debrief when this is built, `;;DEBRIEF_SETTING: watch_file true` in a REP file MUST turn Watch file on for that file when it is loaded.
+  - It applies only to the file that holds the line. In a file with no data, it does nothing and is listed as an import problem.
+  - It is read when the file is first loaded, not on a reload. Turning Watch off by hand therefore lasts, and watching continues if a rerun writes the file without the line.
+  - `false` is the same as leaving the line out.
+- **FR-020** [R-doc]: The user manual MUST cover Reload and Watch file, including the settings line, and list what is kept and what is replaced.
 
 ### Key Entities
 
@@ -101,6 +106,8 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 - **2026-12-23, Ian Mayo**: edits made in Debrief to imported data, such as dragged positions, a trimmed track or a track split into legs, are replaced by the file's data on reload, and the confirmation warns about it (FR-008). Refusing to reload edited tracks was considered and not chosen.
 
 - **2026-12-23, Ian Mayo**: Reload doesn't carry over into a saved plot. Once a plot is a DPF file, analysts don't expect it to follow the REP file. This drops the part of AEUK's R8 that saved each item's source in the DPF file (FR-012).
+
+- **2026-12-23, Ian Mayo**: Reload and Watch file go in the right-click menu only. This drops the plot menu in AEUK's R1 (FR-001). A REP file can also ask to be watched, through the settings lines in spec 006 (FR-021).
 
 ## Implementation Notes
 
@@ -137,7 +144,8 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 | Unchanged file reloaded 20 times; missing, empty and unreadable files | Unit test comparing DPF output | FR-013, SC-002, SC-003, SC-005 |
 | DPF saved after loading a REP file holds no source details; Reload isn't offered once it is reopened | Unit test, and SWTBot | FR-012 |
 | Stable-file check with a fake clock | Unit test | FR-017, SC-004 |
-| Reload from the menu with the tote and an XY plot open | SWTBot, `org.mwc.debrief.ui.test`, or a driven check | FR-001, FR-009, FR-010, FR-014, FR-015 |
+| Reload from the menu with the tote and an XY plot open | SWTBot, `org.mwc.debrief.ui.test`, or a driven check | FR-001, FR-009, FR-010, FR-014 to FR-016 |
+| `watch_file` line: true, false, wrong value, file with no data, line missing after a rerun, turned off by hand and then reloaded | Unit test | FR-021 |
 | Watch file on Windows, local disk and network share | GUI check script, `docs/testing/gui-checks/` | FR-017 to FR-019 |
 
 A driven check is explained in [003](../003-xy-plot-follow/spec.md#verification).

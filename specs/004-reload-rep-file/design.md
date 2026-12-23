@@ -182,14 +182,9 @@ sequenceDiagram
 
 ### Menus
 
-Reload and Watch file sit together, in two places:
+Right-click an item that came from a REP file, in the plot or in the Outline view. The menu has *Reload run.rep* and, below it, *Watch run.rep*, with a tick when it is on.
 
-| Where | Entries |
-|---|---|
-| *File > REP source files > run.rep* | *Reload*, and *Watch file* with a tick when it is on. One submenu for each REP file loaded into the active plot. Disabled if there are none |
-| Right-click an item that came from a REP file | *Reload run.rep*, and *Watch run.rep* with a tick when it is on |
-
-Watching belongs to the file, not to the item, so ticking it on one track turns it on for everything from that file, and both menus show the same state. The status line says when watching starts and stops, and reports each reload. There is no toolbar button, because a plot can hold several REP files and a button couldn't show which one it meant.
+Watching belongs to the file, not to the item, so ticking it on one track turns it on for everything from that file. The status line says when watching starts and stops, and reports each reload. Watching stops if no items from the file are left in the plot, because there would be nothing to right-click to turn it off.
 
 ### Watch file (Phase 2)
 
@@ -205,6 +200,8 @@ stateDiagram-v2
     Reloading --> Idle: done or failed, status line updated
     Idle --> [*]: Watch off or plot closed
 ```
+
+**Turning it on from the file.** If the settings lines from [006](../006-rep-display-settings/spec.md) are in Debrief by then, add a `watch_file` setting with the values `true` and `false`. `ImportReplay` hands it to `PlotEditor` with the other settings. The editor sets `watched` on the new `RepSource`, not on the plot, and starts the watcher. A reload ignores the line, as it ignores the display settings (FR-011 of 006). Earlier versions of Debrief skip `;;` lines without a warning.
 
 Change events come from a `WatchService` on the folder, with a check of size and time every 2 seconds as a fallback for network drives. The settling logic is a plain class that is given a clock, so tests need no real files or waiting.
 
