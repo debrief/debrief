@@ -37,6 +37,7 @@ import org.jfree.data.time.TimeSeries;
 import org.jfree.data.time.TimeSeriesCollection;
 import org.mwc.cmap.core.CorePlugin;
 import org.mwc.cmap.core.property_support.RightClickSupport.RightClickContextItemGenerator;
+import org.mwc.cmap.xyplot.recipe.PlotSource;
 import org.mwc.cmap.xyplot.views.XYPlotView;
 import org.mwc.debrief.core.DebriefPlugin;
 
@@ -56,7 +57,6 @@ import MWC.GenericData.Watchable;
 import MWC.GenericData.WatchableList;
 import MWC.GenericData.WorldDistance;
 import MWC.GenericData.WorldLocation;
-import MWC.TacticalData.temporal.TimeProvider;
 
 /**
  * embedded class to generate menu-items for creating tactical plot
@@ -426,13 +426,6 @@ public class GenerateSensorRangePlot implements RightClickContextItemGenerator {
 					// NOW for the time range
 					// ///////////////////////////////////
 
-					// have a go at determining the plot id
-					final TimeProvider tp = editor.getAdapter(TimeProvider.class);
-					String thePlotId = null;
-					if (tp != null) {
-						thePlotId = tp.getId();
-					}
-
 					// calculate the outer range of the time periods
 					final Iterator<TrackWrapper> tIter = trackCandidates.iterator();
 					TimePeriod outerPeriod = null;
@@ -502,7 +495,8 @@ public class GenerateSensorRangePlot implements RightClickContextItemGenerator {
 						final String yLabel = "Range (" + units + ")";
 
 						// create the plot
-						plotter.showPlot(theTitle, theSeriesCollection, yLabel, null, thePlotId);
+						plotter.showPlot(theTitle, theSeriesCollection, yLabel, null,
+								PlotSource.of(editor, null));
 					} else {
 						CorePlugin.showMessage("View sensor range plot",
 								"Sorry, the track and sensor datasets do not overlap");

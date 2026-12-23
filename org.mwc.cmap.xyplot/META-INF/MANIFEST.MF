@@ -14,5 +14,6 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.ui.views,
  org.mwc.cmap.plotViewer
 Export-Package: org.mwc.cmap.xyplot,
+ org.mwc.cmap.xyplot.recipe,
  org.mwc.cmap.xyplot.views
 Bundle-RequiredExecutionEnvironment: JavaSE-25
