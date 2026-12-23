@@ -107,6 +107,8 @@ As an analyst, I restart Debrief and an XY plot that was following still follows
 
 ## Implementation Notes
 
+The full design, with diagrams, is in [design.md](./design.md).
+
 Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PROPOSED** is a design suggestion.
 
 - **VERIFIED** `XYPlotView.editorListener` has an empty `partActivated`, and `partClosed` hides the view. `XYPlotView.editor` is whichever editor was active when the chart was first set up.

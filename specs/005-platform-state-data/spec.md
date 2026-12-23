@@ -82,6 +82,7 @@ As an analyst, I am told which `;STATE:` lines were not used, and why.
 - **Same name with different units on two tracks**: allowed. They are separate rows and separate XY choices.
 - **Readings outside the track's own time span**: stored and plotted, but the tote shows a value only while the track has a position.
 - **Angles that wrap**, such as a heading from 359 to 1: interpolated as plain numbers. Units are free text, so Debrief can't tell that they wrap. The manual says so.
+- **A plot with state values opened in an earlier Debrief** fails to load, because earlier versions reject unknown elements in a DPF file. Released versions can't be changed, so the release notes and manual must say so. Plots without state values are unaffected.
 - **Copying, renaming or deleting a track** takes its state values with it.
 
 ## Requirements
@@ -120,6 +121,8 @@ As an analyst, I am told which `;STATE:` lines were not used, and why.
 
 ## Implementation Notes
 
+The full design, with diagrams, is in [design.md](./design.md).
+
 Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PROPOSED** is a design suggestion.
 
 - **VERIFIED, corrects the issue** Tracks can't hold measured data today. `AdditionalProvider` is implemented only by `SensorWrapper`, and only `SensorHandler` saves it. The storage, DPF and Outline work for tracks is new, although the `DataFolder` and `TimeSeriesDatasetDouble` classes can be reused.
@@ -131,7 +134,7 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 - **VERIFIED** `TimeSeriesDatasetCore.getIndexNearestTo` returns the reading at or *after* a time, so it can't be used for "hold the last reading".
 - **VERIFIED** `AbstractPlainLineImporter.checkForQuotedName` handles quoted names. `LightweightTrackWrapper`, used for tracks in layers, has no interpolate setting, so those tracks hold.
 - **PROPOSED** Put the store on `LightweightTrackWrapper`, which `TrackWrapper` extends, in a `DataFolder` named "State". Save it from both `TrackHandler` and `LightweightTrackHandler` by calling `DataFolderHandler` directly, not through the plugin's export helper. This covers Lite.
-- **PROPOSED** Add `ImportState` as a core importer in `ImportReplay`, so Lite has it too. Collect readings during the load, and attach them after the last line through `ImportRequiresFinalisation`. It needs access to the `ImportProblems` list. Clear what it has collected at the start of each import, because the importers are shared static objects.
+- **PROPOSED** Add `ImportState` as a core importer in `ImportReplay`, so Lite has it too. It returns the values on a line, and the `ImportReplay` instance keeps them until the last line is read. The importer must hold nothing itself, because importers are shared static objects.
 - **PROPOSED** One "value at time" method implements FR-005, and the tote uses it.
 
 ### Suggested order

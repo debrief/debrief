@@ -104,6 +104,8 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 
 ## Implementation Notes
 
+The full design, with diagrams, is in [design.md](./design.md).
+
 Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PROPOSED** is a design suggestion.
 
 - **VERIFIED** Loading a file again today appends to the existing tracks (`TrackWrapper.append`, `ImportReplay.processReplayFix`), so Reload can't be a plain re-import.
