@@ -38,6 +38,11 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- *Debrief tutorial* on the Welcome page opens the *Introduction to Debrief*
+  tutorial. The link used to do nothing
+- The *Advanced Analysis* tutorial supplied with Debrief is up to date. It adds
+  capturing a moving plot, and setting plot options from a REP file, and leaves
+  out scripting, which has been removed from Debrief
 - The Narrative Viewer's *DTG Format* menu applies the format you choose. Every
   item used to give `HHmm.ss`. This menu, and the Time Controller's, now tick
   the format in use (#5467)
