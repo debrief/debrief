@@ -122,6 +122,7 @@ import org.eclipse.ui.progress.WorkbenchJob;
 import org.eclipse.ui.views.contentoutline.IContentOutlinePage;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.mwc.cmap.core.CorePlugin;
+import org.mwc.cmap.core.PlotPreferences;
 import org.mwc.cmap.core.DataTypes.Temporal.TimeControlProperties;
 import org.mwc.cmap.core.DataTypes.TrackData.TrackManager;
 import org.mwc.cmap.core.interfaces.INamedItem;
@@ -167,6 +168,7 @@ import org.osgi.framework.Bundle;
 
 import Debrief.GUI.Tote.Painters.TotePainter;
 import Debrief.ReaderWriter.Replay.ImportReplay;
+import Debrief.ReaderWriter.Replay.RepSettings;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.SensorContactWrapper;
 import Debrief.Wrappers.SensorWrapper;
@@ -189,6 +191,7 @@ import MWC.GUI.HasEditables;
 import MWC.GUI.Layer;
 import MWC.GUI.Layers;
 import MWC.GUI.Plottable;
+import MWC.GUI.Properties.UnitsPropertyEditor;
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.TimePeriod;
 import MWC.GenericData.Watchable;
@@ -330,7 +333,30 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 	 * and how we view the time
 	 *
 	 */
-	protected final TimeControlPreferences _timePreferences;
+	protected final TimeControlProperties _timePreferences;
+
+	/**
+	 * the settings from the REP files loaded so far. Those for importing apply to
+	 * the next file too (#5467)
+	 */
+	private final RepSettings _repSettings = new RepSettings();
+
+	/** the preferences that this plot has values of its own for */
+	private final PlotPreferences _plotPreferences = new PlotPreferences();
+
+	/**
+	 * if the analyst changes the range units by hand, that replaces any that came
+	 * with the plot
+	 */
+	private final IPropertyChangeListener _rangeUnitsListener = event -> {
+		if (UnitsPropertyEditor.UNITS_PROPERTY.equals(event.getProperty())
+				&& _plotPreferences.getRangeUnits() != null) {
+			_plotPreferences.setRangeUnits(null);
+			if (getChart() != null) {
+				getChart().update();
+			}
+		}
+	};
 
 	private final PlotOperations _myOperations;
 
@@ -418,6 +444,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			}
 		};
 		CorePlugin.getDefault().getPreferenceStore().addPropertyChangeListener(_sensorTransparencyListener);
+		CorePlugin.getDefault().getPreferenceStore().addPropertyChangeListener(_rangeUnitsListener);
 
 		_refreshJob = createRefreshJob();
 
@@ -749,6 +776,11 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			 */
 			@Override
 			protected void paintThisLayer(final Layer thisLayer, final CanvasType dest) {
+				// measurements use this plot's units, even if another plot is active
+				_plotPreferences.draw(() -> paintLayer(thisLayer, dest));
+			}
+
+			private void paintLayer(final Layer thisLayer, final CanvasType dest) {
 				try {
 					// get the current time
 					final HiResDate tNow = _timeManager.getTime();
@@ -902,6 +934,8 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 		// stop listening for sensor transparency changes
 		CorePlugin.getDefault().getPreferenceStore().removePropertyChangeListener(_sensorTransparencyListener);
+		CorePlugin.getDefault().getPreferenceStore().removePropertyChangeListener(_rangeUnitsListener);
+		_plotPreferences.close();
 
 		if (_layerPainterManager != null) {
 			_layerPainterManager.close();
@@ -1309,6 +1343,10 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			res = _myOperations;
 		} else if (adapter == TimeControlPreferences.class) {
 			res = _timePreferences;
+		} else if (adapter == RepSettings.class) {
+			res = _repSettings;
+		} else if (adapter == PlotPreferences.class) {
+			res = _plotPreferences;
 		} else if (adapter == ControllableTime.class) {
 			res = _timeManager;
 		} else if (adapter == TimeProvider.class) {
@@ -1679,6 +1717,21 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		}
 	}
 
+	/**
+	 * put the settings from a REP file into effect, and show the result
+	 *
+	 * @param settings the file's settings, may be null
+	 */
+	private void applyRepSettings(final RepSettings settings) {
+		if (settings == null || settings.isEmpty()) {
+			return;
+		}
+		RepSettingsApplier.apply(settings, _layerPainterManager, _timePreferences, _plotPreferences);
+		if (getChart() != null) {
+			getChart().update();
+		}
+	}
+
 	private void loadThisStream(final InputStream is, final String fileName) {
 		final CompleteListener listener = new CompleteListener() {
 			@Override
@@ -1710,6 +1763,11 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 							if (loader instanceof ReplayLoader) {
 								final ReplayLoader rl = (ReplayLoader) loader;
 								final ImportReplay ir = rl.getReplayLoader();
+
+								// put the file's settings into effect. Do it first, since we may
+								// give up on the sensors
+								applyRepSettings(ir.takeLoadedSettings());
+
 								List<TrackWrapper> candidateHosts = null;
 
 								final Vector<SensorWrapper> sensors = ir.getPendingSensors();

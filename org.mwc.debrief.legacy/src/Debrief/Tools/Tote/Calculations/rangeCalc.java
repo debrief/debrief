@@ -27,19 +27,12 @@ import MWC.GenericData.Watchable;
 
 public class rangeCalc extends plainCalc {
 
-	/**
-	 * remember what units the user prefers
-	 */
-	private static String _myUnits = null;
-
-	/**
-	 * the time we last retrieved the units (so we can reduce checks)
-	 */
-	private static long _unitsRetrievedAt = 0;
-
 	protected static final java.text.NumberFormat _decFormatter = new java.text.DecimalFormat("0.00");
 
 	static ToolParent _prefsProvider = null;
+
+	/** the units we always use, or null to use the user's preference */
+	private final String _fixedUnits;
 
 	// ///////////////////////////////////////////////////////////
 	// member functions
@@ -72,30 +65,15 @@ public class rangeCalc extends plainCalc {
 		return theRng;
 	}
 
-	protected final static String getMyUnits() {
-		final long tNow = System.currentTimeMillis();
-		final long THRESHOLD = 500;
-		if (_myUnits == null || tNow - _unitsRetrievedAt > THRESHOLD) {
-			// ok, remember the time we last got updated
-			_unitsRetrievedAt = tNow;
-
-			// now find the value to use
-			if (_prefsProvider != null) {
-				_myUnits = _prefsProvider.getProperty(MWC.GUI.Properties.UnitsPropertyEditor.UNITS_PROPERTY);
-
-				if (_myUnits.equals(""))
-					_myUnits = null;
-			} else {
-				if (_myUnits == null) {
-					_myUnits = Debrief.GUI.Frames.Application
-							.getThisProperty(MWC.GUI.Properties.UnitsPropertyEditor.UNITS_PROPERTY);
-				}
-			}
-			if (_myUnits == null)
-				_myUnits = MWC.GUI.Properties.UnitsPropertyEditor.YDS_UNITS;
-		}
-
-		return _myUnits;
+	/**
+	 * the units to use now. Don't cache them, since they may belong to the active
+	 * plot (#5467)
+	 */
+	private static String getMyUnits() {
+		final String property = MWC.GUI.Properties.UnitsPropertyEditor.UNITS_PROPERTY;
+		final String units = _prefsProvider != null ? _prefsProvider.getProperty(property)
+				: Debrief.GUI.Frames.Application.getThisProperty(property);
+		return units == null || units.isEmpty() ? MWC.GUI.Properties.UnitsPropertyEditor.YDS_UNITS : units;
 	}
 
 	/**
@@ -111,7 +89,16 @@ public class rangeCalc extends plainCalc {
 	// constructor
 	// //////////////////////////////////////////////////////////
 	public rangeCalc() {
+		this(null);
+	}
+
+	/**
+	 * @param units the units to use whatever the user prefers, or null to use the
+	 *              units they prefer at the time
+	 */
+	public rangeCalc(final String units) {
 		super(new DecimalFormat("000"), "Range", "yards");
+		_fixedUnits = units;
 	}
 
 	@Override
@@ -151,7 +138,7 @@ public class rangeCalc extends plainCalc {
 	 */
 	@Override
 	public final String getUnits() {
-		return getMyUnits();
+		return _fixedUnits != null ? _fixedUnits : getMyUnits();
 	}
 
 	/**

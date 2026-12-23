@@ -236,6 +236,7 @@ sample_data/                          73 MB total
 | `BULK_RED_TRACKS.rep` | 2.6 MB | SSK_001 - SSK_300 | -- | Red force: 300 submarine tracks (ASSET-generated) |
 | `lightweight_test_tracks.rep` | 1.2 MB | 39 tracks | -- | FisherOne fleet of 39 vessels |
 | `uk_track.rep` | 27 KB | NELSON | 951212 | UK Track Exchange Format (CSV-style) |
+| `display_settings.rep` | 1.5 KB | -- | -- | Plot settings and no data: drop it on an open plot to apply them |
 | `sparse_track.rep` | 2.1 KB | NELSON | 100112 | Sparse track with irregular time gaps |
 | `sparse_track_self_split.rep` | 2.2 KB | NELSON | 100112 | Sparse track demonstrating auto-split |
 | `reverse_chrono.rep` | 243 B | NELSON | 100112 | Fixes in reverse chronological order |

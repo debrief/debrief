@@ -1,0 +1,35 @@
+;; Display settings for a plot. Drop this file onto an open plot to apply them, or
+;; copy the lines you need into a REP file of your own.
+;;
+;; Each setting is optional, and lasts until you change it by hand or load a file
+;; with another value. To switch a line off, add a semi-colon to the start of it.
+;; The user guide lists the values for each one, under "Plot settings".
+
+;; How new tracks are loaded. These must come before the first position in a file
+;;DEBRIEF_SETTING: import_mode OTG
+;;DEBRIEF_SETTING: import_interval all
+
+;; What the plot shows
+;;DEBRIEF_SETTING: display_mode snail
+;;DEBRIEF_SETTING: highlight_mode symbol
+;;DEBRIEF_SETTING: range_units km
+
+;; Time Controller, and Narrative Viewer
+;;DEBRIEF_SETTING: time_format yy/MM/dd HH:mm:ss
+;;DEBRIEF_SETTING: small_step 30 seconds
+;;DEBRIEF_SETTING: large_step 5 minutes
+;;DEBRIEF_SETTING: auto_step 1 seconds
+;;DEBRIEF_SETTING: narrative_time_format ddHHmm
+
+;; Snail display mode
+;;DEBRIEF_SETTING: snail_trail_length 10 minutes
+;;DEBRIEF_SETTING: snail_link_positions true
+;;DEBRIEF_SETTING: snail_track_name true
+;;DEBRIEF_SETTING: snail_fade_points true
+;;DEBRIEF_SETTING: snail_point_size 6
+;;DEBRIEF_SETTING: snail_vector_stretch 1.5
+
+;; Default highlight, and symbol highlight
+;;DEBRIEF_SETTING: default_highlight_color 255,0,0
+;;DEBRIEF_SETTING: default_highlight_size 8
+;;DEBRIEF_SETTING: symbol_highlight_scale large

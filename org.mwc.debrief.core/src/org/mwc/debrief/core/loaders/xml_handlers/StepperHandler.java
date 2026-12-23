@@ -27,6 +27,7 @@ import org.mwc.debrief.core.editors.painters.TemporalLayerPainter;
 import org.mwc.debrief.core.editors.painters.highlighters.SWTPlotHighlighter;
 import org.mwc.debrief.core.editors.painters.highlighters.SWTPlotHighlighter.RectangleHighlight;
 import org.mwc.debrief.core.editors.painters.highlighters.SWTRangeHighlighter;
+import org.mwc.debrief.core.editors.painters.highlighters.SWTSymbolHighlighter;
 import org.w3c.dom.Document;
 
 import Debrief.GUI.Tote.Painters.SnailPainter;
@@ -51,6 +52,8 @@ public final class StepperHandler implements SWTGUIHandler.ComponentCreator {
 	private static final String RECT_HIGHLIGHT_SIZE = "RectHighlight_Size";
 
 	private static final String RECT_HIGHLIGHT_COLOR = "RectHighlight_Color";
+
+	private static final String SYMBOL_HIGHLIGHT_SCALE = "SymbolHighlight_Scale";
 
 	/**
 	 * Range ring highlighter
@@ -150,6 +153,15 @@ public final class StepperHandler implements SWTGUIHandler.ComponentCreator {
 			final String theSize = details.properties.get(RECT_HIGHLIGHT_SIZE);
 			if (theSize != null)
 				rect.setRawSize(Integer.parseInt(theSize));
+		} else if (thisHighlighter instanceof SWTSymbolHighlighter) {
+			final String scale = details.properties.get(SYMBOL_HIGHLIGHT_SCALE);
+			if (scale != null)
+				try {
+					((SWTSymbolHighlighter) thisHighlighter).setScale(MWCXMLReader.readThisDouble(scale));
+				} catch (final ParseException pe) {
+					MWC.Utilities.Errors.Trace.trace(pe,
+							"Reader: Whilst reading in " + SYMBOL_HIGHLIGHT_SCALE + " value of :" + scale);
+				}
 		}
 	}
 
@@ -484,6 +496,10 @@ public final class StepperHandler implements SWTGUIHandler.ComponentCreator {
 			final RectangleHighlight rec = (RectangleHighlight) thisHighlighter;
 			details.addProperty(RECT_HIGHLIGHT_COLOR, ColourHandler.toString(rec.getColor()));
 			details.addProperty(RECT_HIGHLIGHT_SIZE, "" + rec.getSize().getCurrent());
+		}
+		if (thisHighlighter instanceof SWTSymbolHighlighter) {
+			details.addProperty(SYMBOL_HIGHLIGHT_SCALE,
+					MWCXMLReader.writeThis(((SWTSymbolHighlighter) thisHighlighter).getScale()));
 		}
 	}
 

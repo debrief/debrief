@@ -65,6 +65,7 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.part.ViewPart;
 import org.mwc.cmap.core.CorePlugin;
+import org.mwc.cmap.core.PlotPreferences;
 import org.mwc.cmap.core.DataTypes.TrackData.TrackManager;
 import org.mwc.cmap.core.property_support.ColorHelper;
 import org.mwc.cmap.core.ui_support.PartMonitor;
@@ -447,6 +448,20 @@ public class ToteView extends ViewPart {
 	TimeProvider _myTemporalDataset;
 
 	/**
+	 * the preferences of the plot we're showing
+	 */
+	private PlotPreferences _plotPreferences;
+
+	/**
+	 * shows the calculations again, since their units may have changed
+	 */
+	private final PropertyChangeListener _plotPreferencesListener = event -> {
+		if (_myTemporalDataset != null) {
+			timeUpdated(_myTemporalDataset.getTime());
+		}
+	};
+
+	/**
 	 * the editor currently providing our narrative
 	 */
 	protected IEditorPart _currentEditor;
@@ -594,6 +609,15 @@ public class ToteView extends ViewPart {
 			}
 		});
 
+		// the plot may have range units of its own
+		_myPartMonitor.addPartListener(PlotPreferences.class, PartMonitor.ACTIVATED,
+				(type, part, parentPart) -> listenTo((PlotPreferences) part));
+		_myPartMonitor.addPartListener(PlotPreferences.class, PartMonitor.CLOSED, (type, part, parentPart) -> {
+			if (part == _plotPreferences) {
+				listenTo(null);
+			}
+		});
+
 		// ok we're all ready now. just try and see if the current part is valid
 		_myPartMonitor.fireActivePart(getSite().getWorkbenchWindow().getActivePage());
 
@@ -666,6 +690,8 @@ public class ToteView extends ViewPart {
 			_myPartMonitor.ditch();
 			_myPartMonitor = null;
 		}
+		listenTo(null);
+
 		// also stop listening for time events
 		if (_myTemporalDataset != null) {
 			_myTemporalDataset.removeListener(_temporalListener, TimeProvider.TIME_CHANGED_PROPERTY_NAME);
@@ -890,6 +916,21 @@ public class ToteView extends ViewPart {
 			}
 
 		};
+	}
+
+	/**
+	 * hear when the units of this plot are changed
+	 *
+	 * @param preferences the plot's preferences, or null to stop listening
+	 */
+	private void listenTo(final PlotPreferences preferences) {
+		if (_plotPreferences != null) {
+			_plotPreferences.removePropertyChangeListener(_plotPreferencesListener);
+		}
+		_plotPreferences = preferences;
+		if (_plotPreferences != null) {
+			_plotPreferences.addPropertyChangeListener(_plotPreferencesListener);
+		}
 	}
 
 	private void makeActions() {

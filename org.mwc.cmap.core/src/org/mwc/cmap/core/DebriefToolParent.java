@@ -37,6 +37,7 @@ import org.mwc.cmap.core.wizards.ImportRepFreqDialog;
 import Debrief.ReaderWriter.Replay.ImportReplay;
 import Debrief.ReaderWriter.Replay.ImportReplay.ProvidesModeSelector;
 import MWC.GUI.ToolParent;
+import MWC.GUI.Properties.UnitsPropertyEditor;
 import MWC.GUI.Tools.Action;
 import MWC.GUI.Tools.Palette.CreateVPFLayers;
 
@@ -154,6 +155,14 @@ public class DebriefToolParent implements ToolParent, ProvidesModeSelector {
 	 */
 	@Override
 	public String getProperty(final String name) {
+		// the plot may have range units of its own
+		if (UnitsPropertyEditor.UNITS_PROPERTY.equals(name)) {
+			final String units = PlotPreferences.currentRangeUnits();
+			if (units != null) {
+				return units;
+			}
+		}
+
 		String res = _myPrefs.getString(name);
 		if(res.isBlank()) {
 			res=getFallbackPreference(name);
