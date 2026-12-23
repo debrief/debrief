@@ -20,7 +20,7 @@
 		<group label="Finding your sea legs in DebriefNG" style-id="content-group"
 			id="orgmwcdebriefcore-introLink-group">
 			<link style-id="content-link" label="Debrief tutorial"
-				url="http://org.eclipse.ui.intro/runAction?pluginId=org.mwc.debrief.core&#38;class=org.mwc.debrief.core.actions.OpenDebriefTutorialAction&#38;file=DebriefNGTutorial.pdf"
+				url="http://org.eclipse.ui.intro/runAction?pluginId=org.mwc.debrief.core&#38;class=org.mwc.debrief.core.actions.OpenDebriefTutorialAction&#38;file=IntroductionToDebrief_1-3.pdf"
 				id="debrief-tutorial">
 				<text>Getting started with Debrief</text>
 			</link>
