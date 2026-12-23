@@ -25,19 +25,7 @@ As an analyst who has rerun a model, I reload its REP file and see the new data 
 4. **Given** the tote and an XY plot use NELSON, **When** the file is reloaded, **Then** both show the new data without being set up again.
 5. **Given** the file has been deleted, **When** the analyst chooses Reload, **Then** the error is shown and nothing in the plot changes.
 
-### User Story 2 - Reload in a reopened plot (Priority: P2)
-
-As an analyst, I save my formatted plot, and days later reopen it and reload the REP file.
-
-**Independent Test**: Save as DPF, close, reopen, change the REP file, and reload.
-
-**Acceptance Scenarios**:
-
-1. **Given** a DPF saved after loading `run.rep`, **When** it is reopened and the file is reloaded, **Then** the result is the same as reloading before the save.
-2. **Given** the DPF and `run.rep` were moved together to another folder, **When** the plot is reopened, **Then** Reload finds the file.
-3. **Given** the REP file can't be found, **When** the analyst chooses Reload, **Then** Debrief offers to locate it.
-
-### User Story 3 - Reload automatically (Priority: P3, Phase 2)
+### User Story 2 - Reload automatically (Priority: P2, Phase 2)
 
 As an analyst running a model repeatedly, I turn on Watch file, and the plot updates each time the model finishes.
 
@@ -58,7 +46,8 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 - **Unnamed or same-named annotations** can't be matched by name. See FR-005.
 - **Current time outside the new data**: the time moves to the start of the new data.
 - **Primary or secondary track removed**: it leaves the tote, as it does when deleted by hand.
-- **Plots saved by earlier versions** don't record their sources. Reload isn't offered; loading the file again behaves as today.
+- **Plot reopened from a DPF file**: Reload isn't offered, because the DPF doesn't record its sources. Loading the REP file into it behaves as today.
+- **Plot saved while open**: Reload stays available until the plot is closed.
 
 ## Requirements
 
@@ -75,14 +64,14 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 - **FR-009** [R6]: The current time MUST be kept if it is inside the plot's new time period; otherwise it moves to the start.
 - **FR-010** [R7]: Open XY plots, the tote and the Outline view MUST refresh, and the tote's primary and secondary choices MUST be kept.
 - **FR-011** *(added)*: Reload MUST reuse the answers given at first import (import mode, resampling interval, sensor host, name, range, offset and base frequency), and MUST NOT ask again.
-- **FR-012** [R8]: The source of each item MUST be saved in the DPF file. The path MUST be stored relative to the DPF where both are on the same drive. A full path is stored only when no relative path exists.
+- **FR-012** [R8, changed]: Reload MUST be available from loading the REP file until the plot is closed. The sources MUST NOT be saved in the DPF file, and Reload MUST NOT be offered for data that came from a DPF file.
 - **FR-013** [R9]: Reload MUST be all or nothing. If the file is missing or can't be loaded, no plot data, setting or dirty flag may change.
 - **FR-014**: Reload can't be undone. Debrief MUST ask for confirmation first, with "don't ask again". It MUST clear the plot's undo history, because older entries refer to data that has gone.
 - **FR-015** *(added)*: Reload MUST mark the plot as changed, and MUST NOT save it.
 
 ### Functional Requirements: Phase 2, Watch file
 
-- **FR-016** [R10]: Each source file MUST have a "Watch file" setting, off by default, saved with the plot.
+- **FR-016** [R10]: Each source file MUST have a "Watch file" setting, off by default. It lasts until the plot is closed.
 - **FR-017** [R11]: With it on, a change on disk MUST trigger a reload once the file's size and modified time have been unchanged for 2 seconds. No dialog may open, including the confirmation and the import-problems list.
 - **FR-018** [R12]: The status line MUST say which file was reloaded, when, and whether lines were skipped or items removed. Details go to the log.
 - **FR-019** *(added)*: Watching MUST stop when the plot closes, and MUST survive the file being deleted and recreated, which is how many programs write.
@@ -95,6 +84,7 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 
 ### Out of Scope
 
+- Reloading after a plot has been saved and reopened as a DPF file.
 - Files other than REP, and Debrief Lite.
 - Comparing old and new data, or merging hand edits with the new file.
 
@@ -110,6 +100,8 @@ As an analyst running a model repeatedly, I turn on Watch file, and the plot upd
 
 - **2026-12-23, Ian Mayo**: edits made in Debrief to imported data, such as dragged positions, a trimmed track or a track split into legs, are replaced by the file's data on reload, and the confirmation warns about it (FR-008). Refusing to reload edited tracks was considered and not chosen.
 
+- **2026-12-23, Ian Mayo**: Reload doesn't carry over into a saved plot. Once a plot is a DPF file, analysts don't expect it to follow the REP file. This drops the part of AEUK's R8 that saved each item's source in the DPF file (FR-012).
+
 ## Implementation Notes
 
 Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PROPOSED** is a design suggestion.
@@ -119,16 +111,16 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 - **VERIFIED** `ImportReplay` asks for import mode and frequency through a static `ToolParent`, and `PlotEditor.loadThisStream` opens the sensor dialogs. Both need a route that supplies stored answers. `importRep` also shows the import-problems dialog itself, which FR-017 forbids.
 - **VERIFIED** `ImportReplay` adds formatters (`INewItemListener`, from `;FORMAT_` lines) to the `Layers`. A reload must not add them a second time.
 - **VERIFIED** `Layers.findLayer` ignores case at the top level, so FR-002 needs its own exact match.
-- **VERIFIED** Label, symbol and arrow intervals are saved in DPF files only for planning tracks (`CompositeTrackHandler`), so FR-004 can't rely on them after reopening.
+- **VERIFIED** Label, symbol and arrow intervals are saved in DPF files only for planning tracks (`CompositeTrackHandler`), so a plot opened from a DPF file and then given a REP file may not have them (FR-004).
 - **VERIFIED** The undo context belongs to the plot editor (`CorePlotEditor.getUndoContext`). Eclipse can clear a whole context, not entries for one item, hence FR-014. This replaces the issue's note about clearing the history "for the affected items".
 - **PROPOSED** Three steps: import into a scratch `Layers`; work out a list of changes, with every check that can refuse the reload; then apply it on the UI thread inside one update. Steps one and two don't touch the plot, which gives FR-013.
 - **PROPOSED** Keep the existing wrapper objects and swap their data, so that the tote and XY plots keep valid references. Fire one `fireExtended` at the end.
-- **PROPOSED** Hold source links in one per-plot registry that is written as its own DPF element, rather than a new property on `PlainWrapper`. `Layer` classes such as `BaseLayer` don't extend `PlainWrapper`.
+- **PROPOSED** Hold source links in one in-memory registry per plot editor, rather than a new property on `PlainWrapper`. `Layer` classes such as `BaseLayer` don't extend `PlainWrapper`, and no DPF handler needs to change.
 - **PROPOSED** Keep the scratch import and merge in `org.mwc.debrief.legacy`, with no Eclipse dependency, so they can be unit tested. The menu, dialogs and `WatchService` go in `org.mwc.debrief.core`. Back the watch up with a check of size and time, because network drives don't always send change events.
 
 ### Suggested order
 
-1. Source registry, with DPF saving.
+1. Source registry, in memory.
 2. Import with stored answers and no dialogs.
 3. Change list and merge, with unit tests.
 4. Menu, confirmation, tote, XY plot and time handling. This completes Phase 1.
@@ -141,9 +133,9 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 | Moved positions, added and removed items, kept formatting | Unit test, `org.mwc.debrief.legacy/test` | FR-002 to FR-007 |
 | Sensor-only file, renamed sensor, renamed track, two files feeding one track | Unit test | FR-002, FR-007, FR-011 |
 | Unchanged file reloaded 20 times; missing, empty and unreadable files | Unit test comparing DPF output | FR-013, SC-002, SC-003, SC-005 |
-| DPF round trip, moved folder, plot from an earlier version | Unit test | FR-012 |
+| DPF saved after loading a REP file holds no source details; Reload isn't offered once it is reopened | Unit test, and SWTBot | FR-012 |
 | Stable-file check with a fake clock | Unit test | FR-017, SC-004 |
 | Reload from the menu with the tote and an XY plot open | SWTBot, `org.mwc.debrief.ui.test` | FR-001, FR-009, FR-010, FR-014, FR-015 |
 | Watch file on Windows, local disk and network share | GUI check script, `docs/testing/gui-checks/` | FR-017 to FR-019 |
 
-**Size**: L for Phase 1 (the issue said M, before the sensor, import-answer and multi-file cases were found), S to M for Phase 2
+**Size**: M to L for Phase 1 (the issue said M, before the sensor, import-answer and multi-file cases were found), S to M for Phase 2
