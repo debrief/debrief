@@ -55,7 +55,7 @@ public final class PlotFollowerTest {
 		private final PlotSource source;
 
 		private Plot(final String name) {
-			source = new PlotSource(this, name, layers, clock, null);
+			source = new PlotSource(this, () -> name, layers, clock, null);
 		}
 
 		/** everything that could tell an XY plot about a change */
@@ -84,6 +84,11 @@ public final class PlotFollowerTest {
 		@Override
 		public void sourceChanged() {
 			_events.add("source");
+		}
+
+		@Override
+		public void sourceRenamed() {
+			_events.add("renamed");
 		}
 
 		@Override

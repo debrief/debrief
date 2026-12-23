@@ -3101,6 +3101,53 @@ and so on....</programlisting></para>
           <para>If there are tracks on the Debrief <glossterm linkend="g_tote">Tote</glossterm>, a vertical bar is drawn through the plot at the correct time. If the current time on the Tote occurs before the earliest time on the Time-Variable plot then the bar is drawn at the minimum value, and drawn over the maximum value if the current time on the Tote occurs after the latest time value. The bar redraws itself automatically as the time in the Tote changes.</para>
         </sect2>
 
+        <sect2 xml:id="xy_plot_follow">
+          <title>Comparing plots with one time-variable plot</title>
+
+          <para><indexterm>
+              <primary>Time variable plots</primary>
+              <secondary>following the open plot</secondary>
+            </indexterm>A time-variable plot normally belongs to the plot that it was made from: it doesn't change when you switch to another plot, and it closes with its own. If you have several plots that hold tracks with the same names, such as the runs of a simulation, one graph can show each of them in turn.</para>
+
+          <para>Press the <guibutton>Follow open plot</guibutton> button (<guiicon>
+              <inlinemediaobject>
+                <imageobject>
+                  <imagedata fileref="figures/followPlot.png" width="16px"/>
+                </imageobject>
+              </inlinemediaobject>
+            </guiicon>) on the graph's toolbar. The graph then does the same calculation for whichever plot you switch to, over the period selected for that plot. The name of the plot is added to the graph's title and tab. If you have typed your own title, it is kept, and the name of the plot appears below it. Your formatting stays the same, and the time marker shows the time of the new plot.</para>
+
+          <itemizedlist>
+            <listitem>
+              <para>Tracks are found by name, and the names must match exactly. If the plot doesn't have one of the tracks, the text below the title says so, for example <computeroutput>No COLLINGWOOD in run_07.rep</computeroutput>, and the other lines are drawn. Without the primary track, the graph is empty. Two tracks with the same name in one plot are treated as missing, because Debrief can't tell which one you want.</para>
+            </listitem>
+
+            <listitem>
+              <para>The graph stays open when you close a plot. It shows the next plot that you switch to.</para>
+            </listitem>
+
+            <listitem>
+              <para>Press the button again to stop. The graph stays with the plot that it shows, and closes with it.</para>
+            </listitem>
+          </itemizedlist>
+
+          <para>To compare the same part of each plot, zoom in to the period of interest, and then press the <guibutton>Lock time period</guibutton> button (<guiicon>
+              <inlinemediaobject>
+                <imageobject>
+                  <imagedata fileref="figures/lockTime.png" width="16px"/>
+                </imageobject>
+              </inlinemediaobject>
+            </guiicon>). The time axis then stays the same as you switch between plots. <guibutton>Fit to window</guibutton> still fits the value axis to the data.</para>
+
+          <para>Neither button is available for a sensor range plot.</para>
+        </sect2>
+
+        <sect2 xml:id="xy_plot_restart">
+          <title>Time-variable plots after a restart</title>
+
+          <para>Time-variable plots that are open when you close Debrief open again when you next start it, with their formatting. A graph that was following the open plot carries on doing so. Any other graph is a saved copy, and the text below its title says so: it shows the lines as they were, doesn't change with the data, and stays open until you close it. To bring it up to date, press <guibutton>Follow open plot</guibutton>.</para>
+        </sect2>
+
         <sect2 xml:id="AnalyseTime_Zero">
           <title>Analysing time-zero data in time-variable plot</title>
 

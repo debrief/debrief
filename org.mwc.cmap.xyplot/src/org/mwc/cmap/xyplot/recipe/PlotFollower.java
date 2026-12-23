@@ -18,6 +18,9 @@ package org.mwc.cmap.xyplot.recipe;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
+import org.eclipse.ui.IPropertyListener;
+import org.eclipse.ui.IWorkbenchPart;
+
 import MWC.GUI.Layer;
 import MWC.GUI.Layers;
 import MWC.GUI.Layers.DataListener;
@@ -43,6 +46,9 @@ public final class PlotFollower {
 
 		/** there is a different source, because the user activated it */
 		void sourceChanged();
+
+		/** the source has a new name, because the user saved it as another file */
+		void sourceRenamed();
 
 		void timeChanged(HiResDate time);
 	}
@@ -88,6 +94,15 @@ public final class PlotFollower {
 		}
 	};
 
+	private final IPropertyListener _nameListener = new IPropertyListener() {
+		@Override
+		public void propertyChanged(final Object source, final int propId) {
+			if (propId == IWorkbenchPart.PROP_TITLE) {
+				_listener.sourceRenamed();
+			}
+		}
+	};
+
 	public PlotFollower(final Listener listener) {
 		_listener = listener;
 	}
@@ -111,6 +126,9 @@ public final class PlotFollower {
 		if (source.time() != null) {
 			source.time().addListener(_timeListener, TimeProvider.TIME_CHANGED_PROPERTY_NAME);
 			source.time().addListener(_periodListener, TimeProvider.PERIOD_CHANGED_PROPERTY_NAME);
+		}
+		if (source.part() instanceof IWorkbenchPart) {
+			((IWorkbenchPart) source.part()).addPropertyListener(_nameListener);
 		}
 		if (_listeningForData) {
 			addDataListeners();
@@ -137,6 +155,9 @@ public final class PlotFollower {
 			if (_source.time() != null) {
 				_source.time().removeListener(_timeListener, TimeProvider.TIME_CHANGED_PROPERTY_NAME);
 				_source.time().removeListener(_periodListener, TimeProvider.PERIOD_CHANGED_PROPERTY_NAME);
+			}
+			if (_source.part() instanceof IWorkbenchPart) {
+				((IWorkbenchPart) _source.part()).removePropertyListener(_nameListener);
 			}
 			removeDataListeners();
 			_source = null;

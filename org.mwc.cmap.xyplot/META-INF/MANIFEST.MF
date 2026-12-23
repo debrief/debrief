@@ -5,6 +5,7 @@ Bundle-SymbolicName: org.mwc.cmap.xyplot; singleton:=true
 Bundle-Version: 1.0.71
 Bundle-ClassPath: XYPlot.jar
 Bundle-Activator: org.mwc.cmap.xyplot.XYPlotPlugin
+Bundle-ActivationPolicy: lazy
 Bundle-Vendor: MWC
 Require-Bundle: org.eclipse.ui,
  org.eclipse.core.runtime,

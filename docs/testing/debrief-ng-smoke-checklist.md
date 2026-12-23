@@ -70,6 +70,9 @@ Items marked **(automated)** are covered by the SWTBot tests in `org.mwc.debrief
   - The tote has 3 columns (Attribute, NELSON, COLLINGWOOD) and shows Range.
   - *Remove this track* takes a track out.
   - *Stacked Charts* opens.
+- [ ] **XY plot follows the open plot.** **(automated: `XYPlotFollowTest`)**
+  - Open `samplescale.dpf` as well. Make a *Range* XY plot, and turn on *Follow open plot*: its title names each plot as you switch.
+- [ ] **XY plot after a restart.** Leave that graph open, and restart Debrief: it reopens, still following.
 
 ## Editing data (`sample.dpf`)
 

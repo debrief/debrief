@@ -58,6 +58,7 @@ Sample files are in the product's `sample_data` folder.
 | Tote calculations | `boat1.rep`, `boat2.rep` | NELSON primary, COLLINGWOOD secondary, go to a time | Tote against range and bearing worked out from the REP lines |
 | XY plot values | `boat1.rep`, `boat2.rep` | Select both, *View XY plot* > *Bearing*, COLLINGWOOD primary, copy as text | At 05:30, 140.89. The NELSON column of the tote says 140.9. *Range* at 05:03 is 37,733 yds |
 | XY plot follows the data | `boat1.rep` | Make a *Speed* graph, copy, resample to 5 minutes, copy, undo, copy | 402, 81 and 402 rows |
+| XY plot follows the open plot | Two plots with the same track names | Make a *Range* graph from one, *Follow open plot*, switch, copy as text | The same text as a new graph made from the second plot |
 | XY plot display settings | the same | Change it in *Properties* | A screenshot. Settings can't be saved, so there is no file to compare |
 | Time stepping, period | the same | Step, or set a period and *Filter to period* | Tote time. Rows in the calculated-data export |
 | Track properties | `boat1.rep` saved as DPF | Change it in *Properties*, save, diff | Only that attribute differs. Undo and save removes the difference |
@@ -217,9 +218,22 @@ All 13 are always listed. With one track selected, a relative measure ends in "Y
 
 ### Two plots open
 
-A graph belongs to the plot that was active when it was made. Switching plots doesn't change it, and it closes with that plot.
+A graph belongs to the plot that was active when it was made. Switching plots doesn't change it, and it closes with that plot. Making the *same* graph (same measure and names) from a second plot reuses the view, and ties it to the second plot.
 
-Making the *same* graph (same measure and names) from a second plot reuses the view. The lines then come from the second plot, but the marker and the closing still belong to the first. Close the graph before making it from another plot.
+**Follow open plot** (tooltip *Show the same tracks from whichever plot is open*) redraws the graph from each plot as it is activated, matching tracks by exact name.
+
+- The plot's name is added to the title and tab. A title typed in *Properties* is kept, and the plot's name goes below it.
+- A missing track is named below the title (*No NELSON in run_08.rep*). Without the primary, the graph is empty.
+- The graph stays open when plots close.
+- Turn it off, and the graph belongs to the plot it shows.
+
+**Lock time period** (tooltip *Keep the time axis as it is now when the graph moves to another plot*) keeps the time axis, also through *Fit to window*.
+
+Neither works for a sensor range plot.
+
+### After a restart
+
+Graphs reopen with their lines, formatting and toggles. One that wasn't following says *Saved copy of the graph from ...* below its title, is tied to no plot. *Follow open plot* updates it from the plot on screen. Each is kept in two files in the workspace, under `.metadata/.plugins/org.mwc.cmap.xyplot/plots`, which are deleted when the graph is closed. A graph whose files can't be read stays closed, and the log says why.
 
 ### Configuring it
 

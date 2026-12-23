@@ -37,6 +37,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.UUID;
 
 import javax.swing.JComponent;
 
@@ -66,6 +67,8 @@ import org.eclipse.ui.IViewSite;
 import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.PartInitException;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.XMLMemento;
 import org.eclipse.ui.actions.ActionFactory;
 import org.eclipse.ui.part.ViewPart;
 import org.jfree.chart.JFreeChart;
@@ -276,7 +279,11 @@ public class XYPlotView extends ViewPart {
 
 	private final String FORMATTER = "XYPlot_Formatter";
 
-	private final String DATA = "XYPlot_Data";
+	/**
+	 * the only thing we keep in the workbench's memento. The rest is in
+	 * {@link XYPlotStateFiles}
+	 */
+	private static final String STATE_ID = "XYPlot_StateId";
 
 	private static final String FOLLOW_OPEN_PLOT = "FollowOpenPlot";
 
@@ -447,7 +454,18 @@ public class XYPlotView extends ViewPart {
 
 		@Override
 		public void sourceClosed() {
-			getSite().getPage().hideView(XYPlotView.this);
+			// every plot closes when Debrief does, but then this graph has to reopen next time
+			if (!PlatformUI.getWorkbench().isClosing()) {
+				getSite().getPage().hideView(XYPlotView.this);
+			}
+		}
+
+		@Override
+		public void sourceRenamed() {
+			_plotName = _follower.getSource().name();
+			if (_nameThePlot && _tracks != null) {
+				showResult(calculate(), false);
+			}
 		}
 
 		@Override
@@ -469,6 +487,11 @@ public class XYPlotView extends ViewPart {
 	 * store the plot information when we're reloading a plot in a fresh session
 	 */
 	private IMemento _myMemento = null;
+
+	/**
+	 * the name of the files that we're saved in
+	 */
+	private UUID _stateId = UUID.randomUUID();
 
 	/**
 	 * the special action that indicates if we should listen to our data changing,
@@ -640,6 +663,15 @@ public class XYPlotView extends ViewPart {
 			getSite().getWorkbenchWindow().getPartService().removePartListener(editorListener);
 			editorListener = null;
 		}
+		if (!PlatformUI.getWorkbench().isClosing()) {
+			// the user has closed the graph, so we won't be asked for it again
+			try {
+				getStateFiles().delete();
+			} catch (final IOException e) {
+				CorePlugin.logError(IStatus.WARNING, "Failed to delete saved XY Plot", e);
+			}
+		}
+
 		// closing, ditch the listeners
 		_follower.detach();
 	}
@@ -1380,12 +1412,18 @@ public class XYPlotView extends ViewPart {
 	 */
 	private void restorePreviousPlot() {
 		try {
-			// and the data
-			final String dataStr = _myMemento.getString(DATA);
-
 			// hmm, is there anything in it? (there isn't in a new view)
-			if (dataStr == null)
+			final String stateId = _myMemento.getString(STATE_ID);
+			if (stateId == null)
 				return;
+			_stateId = UUID.fromString(stateId);
+			final XYPlotStateFiles files = getStateFiles();
+			if (!files.exist()) {
+				// the user closed this graph, and has now made it again
+				return;
+			}
+			_myMemento = files.readSettings();
+			_dataset = files.readLines();
 
 			// retrieve the obvious stuff
 			_myTitle = _myMemento.getString(TITLE);
@@ -1405,8 +1443,6 @@ public class XYPlotView extends ViewPart {
 			// hey, do we have a formatter?
 			if (theFormatterStr != null)
 				_theFormatter = (formattingOperation) xs.fromXML(theFormatterStr);
-
-			_dataset = (AbstractSeriesDataset) XYPlotStateXml.readDataset(xs, dataStr);
 
 			// right, that's the essential bits, now open the plot
 			fillThePlot(_myTitle, _myUnits, _theFormatter, _dataset,
@@ -1606,6 +1642,24 @@ public class XYPlotView extends ViewPart {
 		// let our parent go for it first
 		super.saveState(memento);
 
+		try {
+			final XMLMemento settings = XMLMemento.createWriteRoot("XYPlot");
+			saveSettings(settings);
+			getStateFiles().write(settings, _dataset);
+			memento.putString(STATE_ID, _stateId.toString());
+		} catch (final IOException | RuntimeException e) {
+			CorePlugin.logError(IStatus.ERROR, "Failed to save XY Plot", e);
+		}
+	}
+
+	private XYPlotStateFiles getStateFiles() {
+		return new XYPlotStateFiles(XYPlotPlugin.getDefault().getStateLocation().append("plots").toFile(), _stateId);
+	}
+
+	/**
+	 * store everything but the lines
+	 */
+	private void saveSettings(final IMemento memento) {
 		memento.putString(TITLE, _myTitle);
 		memento.putString(UNITS, _myUnits);
 		memento.putString(PLOT_NAME, _plotName);
@@ -1640,10 +1694,6 @@ public class XYPlotView extends ViewPart {
 			str = xs.toXML(_theFormatter);
 			memento.putString(FORMATTER, str);
 		}
-
-		
-		str = xs.toXML(_dataset);
-		memento.putString(DATA, str);
 
 		// now the other plot bits
 		// @@

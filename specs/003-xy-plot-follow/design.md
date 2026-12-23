@@ -100,7 +100,7 @@ classDiagram
 | `PlotFollower` | Owns **every** listener on the source plot, and moves them together | same |
 | `XYPlotView` | Draws, and owns the toolbar | existing |
 
-`DatasetProvider` stays. `RecipeBinder` sits behind an implementation of it, so `regenerateData()` and cross-section plots are unaffected.
+`DatasetProvider` is gone: `RecipeBinder` replaced its only implementation, and `regenerateData()` calls it directly.
 
 ## Behaviour
 
@@ -167,7 +167,12 @@ stateDiagram-v2
 
 ## Saving and restoring
 
-Set `restorable="true"` on the view in `plugin.xml`. Eclipse then calls the existing `saveState` and `init`, and `createPartControl` calls `restorePreviousPlot`.
+Remove `restorable="false"` from the view in `plugin.xml`. Eclipse then calls the existing `saveState` and `init`, and `createPartControl` calls `restorePreviousPlot`. Building it showed that more was needed:
+
+- `CorePlugin` closed every XY plot as Debrief shut down. That listener is gone.
+- The bundle had no `Bundle-ActivationPolicy: lazy`, so its activator never ran and it had no state location.
+- A graph that isn't following must not close with its plot while Debrief shuts down.
+- **The lines can't go in the workbench's memento.** Eclipse keeps a view's memento as one XML attribute, and Java 25 refuses to read one of more than 100,000 escaped characters. A graph with a few hundred points is bigger. Eclipse then starts with its default layout, and the user loses every open plot and view. So `XYPlotStateFiles` writes the settings and the lines to two files in the plugin's state location, and the memento holds only their ID. The files are deleted when the graph is closed.
 
 ```mermaid
 sequenceDiagram
@@ -178,15 +183,16 @@ sequenceDiagram
 
     Note over E,V: Closing Debrief
     E->>V: saveState(memento)
-    V->>V: write lines, formatting, toggles, locked period
-    V->>R: toMemento(memento)
+    V->>V: write lines, formatting, toggles, locked period to files
+    V->>R: toMemento(settings)
+    V->>E: only the files' ID in the memento
     Note over E,V: Starting Debrief
     E->>V: init(memento), createPartControl()
     V->>V: read lines and formatting
     alt can't be read
         V->>E: log, and hide the view
     else was following
-        V->>R: fromMemento(memento)
+        V->>R: fromMemento(settings)
         V->>F: start in Waiting
         F->>E: is a plot already active?
         E-->>F: its editor, if so
@@ -196,7 +202,7 @@ sequenceDiagram
     end
 ```
 
-- **New memento values**: `FollowOpenPlot`, `LockTimePeriod`, `LockedStart`, `LockedEnd`, `CalcKey`, one child per calculation parameter, `PrimaryName`, and one child per secondary name. A graph with no `CalcKey` is a sensor range plot, so both toggles are disabled.
+- **New values in the settings file**: `FollowOpenPlot`, `LockTimePeriod`, `LockedStart`, `LockedEnd`, `CalcKey`, one child per calculation parameter, `PrimaryName`, and one child per secondary name. A graph with no `CalcKey` is a sensor range plot, so both toggles are disabled.
 - **Ask for the active plot as well as listening.** Eclipse may activate the plot before it creates this view, so waiting for the next `partActivated` could miss it.
 - **Don't let `setFocus` attach.** Today it attaches to whichever plot is active, which would tie a saved copy to the wrong plot.
 - **Existing formatting code.** Check each saved property against FR-011. `saveState` doesn't store the legend or *Grow times* today.
@@ -217,7 +223,7 @@ sequenceDiagram
 | The shared `toteCalculation` objects hold state (Doppler frequency and speed of sound) | The catalogue returns a new calculation for each recipe, set from `calcParams` |
 | Slow redraw while tabbing quickly through large plots | Queue the rebuild with `asyncExec`, and drop it if the source has changed since |
 | The restore code hasn't run since at least 2014 | Its own step, with a restart checked in the running app |
-| Large graphs make the saved workbench state large, and startup slow | Measure with a 10,000-point graph. If it is slow, save only the recipe for graphs that follow |
+| Large graphs make the saved workbench state large, and startup slow | Each graph has its own compressed file. Two lines of 10,000 points take 0.3 s to write and 0.4 s to read |
 | Changing how new plots are made breaks them | Step 1 below has no visible change, and compares new and old datasets in a test |
 
 ## Build plan
@@ -230,7 +236,7 @@ sequenceDiagram
 | 4 | Lock toggle | SWTBot, or a driven check: axis limits |
 | 5 | Restoring after a restart, manual | Unit test: memento round trip. Driven check: restart, and formatting |
 
-Steps 1 and 2 can be one pull request, steps 3 and 4 a second, and step 5 a third.
+All five steps are in one pull request, because steps 2 to 5 change the same parts of `XYPlotView`.
 
 ## With the other two features
 

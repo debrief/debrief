@@ -16,6 +16,7 @@
 package org.mwc.cmap.xyplot.recipe;
 
 import java.util.Objects;
+import java.util.function.Supplier;
 
 import org.eclipse.ui.IEditorPart;
 
@@ -28,12 +29,13 @@ import MWC.TacticalData.temporal.TimeProvider;
  * What an XY plot needs from the plot it is showing.
  *
  * @param part        the editor, used to recognise the plot
- * @param name        the name on its tab
+ * @param title       the name on its tab. It changes if the plot is saved as
+ *                    another file
  * @param layers      its data
  * @param time        its current time, or null if it doesn't have one
  * @param preferences its time settings, or null if it doesn't have them
  */
-public record PlotSource(Object part, String name, Layers layers, TimeProvider time,
+public record PlotSource(Object part, Supplier<String> title, Layers layers, TimeProvider time,
 		TimeControlPreferences preferences) {
 
 	/**
@@ -53,8 +55,13 @@ public record PlotSource(Object part, String name, Layers layers, TimeProvider t
 	 *               going to be drawn again
 	 */
 	public static PlotSource of(final IEditorPart editor, final Layers layers) {
-		return new PlotSource(editor, Objects.toString(editor.getTitle(), ""), layers,
+		return new PlotSource(editor, editor::getTitle, layers,
 				editor.getAdapter(TimeProvider.class), editor.getAdapter(TimeControlPreferences.class));
+	}
+
+	/** the present name of the plot */
+	public String name() {
+		return Objects.toString(title.get(), "");
 	}
 
 	/**
