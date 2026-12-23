@@ -6,7 +6,7 @@ Code facts were read on `develop` at 58cd1b4c. Class and method names marked *ne
 
 ## Strategy in brief
 
-Today an XY plot is built from **objects**: the tracks the analyst selected, their `Layers`, and a fixed period. The design describes it by **names** instead, in a small "recipe". Following another plot is then the same operation as making a new graph: bind the recipe to that plot's data. New plots and followed plots go through one path.
+Today an XY plot is built from **objects**: the tracks the analyst selected, their `Layers`, and a fixed period. The design describes it by **names** instead, in a small "recipe". Following another plot is then the same operation as making a new graph: bind the recipe to that plot's data. New plots, followed plots and restored plots all go through one path.
 
 ## How it works today
 
@@ -30,6 +30,7 @@ classDiagram
         -Action lockTimePeriod
         +showPlot(title, recipe, source)
         +showResult(PlotResult)
+        +saveState(IMemento)
     }
     class PlotFollower {
         <<new>>
@@ -56,6 +57,8 @@ classDiagram
         +Map~String,String~ calcParams
         +String primaryName
         +List~String~ secondaryNames
+        +toMemento(IMemento)
+        +fromMemento(IMemento) XYPlotRecipe
     }
     class RecipeBinder {
         <<new>>
@@ -136,6 +139,8 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> Tied: graph created
+    [*] --> Static: restored, not following
+    [*] --> Waiting: restored while following
     Tied --> Following: Follow on
     Following --> Tied: Follow off, plot still open
     Following --> Following: another plot activated
@@ -144,6 +149,7 @@ stateDiagram-v2
     Waiting --> Static: Follow off
     Tied --> Tied: same graph made from another plot
     Tied --> [*]: its plot closes, view hides
+    Static --> Following: Follow on
     Static --> [*]: closed by the analyst
 ```
 
@@ -159,15 +165,48 @@ stateDiagram-v2
 - **Unlocked axis.** Call `setAutoRange(true)`, because zooming by hand turns it off.
 - **Title.** The part name and chart title gain the plot name. The secondary view ID stays as it is.
 
-## After a restart
+## Saving and restoring
 
-Nothing is saved, because XY plots aren't restored: `plugin.xml` marks the view `restorable="false"`. If the [open question](./spec.md#open-question) is answered the other way, `XYPlotRecipe` already holds only names and strings, so it can be written to the view's memento along with the two toggles and the locked period. A restored view would then start in `Waiting` if it was following, and in `Static` if not.
+Set `restorable="true"` on the view in `plugin.xml`. Eclipse then calls the existing `saveState` and `init`, and `createPartControl` calls `restorePreviousPlot`.
+
+```mermaid
+sequenceDiagram
+    participant E as Eclipse
+    participant V as XYPlotView
+    participant R as XYPlotRecipe
+    participant F as PlotFollower
+
+    Note over E,V: Closing Debrief
+    E->>V: saveState(memento)
+    V->>V: write lines, formatting, toggles, locked period
+    V->>R: toMemento(memento)
+    Note over E,V: Starting Debrief
+    E->>V: init(memento), createPartControl()
+    V->>V: read lines and formatting
+    alt can't be read
+        V->>E: log, and hide the view
+    else was following
+        V->>R: fromMemento(memento)
+        V->>F: start in Waiting
+        F->>E: is a plot already active?
+        E-->>F: its editor, if so
+        F->>V: rebuild from it
+    else was not following
+        V->>V: stay Static, subtitle says saved copy
+    end
+```
+
+- **New memento values**: `FollowOpenPlot`, `LockTimePeriod`, `LockedStart`, `LockedEnd`, `CalcKey`, one child per calculation parameter, `PrimaryName`, and one child per secondary name. A graph with no `CalcKey` is a sensor range plot, so both toggles are disabled.
+- **Ask for the active plot as well as listening.** Eclipse may activate the plot before it creates this view, so waiting for the next `partActivated` could miss it.
+- **Don't let `setFocus` attach.** Today it attaches to whichever plot is active, which would tie a saved copy to the wrong plot.
+- **Existing formatting code.** Check each saved property against FR-011. `saveState` doesn't store the legend or *Grow times* today.
 
 ## Alternatives considered
 
 | Option | Why not |
 |---|---|
 | Swap the track objects inside the present provider | Still needs name matching, and leaves the provider holding objects from a plot that may close |
+| Tie a restored graph to its old plot again | The plot may not be open, or its file may have changed, and the lines would change with nothing to say so. Follow open plot does this openly |
 | Call `showPlot` again on each switch | Loses formatting and leaks listeners |
 | Take the period from the Time Controller view | It hears of the switch in an undefined order, so could still hold the last plot's period |
 
@@ -177,6 +216,8 @@ Nothing is saved, because XY plots aren't restored: `plugin.xml` marks the view 
 |---|---|
 | The shared `toteCalculation` objects hold state (Doppler frequency and speed of sound) | The catalogue returns a new calculation for each recipe, set from `calcParams` |
 | Slow redraw while tabbing quickly through large plots | Queue the rebuild with `asyncExec`, and drop it if the source has changed since |
+| The restore code hasn't run since at least 2014 | Its own step, with a restart checked in the running app |
+| Large graphs make the saved workbench state large, and startup slow | Measure with a 10,000-point graph. If it is slow, save only the recipe for graphs that follow |
 | Changing how new plots are made breaks them | Step 1 below has no visible change, and compares new and old datasets in a test |
 
 ## Build plan
@@ -187,9 +228,9 @@ Nothing is saved, because XY plots aren't restored: `plugin.xml` marks the view 
 | 2 | `PlotFollower` takes over the time, data and close listeners. Follow still off | SWTBot: close behaviour as before. Unit test: no listeners after detach |
 | 3 | Follow toggle, titles, missing-track text | SWTBot: two plots. Driven check: copied graph values |
 | 4 | Lock toggle | SWTBot, or a driven check: axis limits |
-| 5 | Manual | Driven check of formatting after a switch |
+| 5 | Restoring after a restart, manual | Unit test: memento round trip. Driven check: restart, and formatting |
 
-Steps 1 and 2 can be one pull request, and steps 3 to 5 a second.
+Steps 1 and 2 can be one pull request, steps 3 and 4 a second, and step 5 a third.
 
 ## With the other two features
 
