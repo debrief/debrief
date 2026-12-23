@@ -19,6 +19,8 @@ import java.awt.Color;
 import java.beans.PropertyChangeSupport;
 import java.beans.VetoableChangeListener;
 import java.beans.VetoableChangeSupport;
+import java.io.Reader;
+import java.io.StringReader;
 import java.lang.reflect.Field;
 
 import javax.swing.event.EventListenerList;
@@ -35,7 +37,7 @@ import com.thoughtworks.xstream.io.xml.StaxDriver;
 
 /**
  * The XStream set-up {@link XYPlotView} uses to keep a plot's dataset and
- * formatter in the workbench memento, so a plot survives a restart. Held in
+ * formatter in its {@link XYPlotStateFiles}, so a plot survives a restart. Held in
  * one place so that an XStream upgrade (and its security allow-list) changes
  * one class, and so the round trip can be tested without building the view.
  */
@@ -86,6 +88,10 @@ public final class XYPlotStateXml {
 	 * {@code addSeries()} would have left it
 	 */
 	public static Object readDataset(final XStream reader, final String xml) {
+		return readDataset(reader, new StringReader(xml));
+	}
+
+	public static Object readDataset(final XStream reader, final Reader xml) {
 		final Object res = reader.fromXML(xml);
 		if (res instanceof TimeSeriesCollection) {
 			final TimeSeriesCollection tsc = (TimeSeriesCollection) res;

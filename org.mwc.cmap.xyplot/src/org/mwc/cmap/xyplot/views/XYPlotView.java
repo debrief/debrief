@@ -37,6 +37,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.UUID;
 
 import javax.swing.JComponent;
 
@@ -60,17 +61,14 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.IEditorPart;
-import org.eclipse.ui.IEditorReference;
 import org.eclipse.ui.IMemento;
 import org.eclipse.ui.IPartListener;
 import org.eclipse.ui.IViewSite;
-import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchActionConstants;
-import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.XMLMemento;
 import org.eclipse.ui.actions.ActionFactory;
 import org.eclipse.ui.part.ViewPart;
 import org.jfree.chart.JFreeChart;
@@ -85,6 +83,8 @@ import org.jfree.chart.event.ChartProgressListener;
 import org.jfree.chart.labels.StandardXYToolTipGenerator;
 import org.jfree.chart.labels.XYToolTipGenerator;
 import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.title.TextTitle;
+import org.jfree.data.Range;
 import org.jfree.data.general.AbstractSeriesDataset;
 import org.jfree.data.time.TimeSeries;
 import org.jfree.data.time.TimeSeriesCollection;
@@ -100,16 +100,21 @@ import org.mwc.cmap.core.property_support.FontHelper;
 import org.mwc.cmap.plotViewer.PlotViewerPlugin;
 import org.mwc.cmap.plotViewer.actions.RTFWriter;
 import org.mwc.cmap.xyplot.XYPlotPlugin;
+import org.mwc.cmap.xyplot.recipe.PlotFollower;
+import org.mwc.cmap.xyplot.recipe.PlotResult;
+import org.mwc.cmap.xyplot.recipe.PlotSource;
+import org.mwc.cmap.xyplot.recipe.RecipeBinder;
+import org.mwc.cmap.xyplot.recipe.TrackBinding;
+import org.mwc.cmap.xyplot.recipe.XYPlotRecipe;
 
 import com.pietjonas.wmfwriter2d.ClipboardCopy;
 import com.thoughtworks.xstream.XStream;
 
 import Debrief.GUI.Tote.StepControl;
+import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3.CalculationHolder;
 import MWC.Algorithms.Projections.FlatProjection;
 import MWC.GUI.Defaults;
-import MWC.GUI.Layer;
-import MWC.GUI.Layers;
-import MWC.GUI.Layers.DataListener;
+import MWC.GUI.ToolParent;
 import MWC.GUI.Canvas.MetafileCanvasGraphics2d;
 import MWC.GUI.JFreeChart.AttractiveDataItem;
 import MWC.GUI.JFreeChart.ColourStandardXYItemRenderer;
@@ -123,38 +128,12 @@ import MWC.GUI.JFreeChart.formattingOperation;
 import MWC.GUI.Properties.DebriefColors;
 import MWC.GenericData.Duration;
 import MWC.GenericData.HiResDate;
-import MWC.TacticalData.temporal.TimeProvider;
+import MWC.GenericData.TimePeriod;
 import MWC.Tools.Tote.TimeWindowRateCalculation;
 import MWC.Tools.Tote.toteCalculation;
 import MWC.Utilities.TextFormatting.GMTDateFormat;
 
 public class XYPlotView extends ViewPart {
-
-	/**
-	 * hide the implemetnation of something that can provide a dataset.
-	 *
-	 * @author ian
-	 *
-	 */
-	public static interface DatasetProvider {
-		/**
-		 * get (recalculate) the dataset
-		 *
-		 * @param liveUpdates whether to include newest updstes
-		 *
-		 * @return
-		 */
-		public AbstractSeriesDataset getDataset(boolean liveUpdates);
-
-		/**
-		 * get the layers that this data comes from
-		 *
-		 * @return
-		 */
-		Layers getLayers();
-
-		public toteCalculation getToteCalc();
-	}
 
 	// //////////////////////////////////////////////////
 	// data we store between sessions
@@ -180,6 +159,18 @@ public class XYPlotView extends ViewPart {
 		final String RelativeTimes = "RelativeTimes";
 
 		final String ShowSymbols = "ShowSymbols";
+
+		final String SymbolSize = "SymbolSize";
+
+		final String CentreWindow = "CentreWindow";
+
+		final String LegendFont = "LegendFont";
+
+		final String ShowLegend = "ShowLegend";
+
+		final String GrowTimes = "GrowTimes";
+
+		final String HideCrosshairs = "HideCrosshairs";
 	}
 
 	private class ShowSymbolAction extends Action {
@@ -234,6 +225,29 @@ public class XYPlotView extends ViewPart {
 		}
 	}
 
+	private static class XYPlotComposite extends ChartComposite {
+
+		public XYPlotComposite(final Composite parent) {
+			super(parent, SWT.NONE, null, 400, 600, 300, 200, 1800, 1800, true, false, true, true, true, true);
+		}
+
+		/**
+		 * forget where the user clicked, which is where the crosshair is drawn
+		 */
+		public void clearAnchor() {
+			setAnchor(null);
+		}
+
+		@Override
+		public void mouseUp(final MouseEvent event) {
+			super.mouseUp(event);
+			final JFreeChart c = getChart();
+			if (c != null) {
+				c.setNotify(true); // force redraw
+			}
+		}
+	}
+
 	public static class StringHolder {
 		private String _myString;
 
@@ -257,12 +271,6 @@ public class XYPlotView extends ViewPart {
 
 	private static final String DISPLAY_FIXED_DURATION = "DisplayFixedDuration";
 
-	/**
-	 * data-type names
-	 */
-
-	private static final String PLOT_ID = "PlotId";
-
 	private static final String DO_WATERFALL = "DO_WATERFALL";
 
 	private final String TITLE = "XYPlot_Title";
@@ -271,12 +279,55 @@ public class XYPlotView extends ViewPart {
 
 	private final String FORMATTER = "XYPlot_Formatter";
 
-	private final String DATA = "XYPlot_Data";
+	/**
+	 * the only thing we keep in the workbench's memento. The rest is in
+	 * {@link XYPlotStateFiles}
+	 */
+	private static final String STATE_ID = "XYPlot_StateId";
+
+	private static final String FOLLOW_OPEN_PLOT = "FollowOpenPlot";
+
+	private static final String LOCK_TIME_PERIOD = "LockTimePeriod";
+
+	private static final String LOCKED_START = "LockedStart";
+
+	private static final String LOCKED_END = "LockedEnd";
+
+	private static final String PLOT_NAME = "PlotName";
+
+	private static final String NAME_THE_PLOT = "NameThePlot";
+
+	private static final String GIVEN_TITLE = "GivenTitle";
+
+	private static final String MESSAGE = "Message";
+
+	private static final String LISTEN_FOR_CHANGES = "ListenForChanges";
 
 	/**
-	 * title of plot
+	 * title of plot, without the name of the plot that the data comes from
 	 */
 	private String _myTitle = "Empty";
+
+	/**
+	 * the title that we gave the chart. If it now has another one, the user typed
+	 * it
+	 */
+	private String _givenTitle;
+
+	/**
+	 * the name of the plot that the lines come from
+	 */
+	private String _plotName;
+
+	/**
+	 * whether to put the name of that plot in the title
+	 */
+	private boolean _nameThePlot;
+
+	/**
+	 * what the user should know about the lines, such as which are missing
+	 */
+	private String _message = "";
 
 	/**
 	 * the name of the units on the y axis
@@ -331,7 +382,7 @@ public class XYPlotView extends ViewPart {
 	/**
 	 * the SWT control we insert the plot into
 	 */
-	private ChartComposite _plotControl;
+	private XYPlotComposite _plotControl;
 
 	/**
 	 * the data-area of the plot
@@ -348,14 +399,12 @@ public class XYPlotView extends ViewPart {
 	 */
 	StepperChartPanel _chartInPanel;
 
-	/**
-	 * somebody to listen to the time changes
-	 */
-	private PropertyChangeListener _timeListener;
-
 	private IPartListener editorListener = new IPartListener() {
 		@Override
 		public void partActivated(final IWorkbenchPart part) {
+			if (part instanceof IEditorPart && _follower.isFollowing()) {
+				_follower.activated(PlotSource.fromEditor((IEditorPart) part));
+			}
 		}
 
 		@Override
@@ -364,9 +413,7 @@ public class XYPlotView extends ViewPart {
 
 		@Override
 		public void partClosed(final IWorkbenchPart part) {
-			if (part == editor) {
-				getSite().getPage().hideView(XYPlotView.this);
-			}
+			_follower.closed(part);
 		}
 
 		@Override
@@ -377,6 +424,55 @@ public class XYPlotView extends ViewPart {
 		public void partOpened(final IWorkbenchPart part) {
 		}
 	};
+
+	/**
+	 * our link to the plot that the data comes from
+	 */
+	private final PlotFollower _follower = new PlotFollower(new PlotFollower.Listener() {
+		@Override
+		public void dataChanged() {
+			regenerateData();
+		}
+
+		@Override
+		public void periodAvailable() {
+			if (_follower.isFollowing()) {
+				sourceChanged();
+			}
+		}
+
+		@Override
+		public void sourceChanged() {
+			// wait until the user stops at a plot, so that we only draw that one
+			final PlotSource source = _follower.getSource();
+			Display.getDefault().asyncExec(() -> {
+				if (source == _follower.getSource() && !_plotControl.isDisposed()) {
+					showSource();
+				}
+			});
+		}
+
+		@Override
+		public void sourceClosed() {
+			// every plot closes when Debrief does, but then this graph has to reopen next time
+			if (!PlatformUI.getWorkbench().isClosing()) {
+				getSite().getPage().hideView(XYPlotView.this);
+			}
+		}
+
+		@Override
+		public void sourceRenamed() {
+			_plotName = _follower.getSource().name();
+			if (_nameThePlot && _tracks != null) {
+				showResult(calculate(), false);
+			}
+		}
+
+		@Override
+		public void timeChanged(final HiResDate time) {
+			showTime(time);
+		}
+	});
 
 	/**
 	 * helper - to let the user edit us
@@ -392,7 +488,10 @@ public class XYPlotView extends ViewPart {
 	 */
 	private IMemento _myMemento = null;
 
-	private String _myId;
+	/**
+	 * the name of the files that we're saved in
+	 */
+	private UUID _stateId = UUID.randomUUID();
 
 	/**
 	 * the special action that indicates if we should listen to our data changing,
@@ -401,18 +500,61 @@ public class XYPlotView extends ViewPart {
 	private Action _listenForDataChanges;
 
 	/**
-	 * a helper that's able to generate a dataset
-	 *
+	 * use the data of whichever plot is open
 	 */
-	private transient DatasetProvider _provider;
+	private Action _followOpenPlot;
 
 	/**
-	 * our pre-generated layer listener
-	 *
+	 * keep the time axis as it is, whichever plot the data comes from
 	 */
-	protected DataListener _modifiedListener;
+	private Action _lockTimePeriod;
 
-	private IEditorPart editor;
+	/**
+	 * calculates our lines, or null if we were just given them, as for a sensor
+	 * range plot. Those can't be calculated again
+	 */
+	private RecipeBinder _binder;
+
+	/**
+	 * the tracks that the lines come from, or null if that plot has gone
+	 */
+	private TrackBinding _tracks;
+
+	/**
+	 * the period of the plot that the lines come from. It can be null
+	 */
+	private TimePeriod _period;
+
+	/**
+	 * the period to keep to, as values on the time axis, or null if it isn't locked
+	 */
+	private Range _lockedPeriod;
+
+	/**
+	 * the limits that the value axis has for this calculation, or null if it fits
+	 * the data
+	 */
+	private Range _fixedValues;
+
+	/**
+	 * whether the chart has had a legend. If it no longer does, the user removed it
+	 */
+	private boolean _legendGiven;
+
+	/**
+	 * whether the time axis was fitting the data when it was locked
+	 */
+	private boolean _fitWhenUnlocked;
+
+	/**
+	 * the latest lines to be calculated
+	 */
+	private PlotResult _latestResult;
+
+	/**
+	 * the second line of the title, or null if there isn't one
+	 */
+	private TextTitle _subtitle;
 
 	private XYTextAnnotation _crosshairValueText;
 
@@ -477,17 +619,7 @@ public class XYPlotView extends ViewPart {
 	 */
 	@Override
 	public void createPartControl(final Composite parent) {
-		_plotControl = new ChartComposite(parent, SWT.NONE, null, 400, 600, 300, 200, 1800, 1800, true, false, true,
-				true, true, true) {
-			@Override
-			public void mouseUp(final MouseEvent event) {
-				super.mouseUp(event);
-				final JFreeChart c = getChart();
-				if (c != null) {
-					c.setNotify(true); // force redraw
-				}
-			}
-		};
+		_plotControl = new XYPlotComposite(parent);
 		_plotControl.setFont(FontHelper.convertFontFromAWT(Defaults.getFont()));
 
 		// and lastly do the remaining bits...
@@ -510,27 +642,15 @@ public class XYPlotView extends ViewPart {
 			restorePreviousPlot();
 		}
 
-		_modifiedListener = new DataListener() {
-
-			@Override
-			public void dataExtended(final Layers theData) {
-				regenerateData();
-			}
-
-			@Override
-			public void dataModified(final Layers theData, final Layer changedLayer) {
-				regenerateData();
-			}
-
-			@Override
-			public void dataReformatted(final Layers theData, final Layer changedLayer) {
-				try {
-					regenerateData();
-				} catch (final org.eclipse.swt.SWTException se) {
-					CorePlugin.logError(IStatus.WARNING, "Trouble redrawing XT Plot", se);
+		if (getViewSite().getSecondaryId() != null) {
+			// this view was opened for a graph. If it still hasn't got one, then a saved
+			// graph couldn't be read
+			Display.getDefault().asyncExec(() -> {
+				if (_thePlotArea == null && _binder == null && !_plotControl.isDisposed()) {
+					getSite().getPage().hideView(XYPlotView.this);
 				}
-			}
-		};
+			});
+		}
 
 		getSite().getWorkbenchWindow().getPartService().addPartListener(editorListener);
 	}
@@ -543,40 +663,199 @@ public class XYPlotView extends ViewPart {
 			getSite().getWorkbenchWindow().getPartService().removePartListener(editorListener);
 			editorListener = null;
 		}
-		// closing, ditch the listenesr
-		ditchListeners();
-	}
-
-	protected void ditchListeners() {
-		if (_provider != null) {
-			final Layers layers = _provider.getLayers();
-			if (layers != null) {
-				layers.removeDataExtendedListener(_modifiedListener);
-				layers.removeDataReformattedListener(_modifiedListener);
-				layers.removeDataModifiedListener(_modifiedListener);
+		if (!PlatformUI.getWorkbench().isClosing()) {
+			// the user has closed the graph, so we won't be asked for it again
+			try {
+				getStateFiles().delete();
+			} catch (final IOException e) {
+				CorePlugin.logError(IStatus.WARNING, "Failed to delete saved XY Plot", e);
 			}
 		}
 
+		// closing, ditch the listeners
+		_follower.detach();
 	}
 
 	protected void doListenStatusUpdate() {
 		final boolean doListen = _listenForDataChanges.isChecked();
-		if (_provider != null) {
-			final Layers layers = _provider.getLayers();
-			if (layers != null) {
-				if (doListen) {
-					layers.addDataModifiedListener(_modifiedListener);
-					layers.addDataReformattedListener(_modifiedListener);
-					layers.addDataExtendedListener(_modifiedListener);
-					regenerateData();
-				} else {
-					layers.removeDataReformattedListener(_modifiedListener);
-					layers.removeDataExtendedListener(_modifiedListener);
-					layers.removeDataModifiedListener(_modifiedListener);
-				}
+		_follower.setListeningForData(doListen);
+		if (doListen) {
+			regenerateData();
+		}
+	}
+
+	/**
+	 * the user has changed whether we follow the open plot
+	 */
+	private void doFollowStatusUpdate() {
+		final boolean follow = _followOpenPlot.isChecked();
+		_follower.setFollowing(follow);
+		if (follow) {
+			final PlotSource old = _follower.getSource();
+			attachToActivePlot();
+			if (old != null && old == _follower.getSource()) {
+				// it's the plot we already show. Find the tracks by name, as we will from
+				// now on
+				_tracks = _binder.findTracks(old.layers());
+				_nameThePlot = true;
+				showResult(calculate(), false);
+			}
+		}
+		updateActions();
+	}
+
+	/**
+	 * the user has changed whether the time period is locked
+	 */
+	private void doLockStatusUpdate() {
+		if (_thePlot == null) {
+			return;
+		}
+		final ValueAxis axis = _thePlot.getDomainAxis();
+		final Range visible = axis.getRange();
+		if (_lockTimePeriod.isChecked()) {
+			_fitWhenUnlocked = axis.isAutoRange();
+			setLockedPeriod(visible);
+		} else {
+			setLockedPeriod(null);
+		}
+
+		// calculate just the data for that period, or all of it again
+		if (_tracks != null) {
+			showResult(calculate(), false);
+		}
+		if (_lockedPeriod == null && _fitWhenUnlocked) {
+			axis.setAutoRange(true);
+		} else {
+			axis.setRange(visible);
+		}
+	}
+
+	private void setLockedPeriod(final Range period) {
+		_lockedPeriod = period;
+		_thePlot.setLockedPeriod(period);
+	}
+
+	/**
+	 * if we're following, move to the plot that is open
+	 */
+	private void attachToActivePlot() {
+		_follower.activated(PlotSource.fromEditor(getSite().getPage().getActiveEditor()));
+	}
+
+	/**
+	 * calculate the lines from the tracks we have
+	 */
+	private PlotResult calculate() {
+		final TimePeriod period = _lockedPeriod == null ? _period
+				: new TimePeriod.BaseTimePeriod(new HiResDate((long) Math.floor(_lockedPeriod.getLowerBound())),
+						new HiResDate((long) Math.ceil(_lockedPeriod.getUpperBound())));
+		_latestResult = _binder.calculate(_tracks, period, _lockedPeriod != null);
+		return _latestResult;
+	}
+
+	/**
+	 * draw the graph from the plot that we've just moved to
+	 */
+	private void showSource() {
+		final PlotSource source = _follower.getSource();
+		_plotName = source.name();
+		_nameThePlot = true;
+		_period = source.period();
+		_tracks = _binder.findTracks(source.layers());
+		showResult(calculate(), true);
+		if (source.time() != null) {
+			showTime(source.time().getTime());
+		}
+		updateActions();
+	}
+
+	/**
+	 * show these lines in the present chart, so that it keeps the formatting that
+	 * the user has given it
+	 *
+	 * @param newSource whether the lines come from a different plot
+	 */
+	private void showResult(final PlotResult result, final boolean newSource) {
+		if (_thePlot == null) {
+			// there was nothing to draw until now
+			if (result.dataset() == null) {
+				return;
+			}
+			fillThePlot(_myTitle, _myUnits, _theFormatter, result.dataset(), _binder.getCalculation()._theCalc);
+		}
+
+		// clear the graph if there's nothing to show. It mustn't keep the lines of
+		// another plot
+		_dataset = result.dataset() != null ? result.dataset() : new TimeSeriesCollection();
+		setSeriesColours(_dataset);
+		if (!_legendGiven && _dataset.getSeriesCount() > 1) {
+			_thePlotArea.setShowLegend(true);
+			_legendGiven = true;
+		}
+		_thePlot.setDataset((XYDataset) _dataset);
+
+		if (newSource) {
+			// that value belongs to a point in the last plot
+			_thePlot.setDomainCrosshairValue(0, false);
+			_thePlot.setRangeCrosshairValue(0, false);
+			_plotControl.clearAnchor();
+
+			if (_lockedPeriod == null) {
+				_thePlot.getDomainAxis().setAutoRange(true);
+			} else {
+				_thePlot.getDomainAxis().setRange(_lockedPeriod);
+			}
+			if (_fixedValues == null) {
+				_thePlot.getRangeAxis().setAutoRange(true);
+			} else {
+				_thePlot.getRangeAxis().setRange(_fixedValues);
 			}
 		}
 
+		_message = result.describeGaps(_plotName);
+		showTitles(_message);
+		refreshPlot();
+	}
+
+	/**
+	 * name the plot that the lines come from, and say what's missing
+	 */
+	private void showTitles(final String message) {
+		final String title = _nameThePlot ? _myTitle + " (" + _plotName + ")" : _myTitle;
+		setPartName(title);
+		_chartInPanel.setName(title);
+
+		String subtitle = message;
+		if (_givenTitle.equals(_thePlotArea.getTitleText())) {
+			_thePlotArea.setTitleText(title);
+			_givenTitle = title;
+		} else if (_nameThePlot && !message.contains(_plotName)) {
+			// the user has typed a title. Leave that alone
+			subtitle = message.isEmpty() ? _plotName : _plotName + ". " + message;
+		}
+		setSubtitle(subtitle);
+	}
+
+	private void setSubtitle(final String text) {
+		if (_subtitle != null) {
+			_thePlotArea.removeSubtitle(_subtitle);
+			_subtitle = null;
+		}
+		if (!text.isEmpty()) {
+			_subtitle = new TextTitle(text, Defaults.getFont());
+			_thePlotArea.addSubtitle(0, _subtitle);
+		}
+	}
+
+	/**
+	 * show which of our actions can be used
+	 */
+	private void updateActions() {
+		final boolean canCalculate = _binder != null;
+		_followOpenPlot.setEnabled(canCalculate);
+		_lockTimePeriod.setEnabled(canCalculate);
+		_listenForDataChanges.setEnabled(canCalculate && (_follower.getSource() != null || _follower.isFollowing()));
 	}
 
 	private final void doWMF(final MetafileCanvasGraphics2d mf) {
@@ -649,6 +928,8 @@ public class XYPlotView extends ViewPart {
 		manager.add(_hideCrosshairs);
 		manager.add(_showSymbols);
 		manager.add(_growPlot);
+		manager.add(_lockTimePeriod);
+		manager.add(_followOpenPlot);
 		manager.add(new Separator());
 		manager.add(_exportToWMF);
 		manager.add(_exportToClipboard);
@@ -666,6 +947,8 @@ public class XYPlotView extends ViewPart {
 		manager.add(_copyToClipboard);
 		manager.add(_editMyProperties);
 		manager.add(_listenForDataChanges);
+		manager.add(_followOpenPlot);
+		manager.add(_lockTimePeriod);
 	}
 
 	@SuppressWarnings("deprecation")
@@ -741,32 +1024,20 @@ public class XYPlotView extends ViewPart {
 		yAxis.setTickMarkStroke(new BasicStroke(1f));
 		_thePlot.setOutlineStroke(new BasicStroke(2f));
 
-		// loop through the datasets, setting the color of each series to the first
-		// color in that series
-		if (dataset instanceof TimeSeriesCollection) {
-			Color seriesCol = null;
-			final TimeSeriesCollection tsc = (TimeSeriesCollection) dataset;
-			for (int i = 0; i < dataset.getSeriesCount(); i++) {
-				final TimeSeries ts = tsc.getSeries(i);
-				if (ts.getItemCount() > 0) {
-					final TimeSeriesDataItem dataItem = ts.getDataItem(0);
-					if (dataItem instanceof AttractiveDataItem) {
-						final AttractiveDataItem cd = (AttractiveDataItem) dataItem;
-						seriesCol = cd.getColor();
-						_thePlot.getRenderer().setSeriesPaint(i, seriesCol);
-					}
-				}
-			}
-		}
+		setSeriesColours(dataset);
 
 		// apply any formatting for this choice
 		if (theFormatter != null) {
 			theFormatter.format(_thePlot);
 		}
+		_fixedValues = yAxis.isAutoRange() ? null : yAxis.getRange();
 
 		final boolean createLegend = dataset.getSeriesCount() > 1;
 		_thePlotArea = new NewFormattedJFreeChart(title, null, _thePlot, createLegend, _theStepper,
 				(toteCalc instanceof TimeWindowRateCalculation ? (TimeWindowRateCalculation) toteCalc : null));
+		_legendGiven = createLegend;
+		_givenTitle = title;
+		_subtitle = null;
 
 		// set the color of the area surrounding the plot
 		// - naah, don't bother. leave it in the application background color.
@@ -777,9 +1048,7 @@ public class XYPlotView extends ViewPart {
 			@Override
 			public void propertyChange(final PropertyChangeEvent evt) {
 				if (NewFormattedJFreeChart.WINDOW_SIZE_PROPERTY.equals(evt.getPropertyName())) {
-					final AbstractSeriesDataset newDs = _provider.getDataset(true);
-
-					_thePlot.setDataset((XYDataset) newDs);
+					regenerateData();
 				}
 			}
 		});
@@ -788,9 +1057,6 @@ public class XYPlotView extends ViewPart {
 		// put the holder into one of our special items
 		// ////////////////////////////////////////////////
 		_chartInPanel = new StepperChartPanel(_thePlotArea, true, _theStepper);
-
-		// ok - we need to fire time-changes to the chart
-		setupFiringChangesToChart();
 
 		// format the chart
 		_chartInPanel.setName(title);
@@ -871,6 +1137,26 @@ public class XYPlotView extends ViewPart {
 		_thePlot.setDataset((XYDataset) dataset);
 	}
 
+	/**
+	 * loop through the datasets, setting the color of each series to the first color
+	 * in that series
+	 */
+	private void setSeriesColours(final AbstractSeriesDataset dataset) {
+		if (dataset instanceof TimeSeriesCollection) {
+			final TimeSeriesCollection tsc = (TimeSeriesCollection) dataset;
+			for (int i = 0; i < dataset.getSeriesCount(); i++) {
+				final TimeSeries ts = tsc.getSeries(i);
+				if (ts.getItemCount() > 0) {
+					final TimeSeriesDataItem dataItem = ts.getDataItem(0);
+					if (dataItem instanceof AttractiveDataItem) {
+						final AttractiveDataItem cd = (AttractiveDataItem) dataItem;
+						_thePlot.getRenderer().setSeriesPaint(i, cd.getColor());
+					}
+				}
+			}
+		}
+	}
+
 	private Font getFont(final IMemento memento, final String entryHeader) {
 
 		Font res = null;
@@ -944,6 +1230,26 @@ public class XYPlotView extends ViewPart {
 		};
 		_listenForDataChanges.setToolTipText("Auto-sync with calculated track data.");
 		_listenForDataChanges.setImageDescriptor(CorePlugin.getImageDescriptor("icons/16/follow_time.png"));
+
+		_followOpenPlot = new Action("Follow open plot", SWT.TOGGLE) {
+			@Override
+			public void run() {
+				doFollowStatusUpdate();
+			}
+		};
+		_followOpenPlot.setToolTipText("Show the same tracks from whichever plot is open");
+		_followOpenPlot.setImageDescriptor(XYPlotPlugin.getImageDescriptor("icons/follow_plot.png"));
+		_followOpenPlot.setEnabled(false);
+
+		_lockTimePeriod = new Action("Lock time period", SWT.TOGGLE) {
+			@Override
+			public void run() {
+				doLockStatusUpdate();
+			}
+		};
+		_lockTimePeriod.setToolTipText("Keep the time axis as it is now when the graph moves to another plot");
+		_lockTimePeriod.setImageDescriptor(XYPlotPlugin.getImageDescriptor("icons/lock_time.png"));
+		_lockTimePeriod.setEnabled(false);
 
 		_switchAxes = new Action("Plot as waterfall", SWT.TOGGLE) {
 			@Override
@@ -1072,28 +1378,31 @@ public class XYPlotView extends ViewPart {
 	}
 
 	protected void regenerateData() {
-		if (_provider != null) {
-			// flag for if we're extending for live data
-			final boolean liveUpdates = _listenForDataChanges.isChecked();
-
-			final AbstractSeriesDataset ds = _provider.getDataset(liveUpdates);
-			if (ds != null) {
-				// store the dataset
-				_dataset = ds;
-
-				// if we failed in plot creation (maybe a track was empty),
-				// then _thePlot may not have been created.
-				if (_thePlot != null) {
-					Display.getDefault().asyncExec(new Runnable() {
-
-						@Override
-						public void run() {
-							_thePlot.setDataset((XYDataset) _dataset);
-						}
-					});
+		if (_binder == null || _tracks == null) {
+			return;
+		}
+		if (_follower.isFollowing() && _follower.getSource() != null) {
+			// a track may have been added, removed or renamed
+			_tracks = _binder.findTracks(_follower.getSource().layers());
+		}
+		final PlotResult result = calculate();
+		Display.getDefault().asyncExec(new Runnable() {
+			@Override
+			public void run() {
+				// have we moved to another plot since then?
+				if (_plotControl.isDisposed() || _latestResult != result) {
+					return;
+				}
+				if (_follower.isFollowing()) {
+					showResult(result, false);
+				} else if (result.dataset() != null && _thePlot != null) {
+					// (if we failed in plot creation, maybe because a track was empty, then
+					// _thePlot may not have been created)
+					_dataset = result.dataset();
+					_thePlot.setDataset((XYDataset) _dataset);
 				}
 			}
-		}
+		});
 	}
 
 	/**
@@ -1103,10 +1412,27 @@ public class XYPlotView extends ViewPart {
 	 */
 	private void restorePreviousPlot() {
 		try {
+			// hmm, is there anything in it? (there isn't in a new view)
+			final String stateId = _myMemento.getString(STATE_ID);
+			if (stateId == null)
+				return;
+			_stateId = UUID.fromString(stateId);
+			final XYPlotStateFiles files = getStateFiles();
+			if (!files.exist()) {
+				// the user closed this graph, and has now made it again
+				return;
+			}
+			_myMemento = files.readSettings();
+			_dataset = files.readLines();
+
 			// retrieve the obvious stuff
 			_myTitle = _myMemento.getString(TITLE);
 			_myUnits = _myMemento.getString(UNITS);
-			_myId = _myMemento.getString(PLOT_ID);
+			_plotName = _myMemento.getString(PLOT_NAME);
+
+			// what we need to calculate it again. There's none for a sensor range plot
+			final XYPlotRecipe recipe = XYPlotRecipe.fromMemento(_myMemento);
+			_binder = recipe == null ? null : new RecipeBinder(recipe);
 
 			// get our special streaming library ready
 			final XStream xs = XYPlotStateXml.reader();
@@ -1118,17 +1444,9 @@ public class XYPlotView extends ViewPart {
 			if (theFormatterStr != null)
 				_theFormatter = (formattingOperation) xs.fromXML(theFormatterStr);
 
-			// and the data
-			final String dataStr = _myMemento.getString(DATA);
-
-			// hmm, is there anything in it?
-			if (dataStr == null)
-				return;
-
-			_dataset = (AbstractSeriesDataset) XYPlotStateXml.readDataset(xs, dataStr);
-
 			// right, that's the essential bits, now open the plot
-			showPlot(_myTitle, _dataset, _myUnits, _theFormatter, _myId);
+			fillThePlot(_myTitle, _myUnits, _theFormatter, _dataset,
+					_binder == null ? null : _binder.getCalculation()._theCalc);
 
 			// sort out the fixed duration bits - now we've got our plot
 			final String theDur = _myMemento.getString(FIXED_DURATION);
@@ -1140,7 +1458,11 @@ public class XYPlotView extends ViewPart {
 			final Boolean doFixed = _myMemento.getBoolean(DISPLAY_FIXED_DURATION);
 			if (doFixed != null) {
 				this._thePlotArea.setFixedDuration(someDur);
-				this._thePlotArea.setDisplayFixedDuration(doFixed);
+				// (switching it off makes the time axis fit the data, which we don't want if
+				// it's locked)
+				if (doFixed) {
+					this._thePlotArea.setDisplayFixedDuration(true);
+				}
 			}
 
 			// right the plot's done, put back in our fancy formatting bits
@@ -1167,8 +1489,15 @@ public class XYPlotView extends ViewPart {
 			if (str != null)
 				_thePlotArea.setY_AxisTitle((String) xs.fromXML(str));
 			str = _myMemento.getString(PLOT_ATTRIBUTES.LabelFormat);
-			if (str != null)
+			if (str != null) {
+				// this also makes it the format for new graphs, which isn't what we want
+				final ToolParent settings = CorePlugin.getToolParent();
+				final String newGraphs = settings.getProperty(PLOT_ATTRIBUTES.LabelFormat);
 				_thePlotArea.setLabelFormat((String) xs.fromXML(str));
+				if (newGraphs != null) {
+					settings.setProperty(PLOT_ATTRIBUTES.LabelFormat, newGraphs);
+				}
+			}
 			str = _myMemento.getString(PLOT_ATTRIBUTES.RelativeTimes);
 			if (str != null)
 				_thePlotArea.setRelativeTimes(((Boolean) xs.fromXML(str)).booleanValue());
@@ -1182,9 +1511,80 @@ public class XYPlotView extends ViewPart {
 				_switchAxes.setChecked(Boolean.parseBoolean(doWaterTxt));
 				_switchAxes.run();
 			}
+
+			str = _myMemento.getString(PLOT_ATTRIBUTES.SymbolSize);
+			if (str != null)
+				_thePlotArea.setSymbolSize(Double.parseDouble(str));
+			_thePlotArea.setCentreWindow(isSet(PLOT_ATTRIBUTES.CentreWindow));
+			final Boolean showLegend = _myMemento.getBoolean(PLOT_ATTRIBUTES.ShowLegend);
+			if (showLegend != null) {
+				_thePlotArea.setShowLegend(showLegend);
+				_legendGiven |= showLegend;
+			}
+			theF = getFont(_myMemento, PLOT_ATTRIBUTES.LegendFont);
+			if (theF != null)
+				_thePlotArea.setLegendFont(theF);
+			if (isSet(PLOT_ATTRIBUTES.GrowTimes)) {
+				_growPlot.setChecked(true);
+				_growPlot.run();
+			}
+			if (isSet(PLOT_ATTRIBUTES.HideCrosshairs)) {
+				_hideCrosshairs.setChecked(true);
+				_hideCrosshairs.run();
+			}
+
+			restoreLinks();
 		} catch (final Exception e) {
 			CorePlugin.logError(IStatus.ERROR, "Failed to read in saved XY Plot data", e);
+
+			// we'll be closed, since we haven't got a graph
+			_binder = null;
+			_thePlotArea = null;
 		}
+	}
+
+	private boolean isSet(final String attribute) {
+		return Boolean.TRUE.equals(_myMemento.getBoolean(attribute));
+	}
+
+	/**
+	 * restore how we're tied to the plots. A graph that wasn't following stays as a
+	 * saved copy: its plot may not be open, or may have changed since then
+	 */
+	private void restoreLinks() {
+		_givenTitle = _myMemento.getString(GIVEN_TITLE);
+		_nameThePlot = isSet(NAME_THE_PLOT);
+		_message = _myMemento.getString(MESSAGE);
+
+		final String start = _myMemento.getString(LOCKED_START);
+		final String end = _myMemento.getString(LOCKED_END);
+		if (isSet(LOCK_TIME_PERIOD) && start != null && end != null) {
+			setLockedPeriod(new Range(Double.parseDouble(start), Double.parseDouble(end)));
+			_thePlot.getDomainAxis().setRange(_lockedPeriod);
+			_lockTimePeriod.setChecked(true);
+			_fitWhenUnlocked = true;
+		}
+
+		final String copy = "Saved copy of the graph from " + _plotName;
+		showTitles(_message.isEmpty() ? copy : copy + ". " + _message);
+
+		final boolean listen = _binder != null && isSet(LISTEN_FOR_CHANGES);
+		_listenForDataChanges.setChecked(listen);
+		_follower.setListeningForData(listen);
+
+		if (_binder != null && isSet(FOLLOW_OPEN_PLOT)) {
+			_followOpenPlot.setChecked(true);
+			_follower.setFollowing(true);
+
+			// a plot may already be active, in which case we won't be told about it. Wait
+			// for the window to finish opening
+			Display.getDefault().asyncExec(() -> {
+				if (!_plotControl.isDisposed()) {
+					attachToActivePlot();
+				}
+			});
+		}
+		updateActions();
 	}
 
 	private void rtfToClipboard(final String fName, final Dimension dim) {
@@ -1242,9 +1642,42 @@ public class XYPlotView extends ViewPart {
 		// let our parent go for it first
 		super.saveState(memento);
 
+		try {
+			final XMLMemento settings = XMLMemento.createWriteRoot("XYPlot");
+			saveSettings(settings);
+			getStateFiles().write(settings, _dataset);
+			memento.putString(STATE_ID, _stateId.toString());
+		} catch (final IOException | RuntimeException e) {
+			CorePlugin.logError(IStatus.ERROR, "Failed to save XY Plot", e);
+		}
+	}
+
+	private XYPlotStateFiles getStateFiles() {
+		return new XYPlotStateFiles(XYPlotPlugin.getDefault().getStateLocation().append("plots").toFile(), _stateId);
+	}
+
+	/**
+	 * store everything but the lines
+	 */
+	private void saveSettings(final IMemento memento) {
 		memento.putString(TITLE, _myTitle);
 		memento.putString(UNITS, _myUnits);
-		memento.putString(PLOT_ID, _myId);
+		memento.putString(PLOT_NAME, _plotName);
+		memento.putBoolean(NAME_THE_PLOT, _nameThePlot);
+		memento.putString(GIVEN_TITLE, _givenTitle);
+		memento.putString(MESSAGE, _message);
+
+		// how we're tied to the plots
+		if (_binder != null) {
+			_binder.getRecipe().toMemento(memento);
+		}
+		memento.putBoolean(FOLLOW_OPEN_PLOT, _followOpenPlot.isChecked());
+		memento.putBoolean(LISTEN_FOR_CHANGES, _listenForDataChanges.isChecked());
+		memento.putBoolean(LOCK_TIME_PERIOD, _lockedPeriod != null);
+		if (_lockedPeriod != null) {
+			memento.putString(LOCKED_START, Double.toString(_lockedPeriod.getLowerBound()));
+			memento.putString(LOCKED_END, Double.toString(_lockedPeriod.getUpperBound()));
+		}
 
 		// sort out the fixed duration bits
 		memento.putBoolean(DISPLAY_FIXED_DURATION, this._thePlotArea.getDisplayFixedDuration());
@@ -1261,10 +1694,6 @@ public class XYPlotView extends ViewPart {
 			str = xs.toXML(_theFormatter);
 			memento.putString(FORMATTER, str);
 		}
-
-		
-		str = xs.toXML(_dataset);
-		memento.putString(DATA, str);
 
 		// now the other plot bits
 		// @@
@@ -1285,7 +1714,12 @@ public class XYPlotView extends ViewPart {
 		memento.putString(PLOT_ATTRIBUTES.RelativeTimes, str);
 		str = xs.toXML(new Boolean(_thePlotArea.isShowSymbols()));
 		memento.putString(PLOT_ATTRIBUTES.ShowSymbols, str);
-
+		memento.putString(PLOT_ATTRIBUTES.SymbolSize, Double.toString(_thePlotArea.getSymbolSize()));
+		memento.putBoolean(PLOT_ATTRIBUTES.CentreWindow, _thePlotArea.getCentreWindow());
+		memento.putBoolean(PLOT_ATTRIBUTES.ShowLegend, _thePlotArea.isShowLegend());
+		storeFont(memento, PLOT_ATTRIBUTES.LegendFont, _thePlotArea.getLegendFont());
+		memento.putBoolean(PLOT_ATTRIBUTES.GrowTimes, _growPlot.isChecked());
+		memento.putBoolean(PLOT_ATTRIBUTES.HideCrosshairs, _hideCrosshairs.isChecked());
 	}
 
 	/**
@@ -1294,148 +1728,101 @@ public class XYPlotView extends ViewPart {
 	@Override
 	public void setFocus() {
 		// viewer.getControl().setFocus();
-
-		if ((_timeListener == null) && (_chartInPanel != null)) {
-			setupFiringChangesToChart();
-		}
 	}
 
-	private void setupFiringChangesToChart() {
+	/**
+	 * show the current time of the plot
+	 */
+	private void showTime(final HiResDate time) {
+		if (_thePlot != null) {
+			// right tell the plot it's new time
+			_thePlot.newTime(null, time, null);
 
-		// see if we've alreay been configured
-		if (_timeListener != null)
-			return;
+			// and tell the plot holder to redraw everything
+			_chartInPanel.newTime(null, time, null);
 
-		// get the document being edited
-		final IWorkbench wb = PlatformUI.getWorkbench();
-		final IWorkbenchWindow win = wb.getActiveWorkbenchWindow();
-		final IWorkbenchPage page = win.getActivePage();
-		editor = null;
-
-		// the page might not yet be open...
-		if (page != null) {
-			editor = page.getActiveEditor();
-			// do we have an active editor?
-			if (editor == null) {
-				// see if there are any editors at all open
-				final IEditorReference[] theEditors = page.getEditorReferences();
-				for (int i = 0; i < theEditors.length; i++) {
-					final IEditorReference thisE = theEditors[i];
-					editor = thisE.getEditor(false);
-
-					// right, see if it has a time manager
-					final TimeProvider tp = editor.getAdapter(TimeProvider.class);
-					if (tp != null) {
-						final String hisId = tp.getId();
-						if (hisId == _myId)
-							break;
-					}
-				}
-
-				// nope, drop out.
-				return;
-			}
-		}
-
-		TimeProvider prov = null;
-		if (editor != null) {
-			// get it's time-provider interface
-			prov = editor.getAdapter(TimeProvider.class);
-		} else
-			CorePlugin.logError(IStatus.WARNING, "Failed to identify time provider", null);
-
-		if (prov != null) {
-			// create our listener
-			_timeListener = new PropertyChangeListener() {
-				@Override
-				public void propertyChange(final PropertyChangeEvent evt) {
-					// ok - fire the time change to the chart
-					final HiResDate newDTG = (HiResDate) evt.getNewValue();
-
-					// right tell the plot it's new time
-					_thePlot.newTime(null, newDTG, null);
-
-					// and tell the plot holder to redraw everything
-					_chartInPanel.newTime(null, newDTG, null);
-
-					refreshPlot();
-				}
-			};
-
-			// add our listener to the time object
-			prov.addListener(_timeListener, TimeProvider.TIME_CHANGED_PROPERTY_NAME);
-
-			// fire the current time to our chart (just to start us off)
-			_chartInPanel.newTime(null, prov.getTime(), null);
 			refreshPlot();
 		}
 	}
 
 	/**
-	 * put some data into the view
+	 * show some lines that can't be calculated again
 	 *
 	 * @param title        - the title for the plot
 	 * @param dataset      - the dataset to plot
 	 * @param units        - the units (for the y axis)
 	 * @param theFormatter - an object capable of applying formatting to the plot
-	 * @param thePlotId
+	 * @param source       - the plot that the data comes from
 	 */
 	public void showPlot(final String title, final AbstractSeriesDataset dataset, final String units,
-			final formattingOperation theFormatter, final String thePlotId) {
+			final formattingOperation theFormatter, final PlotSource source) {
+		startPlot(title, units, theFormatter, source);
+		_binder = null;
+		_tracks = null;
+		_listenForDataChanges.setChecked(false);
 
-		_listenForDataChanges.setEnabled(false);
+		if (dataset != null) {
+			// store the incoming data, so we can save it when/if
+			// Eclipse closes with this view still open
+			_dataset = dataset;
+			fillThePlot(title, units, theFormatter, dataset, null);
+		}
 
-		// right, store the incoming data, so we can save it when/if
-		// Eclipse closes with this view still open
+		_follower.setListeningForData(false);
+		_follower.attach(source);
+		updateActions();
+	}
+
+	/**
+	 * show the lines for some tracks
+	 *
+	 * @param title  - the title for the plot
+	 * @param binder - calculates the lines
+	 * @param tracks - the tracks to use
+	 * @param period - the period to show
+	 * @param source - the plot that the tracks are in
+	 */
+	public void showPlot(final String title, final RecipeBinder binder, final TrackBinding tracks,
+			final TimePeriod period, final PlotSource source) {
+		final CalculationHolder calc = binder.getCalculation();
+		startPlot(title, calc._theCalc.toString() + " (" + calc._theCalc.getUnits() + ")", calc._theFormatter, source);
+		_binder = binder;
+		_tracks = tracks;
+		_period = period;
+		_listenForDataChanges.setChecked(true);
+
+		final AbstractSeriesDataset dataset = calculate().dataset();
+		if (dataset != null) {
+			_dataset = dataset;
+			fillThePlot(_myTitle, _myUnits, _theFormatter, dataset, calc._theCalc);
+		}
+
+		_follower.setListeningForData(true);
+		_follower.attach(source);
+		updateActions();
+	}
+
+	/**
+	 * get ready for a new graph. There may be one here already, if the user makes
+	 * the same graph again, maybe from another plot
+	 */
+	private void startPlot(final String title, final String units, final formattingOperation theFormatter,
+			final PlotSource source) {
 		_myTitle = title;
 		_myUnits = units;
 		_theFormatter = theFormatter;
-		_dataset = dataset;
-		_myId = thePlotId;
+		_plotName = source.name();
+		_nameThePlot = false;
+		_message = "";
+		_lockedPeriod = null;
+		setPartName(_myTitle);
 
-		// ok, update the plot.
-		this.setPartName(_myTitle);
-
-		if (dataset != null) {
-			// ok, fill in the plot
-			fillThePlot(title, units, theFormatter, dataset, null);
+		// the new chart has none of these
+		_follower.setFollowing(false);
+		for (final Action action : new Action[] { _followOpenPlot, _lockTimePeriod, _switchAxes, _growPlot,
+				_hideCrosshairs }) {
+			action.setChecked(false);
 		}
-	}
-
-	public void showPlot(final String theTitle, final DatasetProvider prov, final String units2,
-			final formattingOperation theFormatter, final String thePlotId)
-
-	{
-		// right, store the incoming data, so we can save it when/if
-		// Eclipse closes with this view still open
-		_myTitle = theTitle;
-		_myUnits = units2;
-		_theFormatter = theFormatter;
-		_myId = thePlotId;
-
-		// ok, update the plot.
-		this.setPartName(_myTitle);
-
-		_provider = prov;
-		if (_provider != null) {
-			final AbstractSeriesDataset ds = _provider.getDataset(true);
-			if (ds != null) {
-				// store the dataset
-				_dataset = ds;
-
-				// ok, fill in the plot
-				fillThePlot(_myTitle, _myUnits, _theFormatter, ds, prov.getToteCalc());
-			}
-		}
-
-		// and set the right value
-		_listenForDataChanges.setEnabled(true);
-
-		// and tell it to start listening
-		_listenForDataChanges.setChecked(true);
-
-		// and process the new state
-		doListenStatusUpdate();
 	}
 
 	private void storeFont(final IMemento memento, final String entryHeader, final Font theFont) {

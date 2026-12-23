@@ -2,7 +2,7 @@
 
 **Issue**: [#4516](https://github.com/debrief/debrief/issues/4516)
 **Created**: 2026-12-23
-**Status**: Requirements endorsed by AEUK (December 2026); not yet built
+**Status**: Requirements endorsed by AEUK (December 2026); built, for Debrief 3.3.0
 **Input**: "When I swap between REP file tabs it would be useful if the XY plot updated to show the new data." Each simulation run is open in its own tab, and each run holds the same named tracks.
 
 R-numbers in brackets are the requirements in the issue that AEUK endorsed. Requirements marked *(added)* come from checking the code, and fill a gap the issue left.
