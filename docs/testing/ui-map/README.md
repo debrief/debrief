@@ -2,12 +2,13 @@
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. Not yet compared with macOS or Windows, except where it says so.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. The [XY plots](#xy-plots) section was mapped on 23 December. Not yet compared with macOS or Windows, except where it says so.
 
 | Section | What it covers |
 |---|---|
 | [Getting started](#getting-started) | First launch, creating a project, opening and saving a plot |
 | [Import](#import), [Tracks](#tracks), [Time](#time) | Loading data, editing tracks, stepping through time |
+| [XY plots](#xy-plots) | Graphs of range, bearing, course and other measures against time |
 | [Repairing a track](#repairing-a-track) | Splitting, aligning and merging |
 | [TMA](#tma) | Sensor cuts to target legs, residuals, infill |
 | [Exports](#exports) | Every route out, and what each file holds |
@@ -55,6 +56,9 @@ Sample files are in the product's `sample_data` folder.
 | Damaged files | `other_formats/BAD_boat2.rep`, `BAD_sample.dpf`, `150304_0854_bad.txt` | Drop each on a plot | A dialog that names the line, or says no importer knew the file |
 | Narrative import | `narrative.rep`, `other_formats/FCS_narrative.docx` | Drop onto `boat1.rep` | 19 entries. 371 from Word with all types ticked |
 | Tote calculations | `boat1.rep`, `boat2.rep` | NELSON primary, COLLINGWOOD secondary, go to a time | Tote against range and bearing worked out from the REP lines |
+| XY plot values | `boat1.rep`, `boat2.rep` | Select both, *View XY plot* > *Bearing*, COLLINGWOOD primary, copy as text | At 05:30, 140.89. The NELSON column of the tote says 140.9. *Range* at 05:03 is 37,733 yds |
+| XY plot follows the data | `boat1.rep` | Make a *Speed* graph, copy, resample to 5 minutes, copy, undo, copy | 402, 81 and 402 rows |
+| XY plot display settings | the same | Change it in *Properties* | A screenshot. Settings can't be saved, so there is no file to compare |
 | Time stepping, period | the same | Step, or set a period and *Filter to period* | Tote time. Rows in the calculated-data export |
 | Track properties | `boat1.rep` saved as DPF | Change it in *Properties*, save, diff | Only that attribute differs. Undo and save removes the difference |
 | Resample | `boat1.rep` | Right-click > *Resample position data* > *At 5 Mins interval* | 81 rows in the Grid Editor. Undo gives the original 402 exactly |
@@ -158,6 +162,98 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 **To add a bookmark:** Time Controller's view menu > *Add DTG as bookmark*, or *Add DTG and viewport as bookmark*. It then shows in the *Bookmarks* view.
 
 Not tried: record.
+
+## XY plots
+
+An XY plot (the manual says "time-variable plot") is a graph of one measure against time, for one or more items chosen in *Outline*. It opens as a view under the map. Checked on 23 December 2026 against `develop` 5cbf9d0. It records the behaviour, with the four display faults fixed in #5471, as a baseline for [#4516](https://github.com/debrief/debrief/issues/4516).
+
+### Making one
+
+1. Set the period in the *Time Controller*. The graph uses the period as it is now, and doesn't change when the period does.
+2. In *Outline*, select one or more tracks (Ctrl+click for more). Labels and shapes count too: they have no times, so their absolute measures are two points, at the start and end of the period.
+3. Right-click > *View XY plot*.
+4. Choose the measure from the list and press *OK*. *Cancel* is the default button, so Enter closes the dialog with no graph.
+5. For a relative measure, choose the primary track. For *Doppler*, two more pages ask for the transmitted frequency (f-nought) and the speed of sound.
+
+If the graph has a primary track, its period is also cut to that track's own period.
+
+| Measure | Units | Needs |
+|---|---|---|
+| Depth, Course, Speed | metres, degs, knots | One item or more |
+| Absolute Course Rate, Delta Absolute Course Rate | degs/sec, degs/sec/sec | One or more. Averaged over *Window Size* |
+| Average Speed Delta Rate (abs), Speed Delta Rate (abs) | knots/sec, knots/sec/sec | The same |
+| Range, Bearing, Bearing rate | the preferred range units, degs, deg/min | Two or more, and a primary |
+| Rel Brg, ATB | degs | The same |
+| Doppler | Hz | The same. The primary transmits |
+
+All 13 are always listed. With one track selected, a relative measure ends in "You must have more than one track selected for this operation".
+
+**Which way round relative values are.** There is a line for each track except the primary. Its values are those **seen from the track that the line is named after**, not from the primary. With COLLINGWOOD as primary, the NELSON line of *COLLINGWOOD Bearing vs Time plot* is the bearing from NELSON to COLLINGWOOD. It matches the NELSON column of the *Track Tote*. To plot bearings from a track, choose the other one as primary. This is intended (confirmed 23 December 2026).
+
+**Titles and tabs.** One track puts its name first (*NELSON Course vs Time plot*). A relative measure puts the primary first. Several tracks with an absolute measure give no name (*Course vs Time plot*).
+
+**Sensors.** Select a track and another track's sensors for *View sensor range plot*. It draws a range line for each sensor in the same kind of view, but never follows changes to the data.
+
+### Reading and moving round it
+
+| To | Do | Notes |
+|---|---|---|
+| Zoom in | Drag down and to the right over the area | Or right-click > *Zoom In* > both, domain (time) or range (value) axis |
+| Zoom out | Drag up or to the left, or *Scale the graph to show all data* | Both show everything. Right-click > *Zoom Out* goes one step |
+| Read a value | Click near a line | The crosshair jumps to the nearest point. Its time and value are at the top left |
+| Hide the crosshair | *Hide the crosshair from the graph* | Hides the text too |
+| Turn it on its side | *Switch axes* (*Plot as waterfall* in the view menu) | Time runs upwards |
+| See the points | *Show symbols* | |
+
+**The time marker** is the thick grey line at the *Time Controller*'s time. It appears once the time has been moved, and works in both orientations.
+
+**Grow times** (*Expand period covered in sync with scenario time*) ends the graph at the current time.
+
+- It takes effect at once, and follows each time step.
+- The marker is hidden, except when the time is centred.
+- With *Display fixed duration* and *Centre Window* on, it shows that length of time around the current time. *Centre Window* does nothing by itself, because there is no length to centre.
+
+**Listen for data changes** (tooltip *Auto-sync with calculated track data*) is on for a new graph. A resample, a new colour or a hidden position shows at once, and so does its undo. With it off the graph keeps its old data until it is turned on again. Hiding a whole track does not remove its line.
+
+### Two plots open
+
+A graph belongs to the plot that was active when it was made. Switching plots doesn't change it, and it closes with that plot.
+
+Making the *same* graph (same measure and names) from a second plot reuses the view. The lines then come from the second plot, but the marker and the closing still belong to the first. Close the graph before making it from another plot.
+
+### Configuring it
+
+*Change editable properties for this chart* shows them in *Properties*. They can't be undone.
+
+| Property | Effect |
+|---|---|
+| Title text, X and Y axis title | Changes the graph, not the name on its tab. Press *OK* under the text box |
+| Title, axis, tick and legend font | Separate fonts |
+| Show legend | On by default with two lines or more |
+| Show symbols, Symbol size | Small, medium or large. The first line has squares, the second circles |
+| Label format | How times are written on the axis. Remembered for every later graph, also after a restart |
+| Data line width | Applies to every line, and to the legend |
+| Fixed duration, Display fixed duration, Centre Window | For [Grow times](#reading-and-moving-round-it) |
+| Window Size | Course and speed rates only. Recalculates the graph |
+
+**Colours** come from the data: each part of a line has the colour of its positions, and the legend has the colour of the first. Change them on the track. There is no colour property.
+
+The manual's *RelativeTimes* and *DateTickUnits* are not offered.
+
+### What is kept
+
+Nothing but *Label format*. A graph isn't saved in the plot file, and is **gone after a restart**, with its settings, even if it was open on exit. Graphs also close with their plot. Copy the data or export the picture first.
+
+### Getting it out
+
+| Command | Result |
+|---|---|
+| *Copies the graph as a text matrix to the clipboard* | A heading (`title, track`) for each line, then `12/Dec/1995 05:03:00, 160.14...` for each point |
+| *Place a bitmap image of the graph on the clipboard* | PNG and other image types, at the size on screen |
+| *Produce a WMF file of the graph* | `d3_<date>_<time>.wmf` in the WMF export folder (Preferences), or the temporary folder |
+| Right-click > *Save as...* | A PNG file |
+
+**Evidence:** use the text. It holds the full graph whatever the zoom. Course, bearing, relative bearing and ATB have a few more rows than the track has positions, because two points are added wherever the line wraps. The text doesn't show titles that were changed, the zoom, the marker, colours or symbols: take a screenshot for those.
 
 ## Repairing a track
 
@@ -310,7 +406,9 @@ Not tried: recording to PowerPoint.
 - **A dialog can hide behind the main window**, which then ignores every click. List the windows when nothing responds.
 - **A hidden track saves as hidden.** The reopened plot looks empty.
 - **The name under a track varies.** The same positions show as *Positions* or as their start time.
+- **An XY plot's line is named after the track it is measured *from***, and its title after the primary. See [XY plots](#making-one).
 - **Sensors arrive hidden** unless the wizard was told otherwise.
+- **On Linux, the XY plot's clipboard commands need a full Java runtime** (`openjdk-25-jre`). With a headless one they do nothing, and only the log says so.
 - **After swapping a plugin in a build, start with `-clean`**, or Debrief runs its cached copy of the old one.
 
 - **Undo can report success and not restore the data exactly.** Compare saved files instead of trusting the menu.

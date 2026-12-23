@@ -858,7 +858,9 @@ public class XYPlotView extends ViewPart {
 				}
 
 				if (annotChanged) {
-					_plotControl.getChart().setNotify(true);
+					// draw it again to show the new text, but only once this drawing has
+					// finished: the plot control ignores changes made while it is drawing
+					Display.getDefault().asyncExec(XYPlotView.this::refreshPlot);
 				}
 			}
 		});
@@ -966,8 +968,8 @@ public class XYPlotView extends ViewPart {
 				try {
 					_thePlot.setGrowWithTime(_growPlot.isChecked());
 
-					// may aswell trigger a redraw
-					_chartInPanel.invalidate();
+					// and show it now, rather than at the next time step
+					refreshPlot();
 				} catch (final Exception e) {
 					MWC.Utilities.Errors.Trace.trace(e, "whilst performing resize after loading new plot");
 				}
