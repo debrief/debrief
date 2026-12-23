@@ -2,7 +2,7 @@
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. [XY plots](#xy-plots), the remaining importers, *Drag Component*, *Zoom In*, [Cross Section](#cross-section) and [chart backdrops](#chart-backdrops) were mapped on 23 December. Not yet compared with macOS or Windows, except where it says so.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. [XY plots](#xy-plots), the remaining importers, *Drag Component*, *Zoom In*, [Cross Section](#cross-section) and [chart backdrops](#chart-backdrops) were mapped on 23 December, and [reloading a REP file](#import) (#5482) the same day. Not yet compared with macOS or Windows, except where it says so.
 
 | Section | What it covers |
 |---|---|
