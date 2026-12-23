@@ -29,7 +29,6 @@ import Debrief.Wrappers.SensorContactWrapper;
 import Debrief.Wrappers.SensorWrapper;
 import Debrief.Wrappers.TMAWrapper;
 import Debrief.Wrappers.TrackWrapper;
-import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper;
 import Debrief.Wrappers.Extensions.PlatformStates;
 import Debrief.Wrappers.Extensions.PlatformStates.StateKey;
 import MWC.GUI.Editable;
@@ -179,16 +178,7 @@ public final class LoadRecorder {
 		final String trackName = track.getName();
 		for (final Editable item : Collections.list(track.getSensors().elements())) {
 			if (before == null || !before.sensors.contains(item)) {
-				final SensorWrapper sensor = (SensorWrapper) item;
-				final SensorNames names = _sensorNames.get(sensor);
-				final String name = names == null ? sensor.getName() : names.name;
-				final String host = names == null || names.trackName == null ? trackName : names.trackName;
-				links.add(new SourceLink(Kind.SENSOR, sensor, track, name, host, null));
-				// the user gave a range to cuts that had none
-				final WorldDistance range = firstRange(sensor);
-				if (names != null && !names.hadRange && range != null) {
-					source.addSensorRange(host, name, range);
-				}
+				links.add(recordSensor(source, track, (SensorWrapper) item));
 			}
 		}
 		for (final Editable item : Collections.list(track.getSolutions().elements())) {
@@ -200,10 +190,30 @@ public final class LoadRecorder {
 		}
 		for (final Editable item : Collections.list(track.getDynamicShapes().elements())) {
 			if (before == null || !before.shapes.contains(item)) {
-				final DynamicTrackShapeSetWrapper shapes = (DynamicTrackShapeSetWrapper) item;
-				links.add(new SourceLink(Kind.SHAPES, shapes, track, shapes.getName(), trackName, null));
+				links.add(new SourceLink(Kind.SHAPES, item, track, item.getName(), trackName, null));
 			}
 		}
+		final List<StateKey> keys = newStateKeys(track, before);
+		if (!keys.isEmpty()) {
+			links.add(new SourceLink(Kind.STATES, track, track, trackName, trackName, keys));
+		}
+	}
+
+	/** link a sensor the load added, and keep any range the user gave its cuts */
+	private SourceLink recordSensor(final RepSource source, final TrackWrapper track, final SensorWrapper sensor) {
+		final SensorNames names = _sensorNames.get(sensor);
+		final String name = names == null ? sensor.getName() : names.name;
+		final String host = names == null || names.trackName == null ? track.getName() : names.trackName;
+		// the user gave a range to cuts that had none
+		final WorldDistance range = firstRange(sensor);
+		if (names != null && !names.hadRange && range != null) {
+			source.addSensorRange(host, name, range);
+		}
+		return new SourceLink(Kind.SENSOR, sensor, track, name, host, null);
+	}
+
+	/** the state values the load added readings to */
+	private static List<StateKey> newStateKeys(final TrackWrapper track, final TrackBefore before) {
 		final PlatformStates values = PlatformStates.of(track);
 		final List<StateKey> keys = new ArrayList<>();
 		for (final StateKey key : values.keys()) {
@@ -212,8 +222,6 @@ public final class LoadRecorder {
 				keys.add(key);
 			}
 		}
-		if (!keys.isEmpty()) {
-			links.add(new SourceLink(Kind.STATES, track, track, trackName, trackName, keys));
-		}
+		return keys;
 	}
 }

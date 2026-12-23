@@ -505,35 +505,55 @@ public final class RepReloader {
 	private static void planChildren(final RepSource source, final Layers plot, final ReloadPlan plan,
 			final Map<String, TrackWrapper> hosts, final Map<TrackWrapper, TrackWrapper> childHosts,
 			final Scratch scratch) {
-		final Map<String, FileChild> solutions = new LinkedHashMap<>();
-		final Map<String, FileChild> shapes = new LinkedHashMap<>();
+		final Map<String, FileChild> solutions = childrenInFile(childHosts, Kind.SOLUTION);
+		final Map<String, FileChild> shapes = childrenInFile(childHosts, Kind.SHAPES);
+		final Map<String, FileChild> sensors = sensorsInFile(plot, plan, hosts, childHosts, scratch);
+
+		for (final SourceLink link : source.getLinks()) {
+			final Map<String, FileChild> fromFile;
+			switch (link.getKind()) {
+			case SENSOR:
+				fromFile = sensors;
+				break;
+			case SOLUTION:
+				fromFile = solutions;
+				break;
+			case SHAPES:
+				fromFile = shapes;
+				break;
+			default:
+				continue;
+			}
+			planChild(source, plot, plan, link, fromFile);
+		}
+
+		addChildren(plan, sensors, Kind.SENSOR);
+		addChildren(plan, solutions, Kind.SOLUTION);
+		addChildren(plan, shapes, Kind.SHAPES);
+	}
+
+	/** the TMA solutions or dynamic shapes in the file, by track and name */
+	private static Map<String, FileChild> childrenInFile(final Map<TrackWrapper, TrackWrapper> childHosts,
+			final Kind kind) {
+		final Map<String, FileChild> children = new LinkedHashMap<>();
 		for (final Map.Entry<TrackWrapper, TrackWrapper> entry : childHosts.entrySet()) {
 			final TrackWrapper fromFile = entry.getKey();
-			for (final Editable item : Collections.list(fromFile.getSolutions().elements())) {
-				solutions.put(RepSource.sensorKey(fromFile.getName(), item.getName()),
-						new FileChild(item, entry.getValue()));
-			}
-			for (final Editable item : Collections.list(fromFile.getDynamicShapes().elements())) {
-				shapes.put(RepSource.sensorKey(fromFile.getName(), item.getName()),
+			for (final Editable item : Collections.list(childList(fromFile, kind).elements())) {
+				children.put(RepSource.sensorKey(fromFile.getName(), item.getName()),
 						new FileChild(item, entry.getValue()));
 			}
 		}
+		return children;
+	}
 
+	/** the sensors in the file, by track and name, with the plot track each goes on */
+	private static Map<String, FileChild> sensorsInFile(final Layers plot, final ReloadPlan plan,
+			final Map<String, TrackWrapper> hosts, final Map<TrackWrapper, TrackWrapper> childHosts,
+			final Scratch scratch) {
 		final Map<String, FileChild> sensors = new LinkedHashMap<>();
 		for (final SensorWrapper sensor : scratch._sensors) {
 			final String trackName = sensor.getTrackName();
-			TrackWrapper host = sensor.getHost() == null ? null : childHosts.get(sensor.getHost());
-			if (host == null && sensor.getHost() != null) {
-				// on a track that's new in the file
-				host = hosts.get(lower(sensor.getHost().getName()));
-			}
-			if (host == null) {
-				host = hosts.get(lower(trackName));
-			}
-			if (host == null) {
-				final Layer named = plot.findLayer(trackName);
-				host = named instanceof TrackWrapper ? (TrackWrapper) named : null;
-			}
+			final TrackWrapper host = sensorHost(plot, hosts, childHosts, sensor);
 			if (host == null) {
 				plan._problems.add("Sensor " + sensor.getName() + " not loaded: track \"" + trackName
 						+ "\" isn't in the plot.");
@@ -541,48 +561,64 @@ public final class RepReloader {
 				sensors.put(RepSource.sensorKey(trackName, sensor.getName()), new FileChild(sensor, host));
 			}
 		}
+		return sensors;
+	}
 
-		for (final SourceLink link : source.getLinks()) {
-			final Map<String, FileChild> fromFile;
-			final String what;
-			switch (link.getKind()) {
-			case SENSOR:
-				fromFile = sensors;
-				what = "Sensor ";
-				break;
-			case SOLUTION:
-				fromFile = solutions;
-				what = "TMA solution ";
-				break;
-			case SHAPES:
-				fromFile = shapes;
-				what = "Dynamic shapes ";
-				break;
-			default:
-				continue;
+	/** the plot track a sensor from the file goes on, or null if there isn't one */
+	private static TrackWrapper sensorHost(final Layers plot, final Map<String, TrackWrapper> hosts,
+			final Map<TrackWrapper, TrackWrapper> childHosts, final SensorWrapper sensor) {
+		final TrackWrapper fileHost = sensor.getHost();
+		if (fileHost != null) {
+			final TrackWrapper host = childHosts.get(fileHost);
+			if (host != null) {
+				return host;
 			}
-			final FileChild match = fromFile.remove(RepSource.sensorKey(link.getHostNameInFile(), link.getNameInFile()));
-			final TrackWrapper host = (TrackWrapper) link.getHost();
-			final boolean present = isPresent(plot, link);
-			if (match == null) {
-				if (present) {
-					plan.step(() -> host.removeElement(link.getItem()));
-					plan._removed.add(what + link.getItem().getName() + " on " + host.getName());
-				}
-			} else if (present) {
-				final Editable item = link.getItem();
-				final WorldDistance range = source.getSensorRange(link.getHostNameInFile(), link.getNameInFile());
-				plan.step(() -> replaceChild(item, match.item, range));
-				plan.link(link.getKind(), item, host, link.getNameInFile(), link.getHostNameInFile());
-			} else {
-				// deleted by hand, so it comes back
-				fromFile.put(RepSource.sensorKey(link.getHostNameInFile(), link.getNameInFile()), match);
+			// on a track that's new in the file
+			final TrackWrapper newTrack = hosts.get(lower(fileHost.getName()));
+			if (newTrack != null) {
+				return newTrack;
 			}
 		}
+		final TrackWrapper host = hosts.get(lower(sensor.getTrackName()));
+		if (host != null) {
+			return host;
+		}
+		final Layer named = plot.findLayer(sensor.getTrackName());
+		return named instanceof TrackWrapper ? (TrackWrapper) named : null;
+	}
 
-		addChildren(plan, sensors, Kind.SENSOR);
-		addChildren(plan, solutions, Kind.SOLUTION);
-		addChildren(plan, shapes, Kind.SHAPES);
+	/** replace, remove or restore one sensor, solution or shapes item the file loaded before */
+	private static void planChild(final RepSource source, final Layers plot, final ReloadPlan plan,
+			final SourceLink link, final Map<String, FileChild> fromFile) {
+		final String key = RepSource.sensorKey(link.getHostNameInFile(), link.getNameInFile());
+		final FileChild match = fromFile.remove(key);
+		final TrackWrapper host = (TrackWrapper) link.getHost();
+		final boolean present = isPresent(plot, link);
+		if (match == null) {
+			if (present) {
+				plan.step(() -> host.removeElement(link.getItem()));
+				plan._removed.add(describe(link.getKind()) + link.getItem().getName() + " on " + host.getName());
+			}
+		} else if (present) {
+			final Editable item = link.getItem();
+			final WorldDistance range = source.getSensorRange(link.getHostNameInFile(), link.getNameInFile());
+			plan.step(() -> replaceChild(item, match.item, range));
+			plan.link(link.getKind(), item, host, link.getNameInFile(), link.getHostNameInFile());
+		} else {
+			// deleted by hand, so it comes back
+			fromFile.put(key, match);
+		}
+	}
+
+	private static String describe(final Kind kind) {
+		switch (kind) {
+		case SENSOR:
+			return "Sensor ";
+		case SOLUTION:
+			return "TMA solution ";
+		default:
+			return "Dynamic shapes ";
+		}
 	}
 
 	private static void addChildren(final ReloadPlan plan, final Map<String, FileChild> children, final Kind kind) {
@@ -677,81 +713,96 @@ public final class RepReloader {
 		return item.getClass().getName() + "\u0000" + item.getName();
 	}
 
-	private static void planLayers(final RepSource source, final Layers plot, final ReloadPlan plan,
-			final Map<String, Layer> fileLayers) {
-		final Set<Layer> present = topLayers(plot);
+	/** the plot layers a file put things in before, with what it put there */
+	private static final class OldLayers {
+		final Map<Layer, List<Editable>> items = new LinkedHashMap<>();
+		final Map<Layer, String> names = new IdentityHashMap<>();
+		final Set<Layer> own = LoadRecorder.identitySet();
 
-		// the plot layers this file put things in, with what it put there
-		final Map<Layer, List<Editable>> oldItems = new LinkedHashMap<>();
-		final Map<Layer, String> layerNames = new IdentityHashMap<>();
-		final Set<Layer> ownLayers = LoadRecorder.identitySet();
-		for (final SourceLink link : source.getLinks()) {
-			if (link.getKind() == Kind.LAYER) {
-				final Layer layer = (Layer) link.getItem();
-				ownLayers.add(layer);
-				layerNames.put(layer, link.getNameInFile());
-				oldItems.computeIfAbsent(layer, k -> new ArrayList<>());
-			} else if (link.getKind() == Kind.ELEMENT) {
-				layerNames.putIfAbsent(link.getHost(), link.getHostNameInFile());
-				final List<Editable> items = oldItems.computeIfAbsent(link.getHost(), k -> new ArrayList<>());
-				if (isPresent(plot, link)) {
-					items.add(link.getItem());
+		OldLayers(final RepSource source, final Layers plot) {
+			for (final SourceLink link : source.getLinks()) {
+				if (link.getKind() == Kind.LAYER) {
+					final Layer layer = (Layer) link.getItem();
+					own.add(layer);
+					names.put(layer, link.getNameInFile());
+					items.computeIfAbsent(layer, k -> new ArrayList<>());
+				} else if (link.getKind() == Kind.ELEMENT) {
+					names.putIfAbsent(link.getHost(), link.getHostNameInFile());
+					final List<Editable> list = items.computeIfAbsent(link.getHost(), k -> new ArrayList<>());
+					if (isPresent(plot, link)) {
+						list.add(link.getItem());
+					}
 				}
 			}
 		}
+	}
 
-		for (final Map.Entry<Layer, List<Editable>> entry : oldItems.entrySet()) {
-			final Layer layer = entry.getKey();
-			final String name = layerNames.get(layer);
-			final Layer fromFile = fileLayers.remove(lower(name));
-			if (!present.contains(layer)) {
-				// the user deleted the layer. If the file still holds it, it comes back
-				if (fromFile != null) {
-					fileLayers.put(lower(name), fromFile);
-				}
-				continue;
-			}
-			if (!LoadRecorder.holdsAnnotations(layer)) {
-				// a layer we can't look inside: replace it whole
-				plan.step(() -> plot.removeThisLayer(layer));
-				if (fromFile == null) {
-					plan._removed.add("Layer " + layer.getName());
-				} else {
-					fileLayers.put(lower(name), fromFile);
-				}
-				continue;
-			}
-			final List<Editable> newItems = fromFile == null ? Collections.emptyList()
-					: Collections.list(fromFile.elements());
-			planElements(plan, layer, name, entry.getValue(), newItems);
-
-			// a layer the file made, now empty, goes too
-			if (fromFile == null && ownLayers.contains(layer)) {
-				final int left = Collections.list(layer.elements()).size() - entry.getValue().size();
-				if (left == 0) {
-					plan.step(() -> plot.removeThisLayer(layer));
-					plan._removed.add("Layer " + layer.getName());
-				}
-			} else if (fromFile != null && ownLayers.contains(layer)) {
-				plan.link(Kind.LAYER, layer, null, name, null);
-			}
+	private static void planLayers(final RepSource source, final Layers plot, final ReloadPlan plan,
+			final Map<String, Layer> fileLayers) {
+		final Set<Layer> present = topLayers(plot);
+		final OldLayers old = new OldLayers(source, plot);
+		for (final Map.Entry<Layer, List<Editable>> entry : old.items.entrySet()) {
+			planOldLayer(plot, plan, fileLayers, present, old, entry.getKey(), entry.getValue());
 		}
 
 		// layers that are new in the file
 		for (final Layer fromFile : fileLayers.values()) {
-			final Layer existing = plot.findLayer(fromFile.getName());
-			if (existing != null && !(existing instanceof TrackWrapper) && LoadRecorder.holdsAnnotations(existing)
-					&& LoadRecorder.holdsAnnotations(fromFile)) {
-				planElements(plan, existing, fromFile.getName(), Collections.emptyList(),
-						Collections.list(fromFile.elements()));
+			planNewLayer(plot, plan, fromFile);
+		}
+	}
+
+	/** reload a layer the file put things in before */
+	private static void planOldLayer(final Layers plot, final ReloadPlan plan, final Map<String, Layer> fileLayers,
+			final Set<Layer> present, final OldLayers old, final Layer layer, final List<Editable> oldItems) {
+		final String name = old.names.get(layer);
+		final Layer fromFile = fileLayers.remove(lower(name));
+		if (!present.contains(layer)) {
+			// the user deleted the layer. If the file still holds it, it comes back
+			if (fromFile != null) {
+				fileLayers.put(lower(name), fromFile);
+			}
+			return;
+		}
+		if (!LoadRecorder.holdsAnnotations(layer)) {
+			// a layer we can't look inside: replace it whole
+			plan.step(() -> plot.removeThisLayer(layer));
+			if (fromFile == null) {
+				plan._removed.add("Layer " + layer.getName());
 			} else {
-				plan.step(() -> plot.addThisLayer(fromFile));
-				plan.link(Kind.LAYER, fromFile, null, fromFile.getName(), null);
-				if (LoadRecorder.holdsAnnotations(fromFile)) {
-					for (final Editable item : Collections.list(fromFile.elements())) {
-						plan.link(Kind.ELEMENT, item, fromFile, item.getName(), fromFile.getName());
-					}
-				}
+				fileLayers.put(lower(name), fromFile);
+			}
+			return;
+		}
+		final List<Editable> newItems = fromFile == null ? Collections.emptyList()
+				: Collections.list(fromFile.elements());
+		planElements(plan, layer, name, oldItems, newItems);
+
+		if (!old.own.contains(layer)) {
+			return;
+		}
+		if (fromFile != null) {
+			plan.link(Kind.LAYER, layer, null, name, null);
+		} else if (Collections.list(layer.elements()).size() == oldItems.size()) {
+			// a layer the file made, now empty, goes too
+			plan.step(() -> plot.removeThisLayer(layer));
+			plan._removed.add("Layer " + layer.getName());
+		}
+	}
+
+	/** add a layer that is new in the file, or its items to a plot layer of that name */
+	private static void planNewLayer(final Layers plot, final ReloadPlan plan, final Layer fromFile) {
+		final Layer existing = plot.findLayer(fromFile.getName());
+		if (existing != null && !(existing instanceof TrackWrapper) && LoadRecorder.holdsAnnotations(existing)
+				&& LoadRecorder.holdsAnnotations(fromFile)) {
+			planElements(plan, existing, fromFile.getName(), Collections.emptyList(),
+					Collections.list(fromFile.elements()));
+			return;
+		}
+		plan.step(() -> plot.addThisLayer(fromFile));
+		plan.link(Kind.LAYER, fromFile, null, fromFile.getName(), null);
+		if (LoadRecorder.holdsAnnotations(fromFile)) {
+			for (final Editable item : Collections.list(fromFile.elements())) {
+				plan.link(Kind.ELEMENT, item, fromFile, item.getName(), fromFile.getName());
 			}
 		}
 	}

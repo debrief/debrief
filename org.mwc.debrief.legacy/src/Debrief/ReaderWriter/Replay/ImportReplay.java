@@ -1059,25 +1059,7 @@ public class ImportReplay extends PlainImporterBase {
 			// check stream is valid
 			if (is.available() > 0) {
 
-				_fileSettings = new RepSettings();
-				_loadedSettings = null;
-				_positionsRead = false;
-				_dataRead = false;
-
-				// clear the output list
-				_newLayers.clear();
-				_existingTracksThatMoved.clear();
-
-				// clear the input settings, unless we've been given them
-				_importSettings = _fixedSettings;
-				_lastImportedItem.clear();
-
-				// start a fresh list of problems
-				_importProblems = new ImportProblems();
-				_missingHosts.clear();
-				_tracksWithNewFixes.clear();
-				_pendingStates.clear();
-				_pendingStateLines.clear();
+				resetForImport();
 
 				thisLine = br.readLine();
 
@@ -1102,67 +1084,7 @@ public class ImportReplay extends PlainImporterBase {
 				}
 				_currentLine = -1;
 
-				// a file with nothing in it can't be watched
-				if (Boolean.TRUE.equals(_fileSettings.get(Setting.WATCH_FILE)) && !_dataRead) {
-					_fileSettings.remove(Setting.WATCH_FILE);
-					_importProblems.add(_watchLine, "watch_file has no effect in a file with no data", _watchText);
-				}
-
-				// the settings are good for the next file too, apart from those that
-				// belong to the file
-				if (_plotSettings != null) {
-					_plotSettings.putAll(_fileSettings);
-					_plotSettings.remove(Setting.WATCH_FILE);
-					if (IMPORT_AS_DR.equals(_plotSettings.get(Setting.IMPORT_MODE))) {
-						_plotSettings.remove(Setting.IMPORT_INTERVAL);
-					}
-					_loadedSettings = _fileSettings;
-				}
-
-				// see if any importers need to finalise
-				finaliseImporters();
-
-				// now that every track is loaded, store the state values
-				storePendingStates();
-
-				// lastly have a go at formatting these tracks
-				for (int k = 0; k < _myFormatters.length; k++) {
-					_myFormatters[k].formatLayers(_newLayers);
-				}
-
-				// see if there is any formatting to be done
-				// lastly - see if the layers object has some formatters
-				final Iterator<INewItemListener> newIiter = getLayers().getNewItemListeners().iterator();
-				while (newIiter.hasNext()) {
-					final INewItemListener newI = newIiter.next();
-					newI.fileComplete();
-				}
-
-				// see if we've modified any existing tracks
-				final Iterator<TrackWrapper> tIter = _existingTracksThatMoved.iterator();
-				while (tIter.hasNext()) {
-					final TrackWrapper track = tIter.next();
-					track.sortOutRelativePositions();
-				}
-
-				// data we couldn't attach, and gaps in the positions we did load
-				reportMissingHosts();
-				for (final TrackWrapper track : _tracksWithNewFixes) {
-					for (final String gap : TrackGaps.describe(track)) {
-						_importProblems.add(gap);
-					}
-				}
-
-				// lastly, tell the user about any lines we had to skip
-				if (!_importProblems.isEmpty()) {
-					final ImportProblems problems = _importProblems;
-					_deferredRunner.run(new Runnable() {
-						@Override
-						public void run() {
-							problems.report("Import REP file", nameToUse);
-						}
-					});
-				}
+				finishImport(nameToUse);
 			}
 		} catch (final java.lang.NumberFormatException e) {
 
@@ -1180,6 +1102,104 @@ public class ImportReplay extends PlainImporterBase {
 			} catch (final IOException e) {
 				MWC.Utilities.Errors.Trace.trace(e);
 			}
+		}
+	}
+
+	/** forget what the last import read */
+	private void resetForImport() {
+		_fileSettings = new RepSettings();
+		_loadedSettings = null;
+		_positionsRead = false;
+		_dataRead = false;
+
+		// clear the output list
+		_newLayers.clear();
+		_existingTracksThatMoved.clear();
+
+		// clear the input settings, unless we've been given them
+		_importSettings = _fixedSettings;
+		_lastImportedItem.clear();
+
+		// start a fresh list of problems
+		_importProblems = new ImportProblems();
+		_missingHosts.clear();
+		_tracksWithNewFixes.clear();
+		_pendingStates.clear();
+		_pendingStateLines.clear();
+	}
+
+	/** apply the settings, store and format what was read, and report problems */
+	private void finishImport(final String nameToUse) {
+		applyFileSettings();
+
+		// see if any importers need to finalise
+		finaliseImporters();
+
+		// now that every track is loaded, store the state values
+		storePendingStates();
+
+		// lastly have a go at formatting these tracks
+		for (int k = 0; k < _myFormatters.length; k++) {
+			_myFormatters[k].formatLayers(_newLayers);
+		}
+
+		// see if there is any formatting to be done
+		// lastly - see if the layers object has some formatters
+		final Iterator<INewItemListener> newIiter = getLayers().getNewItemListeners().iterator();
+		while (newIiter.hasNext()) {
+			final INewItemListener newI = newIiter.next();
+			newI.fileComplete();
+		}
+
+		// see if we've modified any existing tracks
+		final Iterator<TrackWrapper> tIter = _existingTracksThatMoved.iterator();
+		while (tIter.hasNext()) {
+			final TrackWrapper track = tIter.next();
+			track.sortOutRelativePositions();
+		}
+
+		reportProblems(nameToUse);
+	}
+
+	/** keep the file's settings for the plot, apart from those that belong to the file */
+	private void applyFileSettings() {
+		// a file with nothing in it can't be watched
+		if (Boolean.TRUE.equals(_fileSettings.get(Setting.WATCH_FILE)) && !_dataRead) {
+			_fileSettings.remove(Setting.WATCH_FILE);
+			_importProblems.add(_watchLine, "watch_file has no effect in a file with no data", _watchText);
+		}
+
+		// the settings are good for the next file too, apart from those that
+		// belong to the file
+		if (_plotSettings != null) {
+			_plotSettings.putAll(_fileSettings);
+			_plotSettings.remove(Setting.WATCH_FILE);
+			if (IMPORT_AS_DR.equals(_plotSettings.get(Setting.IMPORT_MODE))) {
+				_plotSettings.remove(Setting.IMPORT_INTERVAL);
+			}
+			_loadedSettings = _fileSettings;
+		}
+	}
+
+	/** tell the user about data we couldn't attach, gaps, and lines we had to skip */
+	private void reportProblems(final String nameToUse) {
+		// data we couldn't attach, and gaps in the positions we did load
+		reportMissingHosts();
+		for (final TrackWrapper track : _tracksWithNewFixes) {
+			for (final String gap : TrackGaps.describe(track)) {
+				_importProblems.add(gap);
+			}
+		}
+
+		// lastly, tell the user about any lines we had to skip
+		if (!_importProblems.isEmpty()) {
+			final ImportProblems problems = _importProblems;
+			_deferredRunner.run(new Runnable() {
+				@Override
+				public void run() {
+					problems.report("Import REP file", nameToUse);
+				}
+			});
 		}
 	}
 

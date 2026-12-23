@@ -1826,86 +1826,9 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 					// special handling - popup a dialog to allow sensor name/color to be
 					// set if there's just one sensor
-					if (thisLoader instanceof DeferredPlotLoader) {
-						final DeferredPlotLoader ld = (DeferredPlotLoader) thisLoader;
-						final BaseLoader loader = ld.getLoader();
-						if (loader != null) {
-							if (loader instanceof ReplayLoader) {
-								final ReplayLoader rl = (ReplayLoader) loader;
-								final ImportReplay ir = rl.getReplayLoader();
-
-								// put the file's settings into effect. Do it first, since we may
-								// give up on the sensors
-								final RepSettings loadedSettings = ir.takeLoadedSettings();
-								applyRepSettings(loadedSettings);
-
-								List<TrackWrapper> candidateHosts = null;
-
-								final Vector<SensorWrapper> sensors = ir.getPendingSensors();
-
-								// their names in the file, before the user can change them
-								if (recorder != null) {
-									recorder.noteSensors(sensors);
-								}
-
-								// see if there are any sensors awaiting a host
-								if (sensors.size() >= 1) {
-									final Iterator<SensorWrapper> sIter = sensors.iterator();
-									while (sIter.hasNext()) {
-										final SensorWrapper sensor = sIter.next();
-										if (sensor.getHost() == null) {
-											// have we sorted out the hosts?
-											if (candidateHosts == null) {
-												candidateHosts = determineCandidateHosts();
-											}
-
-											if (candidateHosts.size() == 0) {
-												CorePlugin.showMessage("Loading sensor data",
-														"Sensor data can only be loaded after tracks");
-												return;
-											}
-
-											// ok, let the user choose
-											chooseHostFor(sensor, candidateHosts);
-										}
-									}
-								}
-								if (sensors.size() == 1) {
-									// generate a default sensor name
-									String defaultName = new File(fileName).getName();
-									if (defaultName.contains(".")) {
-										final int index = defaultName.lastIndexOf(".");
-										defaultName = defaultName.substring(0, index);
-									}
-
-									// see if there are any sensors awaiting a color
-									final SensorWrapper thisS = sensors.firstElement();
-									final boolean success = nameThisSensor(thisS, defaultName);
-
-									// does user wish to name/format sensor?
-									if (!success) {
-										// nope, cancel the import.
-										ir.clearPendingSensorList();
-									}
-								}
-
-								// ok, now we can store the pending sensors in their
-								// parent tracks
-								ir.storePendingSensors();
-
-								// remember what came from the file, so it can be reloaded
-								if (recorder != null) {
-									final RepSource source = recorder.finish(fileName, ir.getImportSettings());
-									if (source != null) {
-										getReloadSupport().getRegistry().add(source);
-										if (loadedSettings != null
-												&& Boolean.TRUE.equals(loadedSettings.get(Setting.WATCH_FILE))) {
-											getReloadSupport().setWatched(source, true);
-										}
-									}
-								}
-							}
-						}
+					final ImportReplay ir = replayImporterOf(thisLoader);
+					if (ir != null && !afterReplayLoad(ir, fileName, recorder)) {
+						return;
 					}
 				}
 			} catch (final RuntimeException e) {
@@ -1916,6 +1839,96 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			CorePlugin.logError(IStatus.WARNING, "No importer for:" + fileName, null);
 			CorePlugin.errorDialog(Debrief.ReaderWriter.UnreadableFile.TITLE,
 					Debrief.ReaderWriter.UnreadableFile.messageFor(fileName));
+		}
+	}
+
+	/** the REP importer a loader used, or null if it isn't a REP loader */
+	private static ImportReplay replayImporterOf(final IPlotLoader thisLoader) {
+		if (thisLoader instanceof DeferredPlotLoader) {
+			final BaseLoader loader = ((DeferredPlotLoader) thisLoader).getLoader();
+			if (loader instanceof ReplayLoader) {
+				return ((ReplayLoader) loader).getReplayLoader();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * apply a REP file's settings, place and name its sensors, and remember where
+	 * its data came from
+	 *
+	 * @return false if the sensors couldn't be loaded, so loading stops
+	 */
+	private boolean afterReplayLoad(final ImportReplay ir, final String fileName, final LoadRecorder recorder) {
+		// put the file's settings into effect. Do it first, since we may
+		// give up on the sensors
+		final RepSettings loadedSettings = ir.takeLoadedSettings();
+		applyRepSettings(loadedSettings);
+
+		final Vector<SensorWrapper> sensors = ir.getPendingSensors();
+
+		// their names in the file, before the user can change them
+		if (recorder != null) {
+			recorder.noteSensors(sensors);
+		}
+
+		// see if there are any sensors awaiting a host
+		if (!chooseSensorHosts(sensors)) {
+			return false;
+		}
+		if (sensors.size() == 1 && !nameThisSensor(sensors.firstElement(), defaultSensorName(fileName))) {
+			// the user doesn't wish to name/format the sensor, so cancel the import.
+			ir.clearPendingSensorList();
+		}
+
+		// ok, now we can store the pending sensors in their
+		// parent tracks
+		ir.storePendingSensors();
+
+		// remember what came from the file, so it can be reloaded
+		if (recorder != null) {
+			rememberSource(recorder.finish(fileName, ir.getImportSettings()), loadedSettings);
+		}
+		return true;
+	}
+
+	/** let the user choose a track for each sensor with none; false if there are no tracks */
+	private boolean chooseSensorHosts(final Vector<SensorWrapper> sensors) {
+		List<TrackWrapper> candidateHosts = null;
+		for (final SensorWrapper sensor : sensors) {
+			if (sensor.getHost() == null) {
+				// have we sorted out the hosts?
+				if (candidateHosts == null) {
+					candidateHosts = determineCandidateHosts();
+				}
+
+				if (candidateHosts.isEmpty()) {
+					CorePlugin.showMessage("Loading sensor data", "Sensor data can only be loaded after tracks");
+					return false;
+				}
+
+				// ok, let the user choose
+				chooseHostFor(sensor, candidateHosts);
+			}
+		}
+		return true;
+	}
+
+	/** the file name without its folder or extension */
+	private static String defaultSensorName(final String fileName) {
+		final String name = new File(fileName).getName();
+		final int index = name.lastIndexOf('.');
+		return index >= 0 ? name.substring(0, index) : name;
+	}
+
+	/** keep a REP file's source for reloading, and watch it if the file asks */
+	private void rememberSource(final RepSource source, final RepSettings loadedSettings) {
+		if (source == null) {
+			return;
+		}
+		getReloadSupport().getRegistry().add(source);
+		if (loadedSettings != null && Boolean.TRUE.equals(loadedSettings.get(Setting.WATCH_FILE))) {
+			getReloadSupport().setWatched(source, true);
 		}
 	}
 

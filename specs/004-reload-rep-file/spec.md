@@ -2,7 +2,7 @@
 
 **Issue**: [#1793](https://github.com/debrief/debrief/issues/1793)
 **Created**: 2026-12-23
-**Status**: Requirements endorsed by AEUK (December 2026); not yet built
+**Status**: Requirements endorsed by AEUK (December 2026). Phases 1 and 2 built in PR #5482 (see [what differs from the design](./design.md#as-built))
 **Input**: "It would be nice if I could 'refresh' a REP file. I rerun the same replication many times and currently have to reload the REP file each time, setting up the display each time."
 
 R-numbers in brackets are the requirements in the issue that AEUK endorsed. Requirements marked *(added)* come from checking the code, and fill a gap the issue left.
