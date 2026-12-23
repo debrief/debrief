@@ -13,6 +13,13 @@ also needs Java 25, and says so if started on an older Java.
   values, instead of leaving every fix at course 0, speed 0 (#5046)
 - The Time Controller menu has "Add DTG and viewport as bookmark": going to
   that bookmark restores the plot area as well as the time (#5148)
+- A REP file can hold settings for the plot it's loaded into, such as
+  `;;DEBRIEF_SETTING: display_mode snail`: the display and highlight modes and
+  their properties, the time format and steps, the import mode and interval,
+  the Narrative Viewer's time format, and the range units. They change only
+  that plot, and are saved in its DPF file, apart from the two import settings.
+  Earlier versions treat the lines as comments. See *Plot settings* in the user
+  guide, and `display_settings.rep` in the sample data (#5467)
 
 ### Behaviour changes
 
@@ -31,6 +38,14 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- The Narrative Viewer's *DTG Format* menu applies the format you choose. Every
+  item used to give `HHmm.ss`. This menu, and the Time Controller's, now tick
+  the format in use (#5467)
+- The scale of the *Symbol Highlight* is saved with the plot (#5467)
+- REP text with comments near its start can be pasted. Debrief used to refuse it
+  if one of the first six lines was a comment (#5467)
+- A range XY plot keeps the units on its axis if the *Default range units*
+  preference is changed while it is open (#5467)
 - Pasting a copied track or layer works again. In the 3.3.0 development builds,
   the fix for #5254 stopped Paste from appearing (Debrief NG), and stopped
   Debrief Lite from pasting them

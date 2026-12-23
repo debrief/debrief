@@ -7375,6 +7375,123 @@ and entry type can be multi-word if surrounded by quotes (").
             </note>
           </para>
         </sect2>
+        <sect2 xml:id="replay_format_settings">
+          <title>Plot settings</title>
+          <para><indexterm>
+              <primary>Plot settings</primary>
+              <secondary>REP plot settings</secondary>
+            </indexterm>A REP file can also hold settings for the plot that it is loaded into, so that you don&apos;t have to format each new plot by hand. Each setting goes on a line of its own:<screen width="70">
+            <markup>
+;;DEBRIEF_SETTING: display_mode snail
+;;DEBRIEF_SETTING: time_format HHmm.ss
+;;DEBRIEF_SETTING: small_step 30 seconds
+;;DEBRIEF_SETTING: import_mode OTG
+            </markup>
+            </screen>
+            <tip>
+              <para>A file can hold settings and nothing else. Keep one for each study, and drop it onto a plot to apply them. There is an example in the sample data, called <filename>display_settings.rep</filename>.</para>
+            </tip>
+          </para>
+          <para>All of the settings are optional:</para>
+          <informaltable>
+              <tgroup cols="2">
+                <colspec colname="c1" colwidth="1*"/>
+                <colspec colname="c2" colwidth="2*"/>
+                <thead>
+                  <row>
+                    <entry>Setting</entry>
+                    <entry>Values</entry>
+                  </row>
+                </thead>
+                <tbody>
+                  <row>
+                    <entry>display_mode</entry>
+                    <entry>normal, snail</entry>
+                  </row>
+                  <row>
+                    <entry>highlight_mode</entry>
+                    <entry>default, symbol, range_rings, off</entry>
+                  </row>
+                  <row>
+                    <entry>time_format</entry>
+                    <entry>The Time Controller&apos;s format: mm:ss.SSS, HHmm.ss, HHmm, ddHHmm, ddHHmm:ss, yy/MM/dd HH:mm, yy/MM/dd HH:mm:ss. Capital letters matter</entry>
+                  </row>
+                  <row>
+                    <entry>small_step, large_step</entry>
+                    <entry>A number and a unit: millis, seconds, minutes or hours. For example: 30 seconds</entry>
+                  </row>
+                  <row>
+                    <entry>auto_step</entry>
+                    <entry>As above, but it must be one of the intervals offered for Step Interval in the Time Controller&apos;s properties</entry>
+                  </row>
+                  <row>
+                    <entry>snail_trail_length</entry>
+                    <entry>A number and a unit, as above</entry>
+                  </row>
+                  <row>
+                    <entry>snail_link_positions, snail_track_name, snail_fade_points</entry>
+                    <entry>true, false</entry>
+                  </row>
+                  <row>
+                    <entry>snail_point_size</entry>
+                    <entry>1 to 20</entry>
+                  </row>
+                  <row>
+                    <entry>snail_vector_stretch</entry>
+                    <entry>A number, zero or more. For example: 1.5</entry>
+                  </row>
+                  <row>
+                    <entry>default_highlight_color</entry>
+                    <entry>Red, green and blue, from 0 to 255. For example: 255,0,0</entry>
+                  </row>
+                  <row>
+                    <entry>default_highlight_size</entry>
+                    <entry>0 to 20</entry>
+                  </row>
+                  <row>
+                    <entry>symbol_highlight_scale</entry>
+                    <entry>small, medium, large, huge</entry>
+                  </row>
+                  <row>
+                    <entry>import_mode</entry>
+                    <entry>OTG, DR</entry>
+                  </row>
+                  <row>
+                    <entry>import_interval</entry>
+                    <entry>all, or a number and a unit. This is for OTG tracks only</entry>
+                  </row>
+                  <row>
+                    <entry>narrative_time_format</entry>
+                    <entry>The Narrative Viewer&apos;s format, from the same list as time_format</entry>
+                  </row>
+                  <row>
+                    <entry>range_units</entry>
+                    <entry>yd, kyd, nm, km, m</entry>
+                  </row>
+                </tbody>
+              </tgroup>
+          </informaltable>
+          <itemizedlist>
+            <listitem>
+              <para>The settings change only the plot that you load the file into. They take the place of your preferences for that plot, but don&apos;t change them.</para>
+            </listitem>
+            <listitem>
+              <para>You can still change anything by hand. If you load another file with settings, they replace the ones you have. If you change <guilabel>Default range units</guilabel> in the preferences, that applies to every open plot.</para>
+            </listitem>
+            <listitem>
+              <para><literal>import_mode</literal> and <literal>import_interval</literal> must come before the first position in the file. They also apply to other files that you add to the plot while it is open. If you set just one of them, new tracks use OTG or all of the positions for the other, without asking. When a file adds positions to a track that is already in the plot, Debrief asks for the interval unless <literal>import_interval</literal> is set.</para>
+            </listitem>
+            <listitem>
+              <para>If there is a mistake in a line, Debrief tells you the line number and the values it can have, and loads the rest of the file.</para>
+            </listitem>
+            <listitem>
+              <para>The display settings are saved with the plot in its <filename>.dpf</filename> file. The two import settings aren&apos;t.</para>
+            </listitem>
+            <listitem>
+              <para>Versions of Debrief before 3.3.0, and Debrief Lite, treat the lines as comments. They are also ignored in text that you paste.</para>
+            </listitem>
+          </itemizedlist>
+        </sect2>
       </sect1>
 
       <sect1 xml:id="debrief_file_format">

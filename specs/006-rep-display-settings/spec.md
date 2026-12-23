@@ -2,7 +2,7 @@
 
 **Issue**: [#5467](https://github.com/debrief/debrief/issues/5467)
 **Created**: 2026-12-23
-**Status**: Draft for review; not yet built
+**Status**: Phases 1 and 2 built
 **Input**: "An analyst is frustrated that she has to go through the same plot formatting each time she loads a REP document. We should extend the REP format to include the ability to set these defaults." The issue adds that the format must be backwards compatible, and that the settings "might change between studies".
 
 Requirements marked *(added)* aren't in the issue. They come from checking the code, and fill a gap.
@@ -190,6 +190,12 @@ As an analyst working on two studies, I have ranges in metres in one and yards i
 - **One setting per line**, so that one mistake loses one setting, and a line can be switched off alone.
 - **A distinctive marker.** `;;DEBRIEF_SETTING:` is unlikely to appear in an existing comment. Adding `;` to an existing name, such as `;;FORMAT_FIX:`, would bring lines that analysts have commented out back to life.
 - **Settings apply on every load, not only the first.** This lets a settings-only file be dropped on an open plot. The cost is that a data file carrying settings replaces changes made by hand.
+
+**Made while building**
+
+- **Changing the "Default range units" preference clears the range units of every open plot.** It is a change made by hand, so it wins (FR-004), and it is the only way to change a plot's units by hand.
+- **Choosing a format in the Narrative Viewer's menu changes the plot's own format, if it has one.** Otherwise it changes the viewer's normal format, as before.
+- **An XY plot keeps the range units it starts with**, because they are on its axis.
 
 ## Implementation Notes
 

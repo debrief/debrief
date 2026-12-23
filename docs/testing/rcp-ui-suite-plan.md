@@ -43,6 +43,7 @@ Taken from the checklist and chosen for what D1 and D2 touch. Each uses the bund
 7. **Sensor import.** Open `sen_tracks.rep`, drag `sen_frig_sensor.dsf` onto it and step through the wizard: *Outline* shows the sensor layer.
 8. **Drag Component handles.** Open `compositeTrack.dpf` and choose *Drag Component*: each visible planning-leg end has a handle; choosing *Pan* removes them (`DragComponentHandlesTest`, from `specs/002-drag-point-affordance`).
 9. **Media Player** (added with #5366, `MediaPlayerTest`). Open `sample.dpf` and drop `other_formats/19951212_103415.avi` on it: the player opens, and the plot moves to the video's start (10:34). Moving the player's slider moves the plot, and stepping the Time Controller moves the video.
+10. **Plot settings** (added with #5467, `DisplaySettingsTest`). Drop `display_settings.rep` on `sample.dpf`: the display mode, time format, range units and Narrative Viewer format change for that plot, and not for another plot or in the preferences. The Narrative Viewer's *DTG Format* menu applies the format that is chosen.
 
 The rest of the checklist stays manual: preferences, toolbar inventory, chart features, hide and reveal, and format changes.
 
