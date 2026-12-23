@@ -82,7 +82,7 @@ As an analyst, I am told which `;STATE:` lines were not used, and why.
 - **Same name with different units on two tracks**: allowed. They are separate rows and separate XY choices.
 - **Readings outside the track's own time span**: stored and plotted, but the tote shows a value only while the track has a position.
 - **Angles that wrap**, such as a heading from 359 to 1: interpolated as plain numbers. Units are free text, so Debrief can't tell that they wrap. The manual says so.
-- **A plot with state values opened in an earlier Debrief** fails to load, because earlier versions reject unknown elements in a DPF file. Released versions can't be changed, so the release notes and manual must say so. Plots without state values are unaffected.
+- **A plot with state values opened in an earlier Debrief** fails to load, because earlier versions reject unknown elements in a DPF file. The release notes and manual must say so. [design.md](./design.md#compatibility) gives an alternative layout that avoids this, at a cost. Plots without state values are unaffected.
 - **Copying, renaming or deleting a track** takes its state values with it.
 
 ## Requirements

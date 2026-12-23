@@ -205,10 +205,17 @@ This is the layout used under sensors. `TrackHandler` (and so `CompositeTrackHan
 |---|---|
 | New Debrief opens an old plot | No change |
 | Plot with no state values, opened in any version | No change, as nothing extra is written |
-| Plot **with** state values, opened in an earlier Debrief | **The file fails to load**, because earlier versions reject an unknown element under a track |
+| Plot **with** state values, opened in an earlier Debrief | **The file fails to load**, because earlier versions reject an unknown element under a track. Tested on the released 3.2.0 and 3.1.46 code: the track is lost too |
 | REP file with `;STATE:` lines, opened in an earlier Debrief | Loads. Each line is skipped, and reported by versions that list import problems |
 
-The third case can't be fixed in versions already released. The release notes and manual should say that a plot with state values needs this version or later.
+Earlier versions reject unknown **elements** but ignore unknown **attributes**. New optional attributes, such as the settings added in #5456, therefore open cleanly in 3.2.0 and 3.1.46. This gives a choice:
+
+| Layout | Opens in earlier versions? | Cost |
+|---|---|---|
+| Elements, as above (default) | No | None: existing handlers, and readable XML |
+| One `State` attribute on the track, holding all readings as text. Tested with 10,000 readings on 3.2.0 and 3.1.46 | Yes, without the state values | A second format to write and maintain, and XML that is hard to read. Saving in the earlier version drops the values without warning |
+
+Use elements unless AEUK share plots with people on earlier versions. With elements, the release notes and manual should say that a plot with state values needs this version or later.
 
 ## Alternatives considered
 
