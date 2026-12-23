@@ -1408,11 +1408,11 @@ public class ImportReplay extends PlainImporterBase {
 					// ok, this must be the first fix for this new track
 
 					// ask the user if he wants it resampled.
-					final Long interval = intervalSetting();
-					if (_importSettings == null && interval != null) {
-						// no need to ask, a setting tells us
-						_importSettings = new ImportSettings(ImportReplay.IMPORT_AS_OTG, interval);
-					} else if (_myParent instanceof ProvidesModeSelector && _importSettings == null) {
+					if (_importSettings == null) {
+						// no need to ask if a setting tells us
+						_importSettings = importSettingsForExistingTrack();
+					}
+					if (_myParent instanceof ProvidesModeSelector && _importSettings == null) {
 						final ProvidesModeSelector selector = (ProvidesModeSelector) _myParent;
 						final Long freq = selector.getSelectedImportFrequency(theTrack);
 						if (freq == null) {
@@ -1425,25 +1425,8 @@ public class ImportReplay extends PlainImporterBase {
 				}
 			} else {
 				// ok, see if we're importing it as DR or ATG (or ask the audience)
-				String importMode = null;
-				String freqStr = null;
-				if (_myParent != null) {
-					importMode = _myParent.getProperty(TRACK_IMPORT_MODE);
-					freqStr = _myParent.getProperty(RESAMPLE_FREQUENCY);
-				} else {
-					// prob in a headless test.
-					importMode = IMPORT_AS_OTG;
-					freqStr = "0";
-				}
-
-				// settings in the REP file take the place of the preferences
-				final String modeSetting = (String) currentSetting(Setting.IMPORT_MODE);
-				final Long intervalSetting = intervalSetting();
-				if (modeSetting != null || intervalSetting != null) {
-					// only OTG has an interval
-					importMode = modeSetting != null ? modeSetting : IMPORT_AS_OTG;
-					freqStr = intervalSetting != null ? intervalSetting.toString() : "0";
-				}
+				String importMode = importModeForNewTrack();
+				final String freqStr = importIntervalForNewTrack();
 
 				final Long importFreq;
 				if (freqStr != null && freqStr.length() > 0 && !freqStr.equals("null")) {
@@ -1881,6 +1864,36 @@ public class ImportReplay extends PlainImporterBase {
 	private Long intervalSetting() {
 		return IMPORT_AS_DR.equals(currentSetting(Setting.IMPORT_MODE)) ? null
 				: (Long) currentSetting(Setting.IMPORT_INTERVAL);
+	}
+
+	/** the import settings from the interval setting, or null if there isn't one */
+	private ImportSettings importSettingsForExistingTrack() {
+		final Long interval = intervalSetting();
+		return interval == null ? null : new ImportSettings(IMPORT_AS_OTG, interval);
+	}
+
+	/**
+	 * the import mode for a new track. Settings in the REP file take the place of
+	 * the preference
+	 */
+	private String importModeForNewTrack() {
+		final String mode = (String) currentSetting(Setting.IMPORT_MODE);
+		if (mode != null) {
+			return mode;
+		}
+		// only OTG has an interval. No parent is probably a headless test
+		return intervalSetting() != null || _myParent == null ? IMPORT_AS_OTG
+				: _myParent.getProperty(TRACK_IMPORT_MODE);
+	}
+
+	/** the import interval for a new track: all positions, if just the mode is set */
+	private String importIntervalForNewTrack() {
+		final Long interval = intervalSetting();
+		if (interval != null) {
+			return interval.toString();
+		}
+		return currentSetting(Setting.IMPORT_MODE) != null || _myParent == null ? "0"
+				: _myParent.getProperty(RESAMPLE_FREQUENCY);
 	}
 
 	/** read a ;;DEBRIEF_SETTING: line. If it's wrong, say so and carry on */

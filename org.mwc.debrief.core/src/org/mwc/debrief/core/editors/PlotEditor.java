@@ -1717,8 +1717,15 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		}
 	}
 
-	/** put the settings from a REP file into effect, and show the result */
+	/**
+	 * put the settings from a REP file into effect, and show the result
+	 *
+	 * @param settings the file's settings, may be null
+	 */
 	private void applyRepSettings(final RepSettings settings) {
+		if (settings == null || settings.isEmpty()) {
+			return;
+		}
 		RepSettingsApplier.apply(settings, _layerPainterManager, _timePreferences, _plotPreferences);
 		if (getChart() != null) {
 			getChart().update();
@@ -1759,10 +1766,7 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 
 								// put the file's settings into effect. Do it first, since we may
 								// give up on the sensors
-								final RepSettings settings = ir.takeLoadedSettings();
-								if (settings != null && !settings.isEmpty()) {
-									applyRepSettings(settings);
-								}
+								applyRepSettings(ir.takeLoadedSettings());
 
 								List<TrackWrapper> candidateHosts = null;
 

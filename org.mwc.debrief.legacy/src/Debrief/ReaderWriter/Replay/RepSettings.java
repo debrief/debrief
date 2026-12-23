@@ -20,6 +20,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 
 import MWC.GUI.Properties.DateFormatPropertyEditor;
 import MWC.GUI.Properties.TimeIntervalPropertyEditor;
@@ -39,43 +40,53 @@ public final class RepSettings {
 	 */
 	public enum Setting {
 		/** String: normal or snail */
-		DISPLAY_MODE,
+		DISPLAY_MODE(value -> oneOf(value, "normal", "snail")),
 		/** String: default, symbol, range_rings or off */
-		HIGHLIGHT_MODE,
+		HIGHLIGHT_MODE(value -> oneOf(value, "default", "symbol", "range_rings", "off")),
 		/** String: one of the formats in DateFormatPropertyEditor */
-		TIME_FORMAT,
+		TIME_FORMAT(RepSettings::readTimeFormat),
 		/** Duration */
-		SMALL_STEP,
+		SMALL_STEP(RepSettings::readDuration),
 		/** Duration */
-		LARGE_STEP,
+		LARGE_STEP(RepSettings::readDuration),
 		/** Duration: one of the intervals in TimeIntervalPropertyEditor */
-		AUTO_STEP,
+		AUTO_STEP(RepSettings::readAutoStep),
 		/** Duration */
-		SNAIL_TRAIL_LENGTH,
+		SNAIL_TRAIL_LENGTH(RepSettings::readDuration),
 		/** Boolean */
-		SNAIL_LINK_POSITIONS,
+		SNAIL_LINK_POSITIONS(RepSettings::readBoolean),
 		/** Boolean */
-		SNAIL_TRACK_NAME,
+		SNAIL_TRACK_NAME(RepSettings::readBoolean),
 		/** Boolean */
-		SNAIL_FADE_POINTS,
+		SNAIL_FADE_POINTS(RepSettings::readBoolean),
 		/** Integer: pixels */
-		SNAIL_POINT_SIZE,
+		SNAIL_POINT_SIZE(value -> readInteger(value, 1, 20)),
 		/** Double: pixels per knot */
-		SNAIL_VECTOR_STRETCH,
+		SNAIL_VECTOR_STRETCH(value -> readDecimal(value, "a number, zero or more")),
 		/** Color */
-		DEFAULT_HIGHLIGHT_COLOR,
+		DEFAULT_HIGHLIGHT_COLOR(RepSettings::readColor),
 		/** Integer: pixels */
-		DEFAULT_HIGHLIGHT_SIZE,
+		DEFAULT_HIGHLIGHT_SIZE(value -> readInteger(value, 0, 20)),
 		/** Double: one of the scales in SymbolScalePropertyEditor */
-		SYMBOL_HIGHLIGHT_SCALE,
+		SYMBOL_HIGHLIGHT_SCALE(RepSettings::readScale),
 		/** String: ImportReplay.IMPORT_AS_OTG or IMPORT_AS_DR */
-		IMPORT_MODE,
+		IMPORT_MODE(RepSettings::readImportMode),
 		/** Long: millis between the positions to import, zero for all of them */
-		IMPORT_INTERVAL,
+		IMPORT_INTERVAL(RepSettings::readImportInterval),
 		/** String: one of the formats in DateFormatPropertyEditor */
-		NARRATIVE_TIME_FORMAT,
+		NARRATIVE_TIME_FORMAT(RepSettings::readTimeFormat),
 		/** String: one of the units in UnitsPropertyEditor */
-		RANGE_UNITS;
+		RANGE_UNITS(value -> oneOf(value, new UnitsPropertyEditor().getTags()));
+
+		/**
+		 * checks and converts the text of a value. It throws an
+		 * IllegalArgumentException that lists what is allowed
+		 */
+		private final Function<String, Object> _reader;
+
+		Setting(final Function<String, Object> reader) {
+			_reader = reader;
+		}
 
 		/** the name used in a REP file */
 		public String getName() {
@@ -211,54 +222,18 @@ public final class RepSettings {
 		return (Double) editor.getValue();
 	}
 
-	/**
-	 * @throws IllegalArgumentException if the value isn't allowed. The message lists
-	 *                                  what is
-	 */
-	private static Object readValue(final Setting setting, final String value) {
-		switch (setting) {
-		case DISPLAY_MODE:
-			return oneOf(value, "normal", "snail");
-		case HIGHLIGHT_MODE:
-			return oneOf(value, "default", "symbol", "range_rings", "off");
-		case TIME_FORMAT:
-		case NARRATIVE_TIME_FORMAT:
-			return readTimeFormat(value);
-		case SMALL_STEP:
-		case LARGE_STEP:
-		case SNAIL_TRAIL_LENGTH:
-			return readDuration(value);
-		case AUTO_STEP:
-			return readAutoStep(value);
-		case SNAIL_LINK_POSITIONS:
-		case SNAIL_TRACK_NAME:
-		case SNAIL_FADE_POINTS:
-			return readBoolean(value);
-		case SNAIL_POINT_SIZE:
-			return readInteger(value, 1, 20);
-		case SNAIL_VECTOR_STRETCH:
-			return readDecimal(value, "a number, zero or more");
-		case DEFAULT_HIGHLIGHT_COLOR:
-			return readColor(value);
-		case DEFAULT_HIGHLIGHT_SIZE:
-			return readInteger(value, 0, 20);
-		case SYMBOL_HIGHLIGHT_SCALE:
-			return readScale(value);
-		case IMPORT_MODE:
-			return "OTG".equals(oneOf(value, "OTG", "DR")) ? ImportReplay.IMPORT_AS_OTG : ImportReplay.IMPORT_AS_DR;
-		case IMPORT_INTERVAL:
-			if ("all".equalsIgnoreCase(value)) {
-				return 0L;
-			}
-			try {
-				return Math.round(readDuration(value).getValueIn(Duration.MILLISECONDS));
-			} catch (final IllegalArgumentException e) {
-				throw new IllegalArgumentException("all, or " + e.getMessage());
-			}
-		case RANGE_UNITS:
-			return oneOf(value, new UnitsPropertyEditor().getTags());
-		default:
-			throw new IllegalStateException("No reader for " + setting);
+	private static String readImportMode(final String value) {
+		return "OTG".equals(oneOf(value, "OTG", "DR")) ? ImportReplay.IMPORT_AS_OTG : ImportReplay.IMPORT_AS_DR;
+	}
+
+	private static long readImportInterval(final String value) {
+		if ("all".equalsIgnoreCase(value)) {
+			return 0L;
+		}
+		try {
+			return Math.round(readDuration(value).getValueIn(Duration.MILLISECONDS));
+		} catch (final IllegalArgumentException e) {
+			throw new IllegalArgumentException("all, or " + e.getMessage());
 		}
 	}
 
@@ -297,7 +272,7 @@ public final class RepSettings {
 
 		final Object value;
 		try {
-			value = readValue(setting, unquote(parts.length > 1 ? parts[1].trim() : ""));
+			value = setting._reader.apply(unquote(parts.length > 1 ? parts[1].trim() : ""));
 		} catch (final IllegalArgumentException e) {
 			throw new IllegalArgumentException(
 					"Value not recognised for " + setting.getName() + ". It can be: " + e.getMessage());
