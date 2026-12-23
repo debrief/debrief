@@ -246,7 +246,11 @@ public class ChartBoundsWrapper extends MWC.GUI.PlainWrapper implements NeedsToK
 	}
 
 	public void loadThisChart() {
-		System.err.println("loading:" + _fileName + " into:" + _myLayers);
+		if (_fileName == null || !new File(_fileName).isFile()) {
+			MWC.GUI.Dialogs.DialogFactory.showMessage("Load Chart",
+					"The file for chart " + getName() + " was not found:\n" + _fileName);
+			return;
+		}
 
 		// represent it as a normal shapefile
 		final Layer res = new ExternallyManagedDataLayer(WORLDIMAGE_TYPE, getCoverageName(_fileName), _fileName);

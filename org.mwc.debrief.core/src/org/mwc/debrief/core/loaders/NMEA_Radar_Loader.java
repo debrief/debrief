@@ -96,7 +96,7 @@ public class NMEA_Radar_Loader extends CoreLoader {
 						final Action importAction = importer.importThis(origin, inputStream, layers,
 								CorePlugin.getToolParent());
 
-						final WrapDebriefAction dAction = new WrapDebriefAction(importAction);
+						final WrapDebriefAction dAction = new WrapDebriefAction(importAction, layers);
 						CorePlugin.run(dAction);
 					} catch (final Exception e) {
 						throw new InvocationTargetException(e);

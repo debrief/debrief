@@ -93,7 +93,8 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 		public GetSelection(final String dialogTitle, final String dialogMessage, final String[] titles,
 				final Object[] choices) {
 			super(Display.getCurrent().getActiveShell(), dialogTitle, null, null, MessageDialog.QUESTION,
-					new String[] { "OK", "Cancel" }, 1);
+					// OK is the default, so Enter accepts the choice shown
+					new String[] { "OK", "Cancel" }, 0);
 			this._titles = titles;
 			this._choices = choices;
 			_message = dialogMessage;

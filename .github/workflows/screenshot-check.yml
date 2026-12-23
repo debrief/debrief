@@ -1,0 +1,52 @@
+# Warns, without failing, when a pull request changes UI code but its
+# description has no screenshots. The rule is in docs/updating-system-docs.md
+# and the PR template; the check is in .github/scripts/screenshot_check.py.
+#
+# It reads the PR's file list and description only. It builds and runs nothing
+# from the PR except that small Python script, with a read-only token.
+
+name: Screenshot check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: screenshot-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Screenshots for UI changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: List changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          : > files.txt
+          for page in $(seq 1 30); do
+            out=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page" --jq '.[].filename')
+            [ -z "$out" ] && break
+            printf '%s\n' "$out" >> files.txt
+          done
+          wc -l < files.txt
+
+      - name: Check the description
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$BODY" > body.txt
+          python3 .github/scripts/screenshot_check.py files.txt body.txt

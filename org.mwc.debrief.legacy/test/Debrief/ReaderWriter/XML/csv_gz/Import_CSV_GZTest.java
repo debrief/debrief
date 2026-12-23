@@ -154,6 +154,16 @@ public class Import_CSV_GZTest {
 	}
 
 	@Test
+	public void test_not_gzip_reports_failure() {
+		final Layers theLayers = new Layers();
+		final Logger logger = new Logger();
+		assertFalse(new Import_CSV_GZ().doZipImport(theLayers,
+				new ByteArrayInputStream("this isn't gzip".getBytes()), "BARTON_xxxx_OSD_xxxx.csv.gz", logger),
+				"failure reported, so the loader doesn't log success");
+		assertEquals(0, theLayers.size(), "nothing loaded");
+	}
+
+	@Test
 	public void test_parse_bad_OSD_File() throws IOException {
 		final String root = "../org.mwc.debrief.legacy/test_data/CSV_GZ_Import/";
 		final String filename = "BARTON_xxxx_OSD_xxxx.csv.gz";
@@ -205,7 +215,7 @@ public class Import_CSV_GZTest {
 		assertEquals(0, theLayers.size(), "empty");
 		final Logger logger = new Logger();
 
-		new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
+		assertTrue(new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger), "read");
 
 		// check empty
 		assertEquals(3, theLayers.size(), "has track");
@@ -257,7 +267,7 @@ public class Import_CSV_GZTest {
 		assertEquals(0, theLayers.size(), "empty");
 		final Logger logger = new Logger();
 
-		new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
+		assertTrue(new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger), "read");
 
 		// check empty
 		assertEquals(1, theLayers.size(), "has track");
@@ -323,7 +333,7 @@ public class Import_CSV_GZTest {
 		// check empty
 		assertEquals(1, theLayers.size(), "has ownship");
 
-		new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
+		assertTrue(new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger), "read");
 
 		// check empty
 		assertEquals(1, theLayers.size(), "has track");
@@ -404,7 +414,7 @@ public class Import_CSV_GZTest {
 		assertEquals(0, theLayers.size(), "empty");
 		final Logger logger = new Logger();
 
-		new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger);
+		assertTrue(new Import_CSV_GZ().doZipImport(theLayers, bs, filename, logger), "read");
 
 		// check empty
 		assertEquals(3, theLayers.size(), "has track");

@@ -137,6 +137,26 @@ public final class RecipeBinderTest {
 		}
 	}
 
+	/** a hidden track is left out, as its hidden positions are */
+	@Test
+	public void testHiddenTrackIsLeftOut() {
+		final TrackWrapper primary = track("NELSON", 1, 6, 0, 60);
+		final TrackWrapper second = track("COLLINGWOOD", 2, 9, 0, 60);
+		final CalculationHolder calc = CalculationCatalogue.create("range", Map.of());
+		final Vector<WatchableList> tracks = new Vector<>(List.of(primary, second));
+		final HiResDate start = new HiResDate(T0);
+		final HiResDate end = new HiResDate(T0 + 60 * MINUTE);
+
+		final TimeSeriesCollection shown = (TimeSeriesCollection) ShowTimeVariablePlot3.getDataSeries(primary, calc,
+				tracks, start, end, null);
+		assertEquals(1, shown.getSeriesCount(), "visible track drawn");
+
+		second.setVisible(false);
+		// no lines at all gives no dataset, as when every position is hidden
+		assertNull(ShowTimeVariablePlot3.getDataSeries(primary, calc, tracks, start, end, null),
+				"hidden track left out");
+	}
+
 	/** a state value is drawn at its readings' times, from a saved recipe (#1415) */
 	@Test
 	public void testStateValue() {

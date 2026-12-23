@@ -24,6 +24,7 @@ import org.w3c.dom.Element;
 import MWC.GUI.Layers;
 import MWC.GUI.Chart.Painters.ETOPOPainter;
 import MWC.GUI.ETOPO.ETOPO_2_Minute;
+import MWC.GUI.Properties.BoundedInteger;
 import MWC.GUI.Tools.Palette.CreateTOPO;
 import MWC.Utilities.ReaderWriter.XML.MWCXMLReader;
 import MWC.Utilities.ReaderWriter.XML.Util.ColourHandler;
@@ -32,6 +33,10 @@ public class TOPOHandler extends MWCXMLReader {
 
 	private static final String NE_SHADES = "NE_SHADES";
 	private static final String LAND_COLOR = "LAND_COLOR";
+	private static final String LINE_THICKNESS = "LineThickness";
+	private static final String BATHY_RES = "BathyRes";
+	private static final String CONTOUR_INTERVAL = "ContourGridInterval";
+	private static final String OPTIMISE_GRID = "ContourOptimiseGrid";
 	/**
 	 * class which contains list of textual representations of scale locations
 	 */
@@ -54,7 +59,10 @@ public class TOPOHandler extends MWCXMLReader {
 
 		lp.setValue(csp.getKeyLocation());
 		etopo.setAttribute("ScaleLocation", lp.getAsText());
-		// etopo.setAttribute("LineThickness", writeThis(csp.getLineThickness()));
+		etopo.setAttribute(LINE_THICKNESS, writeThis(csp.getLineThickness()));
+		etopo.setAttribute(BATHY_RES, writeThis(csp.getBathyRes().getCurrent()));
+		etopo.setAttribute(CONTOUR_INTERVAL, writeThis(csp.getContourGridInterval().getCurrent()));
+		etopo.setAttribute(OPTIMISE_GRID, writeThis(csp.isContourOptimiseGrid()));
 
 		// do the colour
 		ColourHandler.exportColour(csp.getColor(), etopo, doc);
@@ -78,6 +86,11 @@ public class TOPOHandler extends MWCXMLReader {
 	Boolean _showBathy = null;
 
 	Color _landColor = null;
+
+	Integer _lineThickness = null;
+	Integer _bathyRes = null;
+	Integer _contourInterval = null;
+	Boolean _optimiseGrid = null;
 
 	public TOPOHandler(final Layers theLayers) {
 		// inform our parent what type of class we are
@@ -135,6 +148,31 @@ public class TOPOHandler extends MWCXMLReader {
 			}
 		});
 
+		addAttributeHandler(new HandleIntegerAttribute(LINE_THICKNESS) {
+			@Override
+			public void setValue(final String name, final int value) {
+				_lineThickness = value;
+			}
+		});
+		addAttributeHandler(new HandleIntegerAttribute(BATHY_RES) {
+			@Override
+			public void setValue(final String name, final int value) {
+				_bathyRes = value;
+			}
+		});
+		addAttributeHandler(new HandleIntegerAttribute(CONTOUR_INTERVAL) {
+			@Override
+			public void setValue(final String name, final int value) {
+				_contourInterval = value;
+			}
+		});
+		addAttributeHandler(new HandleBooleanAttribute(OPTIMISE_GRID) {
+			@Override
+			public void setValue(final String name, final boolean value) {
+				_optimiseGrid = value;
+			}
+		});
+
 		addAttributeHandler(new HandleAttribute("ContourDepths") {
 			@Override
 			public void setValue(final String name, final String val) {
@@ -179,6 +217,8 @@ public class TOPOHandler extends MWCXMLReader {
 		if (_contourDepths != null)
 			painter.setContourDepths(_contourDepths);
 
+		applyGridSettings(painter);
+
 		_theLayers.addThisLayer(painter);
 
 		// reset our variables
@@ -189,6 +229,32 @@ public class TOPOHandler extends MWCXMLReader {
 		_showLand = null;
 		_showContours = null;
 		_showBathy = null;
+		_lineThickness = null;
+		_bathyRes = null;
+		_contourInterval = null;
+		_optimiseGrid = null;
+	}
+
+	/**
+	 * apply the line and grid settings that were in the file
+	 */
+	private void applyGridSettings(final ETOPO_2_Minute painter) {
+		if (_lineThickness != null) {
+			painter.setLineThickness(_lineThickness);
+		}
+		if (_bathyRes != null) {
+			final BoundedInteger res = painter.getBathyRes();
+			res.setCurrent(_bathyRes);
+			painter.setBathyRes(res);
+		}
+		if (_contourInterval != null) {
+			final BoundedInteger interval = painter.getContourGridInterval();
+			interval.setCurrent(_contourInterval);
+			painter.setContourGridInterval(interval);
+		}
+		if (_optimiseGrid != null) {
+			painter.setContourOptimiseGrid(_optimiseGrid);
+		}
 	}
 
 }

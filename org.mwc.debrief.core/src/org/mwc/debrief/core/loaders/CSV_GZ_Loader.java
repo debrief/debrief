@@ -47,11 +47,16 @@ public class CSV_GZ_Loader extends CoreLoader {
 					// get a logger
 					final ErrorLogger logger = CorePlugin.getToolParent();
 					// ok - get loading going
+					final boolean loaded;
 					try {
-						new Import_CSV_GZ().doZipImport(layers, inputStream, fileName, logger);
+						loaded = new Import_CSV_GZ().doZipImport(layers, inputStream, fileName, logger);
 					} catch (final RuntimeException re) {
 						CorePlugin.showMessage("Import CSV.GZ", "Failed to load file:" + re.getMessage());
 						throw new InvocationTargetException(re);
+					}
+					if (!loaded) {
+						// the user has been told, make sure it isn't logged as loaded
+						throw new InvocationTargetException(new java.io.IOException("Not a readable csv.gz file"));
 					}
 				}
 			}

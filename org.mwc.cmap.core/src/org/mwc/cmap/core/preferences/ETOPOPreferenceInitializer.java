@@ -38,6 +38,11 @@ public class ETOPOPreferenceInitializer extends AbstractPreferenceInitializer {
 	@Override
 	public void initializeDefaultPreferences() {
 
+		// with no transparency set, ETOPO is drawn solid. Say so on the
+		// preference page
+		CorePlugin.getDefault().getPreferenceStore().setDefault(ETOPOPrefsPage.PreferenceConstants.TRANSPARENCY,
+				"255");
+
 		// hmm, set the default location
 		final Path etopoPath = new Path("data/ETOPO2.raw");
 
