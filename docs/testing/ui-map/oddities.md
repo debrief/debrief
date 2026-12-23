@@ -19,7 +19,7 @@ At the maintainer's request, the remaining minor items were grouped into combine
 
 Logged as issues, not implemented: 23 (SAM units, [5463](https://github.com/debrief/debrief/issues/5463)) and 45 (C-Log tracks, [5464](https://github.com/debrief/debrief/issues/5464)). Not a fault: 17, because the two sample files really hold 18 and 15 entries. Left alone: 43 (Linux only).
 
-New. 51 to 54 were approved on 23 December and are fixed in [5465](https://github.com/debrief/debrief/pull/5465) (merged). 50 is left alone. 55 is fixed in [5469](https://github.com/debrief/debrief/pull/5469) (merged). 56 and 57 were approved on 23 December and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (open). 58 to 67 were found while mapping XY plots on 23 December (develop 5cbf9d0). Of those, 58, 60, 61 and 62 were approved and are fixed in [5471](https://github.com/debrief/debrief/pull/5471). 59 and 63 are fixed by #4516 ([5476](https://github.com/debrief/debrief/pull/5476), merged). 64 is intended, not a fault. 65, 66 and 67 were approved later and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (open):
+New. 51 to 54 were approved on 23 December and are fixed in [5465](https://github.com/debrief/debrief/pull/5465) (merged). 50 is left alone. 55 is fixed in [5469](https://github.com/debrief/debrief/pull/5469) (merged). 56 and 57 were approved on 23 December and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (merged 23 December). 58 to 67 were found while mapping XY plots on 23 December (develop 5cbf9d0). Of those, 58, 60, 61 and 62 were approved and are fixed in [5471](https://github.com/debrief/debrief/pull/5471). 59 and 63 are fixed by #4516 ([5476](https://github.com/debrief/debrief/pull/5476), merged). 64 is intended, not a fault. 65, 66 and 67 were approved later and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (merged 23 December):
 
 | # | What happens | How sure |
 |---|---|---|
@@ -44,7 +44,7 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 
 ## Fourth pass: importers, mouse modes, Cross Section and chart backdrops (23 December 2026, develop 3a7e39c)
 
-68 to 77 were approved on 23 December and are fixed in [5475](https://github.com/debrief/debrief/pull/5475) (merged 23 December). 78 to 86 were approved the same afternoon and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (open, checked in the Linux app). 80 (VPF points) is fixed by reading the point tables directly, since the old OpenMap jar can't.
+68 to 77 were approved on 23 December and are fixed in [5475](https://github.com/debrief/debrief/pull/5475) (merged 23 December). 78 to 86 were approved the same afternoon and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (merged 23 December). 80 (VPF points) is fixed by reading the point tables directly, since the old OpenMap jar can't.
 
 ### Wrong or lost data
 
