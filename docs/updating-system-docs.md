@@ -45,6 +45,7 @@ If a pull request can't update a document, for example because the right text ne
 ## Checking that it happened
 
 - **Pull request template.** Its *Documents* section asks which documents the change affects. Tick what was updated, or say why nothing needed to be.
+- **Screenshots.** A pull request that changes anything on screen, or whose effect a picture can show, has before and after screenshots in its description. They are evidence for the reviewer, and the source for any picture the UI map or the Reference Guide needs later.
 - **Review.** A reviewer, or Claude reviewing a pull request, checks the table above against the diff. A change in a view, dialog, action or importer with no change to the UI map is the case most often missed.
 - **Before a release.** [RELEASING.md](../RELEASING.md) asks for a check that the specs of the features in the release say *built*, and that the UI map has been updated for the pull requests in it.
 
