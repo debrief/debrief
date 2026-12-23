@@ -17,6 +17,7 @@ package org.mwc.debrief.core.loaders;
 import java.io.File;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.eclipse.core.commands.operations.IUndoableOperation;
 import org.eclipse.core.runtime.IAdaptable;
@@ -26,6 +27,7 @@ import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.PlatformUI;
 import org.mwc.cmap.core.CorePlugin;
 import org.mwc.debrief.core.wizards.ImportBRTDialog;
 
@@ -56,7 +58,8 @@ public class BRTLoader extends CoreLoader {
 
 							@Override
 							public void run() {
-								MessageDialog.open(MessageDialog.INFORMATION, Display.getDefault().getActiveShell(),
+								MessageDialog.open(MessageDialog.INFORMATION,
+										PlatformUI.getWorkbench().getModalDialogShellProvider().getShell(),
 										"BRT Import", "You need to have at least 1 track loaded to add the BRT Data",
 										MessageDialog.INFORMATION);
 							}
@@ -73,15 +76,17 @@ public class BRTLoader extends CoreLoader {
 
 					final ImportBRTDialog wizard = new ImportBRTDialog(theTrack, allTracks, defaultSensorName);
 
-					final WizardDialog dialog = new WizardDialog(null, wizard);
+					final AtomicInteger answer = new AtomicInteger(Window.CANCEL);
 					Display.getDefault().syncExec(new Runnable() {
 						@Override
 						public void run() {
+							final WizardDialog dialog = new WizardDialog(
+									PlatformUI.getWorkbench().getModalDialogShellProvider().getShell(), wizard);
 							dialog.create();
-							dialog.open();
+							answer.set(dialog.open());
 						}
 					});
-					if (dialog.getReturnCode() == Window.OK) {
+					if (answer.get() == Window.OK) {
 						final ImportBRTAction action = importer.importThis(wizard, inputStream);
 						final IUndoableOperation operation = new WrapDebriefAction(action);
 						CorePlugin.run(operation);

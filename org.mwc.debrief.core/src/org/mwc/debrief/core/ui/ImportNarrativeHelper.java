@@ -18,6 +18,7 @@ import java.util.Map;
 
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.PlatformUI;
 import org.mwc.cmap.core.CorePlugin;
 
 import Debrief.ReaderWriter.Word.ImportNarrativeDocument.ImportNarrativeEnum;
@@ -49,7 +50,8 @@ public class ImportNarrativeHelper implements TrimNarrativeHelper {
 		targetDisplay.syncExec(new Runnable() {
 			@Override
 			public void run() {
-				final ImportNarrativeDialog dialog = new ImportNarrativeDialog(targetDisplay.getActiveShell(),narrativeTypes);
+				final ImportNarrativeDialog dialog = new ImportNarrativeDialog(
+						PlatformUI.getWorkbench().getModalDialogShellProvider().getShell(), narrativeTypes);
 				if (dialog.open() == Window.OK) {
 					final ImportNarrativeEnum userChoice = dialog.getUserChoice();
 					retVal.narrativeEnum = userChoice;

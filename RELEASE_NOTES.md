@@ -160,6 +160,9 @@ also needs Java 25, and says so if started on an older Java.
 - An AIS ship that hasn't set its name is listed by its MMSI, not as a blank
 - The error log no longer says "Successfully loaded" after an import that
   failed or was cancelled
+- The questions Debrief asks during an import (OTH-Gold, sensor data, C-Log, BRT
+  and Word narratives) stay in front of the main window. On Linux, the OTH-Gold
+  and sensor ones could go behind it, and Debrief then seemed frozen
 - Importing OTH-Gold no longer locks up Debrief if its question about
   ellipses isn't answered within about a second (seen on Linux)
 - Narrative Viewer's Word export now holds just the entries that pass the
