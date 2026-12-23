@@ -735,6 +735,12 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 
 	protected LayerPainterManager _layerPainterManager;
 
+	/** hears when the display or highlight mode is changed */
+	private final PropertyChangeListener _painterListener = evt -> updateMenuLater();
+
+	/** whether the menu is already due to be redone. Only used in the UI thread */
+	private boolean _menuUpdatePending;
+
 	/**
 	 * track if we're loading a new plot. If we are, when we change sliders we
 	 * shouldn't fire any slider listener method
@@ -812,6 +818,8 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 				}
 
 			};
+			newFormat.setChecked(
+					_myStepperProperties != null && thisFormat.equals(_myStepperProperties.getDTGFormat()));
 			formatMenu.add(newFormat);
 		}
 	}
@@ -1056,14 +1064,8 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 				public void runWithEvent(final Event event) {
 					myLayerPainterManager.setCurrentHighlighter(highlighter);
 
-					// and redo this list (deferred until the current processing
-					// is complete...
-					Display.getDefault().asyncExec(new Runnable() {
-						@Override
-						public void run() {
-							updateToolbarAndMenu();
-						}
-					});
+					// and redo this list
+					updateMenuLater();
 
 				}
 			};
@@ -1132,14 +1134,8 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 				public void runWithEvent(final Event event) {
 					myLayerPainterManager.setCurrentPainter(painter);
 
-					// and redo this list (deferred until the current processing
-					// is complete...
-					Display.getDefault().asyncExec(new Runnable() {
-						@Override
-						public void run() {
-							updateToolbarAndMenu();
-						}
-					});
+					// and redo this list
+					updateMenuLater();
 				}
 			};
 			final String descPath = "icons/16/" + painter.toString().toLowerCase() + ".png";
@@ -1412,6 +1408,12 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 		if (_myTemporalDataset != null) {
 			_myTemporalDataset.removeListener(_temporalListener, TimeProvider.TIME_CHANGED_PROPERTY_NAME);
 			_myTemporalDataset.removeListener(_temporalListener, TimeProvider.PERIOD_CHANGED_PROPERTY_NAME);
+		}
+
+		// and to the plot's settings
+		listenTo(null);
+		if (_myStepperProperties != null) {
+			_myStepperProperties.removePropertyChangeListener(_myDateFormatListener);
 		}
 	}
 
@@ -2343,7 +2345,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 					// our standard
 					// ones
 
-					_layerPainterManager = (LayerPainterManager) part;
+					listenTo((LayerPainterManager) part);
 					updateToolbarAndMenu();
 				}
 			}
@@ -2353,7 +2355,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			@Override
 			public void eventTriggered(final String type, final Object part, final IWorkbenchPart parentPart) {
 				if (part.equals(_layerPainterManager)) {
-					_layerPainterManager = null;
+					listenTo(null);
 				}
 			}
 		});
@@ -2384,9 +2386,14 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 										// right, see if the user is changing
 										// the DTG format
 										if (evt.getPropertyName().equals(TimeControlProperties.DTG_FORMAT_ID)) {
-											// ok, refresh the DTG
-											final String newVal = getFormattedDate(_myTemporalDataset.getTime());
-											_timeLabel.setText(newVal);
+											// the format is ticked in the menu
+											updateMenuLater();
+
+											// ok, refresh the DTG, if we have one yet
+											if (_myTemporalDataset != null && _myTemporalDataset.getTime() != null) {
+												final String newVal = getFormattedDate(_myTemporalDataset.getTime());
+												_timeLabel.setText(newVal);
+											}
 
 											// hmm, also set the bi-slider to
 											// repaint so we get fresh
@@ -2407,6 +2414,9 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 
 							// also, listen out for changes in the DTG formatter
 							_myStepperProperties.addPropertyChangeListener(_myDateFormatListener);
+
+							// the menu shows the plot's DTG format
+							updateMenuLater();
 
 							// and update the slider ranges
 							// do we have start/stop times?
@@ -2650,6 +2660,38 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			});
 		}
 
+	}
+
+	/**
+	 * show the display and highlight modes of this plot, including when they're
+	 * changed elsewhere, such as by loading a file (#5467)
+	 *
+	 * @param painters the plot's painters, or null to stop listening
+	 */
+	private void listenTo(final LayerPainterManager painters) {
+		if (_layerPainterManager != null) {
+			_layerPainterManager.removePropertyChangeListener(_painterListener);
+		}
+		_layerPainterManager = painters;
+		if (_layerPainterManager != null) {
+			_layerPainterManager.addPropertyChangeListener(_painterListener);
+		}
+	}
+
+	/**
+	 * redo the menu and toolbar, once the current processing is complete. Several
+	 * requests may arrive together, when a file changes several settings
+	 */
+	private void updateMenuLater() {
+		if (!_menuUpdatePending) {
+			_menuUpdatePending = true;
+			Display.getDefault().asyncExec(() -> {
+				_menuUpdatePending = false;
+				if (!_timeLabel.isDisposed()) {
+					updateToolbarAndMenu();
+				}
+			});
+		}
 	}
 
 	/**

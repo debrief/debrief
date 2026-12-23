@@ -23,6 +23,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -41,6 +42,7 @@ import javax.swing.SwingUtilities;
 
 import Debrief.GUI.Frames.Application;
 import Debrief.ReaderWriter.Replay.ImportReplay.ProvidesModeSelector.ImportSettings;
+import Debrief.ReaderWriter.Replay.RepSettings.Setting;
 import Debrief.Wrappers.CompositeTrackWrapper;
 import Debrief.Wrappers.DynamicShapeLayer;
 import Debrief.Wrappers.FixWrapper;
@@ -444,12 +446,18 @@ public class ImportReplay extends PlainImporterBase {
 			return false;
 		}
 		boolean proceed = true;
-		final String[] lines = content.split("\\r?\\n");
+		// comments don't tell us anything (nor do settings, which are written as
+		// comments), so look past them
+		final String[] lines = Arrays.stream(content.split("\\r?\\n")).filter(line -> !line.startsWith(";;"))
+				.toArray(String[]::new);
+		if (lines.length == 0) {
+			return false;
+		}
 		int lineCount = 0;
 		final int maxLines = Math.min(6, lines.length);
 		while (lineCount < maxLines && proceed) {
 			final String line = lines[lineCount];
-			if (line.startsWith(";") && !line.startsWith(";;")) {
+			if (line.startsWith(";")) {
 				final StringTokenizer lineTokens = new StringTokenizer(line);
 				if (lineTokens.hasMoreTokens()) {
 					final String firstWord = lineTokens.nextToken();
@@ -682,6 +690,25 @@ public class ImportReplay extends PlainImporterBase {
 	 * the line being read, for error reporting
 	 */
 	private int _currentLine = -1;
+
+	/**
+	 * the settings of the plot we're loading into, from the files loaded so far. If
+	 * null, settings lines are ignored, like any other comment (#5467)
+	 */
+	private RepSettings _plotSettings;
+
+	/** the settings in the file being read */
+	private RepSettings _fileSettings = new RepSettings();
+
+	/** the settings in the last file that was read, until someone takes them */
+	private RepSettings _loadedSettings;
+
+	/** where the import interval was set in this file, for error reporting */
+	private int _intervalLine;
+	private String _intervalText;
+
+	/** whether we've met a position in this file */
+	private boolean _positionsRead;
 
 	/**
 	 * constructor, initialise Vector with the list of non-Fix items which we will
@@ -978,6 +1005,10 @@ public class ImportReplay extends PlainImporterBase {
 			// check stream is valid
 			if (is.available() > 0) {
 
+				_fileSettings = new RepSettings();
+				_loadedSettings = null;
+				_positionsRead = false;
+
 				// clear the output list
 				_newLayers.clear();
 				_existingTracksThatMoved.clear();
@@ -1013,6 +1044,15 @@ public class ImportReplay extends PlainImporterBase {
 					thisLine = br.readLine();
 				}
 				_currentLine = -1;
+
+				// the settings are good for the next file too
+				if (_plotSettings != null) {
+					_plotSettings.putAll(_fileSettings);
+					if (IMPORT_AS_DR.equals(_plotSettings.get(Setting.IMPORT_MODE))) {
+						_plotSettings.remove(Setting.IMPORT_INTERVAL);
+					}
+					_loadedSettings = _fileSettings;
+				}
 
 				// see if any importers need to finalise
 				finaliseImporters();
@@ -1368,7 +1408,11 @@ public class ImportReplay extends PlainImporterBase {
 					// ok, this must be the first fix for this new track
 
 					// ask the user if he wants it resampled.
-					if (_myParent instanceof ProvidesModeSelector && _importSettings == null) {
+					final Long interval = intervalSetting();
+					if (_importSettings == null && interval != null) {
+						// no need to ask, a setting tells us
+						_importSettings = new ImportSettings(ImportReplay.IMPORT_AS_OTG, interval);
+					} else if (_myParent instanceof ProvidesModeSelector && _importSettings == null) {
 						final ProvidesModeSelector selector = (ProvidesModeSelector) _myParent;
 						final Long freq = selector.getSelectedImportFrequency(theTrack);
 						if (freq == null) {
@@ -1390,6 +1434,15 @@ public class ImportReplay extends PlainImporterBase {
 					// prob in a headless test.
 					importMode = IMPORT_AS_OTG;
 					freqStr = "0";
+				}
+
+				// settings in the REP file take the place of the preferences
+				final String modeSetting = (String) currentSetting(Setting.IMPORT_MODE);
+				final Long intervalSetting = intervalSetting();
+				if (modeSetting != null || intervalSetting != null) {
+					// only OTG has an interval
+					importMode = modeSetting != null ? modeSetting : IMPORT_AS_OTG;
+					freqStr = intervalSetting != null ? intervalSetting.toString() : "0";
 				}
 
 				final Long importFreq;
@@ -1651,6 +1704,12 @@ public class ImportReplay extends PlainImporterBase {
 			return null;
 		}
 
+		// is it a setting for the plot?
+		if (_plotSettings != null && RepSettings.isSettingLine(line)) {
+			readSetting(line);
+			return null;
+		}
+
 		// what type of item is this?
 		final PlainLineImporter thisOne = getImporterFor(line);
 
@@ -1681,6 +1740,7 @@ public class ImportReplay extends PlainImporterBase {
 
 		// is this a fix?
 		if (thisObject instanceof ReplayFix) {
+			_positionsRead = true;
 			res = processReplayFix((ReplayFix) thisObject);
 		} else if (thisObject instanceof IDynamicShapeWrapper) {
 			proccessShapeWrapper(thisOne, thisObject);
@@ -1808,6 +1868,71 @@ public class ImportReplay extends PlainImporterBase {
 
 		}
 
+		return res;
+	}
+
+	/** a setting from this file, or else from one loaded into the plot earlier */
+	private Object currentSetting(final Setting setting) {
+		final Object res = _fileSettings.get(setting);
+		return res != null || _plotSettings == null ? res : _plotSettings.get(setting);
+	}
+
+	/** the import interval to use, or null. DR tracks don't have one */
+	private Long intervalSetting() {
+		return IMPORT_AS_DR.equals(currentSetting(Setting.IMPORT_MODE)) ? null
+				: (Long) currentSetting(Setting.IMPORT_INTERVAL);
+	}
+
+	/** read a ;;DEBRIEF_SETTING: line. If it's wrong, say so and carry on */
+	private void readSetting(final String line) {
+		final RepSettings single = new RepSettings();
+		final Setting setting;
+		try {
+			setting = single.read(line);
+		} catch (final IllegalArgumentException e) {
+			_importProblems.add(_currentLine, e.getMessage(), line);
+			return;
+		}
+
+		if (setting.isForImport() && _positionsRead) {
+			_importProblems.add(_currentLine, setting.getName() + " must come before the first position", line);
+			return;
+		}
+
+		_fileSettings.putAll(single);
+		if (setting == Setting.IMPORT_INTERVAL) {
+			_intervalLine = _currentLine;
+			_intervalText = line;
+		}
+
+		// DR tracks can't be resampled
+		if (setting.isForImport() && IMPORT_AS_DR.equals(currentSetting(Setting.IMPORT_MODE))
+				&& _fileSettings.get(Setting.IMPORT_INTERVAL) != null) {
+			_fileSettings.remove(Setting.IMPORT_INTERVAL);
+			_importProblems.add(_intervalLine, "import_interval can't be used with DR import", _intervalText);
+		}
+	}
+
+	/**
+	 * act on ;;DEBRIEF_SETTING: lines, rather than treating them as comments
+	 *
+	 * @param settings the settings of the plot that files are loaded into. Those for
+	 *                 importing are used, and those in each file are added. Null to
+	 *                 ignore settings
+	 */
+	public void setPlotSettings(final RepSettings settings) {
+		_plotSettings = settings;
+	}
+
+	/**
+	 * the settings in the file that was just loaded, for the caller to apply to its
+	 * plot. They're only given once, so that they can't be applied to another plot
+	 *
+	 * @return the settings, may be null
+	 */
+	public RepSettings takeLoadedSettings() {
+		final RepSettings res = _loadedSettings;
+		_loadedSettings = null;
 		return res;
 	}
 

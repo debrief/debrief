@@ -167,6 +167,7 @@ import org.osgi.framework.Bundle;
 
 import Debrief.GUI.Tote.Painters.TotePainter;
 import Debrief.ReaderWriter.Replay.ImportReplay;
+import Debrief.ReaderWriter.Replay.RepSettings;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.SensorContactWrapper;
 import Debrief.Wrappers.SensorWrapper;
@@ -330,7 +331,13 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 	 * and how we view the time
 	 *
 	 */
-	protected final TimeControlPreferences _timePreferences;
+	protected final TimeControlProperties _timePreferences;
+
+	/**
+	 * the settings from the REP files loaded so far. Those for importing apply to
+	 * the next file too (#5467)
+	 */
+	private final RepSettings _repSettings = new RepSettings();
 
 	private final PlotOperations _myOperations;
 
@@ -1309,6 +1316,8 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 			res = _myOperations;
 		} else if (adapter == TimeControlPreferences.class) {
 			res = _timePreferences;
+		} else if (adapter == RepSettings.class) {
+			res = _repSettings;
 		} else if (adapter == ControllableTime.class) {
 			res = _timeManager;
 		} else if (adapter == TimeProvider.class) {
@@ -1679,6 +1688,14 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 		}
 	}
 
+	/** put the settings from a REP file into effect, and show the result */
+	private void applyRepSettings(final RepSettings settings) {
+		RepSettingsApplier.apply(settings, _layerPainterManager, _timePreferences);
+		if (getChart() != null) {
+			getChart().update();
+		}
+	}
+
 	private void loadThisStream(final InputStream is, final String fileName) {
 		final CompleteListener listener = new CompleteListener() {
 			@Override
@@ -1710,6 +1727,14 @@ public class PlotEditor extends org.mwc.cmap.plotViewer.editors.CorePlotEditor {
 							if (loader instanceof ReplayLoader) {
 								final ReplayLoader rl = (ReplayLoader) loader;
 								final ImportReplay ir = rl.getReplayLoader();
+
+								// put the file's settings into effect. Do it first, since we may
+								// give up on the sensors
+								final RepSettings settings = ir.takeLoadedSettings();
+								if (settings != null && !settings.isEmpty()) {
+									applyRepSettings(settings);
+								}
+
 								List<TrackWrapper> candidateHosts = null;
 
 								final Vector<SensorWrapper> sensors = ir.getPendingSensors();

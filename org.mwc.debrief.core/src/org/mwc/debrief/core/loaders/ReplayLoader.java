@@ -28,6 +28,7 @@ import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.mwc.debrief.core.DebriefPlugin;
 
 import Debrief.ReaderWriter.Replay.ImportReplay;
+import Debrief.ReaderWriter.Replay.RepSettings;
 import MWC.GUI.Layers;
 import MWC.Utilities.ReaderWriter.PlainImporter.MonitorProvider;
 
@@ -56,6 +57,10 @@ public class ReplayLoader extends CoreLoader {
 
 				// clear the list of sensor names
 				importer.clearPendingSensorList();
+
+				// use the plot's settings. The plot applies any new ones, once we're back in
+				// the UI thread
+				importer.setPlotSettings(target.getAdapter(RepSettings.class));
 
 				// and do the import...
 				importer.importThis(fileName, inputStream, theLayers, new MonitorProvider() {
