@@ -2,7 +2,7 @@
 
 **Issue**: [#1415](https://github.com/debrief/debrief/issues/1415)
 **Created**: 2026-12-23
-**Status**: Requirements endorsed by AEUK (December 2026); not yet built
+**Status**: Requirements endorsed by AEUK (December 2026); built December 2026
 **Input**: "One of my next studies involves torpedo on sub, which will ultimately involve pitch on both platforms. Currently this is not a part of Debrief, could it be, i.e. addition or new REP input?"
 
 R-numbers in brackets are the requirements in the issue that AEUK endorsed. Requirements marked *(added)* come from checking the code, and fill a gap the issue left.

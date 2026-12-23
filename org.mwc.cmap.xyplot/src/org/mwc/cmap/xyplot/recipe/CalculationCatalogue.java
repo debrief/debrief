@@ -15,7 +15,10 @@
 
 package org.mwc.cmap.xyplot.recipe;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -36,11 +39,16 @@ import Debrief.Tools.Tote.Calculations.relBearingCalc;
 import Debrief.Tools.Tote.Calculations.speedCalc;
 import Debrief.Tools.Tote.Calculations.speedDeltaAverageCalc;
 import Debrief.Tools.Tote.Calculations.speedRateRateCalc;
+import Debrief.Tools.Tote.Calculations.StateCalc;
+import Debrief.Wrappers.Extensions.AdditionalProvider;
+import Debrief.Wrappers.Extensions.PlatformStates;
+import Debrief.Wrappers.Extensions.PlatformStates.StateKey;
 import MWC.GUI.JFreeChart.BearingRateFormatter;
 import MWC.GUI.JFreeChart.CourseFormatter;
 import MWC.GUI.JFreeChart.DepthFormatter;
 import MWC.GUI.JFreeChart.RelBearingFormatter;
 import MWC.GUI.JFreeChart.formattingOperation;
+import MWC.GenericData.WatchableList;
 import MWC.Tools.Tote.TimeWindowRateCalculation;
 import MWC.Tools.Tote.toteCalculation;
 
@@ -85,6 +93,10 @@ public final class CalculationCatalogue {
 	 * @throws IllegalArgumentException if there is no such calculation
 	 */
 	public static CalculationHolder create(final String key, final Map<String, String> params) {
+		// a state value of the tracks, such as pitch (#1415)
+		if (StateKey.isId(key)) {
+			return new CalculationHolder(new StateCalc(StateKey.fromId(key)), null, false, 0);
+		}
 		final Supplier<CalculationHolder> supplier = CALCULATIONS.get(key);
 		if (supplier == null) {
 			throw new IllegalArgumentException("Unknown XY plot calculation: " + key);
@@ -115,6 +127,24 @@ public final class CalculationCatalogue {
 	/** the keys of the calculations, in the order they are offered to the user */
 	public static List<String> keys() {
 		return List.copyOf(CALCULATIONS.keySet());
+	}
+
+	/**
+	 * the keys of the state values held by any of these tracks, such as pitch, to
+	 * offer after the {@link #keys()} (#1415)
+	 */
+	public static List<String> stateKeys(final List<?> tracks) {
+		final Set<StateKey> keys = new LinkedHashSet<>();
+		for (final Object track : tracks) {
+			if (track instanceof AdditionalProvider && track instanceof WatchableList) {
+				keys.addAll(PlatformStates.of((AdditionalProvider) track).keys());
+			}
+		}
+		final List<String> res = new ArrayList<>();
+		for (final StateKey key : keys) {
+			res.add(key.toId());
+		}
+		return res;
 	}
 
 	/** the present settings of a calculation, to pass to {@link #create} */

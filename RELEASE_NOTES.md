@@ -26,6 +26,15 @@ also needs Java 25, and says so if started on an older Java.
   which tracks that plot doesn't have. *Lock time period* keeps the same time
   axis for every plot. See *Comparing plots with one time-variable plot* in the
   user guide (#4516)
+- A REP file can record readings for a track, such as its pitch, battery
+  charge or radiated noise, with `;STATE:` lines:
+  `;STATE: 951212 050000.000 NELSON pitch -2.5 degs roll 1.0 degs`. Any name
+  and units can be used. The values appear in the tote, as XY plot measures
+  at the times of the readings, and in the Outline view, and are saved in the
+  plot. **A plot that holds state values can't be opened in earlier versions
+  of Debrief**; other plots are unaffected. Debrief Lite loads and saves them
+  but doesn't show them. See *State Values* in the user guide, and
+  `state_values_demo.rep` in the sample data, a made-up engagement (#1415)
 
 ### Behaviour changes
 

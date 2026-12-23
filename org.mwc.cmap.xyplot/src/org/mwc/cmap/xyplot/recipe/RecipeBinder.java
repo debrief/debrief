@@ -25,6 +25,8 @@ import org.jfree.data.general.AbstractSeriesDataset;
 
 import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3;
 import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3.CalculationHolder;
+import Debrief.Tools.FilterOperations.StateDataset;
+import Debrief.Tools.Tote.Calculations.StateCalc;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.GUI.Layers;
 import MWC.GenericData.HiResDate;
@@ -75,8 +77,13 @@ public final class RecipeBinder {
 		if (period != null && !tracks.tracks().isEmpty() && (primaryName == null || primary != null)) {
 			final TimePeriod toUse = locked ? period : periodFor(primary, tracks.tracks(), period);
 			if (toUse.getStartDTG() != null && toUse.getEndDTG() != null) {
-				dataset = ShowTimeVariablePlot3.getDataSeries(primary, _holder, new Vector<>(tracks.tracks()),
-						toUse.getStartDTG(), toUse.getEndDTG(), null);
+				if (_holder._theCalc instanceof StateCalc) {
+					// state values are drawn at the times of their readings (#1415)
+					dataset = stateLines((StateCalc) _holder._theCalc, tracks.tracks(), toUse, locked);
+				} else {
+					dataset = ShowTimeVariablePlot3.getDataSeries(primary, _holder, new Vector<>(tracks.tracks()),
+							toUse.getStartDTG(), toUse.getEndDTG(), null);
+				}
 			}
 		}
 
@@ -95,6 +102,26 @@ public final class RecipeBinder {
 		}
 
 		return new PlotResult(dataset, primaryName, tracks.missing(), tracks.ambiguous(), noData, locked);
+	}
+
+	/**
+	 * the lines of a state value, at the times of its readings (#1415)
+	 *
+	 * @return the lines, or null if there are none
+	 */
+	private static AbstractSeriesDataset stateLines(final StateCalc state, final List<WatchableList> tracks,
+			final TimePeriod period, final boolean locked) {
+		HiResDate end = period.getEndDTG();
+		if (!locked) {
+			// readings after the last position are shown too
+			final HiResDate last = StateDataset.lastReading(state.getKey(), tracks);
+			if (last != null && last.greaterThan(end)) {
+				end = last;
+			}
+		}
+		final AbstractSeriesDataset lines = StateDataset.build(state.getKey(), tracks, period.getStartDTG(), end);
+		// as for the other calculations, no lines is no dataset
+		return lines.getSeriesCount() > 0 ? lines : null;
 	}
 
 	/** find the recipe's tracks in a plot */
