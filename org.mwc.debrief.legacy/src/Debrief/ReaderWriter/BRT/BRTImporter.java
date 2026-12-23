@@ -43,11 +43,32 @@ public class BRTImporter {
 	public static class ImportBRTAction implements Action {
 		private final SensorWrapper sensorAdded;
 		private final TrackWrapper track;
+		private final int numSkipped;
 
-		public ImportBRTAction(final SensorWrapper sensorAdded, final TrackWrapper track) {
+		public ImportBRTAction(final SensorWrapper sensorAdded, final TrackWrapper track, final int numSkipped) {
 			super();
 			this.sensorAdded = sensorAdded;
 			this.track = track;
+			this.numSkipped = numSkipped;
+		}
+
+		/**
+		 * @return how many cuts are ready to add to the track
+		 */
+		public int getNumLoaded() {
+			return sensorAdded.size();
+		}
+
+		/**
+		 * @return how many cuts were left out, since the track has no position at that
+		 *         time
+		 */
+		public int getNumSkipped() {
+			return numSkipped;
+		}
+
+		public String getTrackName() {
+			return track.getName();
 		}
 
 		@Override
@@ -91,12 +112,17 @@ public class BRTImporter {
 		}
 
 		// populate the sensor
-		loadThese(brtData, sensor, track, helper.defaultLength(), helper.isTowed());
+		final int numSkipped = loadThese(brtData, sensor, track, helper.defaultLength(), helper.isTowed());
 
 		sensor.setVisible(helper.isVisible());
-		return new ImportBRTAction(sensor, track);
+		return new ImportBRTAction(sensor, track, numSkipped);
 	}
 
+	/**
+	 * find the most likely track for the data: the only one, or the only blue one
+	 *
+	 * @return the track, or null if it isn't clear
+	 */
 	public static TrackWrapper findTrack(final TrackWrapper[] allTracks) {
 		if (allTracks.length == 1) {
 			return allTracks[0];
@@ -136,9 +162,13 @@ public class BRTImporter {
 		return result.toArray(new TrackWrapper[] {});
 	}
 
-	private static void loadThese(final BRTData data, final SensorWrapper sensor, final TrackWrapper track,
+	/**
+	 * @return how many cuts were left out, since the track has no position then
+	 */
+	private static int loadThese(final BRTData data, final SensorWrapper sensor, final TrackWrapper track,
 			final WorldDistance defaultLength, final boolean isAmbiguous) {
 		final int num = data.getTimes().length;
+		int skipped = 0;
 		for (int i = 0; i < num; i++) {
 			final long thisT = data.getTimes()[i];
 			final HiResDate dtg = new HiResDate(thisT);
@@ -195,9 +225,12 @@ public class BRTImporter {
 
 				// ok, done.
 				sensor.add(newS);
+			} else {
+				skipped++;
 			}
 
 		}
+		return skipped;
 	}
 
 	static BRTData readBRT(final InputStream is) throws NumberFormatException, IOException, Exception {
@@ -206,15 +239,25 @@ public class BRTImporter {
 
 		final ArrayList<Long> times = new ArrayList<>();
 		final ArrayList<Double> bearings = new ArrayList<>();
+		int lineNumber = 0;
 		while ((line = reader.readLine()) != null) {
-			final String[] tokens = line.split(",");
-			if (tokens.length != 2) {
-				throw new Exception("Wrong format in BRT file. Please consult the user manual");
+			lineNumber++;
+			if (line.trim().isEmpty()) {
+				continue;
 			}
-			final Long time = (long) (Double.parseDouble(tokens[0]) * 1000);
-			final Double bearing = Double.parseDouble(tokens[1]);
-			times.add(time);
-			bearings.add(bearing);
+			final String[] tokens = line.split(",");
+			try {
+				if (tokens.length != 2) {
+					throw new NumberFormatException();
+				}
+				final Long time = (long) (Double.parseDouble(tokens[0]) * 1000);
+				final Double bearing = Double.parseDouble(tokens[1]);
+				times.add(time);
+				bearings.add(bearing);
+			} catch (final NumberFormatException e) {
+				throw new Exception("line " + lineNumber + " isn't a time in seconds and a relative bearing, such as "
+						+ "\"1263297600.0, 69.0\": \"" + line + "\"");
+			}
 		}
 
 		final BRTData brtData = new BRTData(times.toArray(new Long[] {}), bearings.toArray(new Double[] {}));

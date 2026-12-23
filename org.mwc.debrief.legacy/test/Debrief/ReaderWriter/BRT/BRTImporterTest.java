@@ -262,6 +262,37 @@ public class BRTImporterTest {
 	}
 
 	@Test
+	public void testSkippedCuts() throws Exception {
+		final TrackWrapper track = createTrack("ownship", DebriefColors.BLUE);
+		for (int i = 0; i < 3; i++) {
+			track.addFix(new FixWrapper(new MWC.TacticalData.Fix(new HiResDate(1263297600000L + i * 60000L),
+					new MWC.GenericData.WorldLocation(50 + i * 0.01, -5, 0), 0, 5)));
+		}
+		final BRTHelperHeadless helper = new BRTHelperHeadless(false, null, DebriefColors.BLUE, null, track, true,
+				"sensor");
+
+		// one in the track's period, two outside, and a blank line
+		final ImportBRTAction some = new BRTImporter().importThis(helper,
+				new ByteArrayInputStream("1263297660.0, 69.0\n1263200000.0, 1.0\n\n1263400000.0, 2.0\n"
+						.getBytes(StandardCharsets.UTF_8)));
+		assertEquals(1, some.getNumLoaded(), "cut in period loaded");
+		assertEquals(2, some.getNumSkipped(), "others counted");
+		assertEquals("ownship", some.getTrackName());
+
+		// two cuts at the same time aren't reported as outside the period
+		final ImportBRTAction same = new BRTImporter().importThis(helper, new ByteArrayInputStream(
+				"1263297660.0, 69.0\n1263297660.0, 70.0\n".getBytes(StandardCharsets.UTF_8)));
+		assertEquals(0, same.getNumSkipped(), "none outside the period");
+	}
+
+	@Test
+	public void testDamagedLineIsNamed() {
+		final Exception e = assertThrows(Exception.class, () -> readBRT(
+				new ByteArrayInputStream("1263297600.0, 69.0\ntime,bearing\n".getBytes(StandardCharsets.UTF_8))));
+		assertTrue(e.getMessage().contains("line 2") && e.getMessage().contains("time,bearing"), e.getMessage());
+	}
+
+	@Test
 	public void testLoadBRT() throws IOException, Exception {
 
 		final String fileContent = "1263297600.000000, 69.00\n" + "1263297840.000000, 58.90\n"

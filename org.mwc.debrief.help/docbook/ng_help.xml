@@ -7592,7 +7592,7 @@ and entry type can be multi-word if surrounded by quotes (").
               </listitem>
 
               <listitem>
-                <para>The filename will be of the form w20090802164801.kml, where the digits represent year, month, day, hour, minute, second</para>
+                <para>The filename will be of the form w20090802164801.kml, where the digits represent year, month, day, hour, minute, second (GMT). If it isn't, Debrief times the data from the present moment, and tells you so</para>
               </listitem>
 
               <listitem>
@@ -7603,6 +7603,8 @@ and entry type can be multi-word if surrounded by quotes (").
                 <para>The filename (without suffix) is used as the track identifier</para>
               </listitem>
             </orderedlist></para>
+
+          <para>For a KMZ file, Debrief uses the name of the KMZ, not of the KML file inside it, unless only the inner name holds the start time.</para>
         </sect2>
 
         <sect2 xml:id="KML_MultiGeometry">
@@ -8002,6 +8004,7 @@ WIND_DIRECTION, WIND_SPEED, DRIFT_NORTH, DRIFT_EAST
             1263298320.000000, 63.33
           </programlisting>
           </para>
+          <para>If the plot holds more than one track, the import wizard asks which one the data belongs to. Cuts at times when that track has no position are left out, and Debrief tells you how many.</para>
         </sect2>
       </sect1>
 

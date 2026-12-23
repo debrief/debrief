@@ -140,18 +140,19 @@ public class ImportKMLTest {
 		assertNotNull(layers.findLayer("radar-14"), "missing description accepted");
 		assertNull(layers.findLayer("radar-15"), "missing time skipped");
 		final List<String> msgs = problems.getProblems();
-		assertEquals(4, problems.size(), "problems:" + msgs);
+		assertEquals(5, problems.size(), "problems:" + msgs);
 		assertTrue(msgs.get(0).contains("Ship A"), msgs.toString());
 		assertTrue(msgs.get(1).contains("15 - radar"), msgs.toString());
-		assertTrue(msgs.get(2).contains("7.4,x"), msgs.toString());
-		assertTrue(msgs.get(3).contains("pin"), msgs.toString());
+		assertTrue(msgs.get(2).contains("start time"), msgs.toString());
+		assertTrue(msgs.get(3).contains("7.4,x"), msgs.toString());
+		assertTrue(msgs.get(4).contains("pin"), msgs.toString());
 
 		// and the line string points that could be read
 		int lineFixes = 0;
 		final Enumeration<Editable> iter = layers.elements();
 		while (iter.hasMoreElements()) {
 			final Editable next = iter.nextElement();
-			if (next instanceof TrackWrapper && !next.getName().startsWith("radar")) {
+			if (next instanceof TrackWrapper && next.getName().equals("radar")) {
 				lineFixes += ((TrackWrapper) next).numFixes();
 			}
 		}
@@ -184,7 +185,68 @@ public class ImportKMLTest {
 				+ String.format(RADAR_PLACEMARK, "12 - radar") + "<!--", 1000, "--></Document></kml>");
 		final Layers layers = new Layers();
 		doZipImport(layers, new ByteArrayInputStream(data), "radar.kmz", 100 * 1024);
-		assertNotNull(layers.findLayer("doc-12"), "track created");
+		assertNotNull(layers.findLayer("radar-12"), "track named after the KMZ");
+	}
+
+	private static final String LINE = "<?xml version=\"1.0\"?>\n<kml><Placemark><name>route</name><LineString>"
+			+ "<coordinates>7.1,5.1,0 7.2,5.2,0</coordinates></LineString></Placemark></kml>";
+
+	private static void checkRecording(final Layers layers, final String trackName) {
+		final TrackWrapper track = (TrackWrapper) layers.findLayer(trackName);
+		assertNotNull(track, trackName);
+		assertEquals(2, track.numFixes());
+		// 2 Aug 2009, 16:48:01 GMT
+		assertEquals(1249231681000L, track.getStartDTG().getDate().getTime());
+		assertEquals(1249231682000L, track.getEndDTG().getDate().getTime());
+	}
+
+	@Test
+	public void testRecordingTimedFromFileName() {
+		final Layers layers = new Layers();
+		final ImportProblems problems = doImport(layers, asStream(LINE), "/data/20-08/w20090802164801.kml");
+		checkRecording(layers, "w20090802164801");
+		assertTrue(problems.isEmpty(), problems.getProblems().toString());
+
+		// digits that aren't a time
+		final ImportProblems notTime = doImport(new Layers(), asStream(LINE), "w20091302164801.kml");
+		assertEquals(1, notTime.size());
+	}
+
+	@Test
+	public void testRecordingInKmz() throws Exception {
+		final Layers named = new Layers();
+		assertTrue(doZipImport(named, new ByteArrayInputStream(kmz("doc.kml", LINE, 0, "")), "w20090802164801.kmz"));
+		checkRecording(named, "w20090802164801");
+
+		// the time is only in the name of the file inside
+		final Layers inside = new Layers();
+		assertTrue(doZipImport(inside, new ByteArrayInputStream(kmz("w20090802164801.kml", LINE, 0, "")), "run.kmz"));
+		checkRecording(inside, "w20090802164801");
+	}
+
+	@Test
+	public void testKmzWithSeveralFiles() throws Exception {
+		final String kml = "<kml>" + String.format(RADAR_PLACEMARK, "12 - radar") + "</kml>";
+		final ByteArrayOutputStream bos = new ByteArrayOutputStream();
+		try (ZipOutputStream zos = new ZipOutputStream(bos)) {
+			for (final String name : new String[] { "am.kml", "pm.KML" }) {
+				zos.putNextEntry(new ZipEntry(name));
+				zos.write(kml.getBytes(StandardCharsets.UTF_8));
+				zos.closeEntry();
+			}
+		}
+		final Layers layers = new Layers();
+		assertTrue(doZipImport(layers, new ByteArrayInputStream(bos.toByteArray()), "day.kmz"));
+		assertNotNull(layers.findLayer("day-am-12"));
+		assertNotNull(layers.findLayer("day-pm-12"));
+	}
+
+	@Test
+	public void testKmzWithoutKmlReported() throws Exception {
+		final Layers layers = new Layers();
+		assertFalse(doZipImport(layers, asStream("this isn't a zip file"), "broken.kmz"), "not a zip");
+		assertFalse(doZipImport(layers, new ByteArrayInputStream(kmz("readme.txt", "hi", 0, "")), "a.kmz"), "no KML");
+		assertEquals(0, layers.size());
 	}
 
 	@Test

@@ -35,6 +35,7 @@ import Debrief.ReaderWriter.BRT.BRTImporter;
 import Debrief.ReaderWriter.BRT.BRTImporter.ImportBRTAction;
 import Debrief.Wrappers.TrackWrapper;
 import MWC.GUI.Layers;
+import MWC.GUI.Dialogs.DialogFactory;
 
 public class BRTLoader extends CoreLoader {
 
@@ -66,6 +67,7 @@ public class BRTLoader extends CoreLoader {
 						});
 						throw new InvocationTargetException(new IllegalStateException("There is no track for the BRT data"));
 					}
+					// our best guess. If there are several tracks the user gets to confirm it
 					final TrackWrapper theTrack = BRTImporter.findTrack(allTracks);
 
 					// create sensor
@@ -87,7 +89,26 @@ public class BRTLoader extends CoreLoader {
 						}
 					});
 					if (answer.get() == Window.OK) {
-						final ImportBRTAction action = importer.importThis(wizard, inputStream);
+						final String shortName = new File(_fileName).getName();
+						final ImportBRTAction action;
+						try {
+							action = importer.importThis(wizard, inputStream);
+						} catch (final Exception e) {
+							DialogFactory.showMessage("BRT Import",
+									"Nothing was loaded from " + shortName + ": " + e.getMessage());
+							throw e;
+						}
+
+						// tell the user about any cuts we can't place
+						if (action.getNumSkipped() > 0) {
+							DialogFactory.showMessage("BRT Import",
+									action.getNumSkipped() + " of the " + (action.getNumSkipped() + action.getNumLoaded())
+											+ " cuts in " + shortName + " were not loaded, because track "
+											+ action.getTrackName() + " has no position at that time.");
+						}
+						if (action.getNumLoaded() == 0) {
+							throw new IllegalStateException("No cuts to load");
+						}
 						final IUndoableOperation operation = new WrapDebriefAction(action);
 						CorePlugin.run(operation);
 					} else {

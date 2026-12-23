@@ -27,6 +27,10 @@ import java.io.StringReader;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -69,6 +73,11 @@ public class ImportKML {
 	 * most entries we'll look through in a KMZ
 	 */
 	public static final int MAX_KMZ_ENTRIES = 1000;
+
+	/**
+	 * the start time in the file name of a GPS tracker recording
+	 */
+	private static final Pattern START_TIME = Pattern.compile("(?<!\\d)\\d{14}(?!\\d)");
 
 	// cache the last layer - for speed
 	private static TrackWrapper lastLayer = null;
@@ -162,11 +171,17 @@ public class ImportKML {
 	}
 
 	public static ImportProblems doImport(final Layers theLayers, final InputStream inputStream, final String fileName) {
+		return doImport(theLayers, inputStream, fileName, tidyFileName(fileName));
+	}
+
+	/**
+	 * @param prefix what to name the tracks after. It's also where we look for the
+	 *               start time of a GPS tracker recording
+	 */
+	private static ImportProblems doImport(final Layers theLayers, final InputStream inputStream, final String fileName,
+			final String prefix) {
 		final ImportProblems problems = new ImportProblems();
 		try {
-
-			// get the main part of the file - we use it for the track name
-			final String prefix = tidyFileName(fileName);
 
 			// read the file into a string
 			final String theStr = inputStreamAsString(inputStream);// readFileAsString(thePath);
@@ -206,7 +221,7 @@ public class ImportKML {
 						readRadarPlot(theLayers, prefix, parser, thisP, placemarkName);
 					} else if (thisP.getElementsByTagName("LineString").getLength() > 0) {
 						// see if it's from a GPS tracker
-						readLineString(theLayers, fileName, thisP, description, problems);
+						readLineString(theLayers, prefix, thisP, description, problems);
 					} else {
 						problems.add(description + ": no MultiGeometry or LineString, skipped");
 					}
@@ -271,19 +286,15 @@ public class ImportKML {
 
 	/**
 	 * read a GPS tracker style placemark (e.g. NokiaSportsTracker), where the name
-	 * of the file gives the start time
+	 * of the file gives the start time, such as w20090802164801.kml
 	 */
-	private static void readLineString(final Layers theLayers, final String fileName, final Element thisP,
+	private static void readLineString(final Layers theLayers, final String trackName, final Element thisP,
 			final String description, final ImportProblems problems) {
-		// get our XML date parser ready
-		final SimpleDateFormat nokiaDateFormat = new GMTDateFormat("yyyyMMddHHmms");
-		Date theDate = new Date();
-		try {
-			String trimmedFile = fileName.substring(1, fileName.length() - 1);
-			trimmedFile = trimmedFile.substring(0, trimmedFile.length() - 4);
-			theDate = nokiaDateFormat.parse(trimmedFile);
-		} catch (final ParseException | RuntimeException e) {
-			// file name doesn't give the time, stick with the current time
+		Date theDate = startTimeFrom(trackName);
+		if (theDate == null) {
+			theDate = new Date();
+			problems.add(description + ": the file name doesn't give the start time (as in w20090802164801.kml),"
+					+ " so the positions are timed from now");
 		}
 
 		final Element theString = (Element) thisP.getElementsByTagName("LineString").item(0);
@@ -291,7 +302,25 @@ public class ImportKML {
 		if (contents == null) {
 			problems.add(description + ": LineString has no coordinates, skipped");
 		} else {
-			parseTheseCoords(contents, theLayers, theDate, description, problems);
+			parseTheseCoords(contents, theLayers, trackName, theDate, description, problems);
+		}
+	}
+
+	/**
+	 * @return the time given by the 14 digits (yyyyMMddHHmmss) in this file name, or
+	 *         null if there isn't one
+	 */
+	private static Date startTimeFrom(final String name) {
+		final Matcher matcher = START_TIME.matcher(name);
+		if (!matcher.find()) {
+			return null;
+		}
+		final SimpleDateFormat format = new GMTDateFormat("yyyyMMddHHmmss");
+		format.setLenient(false);
+		try {
+			return format.parse(matcher.group());
+		} catch (final ParseException e) {
+			return null;
 		}
 	}
 
@@ -318,15 +347,21 @@ public class ImportKML {
 		return new WorldLocation(latVal, longVal, -altitudeVal);
 	}
 
-	public static void doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName) {
-		doZipImport(theLayers, inputStream, fileName, MAX_KMZ_BYTES);
+	/**
+	 * read the KML files in a KMZ. Any failure is reported to the user
+	 *
+	 * @return whether there was any KML to read
+	 */
+	public static boolean doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName) {
+		return doZipImport(theLayers, inputStream, fileName, MAX_KMZ_BYTES);
 	}
 
-	static void doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
+	static boolean doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
 			final long maxBytes) {
 		ZipEntry entry;
 		long remaining = maxBytes;
 		int numEntries = 0;
+		final Map<String, byte[]> files = new LinkedHashMap<>();
 		try (ZipInputStream zis = new ZipInputStream(inputStream)) {
 			while ((entry = zis.getNextEntry()) != null) {
 				if (++numEntries > MAX_KMZ_ENTRIES) {
@@ -337,25 +372,50 @@ public class ImportKML {
 				// is this one of ours?
 				final String theName = entry.getName();
 
-				if (theName.endsWith(".kml")) {
-					// cool, here it is - process it
+				if (theName.toLowerCase().endsWith(".kml")) {
+					// cool, here it is
 
 					// extract the data, with a cap on the uncompressed size (zip bomb)
 					final ByteArrayOutputStream bos = new ByteArrayOutputStream();
 					remaining -= SafeArchive.copy(zis, bos, remaining, fileName);
 					zis.closeEntry();
 
-					// now create a byte input stream from the byte output stream
-					final ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
-
-					// and create it
-					doImport(theLayers, bis, theName);
+					files.put(theName, bos.toByteArray());
 				}
 			}
 		} catch (final IOException e) {
 			MWC.Utilities.Errors.Trace.trace(e, "Failed to read KMZ file:" + fileName);
 			DialogFactory.showMessage("Import KMZ", "Failed to read " + fileName + ": " + e.getMessage());
+			return false;
 		}
+
+		if (files.isEmpty()) {
+			// the zip library doesn't complain about a file that isn't a zip, it just
+			// doesn't find anything in it
+			final String reason = numEntries == 0 ? "it isn't a KMZ (zip) file, or it's empty"
+					: "there isn't a KML file in it";
+			MWC.Utilities.Errors.Trace.trace("Failed to read KMZ file:" + fileName + ", " + reason, false);
+			DialogFactory.showMessage("Import KMZ", "Nothing was loaded from " + fileName + ": " + reason + ".");
+			return false;
+		}
+
+		// name the tracks after the KMZ, since the file inside is nearly always
+		// called doc.kml
+		final String kmzName = tidyFileName(fileName);
+		for (final Map.Entry<String, byte[]> file : files.entrySet()) {
+			final String kmlName = tidyFileName(file.getKey());
+			final String prefix;
+			if (files.size() > 1) {
+				prefix = kmzName + "-" + kmlName;
+			} else if (startTimeFrom(kmzName) == null && startTimeFrom(kmlName) != null) {
+				// keep the start time of a GPS tracker recording
+				prefix = kmlName;
+			} else {
+				prefix = kmzName;
+			}
+			doImport(theLayers, new ByteArrayInputStream(file.getValue()), fileName, prefix);
+		}
+		return true;
 
 	}
 
@@ -380,10 +440,11 @@ public class ImportKML {
 	 *
 	 * @param contents  the inside of the linestring construct
 	 * @param theLayers where we're going to stick the data
+	 * @param trackName the name for the track
 	 * @param startDate the start date for the track
 	 */
-	private static void parseTheseCoords(final String contents, final Layers theLayers, final Date startDate,
-			final String description, final ImportProblems problems) {
+	private static void parseTheseCoords(final String contents, final Layers theLayers, final String trackName,
+			final Date startDate, final String description, final ImportProblems problems) {
 		Date newDate = new Date(startDate.getTime());
 
 		for (final String tuple : contents.trim().split("\\s+")) {
@@ -391,7 +452,7 @@ public class ImportKML {
 				continue;
 			}
 			try {
-				addFix(theLayers, startDate.toString(), new HiResDate(newDate.getTime()), parseTuple(tuple), 0, 0);
+				addFix(theLayers, trackName, new HiResDate(newDate.getTime()), parseTuple(tuple), 0, 0);
 			} catch (final ParseException e) {
 				problems.add(description + ": couldn't read point \"" + tuple + "\" (" + e.getMessage() + "), skipped");
 			}

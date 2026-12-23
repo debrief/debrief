@@ -15,7 +15,9 @@
 
 package org.mwc.debrief.core.loaders;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -38,11 +40,14 @@ public class KMLLoader extends CoreLoader {
 			final InputStream inputStream, final String fileName) {
 		return new IRunnableWithProgress() {
 			@Override
-			public void run(final IProgressMonitor pm) {
+			public void run(final IProgressMonitor pm) throws InvocationTargetException {
 				// quick check, is this a KMZ
 				if (fileName.toLowerCase().endsWith(".kmz")) {
 					// ok - get loading going
-					ImportKML.doZipImport(layers, inputStream, fileName);
+					if (!ImportKML.doZipImport(layers, inputStream, fileName)) {
+						// the user has been told, make sure it isn't logged as loaded
+						throw new InvocationTargetException(new IOException("No KML found"));
+					}
 
 				} else if (fileName.toLowerCase().endsWith(".kml")) {
 					// ok - get loading going

@@ -79,7 +79,8 @@ Sample files are in the product's `sample_data` folder.
 | Images and media | `sample.dpf`, `other_formats/TimedImages`, `AirborneSound.mp3` | [Open them](#other-views) and click an image or play | The Time Controller moves to the image's time |
 | KML import | a file of `Placemark`s, each with a `TimeStamp` and a `MultiGeometry` | Drop it on a plot, save | One track for each id, with the file's positions, courses, speeds and times |
 | BRT import | a file of `time, bearing` lines inside a track's period | Drop it, step through the wizard, save | Each bearing is the track's course plus the one in the file. For a towed array, the ambiguous bearing is the course minus it |
-| Dragging a component | a plot with shapes | *View > Drag Component*, drag a corner, save, diff | Only that corner differs |
+| Dragging a component | a plot with shapes | *View > Drag Component*, drag a corner or a circle's edge, save, undo, save, diff | Only that part differs, and nothing after the undo |
+| A file that can't be loaded | a text file renamed `.kmz`, or a `.brt` with a header line | Drop it on a plot | A dialog that says why. No "Successfully loaded" in the log |
 | Zoom In | any | Drag a box, then undo | *Undo Zoom in operation*. The map returns to where it was |
 | Cross Section | tracks with depths, and a line | [Select the line](#cross-section), step the time | A screenshot, against distances worked out from the positions |
 | Chart library | [a folio](#chart-backdrops) | *Chart Features > Chart Library*, then *Load Chart* | The chart's corners against the grid, and its layer after reopening |
@@ -145,13 +146,13 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 | `.csv.gz` (compressed C-Log) | Nothing. The name chooses what is read: `_OSD_` ownship, `_SystemTrack` other tracks, `SensorTrack` bearings. The part before the first `_` names the host track, which must already be there for bearings | All three samples in `other_formats/csv_gz` |
 | `.shp`, `.tif` | Nothing. Each becomes a layer, and the plot stores only the file's full path | Yes |
 | `.kml`, `.kmz` | Nothing | Yes. See below |
-| `.brt` | Wizard: name, towed array or not, array offset, colour, default range, show once loaded. It asks for the track only when the plot has several and not exactly one of them is blue | Yes |
+| `.brt` | Wizard: name, towed array or not, array offset, colour, default range, show once loaded. If the plot has several tracks it asks which, and suggests the only blue one if there is one | Yes |
 
-**KML** comes in two forms. `Placemark`s holding a `MultiGeometry` and a `TimeStamp` become tracks named `<file>-<id>`. Any it can't read are listed in a dialog and the rest load. From a `.kmz`, the name is that of the file inside, usually `doc`. A `LineString`, as GPS loggers write, becomes one track whose times start at the present moment, a second apart. The start time in the file's name isn't used, though the manual says it is. Google's `gx:Track` isn't supported, and a message says so.
+**KML** comes in two forms. `Placemark`s holding a `MultiGeometry` and a `TimeStamp` become tracks named `<file>-<id>`. Any it can't read are listed in a dialog and the rest load. From a `.kmz`, the name is that of the `.kmz`, with the inner file's name added if it holds more than one. A `LineString`, as GPS loggers write, becomes one track named after the file, with positions a second apart from the time in the file's name, such as `w20090802164801.kml`. If the name has no such time, they start at the present moment and a message says so. Google's `gx:Track` isn't supported, and a message says so.
 
-**BRT:** a range of 0 draws bearings of no fixed length. Cuts outside the track's period are dropped without a message.
+**BRT:** a range of 0 draws bearings of no fixed length. Cuts outside the track's period are left out, and a message says how many. A damaged line stops the import, and a message gives its number.
 
-**NMEA radar** (`$RATTM` lines in a `.txt`) needs the radar's position first, in *Preferences > Debrief-specific settings*. If it's blank, nothing loads and only the error log says why.
+**NMEA radar** (`$RATTM` lines in a `.txt`) needs the radar's position first, in *Preferences > Debrief-specific settings*. If it's blank, nothing loads and a message says where to set it.
 
 None of these can be undone.
 
@@ -169,7 +170,7 @@ None of these can be undone.
 
 **View** holds the mouse modes, one at a time: *Drag Track Segment*, *Drag Component*, *Drag Whole Feature*, *Measure*, *Pan*, *Zoom In* (Alt+1 to Alt+6). *Fit to window* and *Pan* are undoable, so an extra undo moves the map.
 
-**Drag Component** moves one part of a feature: the end of a line or vector, a corner of a polyline, polygon or rectangle, the edge of a circle or ellipse, or a planning leg's handles. Dragging the middle of a rectangle moves all of it. Undo restores all of these except a circle or ellipse, which comes back a different size.
+**Drag Component** moves one part of a feature: the end of a line or vector, a corner of a polyline, polygon or rectangle, the edge of a circle or ellipse, or a planning leg's handles. Dragging the middle of a rectangle moves all of it.
 
 **Zoom In:** drag a box to fill the map with it. Dragging from bottom right to top left zooms **out** instead. A click does nothing.
 
@@ -381,7 +382,7 @@ Not tried: recording to PowerPoint.
 
 ## Chart backdrops
 
-Three *Chart Features* need data that Debrief doesn't include. Set each folder in *Preferences > Maritime Analysis* first. **With no data, none of them shows a message.** The map just stays empty.
+Three *Chart Features* need data that Debrief doesn't include. Set each folder in *Preferences > Maritime Analysis* first. With no data, each shows a message that names the page to set, and adds nothing.
 
 | | Folder to set | What it must hold | Data for testing |
 |---|---|---|---|
@@ -393,10 +394,9 @@ Three *Chart Features* need data that Debrief doesn't include. Set each folder i
 
 **ETOPO:** depth shading, a key, and contours at the interval in *Properties*. It is opaque unless its transparency is set, so it can hide the chart outlines. *Line thickness* and *Bathy resolution* go back to their defaults on reopening.
 
-**VPF:** adds *VPF* > library > coverage (*Hydrography*, *Transportation*...) > feature type (*Roads*, *Lakes and Reservoirs*...). All are hidden at first, so reveal each level. Then:
+**VPF:** adds *VPF* > library > coverage (*Hydrography*, *Transportation*...) > feature type (*Roads*, *Lakes and Reservoirs*...). All are hidden at first, so reveal each level. Types that aren't in the data draw nothing, and the log says so once. Then:
 
 - **Set a colour.** Every type starts white, which can't be seen on the default background. White lakes also blank out the tracks under them.
-- **Reveal types one at a time.** If one of them isn't in the data, it stops the others in the same coverage from being drawn. The only sign is "Error painting VPF for first time" in the log. *Select all Children* and *Reveal* usually does this.
 - Point features (wells, landmarks, spot heights) are never drawn. Lines, areas and text are.
 
 Colours and visibility come back on reopening. Adding any of the three can be undone.
@@ -467,7 +467,7 @@ It follows the Time Controller. After changing the line, or coming back from ano
 - **On Linux, the XY plot's clipboard commands need a full Java runtime** (`openjdk-25-jre`). With a headless one they do nothing, and only the log says so.
 - **After swapping a plugin in a build, start with `-clean`**, or Debrief runs its cached copy of the old one.
 
-- **A log entry of "Successfully loaded" doesn't prove that anything loaded.** A `.kmz` that isn't a zip file, a `.brt` whose cuts all miss the track's period and a cancelled Word import all leave one.
+- **A log entry of "Successfully loaded" doesn't prove that anything loaded.** A cancelled Word import leaves one.
 - **Undo can report success and not restore the data exactly.** Compare saved files instead of trusting the menu.
 
 ## Coverage
