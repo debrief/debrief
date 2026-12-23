@@ -48,6 +48,7 @@ import org.eclipse.swt.events.MouseEvent;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.FontData;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -1148,6 +1149,22 @@ public class ToteView extends ViewPart {
 		}
 	}
 
+	/** the width that the longest row title needs */
+	private int titleWidth(final Table tbl) {
+		final GC gc = new GC(tbl);
+		try {
+			int res = 0;
+			for (final Object calc : _tableViewer.getContentProvider() == null ? new Object[0]
+					: ((IStructuredContentProvider) _tableViewer.getContentProvider()).getElements(this)) {
+				res = Math.max(res, gc.textExtent(((toteCalculation) calc).getTitle()).x);
+			}
+			// the titles are shown in bold
+			return res * 115 / 100 + 16;
+		} finally {
+			gc.dispose();
+		}
+	}
+
 	private void updateTableLayout() {
 		// check we have some data
 		// if (_trackData == null)
@@ -1171,8 +1188,9 @@ public class ToteView extends ViewPart {
 		final TableLayout layout = new TableLayout();
 		tbl.setLayout(layout);
 
-		// first put in the labels
-		layout.addColumnData(new ColumnWeightData(5, true));
+		// first put in the labels, wide enough for the longest, such as the name of
+		// a state value (#1415)
+		layout.addColumnData(new ColumnWeightData(5, titleWidth(tbl), true));
 		final TableColumn tc0 = new TableColumn(tbl, SWT.NONE);
 		tc0.setText("Attribute");
 
