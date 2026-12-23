@@ -375,11 +375,14 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 
 							// ok, sort out what we're plotting
 							// find out what the user wants to view
-							final ShowTimeVariablePlot3.CalculationHolder theHolder = getChoice();
+							final ShowTimeVariablePlot3.CalculationHolder choice = getChoice();
 
 							// did user cancel?
-							if (theHolder == null)
+							if (choice == null)
 								return;
+
+							// the axis shows the units, so keep to them
+							final ShowTimeVariablePlot3.CalculationHolder theHolder = withFixedUnits(choice);
 
 							// retrieve the necessary input data
 							final toteCalculation myOperation = theHolder._theCalc;
@@ -580,6 +583,18 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 			res = null;
 		}
 		return res;
+	}
+
+	/**
+	 * a range calculation uses the units of the active plot, or else the user's
+	 * preference. Either may change while the XY plot is open (#5467)
+	 */
+	private static CalculationHolder withFixedUnits(final CalculationHolder holder) {
+		if (holder._theCalc instanceof rangeCalc) {
+			return new CalculationHolder(new rangeCalc(holder._theCalc.getUnits()), holder._theFormatter,
+					holder._isRelative, holder._clipMax, holder.getWizard());
+		}
+		return holder;
 	}
 
 	private HiResDate getEarliestEndTime(final Vector<WatchableList> theTracks) {

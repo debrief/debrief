@@ -17,6 +17,7 @@ package org.mwc.debrief.core.editors;
 import java.awt.Color;
 import java.util.Arrays;
 
+import org.mwc.cmap.core.PlotPreferences;
 import org.mwc.cmap.core.DataTypes.Temporal.TimeControlProperties;
 import org.mwc.debrief.core.editors.painters.LayerPainterManager;
 import org.mwc.debrief.core.editors.painters.SnailHighlighter;
@@ -127,8 +128,8 @@ final class RepSettingsApplier {
 	 * put the settings into effect. Call it from the UI thread, since the Time
 	 * Controller hears about the changes
 	 */
-	static void apply(final RepSettings settings, final LayerPainterManager painters,
-			final TimeControlProperties time) {
+	static void apply(final RepSettings settings, final LayerPainterManager painters, final TimeControlProperties time,
+			final PlotPreferences preferences) {
 		applyDisplayMode((String) settings.get(Setting.DISPLAY_MODE), painters);
 		applyHighlighters(settings, painters);
 		for (final TemporalLayerPainter painter : painters.getPainterList()) {
@@ -137,6 +138,15 @@ final class RepSettingsApplier {
 			}
 		}
 		applyTime(settings, time);
+
+		final String units = (String) settings.get(Setting.RANGE_UNITS);
+		if (units != null) {
+			preferences.setRangeUnits(units);
+		}
+		final String narrativeFormat = (String) settings.get(Setting.NARRATIVE_TIME_FORMAT);
+		if (narrativeFormat != null) {
+			preferences.setNarrativeFormat(narrativeFormat);
+		}
 	}
 
 	private RepSettingsApplier() {

@@ -77,6 +77,7 @@ import org.mwc.cmap.NarrativeViewer.app.Activator;
 import org.mwc.cmap.NarrativeViewer.model.TimeFormatter;
 import org.mwc.cmap.NarrativeViewer.preferences.NarrativeViewerPrefsPage;
 import org.mwc.cmap.core.CorePlugin;
+import org.mwc.cmap.core.PlotPreferences;
 import org.mwc.cmap.core.operations.GenerateNewNarrativeEntry;
 import org.mwc.cmap.core.property_support.EditableWrapper;
 import org.mwc.cmap.core.ui_support.PartMonitor;
@@ -162,6 +163,21 @@ public class NATViewerView extends ViewPart implements PropertyChangeListener, I
 	 * helper application to help track creation/activation of new plots
 	 */
 	private PartMonitor _myPartMonitor;
+
+	/** the time format for plots that don't have one of their own */
+	private String _viewFormat = DateFormatPropertyEditor.getTagList()[3];
+
+	/** the menu items for the time formats */
+	private final Map<String, Action> _formatActions = new HashMap<>();
+
+	/** the preferences of the current plot */
+	private PlotPreferences _plotPreferences;
+
+	private final PropertyChangeListener _plotPreferencesListener = event -> {
+		if (PlotPreferences.NARRATIVE_FORMAT.equals(event.getPropertyName())) {
+			showFormat();
+		}
+	};
 	/**
 	 * help out with listening for selection changes
 	 *
@@ -375,29 +391,62 @@ public class NATViewerView extends ViewPart implements PropertyChangeListener, I
 		for (int i = 0; i < formats.length; i++) {
 			final String thisFormat = formats[i];
 
-			// the properties manager is expecting the integer index of the new
-			// format, not the string value.
-			// so store it as an integer index
-			final Integer thisIndex = 1;
-
 			// and create a new action to represent the change
 			final Action newFormat = new Action(thisFormat, IAction.AS_RADIO_BUTTON) {
 				@Override
 				public void run() {
 					super.run();
-					final String theFormat = DateFormatPropertyEditor.getTagList()[thisIndex];
-
-					myViewer.setTimeFormatter(new TimeFormatter() {
-						@Override
-						public String format(final HiResDate time) {
-							final String res = toStringHiRes(time, theFormat);
-							return res;
-						}
-					});
+					// we hear about the button that's losing its tick, too
+					if (isChecked()) {
+						chooseFormat(thisFormat);
+					}
 				}
 
 			};
+			_formatActions.put(thisFormat, newFormat);
 			formatMenu.add(newFormat);
+		}
+	}
+
+	/** the analyst has chosen a format */
+	private void chooseFormat(final String format) {
+		if (_plotPreferences != null && _plotPreferences.getNarrativeFormat() != null) {
+			// this plot has a format of its own, which goes in its file (#5467)
+			_plotPreferences.setNarrativeFormat(format);
+			if (_myLayers != null) {
+				_myLayers.fireReformatted(null);
+			}
+		} else {
+			_viewFormat = format;
+			showFormat();
+		}
+	}
+
+	/** use the plot's format, if it has one, or else our normal one */
+	private void showFormat() {
+		final String plotFormat = _plotPreferences == null ? null : _plotPreferences.getNarrativeFormat();
+		final String format = plotFormat != null ? plotFormat : _viewFormat;
+		myViewer.setTimeFormatter(new TimeFormatter() {
+			@Override
+			public String format(final HiResDate time) {
+				return toStringHiRes(time, format);
+			}
+		});
+		_formatActions.forEach((name, action) -> action.setChecked(name.equals(format)));
+	}
+
+	/**
+	 * use the time format of this plot, if it has one
+	 *
+	 * @param preferences the plot's preferences, or null if it has closed
+	 */
+	private void listenTo(final PlotPreferences preferences) {
+		if (_plotPreferences != null) {
+			_plotPreferences.removePropertyChangeListener(_plotPreferencesListener);
+		}
+		_plotPreferences = preferences;
+		if (_plotPreferences != null) {
+			_plotPreferences.addPropertyChangeListener(_plotPreferencesListener);
 		}
 	}
 
@@ -511,21 +560,14 @@ public class NATViewerView extends ViewPart implements PropertyChangeListener, I
 
 		getSite().setSelectionProvider(this);
 
-		// sort out the initial time format
-		final String startFormat = DateFormatPropertyEditor.getTagList()[3];
-		myViewer.setTimeFormatter(new TimeFormatter() {
-			@Override
-			public String format(final HiResDate time) {
-				final String res = toStringHiRes(time, startFormat);
-				return res;
-			}
-		});
-
 		/**
 		 * sort out the view menu & toolbar
 		 *
 		 */
 		populateMenu();
+
+		// sort out the initial time format
+		showFormat();
 
 		/**
 		 * and start listening out for new panels to open
@@ -581,6 +623,7 @@ public class NATViewerView extends ViewPart implements PropertyChangeListener, I
 
 		// and stop listening for part activity
 		_myPartMonitor.ditch();
+		listenTo(null);
 
 		if (_controllableTime != null) {
 			_controllableTime = null;
@@ -1101,6 +1144,20 @@ public class NATViewerView extends ViewPart implements PropertyChangeListener, I
 					final ISelectionProvider iS = (ISelectionProvider) part;
 					iS.removeSelectionChangedListener(_selectionChangeListener);
 				}
+			}
+		});
+
+		// the plot may have a time format of its own
+		_myPartMonitor.addPartListener(PlotPreferences.class, PartMonitor.ACTIVATED, (type, part, parentPart) -> {
+			if (part != _plotPreferences) {
+				listenTo((PlotPreferences) part);
+				showFormat();
+			}
+		});
+		_myPartMonitor.addPartListener(PlotPreferences.class, PartMonitor.CLOSED, (type, part, parentPart) -> {
+			if (part == _plotPreferences) {
+				listenTo(null);
+				showFormat();
 			}
 		});
 

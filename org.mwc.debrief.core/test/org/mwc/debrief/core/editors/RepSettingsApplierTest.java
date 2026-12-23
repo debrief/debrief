@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.mwc.cmap.core.PlotPreferences;
 import org.mwc.cmap.core.DataTypes.Temporal.TimeControlProperties;
 import org.mwc.cmap.core.DataTypes.TrackData.TrackManager;
 import org.mwc.debrief.core.editors.painters.LayerPainterManager;
@@ -60,7 +61,9 @@ public class RepSettingsApplierTest {
 			+ "snail_vector_stretch 2.5\n" //
 			+ "default_highlight_color 1,2,3\n" //
 			+ "default_highlight_size 13\n" //
-			+ "symbol_highlight_scale huge\n";
+			+ "symbol_highlight_scale huge\n" //
+			+ "range_units km\n" //
+			+ "narrative_time_format mm:ss.SSS\n";
 
 	private static RepSettings read(final String settings) {
 		final ImportReplay importer = new ImportReplay(runnable -> {
@@ -110,10 +113,11 @@ public class RepSettingsApplierTest {
 
 	private final LayerPainterManager _painters = new LayerPainterManager(new TrackManager(new Layers()));
 	private final TimeControlProperties _time = new TimeControlProperties();
+	private final PlotPreferences _preferences = new PlotPreferences();
 
 	@Test
 	void eachSettingIsApplied() {
-		RepSettingsApplier.apply(read(ALL), _painters, _time);
+		RepSettingsApplier.apply(read(ALL), _painters, _time, _preferences);
 
 		assertEquals("Snail", _painters.getCurrentPainter().getName());
 		assertEquals(symbol(_painters), _painters.getCurrentHighlighter());
@@ -131,6 +135,8 @@ public class RepSettingsApplierTest {
 		assertEquals(new Color(1, 2, 3), rectangle(_painters).getColor());
 		assertEquals(13, rectangle(_painters).getSize().getCurrent());
 		assertEquals(4d, symbol(_painters).getScale());
+		assertEquals("km", _preferences.getRangeUnits());
+		assertEquals("mm:ss.SSS", _preferences.getNarrativeFormat());
 	}
 
 	@Test
@@ -138,19 +144,19 @@ public class RepSettingsApplierTest {
 		final String[] modes = { "default", "symbol", "range_rings", "off" };
 		final String[] names = { "Default Highlight", "Symbol Highlight", "Range Ring Highlight", "Highlight off" };
 		for (int i = 0; i < modes.length; i++) {
-			RepSettingsApplier.apply(read("highlight_mode " + modes[i]), _painters, _time);
+			RepSettingsApplier.apply(read("highlight_mode " + modes[i]), _painters, _time, _preferences);
 			assertEquals(names[i], _painters.getCurrentHighlighter().getName());
 		}
-		RepSettingsApplier.apply(read("display_mode snail"), _painters, _time);
-		RepSettingsApplier.apply(read("display_mode normal"), _painters, _time);
+		RepSettingsApplier.apply(read("display_mode snail"), _painters, _time, _preferences);
+		RepSettingsApplier.apply(read("display_mode normal"), _painters, _time, _preferences);
 		assertEquals("Normal", _painters.getCurrentPainter().getName());
 	}
 
 	@Test
 	void othersAreLeftAlone() {
-		RepSettingsApplier.apply(read(ALL), _painters, _time);
+		RepSettingsApplier.apply(read(ALL), _painters, _time, _preferences);
 		final String before = describe(_painters, _time);
-		RepSettingsApplier.apply(read("import_mode DR"), _painters, _time);
+		RepSettingsApplier.apply(read("import_mode DR"), _painters, _time, _preferences);
 		assertEquals(before, describe(_painters, _time));
 	}
 
@@ -159,13 +165,14 @@ public class RepSettingsApplierTest {
 		final List<String> heard = new ArrayList<>();
 		_painters.addPropertyChangeListener(evt -> heard.add(evt.getPropertyName()));
 		_time.addPropertyChangeListener(evt -> heard.add(evt.getPropertyName()));
-		RepSettingsApplier.apply(read("display_mode snail\ntime_format mm:ss.SSS"), _painters, _time);
-		assertEquals(List.of("Changed", TimeControlProperties.DTG_FORMAT_ID), heard);
+		_preferences.addPropertyChangeListener(evt -> heard.add(evt.getPropertyName()));
+		RepSettingsApplier.apply(read("display_mode snail\ntime_format mm:ss.SSS\nrange_units m"), _painters, _time, _preferences);
+		assertEquals(List.of("Changed", TimeControlProperties.DTG_FORMAT_ID, PlotPreferences.RANGE_UNITS), heard);
 	}
 
 	@Test
 	void keptInTheDpfFile() {
-		RepSettingsApplier.apply(read(ALL), _painters, _time);
+		RepSettingsApplier.apply(read(ALL), _painters, _time, _preferences);
 		final StepperHandler handler = new StepperHandler();
 		final ComponentDetails details = handler.exportThis(_time, _painters, new TimeManager(), null);
 

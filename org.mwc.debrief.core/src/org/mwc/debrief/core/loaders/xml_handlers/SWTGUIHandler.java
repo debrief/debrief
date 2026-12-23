@@ -17,8 +17,10 @@ package org.mwc.debrief.core.loaders.xml_handlers;
  *******************************************************************************/
 
 import java.awt.Color;
+import java.util.Arrays;
 import java.util.Vector;
 
+import org.mwc.cmap.core.PlotPreferences;
 import org.mwc.debrief.core.editors.PlotEditor;
 import org.mwc.debrief.core.editors.painters.LayerPainterManager;
 import org.w3c.dom.Element;
@@ -26,6 +28,8 @@ import org.w3c.dom.Element;
 import Debrief.ReaderWriter.XML.GUIHandler.ComponentDetails;
 import Debrief.ReaderWriter.XML.GUI.BackgroundHandler;
 import Debrief.ReaderWriter.XML.GUI.ComponentHandler;
+import MWC.GUI.Properties.DateFormatPropertyEditor;
+import MWC.GUI.Properties.UnitsPropertyEditor;
 import MWC.TacticalData.TrackDataProvider;
 import MWC.TacticalData.temporal.ControllableTime;
 import MWC.TacticalData.temporal.TimeControlPreferences;
@@ -80,12 +84,38 @@ abstract public class SWTGUIHandler extends MWC.Utilities.ReaderWriter.XML.MWCXM
 		final TimeProvider timeProvider = (TimeProvider) thePlot.getAdapter(TimeProvider.class);
 		if (controller != null) {
 			final ComponentDetails stepperD = _myStepperHandler.exportThis(controller, painter, timeProvider, doc);
+			storePreferences((PlotPreferences) thePlot.getAdapter(PlotPreferences.class), stepperD);
 			stepperD.exportTo("Stepper", gui, doc);
 		}
 
 		BackgroundHandler.exportThis(thePlot.getBackgroundColor(), gui, doc);
 
 		parent.appendChild(gui);
+	}
+
+	/**
+	 * store the preferences that the plot has values of its own for. They're with
+	 * the stepper's properties because earlier versions skip any they don't know
+	 */
+	static void storePreferences(final PlotPreferences preferences, final ComponentDetails details) {
+		if (preferences.getRangeUnits() != null) {
+			details.addProperty(PlotPreferences.RANGE_UNITS, preferences.getRangeUnits());
+		}
+		if (preferences.getNarrativeFormat() != null) {
+			details.addProperty(PlotPreferences.NARRATIVE_FORMAT, preferences.getNarrativeFormat());
+		}
+	}
+
+	/** use the plot's own preferences, if the file has them and we know the values */
+	static void readPreferences(final ComponentDetails details, final PlotPreferences preferences) {
+		final String units = details.properties.get(PlotPreferences.RANGE_UNITS);
+		if (Arrays.asList(new UnitsPropertyEditor().getTags()).contains(units)) {
+			preferences.setRangeUnits(units);
+		}
+		final String format = details.properties.get(PlotPreferences.NARRATIVE_FORMAT);
+		if (Arrays.asList(DateFormatPropertyEditor.getTagList()).contains(format)) {
+			preferences.setNarrativeFormat(format);
+		}
 	}
 
 	private final java.util.Hashtable<String, StepperHandler> _myCreators = new java.util.Hashtable<String, StepperHandler>();
@@ -150,6 +180,7 @@ abstract public class SWTGUIHandler extends MWC.Utilities.ReaderWriter.XML.MWCXM
 				System.err.println("WARNING - PLOT NOT PRODUCING PainterManager. This should not happen in production");
 			} else
 				cc.makeThis(details, controller, painterMgr, timeController);
+			readPreferences(details, (PlotPreferences) thePlot.getAdapter(PlotPreferences.class));
 		} else
 			MWC.Utilities.Errors.Trace.trace("XML Handler not found for " + cType);
 	}
