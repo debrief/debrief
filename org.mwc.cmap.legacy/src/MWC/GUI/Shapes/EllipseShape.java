@@ -242,42 +242,20 @@ public class EllipseShape extends PlainShape implements Editable, HasDraggableCo
 				WorldDistance.YARDS);
 
 		// now we have to wrap this operation in a made-up location
-		final WorldLocation dragMaxima = new WorldLocation(cursorLoc) {
+		final WorldLocation dragMaxima = new DraggableRadius(cursorLoc, _theCentre, _theMaxima) {
 			private static final long serialVersionUID = 100L;
 
 			@Override
-			public void addToMe(final WorldVector delta) {
-				// ok - process the drag
-				super.addToMe(delta);
-				// ok, what's this distance from the origin?
-				final WorldVector newSep1 = subtract(_theCentre);
-				final WorldDistance dist = new WorldDistance(newSep1);
-				setMaxima(dist);
-
-				// WorldDistance newDist = new
-				// WorldDistance(dist.getValueIn(WorldDistance.YARDS) + _theRadius,
-				// WorldDistance.YARDS);
-				// hmm, are we going in or out?
-				// now, change the radius to this
+			void setDraggedRadius(final WorldDistance radius) {
+				setMaxima(radius);
 			}
 		};
-		final WorldLocation dragMinima = new WorldLocation(cursorLoc) {
+		final WorldLocation dragMinima = new DraggableRadius(cursorLoc, _theCentre, _theMinima) {
 			private static final long serialVersionUID = 100L;
 
 			@Override
-			public void addToMe(final WorldVector delta) {
-				// ok - process the drag
-				super.addToMe(delta);
-				// ok, what's this distance from the origin?
-				final WorldVector newSep1 = subtract(_theCentre);
-				final WorldDistance dist = new WorldDistance(newSep1);
-				setMinima(dist);
-
-				// WorldDistance newDist = new
-				// WorldDistance(dist.getValueIn(WorldDistance.YARDS) + _theRadius,
-				// WorldDistance.YARDS);
-				// hmm, are we going in or out?
-				// now, change the radius to this
+			void setDraggedRadius(final WorldDistance radius) {
+				setMinima(radius);
 			}
 		};
 

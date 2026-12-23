@@ -47,6 +47,23 @@ also needs Java 25, and says so if started on an older Java.
 
 ### Bug fixes
 
+- Undoing a drag of the edge of a circle or ellipse restores its size. It used
+  to come back a different size, and just clicking on the edge with Drag
+  Component could change it
+- GPS tracker recordings in KML files are timed from the date and time in the
+  file name, such as `w20090802164801.kml`, as the user guide says, and the
+  track is named after the file. They used to be timed from the moment of
+  import. If the name has no time in it, a message says so
+- Tracks from a KMZ file are named after the KMZ, not the file inside it, which
+  is nearly always `doc.kml`. A file that isn't really a KMZ gives a message
+- Importing BRT data asks which track to use whenever there are several. It used
+  to pick the only blue one without saying so. A message now says if any cuts
+  fall outside the track's period, or which line can't be read
+- VPF charts draw all the feature types you turn on. One that wasn't in the data
+  used to stop others, such as roads, from being drawn
+- The chart library, ETOPO and VPF commands, and the NMEA radar import, say so if
+  their data or settings are missing, and where to set them. They used to do
+  nothing
 - Making the same XY plot again from a second plot ties it to that plot. Its
   time marker, and closing it, used to stay with the first (#4516)
 - *Debrief tutorial* on the Welcome page opens the *Introduction to Debrief*

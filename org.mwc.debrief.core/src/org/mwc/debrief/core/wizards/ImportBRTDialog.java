@@ -79,10 +79,10 @@ public class ImportBRTDialog extends Wizard implements BRTHelper {
 				"Please provide a default range for the bearing lines\n(or enter 0.0 to leave them as infinite length)",
 				"Default range", defRange, imagePath, helpContext, null, CUTLENGTH_PREF);
 
-		if (defaultTrack == null && allTracks.length > 0) {
+		if (allTracks.length > 1) {
 			this.trackPage = new SelectTrackPage(null, PAGE_TITLE, "Select a track",
 					"Please, select the track to add the sensor data", imagePath, helpContext, false, null, allTracks,
-					allTracks[0]);
+					defaultTrack != null ? defaultTrack : allTracks[0]);
 		} else {
 			this.trackPage = null;
 		}
@@ -150,9 +150,6 @@ public class ImportBRTDialog extends Wizard implements BRTHelper {
 
 	@Override
 	public TrackWrapper select() {
-		if (defaultTrack != null)
-			return defaultTrack;
-		else
-			return trackPage.getValue();
+		return trackPage != null ? trackPage.getValue() : defaultTrack;
 	}
 }

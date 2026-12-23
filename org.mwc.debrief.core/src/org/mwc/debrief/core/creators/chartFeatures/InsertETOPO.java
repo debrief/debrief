@@ -15,6 +15,9 @@
 
 package org.mwc.debrief.core.creators.chartFeatures;
 
+import org.mwc.cmap.core.CorePlugin;
+
+import MWC.GUI.Layer;
 import MWC.GUI.PlainChart;
 import MWC.GUI.Plottable;
 import MWC.GUI.Tools.Palette.CreateTOPO;
@@ -35,7 +38,13 @@ public class InsertETOPO extends CoreInsertChartFeature {
 	 */
 	@Override
 	protected Plottable getPlottable(final PlainChart theChart) {
-		return CreateTOPO.load2MinBathyData();
+		final Layer res = CreateTOPO.load2MinBathyData();
+		if (res == null) {
+			CorePlugin.showMessage("ETOPO",
+					"The ETOPO data file, ETOPO2.raw, was not found.\n\nSet the folder that holds it in\n"
+							+ "Window > Preferences > Maritime Analysis > ETOPO");
+		}
+		return res;
 	}
 
 }

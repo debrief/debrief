@@ -15,9 +15,12 @@
 
 package org.mwc.debrief.core.creators.chartFeatures;
 
+import org.mwc.cmap.core.CorePlugin;
+
 import MWC.GUI.PlainChart;
 import MWC.GUI.Plottable;
 import MWC.GUI.Tools.Palette.CreateVPFLayers;
+import MWC.GUI.VPF.VPFDatabase;
 
 /**
  * @author ian.mayo
@@ -35,7 +38,14 @@ public class InsertVPFLayers extends CoreInsertChartFeature {
 	 */
 	@Override
 	protected Plottable getPlottable(final PlainChart theChart) {
-		return CreateVPFLayers.createMyLibrary(true);
+		final VPFDatabase database = CreateVPFLayers.createMyLibrary(true);
+		if (database == null || database.size() == 0) {
+			CorePlugin.showMessage("VPF Layers",
+					"No VPF data was found.\n\nSet the folder that holds it (the one with a \"lat\" file in it) in\n"
+							+ "Window > Preferences > Maritime Analysis > VPF");
+			return null;
+		}
+		return database;
 	}
 
 }

@@ -22,8 +22,12 @@ import java.awt.Point;
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.HashSet;
 import java.util.Hashtable;
+import java.util.List;
+import java.util.Set;
 
 import com.bbn.openmap.layer.vpf.CoverageAttributeTable;
 import com.bbn.openmap.layer.vpf.CoverageTable;
@@ -203,6 +207,11 @@ public class CoverageLayer extends MWC.GUI.BaseLayer {
 	 */
 	private Hashtable<String, FeaturePainter> _myFeatureHash;
 
+	/**
+	 * the types of feature we've already reported as having no data
+	 */
+	private final Set<String> _notDrawn = new HashSet<String>();
+
 	public CoverageLayer(final LibrarySelectionTable LST, final VPFGraphicWarehouse warehouse,
 			final String coverageType) {
 		_myType = coverageType;
@@ -260,12 +269,37 @@ public class CoverageLayer extends MWC.GUI.BaseLayer {
 
 	/**
 	 * paint operation, used to hide whether this class does a drawTile, or a
-	 * drawFeature
+	 * drawFeature.
+	 * <p>
+	 * The features are drawn one type at a time. A coverage can list types that it
+	 * has no data for, and OpenMap fails when it's asked for one of those. That
+	 * mustn't stop the other types from being drawn.
 	 */
 	protected void doDraw(final LibrarySelectionTable lst, final int scale, final int screenwidth,
 			final int screenheight, final String covname, final VPFFeatureGraphicWarehouse warehouse,
 			final com.bbn.openmap.LatLonPoint ll1, final com.bbn.openmap.LatLonPoint ll2) {
-		lst.drawFeatures(scale, screenwidth, screenheight, covname, warehouse, ll1, ll2);
+		final Hashtable<String, FeaturePainter> allFeatures = getFeatureHash();
+
+		// the warehouse puts the visible ones in order: areas, text, then lines
+		final List<String> visible = new ArrayList<String>(_myWarehouse.getFeatures());
+		try {
+			for (final String feature : visible) {
+				final Hashtable<String, FeaturePainter> justThis = new Hashtable<String, FeaturePainter>();
+				justThis.put(feature, allFeatures.get(feature));
+				_myWarehouse.setCurrentFeatures(justThis);
+				try {
+					lst.drawFeatures(scale, screenwidth, screenheight, covname, warehouse, ll1, ll2);
+				} catch (final NullPointerException | IndexOutOfBoundsException e) {
+					// we get here on every repaint, so only mention it once
+					if (_notDrawn.add(feature)) {
+						MWC.Utilities.Errors.Trace.trace("VPF: no data to draw for " + allFeatures.get(feature).getName()
+								+ " (" + feature + ") in " + covname, false);
+					}
+				}
+			}
+		} finally {
+			_myWarehouse.setCurrentFeatures(allFeatures);
+		}
 	}
 
 	/**

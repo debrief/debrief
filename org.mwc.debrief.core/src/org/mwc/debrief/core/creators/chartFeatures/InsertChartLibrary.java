@@ -58,7 +58,9 @@ public class InsertChartLibrary extends CoreInsertChartFeature {
 			final File file = list[i];
 			if (file.isDirectory()) {
 				final File[] thisList = file.listFiles();
-				findMatches(thisList, matches);
+				if (thisList != null) {
+					findMatches(thisList, matches);
+				}
 			} else {
 				if (file.getName().equals(WorldImageLayer.RASTER_FILE + ".shp")) {
 					matches.add(file);
@@ -75,9 +77,9 @@ public class InsertChartLibrary extends CoreInsertChartFeature {
 		final String chartLib = CorePlugin.getToolParent().getProperty(ChartPrefsPage.PreferenceConstants.CHART_FOLDER);
 
 		// has it been set?
-		if (chartLib == null) {
+		if (chartLib == null || chartLib.trim().isEmpty()) {
 			CorePlugin.showMessage("Load chart library",
-					"To load a chart library you must first specify a root folder via\nWindows/Preferences/Maritime Analysis");
+					"To load a chart library you must first specify a root folder via\nWindow > Preferences > Maritime Analysis > Chart backdrops");
 			return null;
 		}
 
@@ -86,14 +88,25 @@ public class InsertChartLibrary extends CoreInsertChartFeature {
 		final File parent = new File(chartLib);
 
 		// is it a real directory
-		if (!parent.exists()) {
+		if (!parent.isDirectory()) {
 			CorePlugin.showMessage("Load chart library",
-					"Unable to find the chart library defined in:\nWindows/Preferences/Maritime Analysis");
+					"Unable to find the chart library folder:\n" + chartLib
+							+ "\n\nIt's set in Window > Preferences > Maritime Analysis > Chart backdrops");
 			return null;
 		}
 
 		final File[] list = parent.listFiles();
-		findMatches(list, matches);
+		if (list != null) {
+			findMatches(list, matches);
+		}
+
+		if (matches.isEmpty()) {
+			CorePlugin.showMessage("Load chart library",
+					"There are no chart libraries in:\n" + chartLib + "\n\nA library is a folder that holds "
+							+ WorldImageLayer.RASTER_FILE
+							+ ".shp.\nThe folder is set in Window > Preferences > Maritime Analysis > Chart backdrops");
+			return null;
+		}
 
 		Plottable res = null;
 		if (matches.size() > 0) {
