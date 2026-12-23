@@ -1124,11 +1124,22 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 	@Override
 	public Runnable recordPositions() {
 		// resampling also moves the start of the leg
-		final WorldVector offset = _offset;
+		// (take a copy, since dragging the leg changes the offset itself)
+		final WorldVector offset = new WorldVector(_offset);
 		final Runnable positions = super.recordPositions();
 		return () -> {
 			positions.run();
-			setOffset(offset);
+			setOffset(new WorldVector(offset));
+		};
+	}
+
+	@Override
+	public Runnable recordSolution() {
+		final WorldVector offset = new WorldVector(_offset);
+		final Runnable solution = super.recordSolution();
+		return () -> {
+			setOffset(new WorldVector(offset));
+			solution.run();
 		};
 	}
 

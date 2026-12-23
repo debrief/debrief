@@ -79,6 +79,11 @@ public class DragFeature extends CoreDragAction {
 		private final WorldVector _theOffset;
 
 		/**
+		 * puts the item back exactly as it was. Null if the reverse drag does that
+		 */
+		private final Runnable _restore;
+
+		/**
 		 * constructor - providing the parameters to store to execute/reproduce the
 		 * operation
 		 *
@@ -88,9 +93,20 @@ public class DragFeature extends CoreDragAction {
 		 */
 		public DragFeatureAction(final WorldVector theOffset, final DraggableItem theTrack, final Layers theLayers,
 				final Layer parentLayer, final DragOperation operation) {
+			this(theOffset, theTrack, theLayers, parentLayer, operation, null);
+		}
+
+		/**
+		 * constructor, for items where the reverse drag isn't an exact undo
+		 *
+		 * @param restore puts the item back as it was before the drag, or null
+		 */
+		public DragFeatureAction(final WorldVector theOffset, final DraggableItem theTrack, final Layers theLayers,
+				final Layer parentLayer, final DragOperation operation, final Runnable restore) {
 			_theOffset = theOffset;
 			_itemToDrag = theTrack;
 			_operation = operation;
+			_restore = restore;
 		}
 
 		/**
@@ -144,6 +160,11 @@ public class DragFeature extends CoreDragAction {
 			// and apply it
 			_operation.apply(_itemToDrag, reverseVector);
 
+			// that's not exact for a TMA leg
+			if (_restore != null) {
+				_restore.run();
+			}
+
 			// No, don't bother - let the DebriefActionWrapper fire the event
 			// _theLayers.fireModified(_parentLayer);
 		}
@@ -162,6 +183,12 @@ public class DragFeature extends CoreDragAction {
 		protected DraggableItem _hoverTarget;
 
 		private WorldLocation _lastLocation;
+
+		/**
+		 * puts the item back as it was before this drag. Null if the reverse drag does
+		 * that
+		 */
+		private Runnable _restore;
 
 		/**
 		 * the last place we dragged over
@@ -261,6 +288,11 @@ public class DragFeature extends CoreDragAction {
 					// we're drawing for the first time. make the last location equal the
 					// start location
 					_lastLocation = _startLocation;
+
+					// and remember how things were
+					_restore = _hoverTarget instanceof CoreDragOperation
+							? ((CoreDragOperation) _hoverTarget).recordForUndo()
+							: null;
 
 					// also override the cursor, if we have to.
 					theCanvas.getCanvas().setCursor(getDragCursor());
@@ -384,6 +416,11 @@ public class DragFeature extends CoreDragAction {
 			// apply the reverse vector
 			getOperation().apply(_hoverTarget, reverse);
 
+			// that's not exact for a TMA leg
+			if (_restore != null) {
+				_restore.run();
+			}
+
 			// and get the chart to redraw itself
 			// _myChart.update(_parentLayer);
 
@@ -392,7 +429,7 @@ public class DragFeature extends CoreDragAction {
 
 			// put it into our action
 			final DragFeatureAction dta = new DragFeatureAction(forward, _hoverTarget, _myChart.getLayers(),
-					_parentLayer, getOperation());
+					_parentLayer, getOperation(), _restore);
 
 			// and wrap it
 			final DebriefActionWrapper daw = new DebriefActionWrapper(dta, _myChart.getLayers(), _parentLayer);
@@ -401,6 +438,7 @@ public class DragFeature extends CoreDragAction {
 			CorePlugin.run(daw);
 
 			_startPoint = null;
+			_restore = null;
 			_lastPoint = null;
 			_lastLocation = null;
 			_myCanvas = null;

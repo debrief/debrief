@@ -12,14 +12,18 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Optional;
+import java.util.Set;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.GUI.BaseLayer;
@@ -53,8 +57,24 @@ public class ImportAISTest {
 
 	@Test
 	public void testFullImport() throws Exception {
-			testImport("../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/150304_0854.txt", 6);
+			testImport("../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats/150304_0854.txt", shipsWithPositions("150304_0854.txt"));
 		}
+
+	/** how many ships (MMSIs) give a position in these sample files */
+	private static int shipsWithPositions(final String... files) throws Exception {
+		final Set<Integer> ships = new HashSet<>();
+		for (final String file : files) {
+			final AISParser parser = new AISParser();
+			for (final String line : Files.readAllLines(Paths.get(
+					"../org.mwc.cmap.combined.feature/root_installs/sample_data/other_formats", file))) {
+				final Optional<IAISMessage> message = parser.parse(line, 1);
+				if (message.isPresent() && message.get() instanceof IPositionMessage) {
+					ships.add(((IPositionMessage) message.get()).getMmsi());
+				}
+			}
+		}
+		return ships.size();
+	}
 
 	public void testImport(final String testFile, final int len) throws Exception {
 			final File testI = new File(testFile);
@@ -71,7 +91,7 @@ public class ImportAISTest {
 			assertEquals(1, tLayers.size(), "got track folder");
 
 			final BaseLayer parent = (BaseLayer) tLayers.findLayer(LAYER_NAME);
-			assertEquals(7, parent.size(), "got new tracks");
+			assertEquals(len, parent.size(), "one track for each ship");
 
 			final LightweightTrackWrapper thisT = (LightweightTrackWrapper) parent.find("BW LIONESS");
 			final Enumeration<Editable> fixes = thisT.getPositionIterator();
@@ -164,12 +184,17 @@ public class ImportAISTest {
 
 		}
 
-	/** a ship that hasn't set its name is listed by its MMSI */
-	@Test
-	public void testBlankName() throws Exception {
-		// type 5 (static data), an MMSI of 1234, and the other fields zero
+	/** a type 5 (static data) message, with the fields other than these zero */
+	private static String staticData(final int mmsi, final String name) {
 		final StringBuilder bits = new StringBuilder("000101").append("00")
-				.append(String.format("%30s", Integer.toBinaryString(1234)).replace(' ', '0'));
+				.append(String.format("%30s", Integer.toBinaryString(mmsi)).replace(' ', '0'));
+		// the name follows the version, IMO number and callsign
+		while (bits.length() < 112) {
+			bits.append('0');
+		}
+		for (final char c : name.toCharArray()) {
+			bits.append(String.format("%6s", Integer.toBinaryString(c % 64)).replace(' ', '0'));
+		}
 		while (bits.length() < 426) {
 			bits.append('0');
 		}
@@ -179,11 +204,54 @@ public class ImportAISTest {
 			payload.append((char) (value < 40 ? value + 48 : value + 56));
 		}
 		final String body = "AIVDM,1,1,,A," + payload + ",2";
-		final String line = String.format("!%s*%02X", body, body.chars().reduce(0, (a, b) -> a ^ b));
+		return String.format("!%s*%02X", body, body.chars().reduce(0, (a, b) -> a ^ b));
+	}
 
+	private static void importLine(final ImportAIS importer, final String line) throws Exception {
+		importer.importThis("test.txt", new ByteArrayInputStream((line + "\n").getBytes(StandardCharsets.US_ASCII)));
+	}
+
+	/** positions from before a ship gives its name go in the same track as the later ones */
+	@Test
+	public void testNameAfterPositions() throws Exception {
+		final int mmsi = 4321;
 		final Layers layers = new Layers();
 		final ImportAIS importer = new ImportAIS(layers);
-		importer.importThis("blank.txt", new ByteArrayInputStream((line + "\n").getBytes(StandardCharsets.US_ASCII)));
+		importer.storeThis(1, 1, 1, 1, mmsi, 5, new Timestamp(100000));
+		importLine(importer, staticData(mmsi, "LATE NAME"));
+		importer.storeThis(1, 1, 1, 1, mmsi, 25, new Timestamp(100000));
+
+		final BaseLayer parent = (BaseLayer) layers.findLayer(LAYER_NAME);
+		assertEquals(1, parent.size());
+		assertEquals(2, positionsIn(parent, "LATE NAME"));
+
+		// a plot with both, as left by earlier versions
+		final LightweightTrackWrapper old = new LightweightTrackWrapper();
+		old.setName("" + mmsi);
+		old.add(new FixWrapper(new Fix(new HiResDate(200000), new WorldLocation(1, 1, 0), 0, 0)));
+		parent.add(old);
+		importLine(importer, staticData(mmsi, "LATE NAME"));
+		assertEquals(1, parent.size());
+		assertEquals(3, positionsIn(parent, "LATE NAME"));
+	}
+
+	private static int positionsIn(final BaseLayer parent, final String name) {
+		final Enumeration<Editable> fixes = ((LightweightTrackWrapper) parent.find(name)).getPositionIterator();
+		int res = 0;
+		while (fixes.hasMoreElements()) {
+			fixes.nextElement();
+			res++;
+		}
+		return res;
+	}
+
+	/** a ship that hasn't set its name is listed by its MMSI */
+	@Test
+	public void testBlankName() throws Exception {
+		final String line = staticData(1234, "");
+		final Layers layers = new Layers();
+		final ImportAIS importer = new ImportAIS(layers);
+		importLine(importer, line);
 		final Optional<IAISMessage> message = new AISParser().parse(line, 1);
 		assertTrue(((AISVessel) message.get()).getName().isBlank());
 
@@ -218,7 +286,8 @@ public class ImportAISTest {
 
 			// hmmm, how many tracks
 			final BaseLayer parent = (BaseLayer) tLayers.findLayer(LAYER_NAME);
-			assertEquals(22, parent.size(), "got new tracks");
+			assertEquals(shipsWithPositions("150304_0914.txt", "150304_0924.txt"), parent.size(),
+					"one track for each ship");
 
 			final LightweightTrackWrapper thisT = (LightweightTrackWrapper) parent.find("LOLLAND");
 			final Enumeration<Editable> fixes = thisT.getPositionIterator();

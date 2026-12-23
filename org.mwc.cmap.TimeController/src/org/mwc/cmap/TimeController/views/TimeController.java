@@ -130,6 +130,12 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 		@Override
 		public void run() {
 			super.run();
+
+			// each plot has its own setting
+			if (_myStepperProperties != null) {
+				_myStepperProperties.setFilterToPeriod(isChecked());
+			}
+
 			if (isChecked()) {
 				final HiResDate tNow = _myTemporalDataset.getTime();
 				if (tNow != null) {
@@ -2085,14 +2091,9 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 						// we update the sliders, since it hides/reveals
 						// data
 
-						// remember the filter-to-window mode
-						final boolean filtering;
+						// switch off the filter-to-window mode
 						if (_filterToSelectionAction != null) {
-							filtering = _filterToSelectionAction.isChecked();
-							// switch it off
 							_filterToSelectionAction.setChecked(false);
-						} else {
-							filtering = false;
 						}
 
 						// and our range selector - first the outer
@@ -2111,11 +2112,12 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 						// and the time slider range
 						_slideManager.resetRange(timeRange.getStartDTG(), timeRange.getEndDTG());
 
-						// and restore the original value
-						if (_filterToSelectionAction != null) {
-							_filterToSelectionAction.setChecked(filtering);
-						}
+					}
 
+					// and use the new plot's own setting
+					if (_filterToSelectionAction != null) {
+						_filterToSelectionAction
+								.setChecked(isFiltering(parentPart.getAdapter(TimeControlPreferences.class)));
 					}
 
 					checkTimeEnabled();
@@ -2370,6 +2372,11 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 
 							_myStepperProperties = (TimeControlProperties) part;
 
+							// the menu may have been rebuilt with the previous plot's setting
+							if (_filterToSelectionAction != null) {
+								_filterToSelectionAction.setChecked(isFiltering(_myStepperProperties));
+							}
+
 							if (_myDateFormatListener == null)
 								_myDateFormatListener = new PropertyChangeListener() {
 									@Override
@@ -2428,6 +2435,15 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 						}
 					}
 				});
+	}
+
+	/**
+	 * whether a plot is filtered to its selected period
+	 *
+	 * @param prefs the plot's time settings, or null if it doesn't have any
+	 */
+	static boolean isFiltering(final TimeControlPreferences prefs) {
+		return !(prefs instanceof TimeControlProperties) || ((TimeControlProperties) prefs).isFilterToPeriod();
 	}
 
 	/**
@@ -2684,7 +2700,7 @@ public class TimeController extends ViewPart implements ISelectionProvider, Time
 			_filterToSelectionAction = new FilterToPeriodAction();
 			_filterToSelectionAction.setImageDescriptor(CorePlugin.getImageDescriptor(ICON_FILTER_TO_PERIOD));
 			_filterToSelectionAction.setToolTipText("Filter plot data to selected time period");
-			_filterToSelectionAction.setChecked(true);
+			_filterToSelectionAction.setChecked(isFiltering(_myStepperProperties));
 
 			menuManager.add(_filterToSelectionAction);
 			toolManager.add(_filterToSelectionAction);

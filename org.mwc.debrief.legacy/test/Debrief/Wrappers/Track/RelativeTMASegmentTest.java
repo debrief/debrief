@@ -51,8 +51,11 @@ import MWC.GenericData.WorldSpeed;
 import MWC.GenericData.WorldVector;
 import MWC.TacticalData.Fix;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
@@ -123,6 +126,72 @@ public class RelativeTMASegmentTest {
 				assertEquals(-1, stretch(bearing, drag + 180), 0.01, msg + " inwards");
 			}
 		}
+	}
+
+	/** the numbers that define a leg, and where that puts its positions */
+	private static String describe(final CoreTMASegment leg) {
+		// drawing the leg puts its positions in place
+		leg.paint(new MockCanvasType());
+		final StringBuilder res = new StringBuilder();
+		res.append(leg.getCourse()).append(" ").append(leg.getSpeed().getValueIn(WorldSpeed.Kts));
+		if (leg instanceof RelativeTMASegment) {
+			final WorldVector offset = ((RelativeTMASegment) leg).getOffset();
+			res.append(" ").append(offset.getBearing()).append(" ").append(offset.getRange());
+		}
+		for (final Editable item : leg.getData()) {
+			final FixWrapper fix = (FixWrapper) item;
+			res.append("\n").append(fix.getLocation().getLat()).append(" ").append(fix.getLocation().getLong())
+					.append(" ").append(fix.getCourse()).append(" ").append(fix.getSpeed());
+		}
+		return res.toString();
+	}
+
+	private static void checkUndo(final String name, final CoreTMASegment leg, final Consumer<CoreTMASegment> drag) {
+		final String before = describe(leg);
+		final Runnable undo = leg.recordSolution();
+		// twice, since undo can follow redo
+		for (int i = 0; i < 2; i++) {
+			drag.accept(leg);
+			assertNotEquals(before, describe(leg), name + " moves the leg");
+			undo.run();
+			assertEquals(before, describe(leg), name + " is undone");
+		}
+	}
+
+	/** dragging a leg back again isn't exact, so undo restores what was recorded */
+	@Test
+	public final void testUndoDrag() {
+		final AbsoluteTMASegment absolute = new AbsoluteTMASegment(135, new WorldSpeed(6, WorldSpeed.Kts),
+				new WorldLocation(50, -5, 0), new HiResDate(1000000L), new HiResDate(1540000L));
+		for (final CoreTMASegment leg : new CoreTMASegment[] { legAt(45), absolute }) {
+			describe(leg);
+			final WorldLocation start = new WorldLocation(((FixWrapper) leg.first()).getLocation());
+			final WorldLocation end = new WorldLocation(((FixWrapper) leg.last()).getLocation());
+			final WorldVector move = new WorldVector(1, 0.01, 0);
+			final String type = leg.getClass().getSimpleName();
+			checkUndo(type + " shear end", leg, l -> l.shear(end.add(move), start));
+			checkUndo(type + " shear start", leg, l -> l.shear(start.add(move), end));
+			checkUndo(type + " rotate end", leg, l -> l.rotate(0.2, start));
+			checkUndo(type + " rotate start", leg, l -> l.rotate(0.2, end));
+			checkUndo(type + " stretch end", leg, l -> l.stretch(0.03, start));
+			checkUndo(type + " stretch start", leg, l -> l.stretch(0.03, end));
+			checkUndo(type + " translate", leg, l -> l.shift(move));
+		}
+		checkUndo("fan stretch", legAt(45), l -> ((RelativeTMASegment) l).fanStretch(new WorldVector(0.8, 0.01, 0)));
+	}
+
+	/** a drag after resampling, then undoing both, leaves the leg as it started */
+	@Test
+	public final void testUndoResampleAfterDrag() {
+		final RelativeTMASegment leg = legAt(45);
+		final String before = describe(leg);
+		final Runnable positions = leg.recordPositions();
+		final Runnable solution = leg.recordSolution();
+		leg.shear(((FixWrapper) leg.first()).getLocation().add(new WorldVector(1, 0.01, 0)),
+				new WorldLocation(((FixWrapper) leg.last()).getLocation()));
+		solution.run();
+		positions.run();
+		assertEquals(before, describe(leg));
 	}
 
 	/** every position has a location without waiting to be drawn, so the plot can be saved */

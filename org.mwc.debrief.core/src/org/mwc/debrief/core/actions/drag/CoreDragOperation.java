@@ -114,6 +114,15 @@ public class CoreDragOperation {
 	}
 
 	/**
+	 * record the segment before it's dragged
+	 *
+	 * @return puts it back exactly as it was. Null if dragging it back does that
+	 */
+	final public Runnable recordForUndo() {
+		return _segment instanceof CoreTMASegment ? ((CoreTMASegment) _segment).recordSolution() : null;
+	}
+
+	/**
 	 * repaint the track segment
 	 *
 	 * @param dest

@@ -8,6 +8,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Optional;
@@ -15,7 +16,7 @@ import java.util.Optional;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.GUI.BaseLayer;
-import MWC.GUI.Layer;
+import MWC.GUI.Editable;
 import MWC.GUI.Layers;
 import MWC.GenericData.HiResDate;
 import MWC.GenericData.WorldLocation;
@@ -180,11 +181,39 @@ public class ImportAIS {
 					_nameLookups.put(vess.getMmsi(), vess.getName());
 
 					// ok, see if we can name this vessel
-					final Layer thisLayer = _layers.findLayer("" + vess.getMmsi());
-					if (thisLayer != null) {
-						thisLayer.setName(vess.getName());
-					}
+					nameTrack(vess.getMmsi(), vess.getName());
 				}
+			}
+		}
+	}
+
+	/**
+	 * positions that arrived before the vessel's name are in a track named after
+	 * its MMSI. Give that track the vessel's name.
+	 *
+	 * @param mmsi
+	 * @param name
+	 */
+	private void nameTrack(final int mmsi, final String name) {
+		final BaseLayer parent = (BaseLayer) _layers.findLayer(LAYER_NAME);
+		final Editable unnamed = parent == null ? null : parent.find("" + mmsi);
+		if (unnamed == null || name.equals(unnamed.getName())) {
+			return;
+		}
+
+		final LightweightTrackWrapper track = (LightweightTrackWrapper) unnamed;
+		final Editable named = parent.find(name);
+
+		// take it out while we change its name, since the layer is sorted by name
+		parent.removeElement(track);
+		if (named == null) {
+			track.setName(name);
+			parent.add(track);
+		} else {
+			// an earlier import has given us the named track
+			final Enumeration<Editable> fixes = track.getPositionIterator();
+			while (fixes.hasMoreElements()) {
+				((LightweightTrackWrapper) named).add(fixes.nextElement());
 			}
 		}
 	}

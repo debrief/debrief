@@ -85,6 +85,11 @@ public class TimeControlProperties extends java.beans.PropertyChangeSupport
 	private HiResDate _sliderStart, _sliderEnd;
 
 	/**
+	 * whether the plot is filtered to the selected period
+	 */
+	private boolean _filterToPeriod = true;
+
+	/**
 	 * static instances of our properties
 	 */
 	private PropertyDescriptor LARGE_STEP = null;
@@ -294,6 +299,10 @@ public class TimeControlProperties extends java.beans.PropertyChangeSupport
 		return _smallStep;
 	}
 
+	public boolean isFilterToPeriod() {
+		return _filterToPeriod;
+	}
+
 	@Override
 	public boolean isPropertyResettable(final Object id) {
 		return true;
@@ -354,6 +363,10 @@ public class TimeControlProperties extends java.beans.PropertyChangeSupport
 
 		// ok, sorted.
 		_dtgFormat = new Integer(index);
+	}
+
+	public void setFilterToPeriod(final boolean filterToPeriod) {
+		_filterToPeriod = filterToPeriod;
 	}
 
 	@Override

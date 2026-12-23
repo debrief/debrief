@@ -249,6 +249,16 @@ public class AbsoluteTMASegment extends CoreTMASegment {
 	}
 
 	@Override
+	public Runnable recordSolution() {
+		final WorldLocation origin = new WorldLocation(_origin);
+		final Runnable solution = super.recordSolution();
+		return () -> {
+			_origin = new WorldLocation(origin);
+			solution.run();
+		};
+	}
+
+	@Override
 	public void rotate(final double brg, final WorldLocation origin) {
 		final double theBrg = -brg;
 
