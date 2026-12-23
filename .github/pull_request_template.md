@@ -4,7 +4,7 @@
 
 ## Screenshots
 
-Needed if the change affects anything on screen, or if a picture shows that it works (a plot, graph, dialog, chart or exported image). Show it before and after, on the same data and at the same size, and say which build and platform. Crop to the part that changed. Leave this section out if nothing is visible. Drag pictures in here, or push them to the `pr-screenshots` branch and link them (see its README).
+Needed if the change affects anything on screen, or if a picture shows that it works (a plot, graph, dialog, chart or exported image). Show it before and after, on the same data and at the same size, and say which build and platform. Crop to the part that changed. If nothing visible changes, write `No screenshots: <reason>` instead. Drag pictures in here, or push them to the `pr-screenshots` branch and link them (see its README).
 
 | Before | After |
 |---|---|
