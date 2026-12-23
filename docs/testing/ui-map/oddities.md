@@ -4,22 +4,56 @@ Faults and surprises found while mapping Debrief NG for the [UI map](README.md).
 
 All were seen on the Linux build of 22 December 2026 (commit 516e107). "Certain" means it was reproduced with and without the cause, or confirmed it in the code.
 
-## Where things stand (23 December 2026, afternoon)
+## Where things stand (23 December 2026, 15:30)
 
-At the maintainer's request, the remaining minor items were grouped into combined PRs. Merged: 31 to 37 (5450 to 5455), 5456 to 5461. 5462 (failed saves, Grid Editor refresh, redo) is merged too.
+86 items were found. 80 are fixed and merged, 2 are logged as issues and on hold, and 6 are left as they are. Every PR named in this file is merged.
 
-| PR | Items |
+### Fixed and merged
+
+| Items | PR |
 |---|---|
-| [5456](https://github.com/debrief/debrief/pull/5456) | 38, 39, 40 |
-| [5457](https://github.com/debrief/debrief/pull/5457) | 49 |
-| [5458](https://github.com/debrief/debrief/pull/5458) editing and undo | 9, 15, 22, 41, 42 |
-| [5459](https://github.com/debrief/debrief/pull/5459) import and export | 7, 11, 16, 24, 25, 27, 30 |
-| [5460](https://github.com/debrief/debrief/pull/5460) windows and plots | 8, 10, 12, 13, 14, 21, 26, 44, 46, 47 |
-| [5461](https://github.com/debrief/debrief/pull/5461) wording | 18, 29, 48 |
+| 1 | [5442](https://github.com/debrief/debrief/pull/5442) |
+| 2, 3 | [5441](https://github.com/debrief/debrief/pull/5441) |
+| 4 | [5443](https://github.com/debrief/debrief/pull/5443) |
+| 5 | [5444](https://github.com/debrief/debrief/pull/5444) |
+| 6 | [5445](https://github.com/debrief/debrief/pull/5445) |
+| 7, 11, 16, 24, 25, 27, 30 | [5459](https://github.com/debrief/debrief/pull/5459) import and export |
+| 8, 10, 12, 13, 14, 21, 26, 44, 46, 47 | [5460](https://github.com/debrief/debrief/pull/5460) windows and plots |
+| 9, 15, 22, 41, 42 | [5458](https://github.com/debrief/debrief/pull/5458) editing and undo |
+| 18, 29, 48 | [5461](https://github.com/debrief/debrief/pull/5461) wording |
+| 19, 20, 28 | the PRs titled *SAM flat file export writes the sensor type that is shown* and *Export WMF: use the home folder by default, and never overwrite* |
+| 31 to 37 | [5450](https://github.com/debrief/debrief/pull/5450) to [5455](https://github.com/debrief/debrief/pull/5455) (33 and 36 together in 5452) |
+| 38, 39, 40 | [5456](https://github.com/debrief/debrief/pull/5456) |
+| 49 | [5457](https://github.com/debrief/debrief/pull/5457) |
+| 51 to 54 | [5465](https://github.com/debrief/debrief/pull/5465) |
+| 55 | [5469](https://github.com/debrief/debrief/pull/5469) |
+| 58, 60, 61, 62 | [5471](https://github.com/debrief/debrief/pull/5471) |
+| 59, 63 | [5476](https://github.com/debrief/debrief/pull/5476) (#4516) |
+| 68 to 77 | [5475](https://github.com/debrief/debrief/pull/5475) |
+| 56, 57, 65, 66, 67, 78 to 86 | [5479](https://github.com/debrief/debrief/pull/5479) |
 
-Logged as issues, not implemented: 23 (SAM units, [5463](https://github.com/debrief/debrief/issues/5463)) and 45 (C-Log tracks, [5464](https://github.com/debrief/debrief/issues/5464)). Not a fault: 17, because the two sample files really hold 18 and 15 entries. Left alone: 43 (Linux only).
+[5462](https://github.com/debrief/debrief/pull/5462) also fixed three faults found while checking the fixes in the running app (failed saves, Grid Editor refresh, redo not saved). Pasting tracks and layers was fixed in [5440](https://github.com/debrief/debrief/pull/5440).
 
-New. 51 to 54 were approved on 23 December and are fixed in [5465](https://github.com/debrief/debrief/pull/5465) (merged). 50 is left alone. 55 is fixed in [5469](https://github.com/debrief/debrief/pull/5469) (merged). 56 and 57 were approved on 23 December and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (open). 58 to 67 were found while mapping XY plots on 23 December (develop 5cbf9d0). Of those, 58, 60, 61 and 62 were approved and are fixed in [5471](https://github.com/debrief/debrief/pull/5471). 59 and 63 are fixed by #4516 ([5476](https://github.com/debrief/debrief/pull/5476), merged). 64 is intended, not a fault. 65, 66 and 67 were approved later and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (open):
+### Not fixed
+
+| # | Why |
+|---|---|
+| 23 | SAM units. Logged as [5463](https://github.com/debrief/debrief/issues/5463), on hold until a SAM user confirms the units. |
+| 45 | C-Log tracks. Logged as [5464](https://github.com/debrief/debrief/issues/5464), on hold until users say what they expect. |
+| 17 | Not a fault: the two sample files really hold 18 and 15 entries. |
+| 43 | Left alone: Linux only. |
+| 50 | Left alone: inside Eclipse's own Properties view, with no effect seen. |
+| 64 | Intended, confirmed by the maintainer. |
+
+### Still to do
+
+- **Mac GUI checks.** [5440](https://github.com/debrief/debrief/pull/5440) and [5479](https://github.com/debrief/debrief/pull/5479) still have the `needs-gui-check` label. Their scripts in [gui-checks](../gui-checks/README.md) are to be run on the macOS build of `develop`. No release can be cut until they pass.
+- **Mac pass of the map.** The map was made on Linux. A short pass on a Mac is planned.
+- **Not yet mapped:** *Record to PowerPoint*, left out because few use it.
+
+## Items 50 to 67 (23 December 2026)
+
+58 to 67 were found while mapping XY plots (develop 5cbf9d0).
 
 | # | What happens | How sure |
 |---|---|---|
@@ -44,7 +78,7 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 
 ## Fourth pass: importers, mouse modes, Cross Section and chart backdrops (23 December 2026, develop 3a7e39c)
 
-68 to 77 were approved on 23 December and are fixed in [5475](https://github.com/debrief/debrief/pull/5475) (merged 23 December). 78 to 86 were approved the same afternoon and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (open, checked in the Linux app). 80 (VPF points) is fixed by reading the point tables directly, since the old OpenMap jar can't.
+All are fixed: see the table at the top. 80 (VPF points) is fixed by reading the point tables directly, since the old OpenMap jar can't.
 
 ### Wrong or lost data
 
@@ -82,7 +116,7 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 
 ## Third pass: exploring more widely (22 December 2026, evening)
 
-31 to 40 are fixed in PRs 5450 to 5456, open for review on 22 December (31: 5450, 32: 5451, 33 and 36: 5452, 34: 5453, 35: 5454, 37: 5455, 38 to 40: 5456). Still lost on reopening: the symbol size of a single position on a planning leg. 41 onwards are left alone. "Screen" means it was seen to happen in the running build. "Test" means a script changed the property, saved and reopened with Debrief's own code. The worst come first.
+See the table at the top for what became of each. "Screen" means it was seen to happen in the running build. "Test" means a script changed the property, saved and reopened with Debrief's own code. The worst come first.
 
 ### Wrong or lost data
 
@@ -123,7 +157,7 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 
 ## Found in the second pass (getting started, TMA, exports)
 
-19, 20 and 28 are fixed or have fixes waiting (the PRs titled *SAM flat file export writes the sensor type that is shown* and *Export WMF: use the home folder by default, and never overwrite*). The rest are left alone, and none is reported on GitHub.
+See the table at the top for what became of each.
 
 | # | What happens | Sure? | Where |
 |---|---|---|---|
@@ -140,15 +174,7 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 | 30 | SAM twin sensor wizard says "Speed of sound must be specified" when one has been given. | Certain (the test is the wrong way round) | `FlatFilenameWizardPage.dialogChanged` |
 | 29 | Wording: "You have to selected the directory to save the GPS file", "successfullly exported", "Auto slice to segements", "as descried in Debrief help", "Line tickness". | Certain | |
 
-## Look like real faults: all six now have a fix waiting
-
-| # | Pull request |
-|---|---|
-| 1 | [5442](https://github.com/debrief/debrief/pull/5442) |
-| 2, 3 | [5441](https://github.com/debrief/debrief/pull/5441) |
-| 4 | [5443](https://github.com/debrief/debrief/pull/5443) |
-| 5 | [5444](https://github.com/debrief/debrief/pull/5444) |
-| 6 | [5445](https://github.com/debrief/debrief/pull/5445) |
+## First pass: real faults
 
 | # | What happens | Sure? | Where |
 |---|---|---|---|
@@ -159,7 +185,7 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 | 5 | **New Debrief Plot** wizard: the scale and grid pages start with blank lists, and *Next* and *Finish* stay grey with no explanation. | Certain | `CoreEditableWizardPage`, `initialiseEditor` |
 | 6 | **Coastline** is empty unless Debrief was started from its own folder. The default location points to a plugin that no longer exists. | Certain on Linux. Likely on a Mac | `CoastlineSourcePreferenceInitializer` |
 
-## Smaller
+## First pass: smaller
 
 | # | What happens | Sure? |
 |---|---|---|
@@ -175,5 +201,3 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 | 16 | An AIS file added a track with a blank name. | Seen once |
 | 17 | The same narrative gives 18 FCS entries from Word and 15 from PDF. The two files may differ. | Not looked into |
 | 18 | Wording: "Calc Course _Speed"; "must be have sensor data"; the toolbar says *Drag Track Segment* and the menu *Drag TMA Segment*. | Certain |
-
-Pasting tracks and layers was also broken. That fix is merged (PR 5440).
