@@ -87,8 +87,8 @@ Claude can't use the native folder chooser behind *Browse* in the *Create a proj
 | [unreadable-files.md](unreadable-files.md) | #5425 | passed on `fc7179c` (the build of its fix, #5437), 22 Dec 2026. Failed on `e635b98`: no dialog for either file |
 | [import-warnings.md](import-warnings.md) | #5426 | passed on `e635b98`, 22 Dec 2026 |
 | [filtered-period.md](filtered-period.md) | #5427 | passed on `e635b98`, 22 Dec 2026 |
-| [paste-tracks.md](paste-tracks.md) | #5440 | not yet run on a `develop` build |
-| [oddities-78-86.md](oddities-78-86.md) | #5479 | not yet run on a `develop` build |
+| [paste-tracks.md](paste-tracks.md) | #5440 | passed on the Linux build of `3a51034`, 23 Dec 2026 |
+| [oddities-78-86.md](oddities-78-86.md) | #5479 | A and C passed on the Linux build of `3a51034`, 23 Dec 2026. B failed there with *Cross Section* still open (no *Undo* entry for the import); passed on that build with the fix patched in. Run again on a `develop` build that has the fix |
 
 ## Template
 

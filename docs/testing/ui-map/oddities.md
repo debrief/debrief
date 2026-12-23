@@ -42,6 +42,15 @@ New. 51 to 54 were approved on 23 December and are fixed in [5465](https://githu
 | 66 | Hiding a whole track leaves its line on the XY plot, though hiding one position removes that point. May be intended. | Certain |
 | 67 | *View time-variable plot* and *Select primary* have *Cancel* as the default button, so Enter cancels. | Certain |
 
+## Found by the GUI checks of 5440 and 5479 (23 December 2026, develop 3a51034)
+
+The check of 5479 found that a KML or BRT import made while *Cross Section* is open can't be undone: the view redraws on the importer's own thread, which fails, and the import never reaches the undo history. That is fixed in the PR that records the check. These two were seen as well, and wait for a decision:
+
+| # | What happens | How sure |
+|---|---|---|
+| 87 | *Cross Section* says *Waiting for time change* after a restart, until the time slider moves, with an elevation axis running from 2147483646 to 2147483647. | Certain |
+| 88 | After *Undo* of a BRT import, the track's *Sensors (1 items)* folder stays in *Outline*, though it is now empty and the saved plot has no sensor. | Seen once |
+
 ## Fourth pass: importers, mouse modes, Cross Section and chart backdrops (23 December 2026, develop 3a7e39c)
 
 68 to 77 were approved on 23 December and are fixed in [5475](https://github.com/debrief/debrief/pull/5475) (merged 23 December). 78 to 86 were approved the same afternoon and are fixed in [5479](https://github.com/debrief/debrief/pull/5479) (open, checked in the Linux app). 80 (VPF points) is fixed by reading the point tables directly, since the old OpenMap jar can't.
