@@ -39,10 +39,18 @@ The last line of the example already works today. `;FORMAT_INTERPOLATE:` (#4679)
 | `small_step`, `large_step` | number and unit: `millis`, `seconds`, `minutes`, `hours` | Small Step, Large Step | 1 |
 | `auto_step` | as above, but only the 15 intervals that the Step Interval property offers | Other Time Controller properties | 1 |
 | `snail_trail_length` | number and unit, as above | Other Time Controller properties | 1 |
+| `snail_link_positions`, `snail_track_name`, `snail_fade_points` | `true`, `false` | Asked for in review | 1 |
+| `snail_point_size` | whole number of pixels, 1 to 20 | Asked for in review | 1 |
+| `snail_vector_stretch` | pixels per knot, zero or more; decimals allowed | Asked for in review | 1 |
+| `default_highlight_color` | red, green and blue, 0 to 255, such as `255,0,0` | Asked for in review | 1 |
+| `default_highlight_size` | whole number of pixels, 0 to 20 | Asked for in review | 1 |
+| `symbol_highlight_scale` | `small`, `medium`, `large`, `huge` | Asked for in review | 1 |
 | `import_mode` | `OTG`, `DR` | OTG or DR mode on import | 1 |
 | `import_interval` | `all`, or number and unit; OTG only | Goes with import mode | 1 |
 | `narrative_time_format` | as `time_format` | Narrative Viewer DTG Format | 2 |
 | `range_units` | `yd`, `kyd`, `nm`, `km`, `m` | Default range units | 2 |
+
+The `snail_...` and `..._highlight_...` settings change how a mode looks. They don't switch it on: that takes `display_mode` or `highlight_mode`. They still apply if the analyst chooses the mode later.
 
 ### Considered and left out
 
@@ -50,7 +58,7 @@ The last line of the example already works today. `;FORMAT_INTERPOLATE:` (#4679)
 |---|---|
 | Slider limits, current time, Filter to period | They describe one data set, not a way of working |
 | Primary-centred plotting mode | Needs a primary track, which may not be known when the file loads |
-| Other snail, highlight and range ring properties | Nobody has asked. Each is a small addition later |
+| Range ring properties (colour, radius, number of rings, arcs, spokes) | Offered in review and not chosen. Each is a small addition later |
 | Relative bearing format, plot background colour | Not asked for. Bearing format could follow `range_units` later, by the same route |
 | Label, symbol and arrow intervals, track name position, hidden layers | Already covered by the `;FORMAT_...` lines |
 
@@ -119,6 +127,8 @@ As an analyst working on two studies, I have ranges in metres in one and yards i
 - **`import_mode OTG` with no interval**: every position is loaded.
 - **Adding positions to a track already in the plot**: Debrief asks for a resample interval today. If `import_interval` is set, it is used instead.
 - **Zero or negative step**: reported and ignored.
+- **Size, scale or colour outside its range**: reported and ignored, not rounded to the nearest allowed value.
+- **Snail settings without `display_mode snail`**: the plot stays in Normal mode, and Snail mode uses the settings when it is chosen.
 - **A setting from a later version of Debrief**: reported as not recognised, and the rest loads.
 - **Pasted REP text**: settings lines are ignored, but they don't stop the paste.
 - **Several plots open**: only the plot that the file is loaded into changes.
@@ -139,6 +149,7 @@ As an analyst working on two studies, I have ranges in metres in one and yards i
 - **FR-010** *(added)*: Settings MUST NOT, by themselves, mark a newly opened plot as changed.
 - **FR-011** *(added)*: Reload ([#1793](https://github.com/debrief/debrief/issues/1793), if built) MUST NOT apply the display settings again, because it keeps the analyst's current ones.
 - **FR-012**: The user manual MUST describe the line, every setting and its values, and the settings-only file. The sample data MUST include an example.
+- **FR-017** *(added)*: The symbol highlight's scale MUST be saved in the DPF file and restored from it, like the other Phase 1 settings. Today it is lost. A DPF file holding it MUST still open in earlier versions.
 
 ### Functional Requirements: Phase 2
 
@@ -171,6 +182,8 @@ As an analyst working on two studies, I have ranges in metres in one and yards i
 
 - **2026-12-23, Ian Mayo**: `range_units` changes only the plot that the file is loaded into (FR-015). Changing the analyst's preference was considered and not chosen: it is less work, but opening a colleague's file would alter units in every plot, and they would stay changed.
 
+- **2026-12-23, Ian Mayo**: all the snail, default highlight and symbol highlight properties are included. The range ring properties are not.
+
 **Made in this draft; say if you disagree**
 
 - **`;;` rather than a new `;FORMAT_...` line.** Debrief lists an unknown single-semi-colon line as an import problem, but ignores `;;` lines. Shared files would otherwise raise a warning for anyone who hasn't upgraded.
@@ -183,9 +196,11 @@ As an analyst working on two studies, I have ranges in metres in one and yards i
 Checked by reading `develop` at dffcf8fd; nothing was run. **VERIFIED** means read in the code; **PROPOSED** is a design suggestion.
 
 - **VERIFIED** `ImportReplay.readLine` looks for an importer by the first word of the line before it checks for `;;`. A `;;` line with no importer is skipped in silence; an unknown `;` line goes to `ImportProblems`.
-- **VERIFIED** `StepperHandler` already restores display mode, highlighter, snail properties, DTG format and the three steps from a DPF file, through `LayerPainterManager` and `TimeControlPreferences`. Phase 1 display settings need no new storage.
+- **VERIFIED** `StepperHandler` already restores display mode, highlighter, snail properties, DTG format and the three steps from a DPF file, through `LayerPainterManager` and `TimeControlPreferences`. It doesn't store the symbol highlight's scale (FR-017); the other Phase 1 display settings need no new storage.
 - **VERIFIED** Existing setters don't check values, so FR-007 needs its own checks. `DateFormatPropertyEditor.getIndexOf` turns an unknown format into `ddHHmm:ss`, `Duration.getUnitIndexFor` turns an unknown unit into microseconds, and `setCurrentPainter(String)` ignores an unknown name.
 - **VERIFIED** `setDTGFormat`, `setSmallStep`, `setLargeStep` and `setAutoInterval` in `TimeControlProperties` don't notify anyone; `setPropertyValue` does. The Time Controller rebuilds its menu when a different plot is activated, but doesn't listen for a painter change made elsewhere. Both matter for FR-006.
+- **VERIFIED** The limits on sizes come from the property editors: `SnailDrawSWTFix.getPointSize` (1 to 20) and `RectangleHighlight.getSize` (0 to 20). The integer setters don't enforce them. `SymbolScalePropertyEditor` offers only four scales, and can't show any other. `ColourHandler.fromString` already reads the colour format, but doesn't check it.
+- **VERIFIED** The snail and highlighter setters don't trigger a repaint, so the plot needs one after they are applied.
 - **VERIFIED** The Step Interval property shows any value outside its list as "60 Minutes", hence the limit on `auto_step`.
 - **VERIFIED** The importer runs on a background thread (`CoreLoader.loadFile`, `busyCursorWhile`), so display settings must be applied afterwards, on the UI thread. `PlotEditor.loadThisStream` can return early when sensors have no host, so apply them before that point.
 - **VERIFIED** For a new track, `ImportReplay.processReplayFix` reads import mode and interval from the static `ToolParent`, and asks if either is missing. `ImportSettings` throws a `RuntimeException` for DR with an interval, and the line loop doesn't catch that type, so the clash must be caught when the line is read.
@@ -214,8 +229,9 @@ Checked by reading `develop` at dffcf8fd; nothing was run. **VERIFIED** means re
 | All sample REP files, before and after; one file with and without its settings | Unit test comparing tracks and problem lists | FR-002, SC-002, SC-004 |
 | Paste text that starts with settings lines | Unit test on `isContentImportable`, and paste | FR-009 |
 | Open a file with settings, check mode, time label and steps; drop a settings-only file; second plot and preferences unchanged | SWTBot, `org.mwc.debrief.ui.test` | FR-003, FR-004, FR-006, FR-008, FR-010, SC-001, SC-003 |
-| Save and reopen as DPF | Unit test for the stepper properties, and SWTBot | User Story 1, FR-016 |
+| Save and reopen as DPF, including the symbol scale | Unit test for the stepper properties, and SWTBot | User Story 1, FR-016, FR-017 |
+| Snail and highlight settings as drawn | Unit test on the painters' values, and a plot screenshot (`rcp/*.png` golden image) | FR-001, FR-006 |
 | Two plots with different units, switching tabs; narrative format and menu | SWTBot | FR-013 to FR-015 |
-| New sample file opened in the last released version | Manual check, once | FR-002, FR-016 |
+| New sample file opened in the last released version | Manual check, once | FR-002, FR-016, FR-017 |
 
 **Size**: M for Phase 1. M for Phase 2, mostly range units.
