@@ -45,7 +45,7 @@ If a pull request can't update a document, for example because the right text ne
 ## Checking that it happened
 
 - **Pull request template.** Its *Documents* section asks which documents the change affects. Tick what was updated, or say why nothing needed to be.
-- **Screenshots.** A pull request that changes anything on screen, or whose effect a picture can show, has before and after screenshots in its description. They are evidence for the reviewer, and the source for any picture the UI map or the Reference Guide needs later.
+- **Screenshots.** A pull request that changes anything on screen, or whose effect a picture can show, has before and after screenshots in its description. They are evidence for the reviewer, and the source for any picture the UI map or the Reference Guide needs later. Drag them into the description in the browser. Where that isn't possible, as for Claude working through the API, push them to the `pr-screenshots` branch, in a folder named after the PR's number, and link them as `https://github.com/debrief/debrief/raw/pr-screenshots/<number>/<file>.png`. That branch holds only pictures, is never merged, and is never force-pushed: see its README.
 - **Review.** A reviewer, or Claude reviewing a pull request, checks the table above against the diff. A change in a view, dialog, action or importer with no change to the UI map is the case most often missed.
 - **Before a release.** [RELEASING.md](../RELEASING.md) asks for a check that the specs of the features in the release say *built*, and that the UI map has been updated for the pull requests in it.
 
