@@ -159,6 +159,10 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 
 None of these can be undone.
 
+**Reloading a REP file** (#1793, PR #5482). Right-click anything that came from a `.rep`, `.dsf` or `.dtf` file in *Outline* or on the map: the menu ends with *Reload <file>* and a *Watch <file>* checkbox. Reload asks first (*Don't ask again* sets a preference), reads the file again with the answers given at load time, so no import questions, and reports what it removed. Names, colours, line styles and label settings the user changed are kept, and the undo history is cleared. A missing file says so and changes nothing. *Watch* reloads without asking about 2 seconds after the file stops changing; the status line says when. A file that starts with `;;DEBRIEF_SETTING: watch_file true` is watched from the moment it loads. Evidence: *Outline* item counts (`Sensor:S1 (5 cuts)`), the status line text, the Time Controller's slider range, a saved DPF. Neither the plot nor the watch survives closing it.
+
+**Trap:** an open plot whose own file (the one it was opened from) changes on disk is closed and reopened, without saving, when Eclipse notices the change, for example after *F5* in *Project Explorer*. That predates Reload.
+
 ## Tracks
 
 **Outline** is the list of what is in the plot. Toolbar: follow selection, collapse, make primary (1), make secondary (2), add secondary (+2), hide, reveal. The view menu adds *Expand all*, *Create new layer* and sorting for sensors.
