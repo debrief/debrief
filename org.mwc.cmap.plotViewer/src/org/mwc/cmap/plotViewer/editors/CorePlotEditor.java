@@ -27,8 +27,8 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
-import java.net.MalformedURLException;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Vector;
 
 import org.eclipse.core.commands.operations.IUndoContext;
@@ -61,8 +61,12 @@ import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.dnd.DropTargetListener;
 import org.eclipse.swt.dnd.FileTransfer;
 import org.eclipse.swt.dnd.Transfer;
+import org.eclipse.swt.events.ControlAdapter;
+import org.eclipse.swt.events.ControlEvent;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.ui.IActionBars;
@@ -167,6 +171,9 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 	protected DataListener2 _listenForMods;
 
 	private boolean _ignoreDirtyCalls;
+
+	/** GeoTIFF files that we couldn't find since we last mentioned it */
+	private final List<String> _missingCharts = new Vector<String>();
 
 	protected PartMonitor _myPartMonitor;
 
@@ -520,11 +527,7 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 			_pendingCanvasBackgroundColor = null;
 		}
 
-		// and update the projection, if we have one
-		if (_pendingProjection != null) {
-			_myChart.getCanvas().setProjection(_pendingProjection);
-			_pendingProjection = null;
-		}
+		showInitialArea();
 
 		// and the drop support
 		configureFileDropSupport();
@@ -692,6 +695,36 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 	}
 
 	/**
+	 * use the projection from the file, if it had one
+	 */
+	private void showInitialArea() {
+		if (_pendingProjection != null) {
+			_myChart.getCanvas().setProjection(_pendingProjection);
+			_pendingProjection = null;
+		} else {
+			fitWhenFirstSized();
+		}
+	}
+
+	/**
+	 * the file didn't say which area to show (it isn't a saved plot), so fit all
+	 * the data in once we know how big the chart is
+	 */
+	private void fitWhenFirstSized() {
+		final Control canvas = _myChart.getCanvasControl();
+		canvas.addControlListener(new ControlAdapter() {
+			@Override
+			public void controlResized(final ControlEvent e) {
+				final Point size = canvas.getSize();
+				if (size.x > 0 && size.y > 0) {
+					canvas.removeControlListener(this);
+					_myChart.rescale();
+				}
+			}
+		});
+	}
+
+	/**
 	 * make a note that the data is now dirty, and needs saving.
 	 */
 	public void fireDirty() {
@@ -804,16 +837,27 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 			}
 		}
 		PlotViewerPlugin.getDefault().getLog().log(new Status(IStatus.INFO,PlotViewerPlugin.PLUGIN_ID,"finally, trying to load file - "+tiffFilePath));
-		final File tiffFile = new File(tiffFilePath);
-		if (!tiffFile.exists()) {
-			CorePlugin.showMessage("Error loading file",
-					"Could not find the GeoTiff File:"+fileName+"\n Please fix the path in the file and load again");
+		if (tiffFilePath == null || !new File(tiffFilePath).exists()) {
+			_missingCharts.add(fileName);
 			return fileName;
 		}
 		PlotViewerPlugin.getDefault().getLog().log(new Status(IStatus.INFO,PlotViewerPlugin.PLUGIN_ID,"found file to load "+tiffFilePath));
 		return tiffFilePath;
 	}
 	
+	/**
+	 * list any charts we couldn't find, in one message. Call this when a file has
+	 * been loaded
+	 */
+	protected void reportMissingCharts() {
+		if (!_missingCharts.isEmpty()) {
+			CorePlugin.showMessage("Charts not found",
+					"Could not find these GeoTIFF files:\n\n" + String.join("\n", _missingCharts)
+							+ "\n\nPut them back, or in the same folder as the plot, then reopen it.");
+			_missingCharts.clear();
+		}
+	}
+
 	private String getFileNameFromAbsoluteFile(String fileName) {
 		final String retVal;
 		if(fileName.contains(File.separator)) {
@@ -1097,6 +1141,10 @@ public abstract class CorePlotEditor extends EditorPart implements IResourceProv
 	 */
 	public void stopIgnoringDirtyCalls() {
 		_ignoreDirtyCalls = false;
+	}
+
+	protected boolean isIgnoringDirtyCalls() {
+		return _ignoreDirtyCalls;
 	}
 
 	protected void timeChanged(final HiResDate newDTG) {

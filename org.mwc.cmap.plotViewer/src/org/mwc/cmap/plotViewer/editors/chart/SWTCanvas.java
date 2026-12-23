@@ -227,6 +227,9 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 
 	private long lastRun = 0;
 
+	/** whether a redraw is already due shortly */
+	private boolean _redrawWaiting;
+
 	/**
 	 * default constructor.
 	 *
@@ -475,19 +478,9 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 				lastRun = tNow;
 
 				// nope, fire it right away
-				final Display thisD = Display.getDefault();
-				if (thisD != null)
-					thisD.syncExec(new Runnable() {
-
-						@Override
-						public void run() {
-							if (_myCanvas != null && !_myCanvas.isDisposed()) {
-								_myCanvas.redraw();
-							}
-							screenUpdated();
-						}
-					});
-
+				Display.getDefault().syncExec(this::redrawNow);
+			} else {
+				redrawLater((int) (TIME_INTERVAL - elapsed) + 1);
 			}
 		} else {
 			// nope, fire it right away
@@ -505,6 +498,32 @@ public class SWTCanvas extends SWTCanvasAdapter implements CanvasType.ScreenUpda
 
 	public void redraw(final int x, final int y, final int width, final int height, final boolean b) {
 		_myCanvas.redraw(x, y, width, height, b);
+	}
+
+	private void redrawNow() {
+		if (_myCanvas != null && !_myCanvas.isDisposed()) {
+			_myCanvas.redraw();
+		}
+		screenUpdated();
+	}
+
+	/**
+	 * we've only just redrawn, so do it again shortly. Without this, the last of
+	 * several quick changes could stay off the screen
+	 */
+	private void redrawLater(final int millis) {
+		final Display display = Display.getDefault();
+		display.asyncExec(() -> {
+			if (!_redrawWaiting) {
+				_redrawWaiting = true;
+				display.timerExec(millis, () -> {
+					_redrawWaiting = false;
+					if (_myCanvas != null && !_myCanvas.isDisposed()) {
+						redraw();
+					}
+				});
+			}
+		});
 	}
 
 	@Override

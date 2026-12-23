@@ -640,6 +640,12 @@ public final class StackedDotHelper {
 	 */
 	static private void safelyAddItem(final TimeSeriesCollection collection, final String seriesName,
 			final TimeSeriesDataItem bFreq) {
+		// a missing value, such as the predicted frequency for a track that isn't a
+		// TMA solution, would stop the chart showing the other series
+		if (Double.isNaN(bFreq.getValue().doubleValue())) {
+			return;
+		}
+
 		TimeSeries series = collection.getSeries(seriesName);
 		if (series == null) {
 			series = new TimeSeries(seriesName);

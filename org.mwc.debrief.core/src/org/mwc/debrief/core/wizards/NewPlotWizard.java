@@ -43,6 +43,7 @@ import org.eclipse.ui.IWorkbenchWizard;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
+import org.eclipse.ui.intro.IIntroManager;
 import org.mwc.cmap.core.CorePlugin;
 import org.mwc.cmap.core.wizards.CoastWizardPage;
 import org.mwc.cmap.core.wizards.ETOPOWizardPage;
@@ -148,6 +149,10 @@ public class NewPlotWizard extends Wizard implements INewWizard {
 				final IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 				try {
 					IDE.openEditor(page, file, DebriefPlugin.DEBRIEF_EDITOR);
+
+					// the Welcome page would hide it
+					final IIntroManager welcome = PlatformUI.getWorkbench().getIntroManager();
+					welcome.closeIntro(welcome.getIntro());
 				} catch (final PartInitException e) {
 					CorePlugin.logError(IStatus.ERROR, "Whilst opening new file", e);
 				}

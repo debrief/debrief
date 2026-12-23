@@ -95,6 +95,20 @@ also needs Java 25, and says so if started on an older Java.
 - Multipath analysis uses the right sound speed when both depths are in the
   same layer of the sound velocity profile. It averaged to the bottom of that
   layer, which changed the time delays by 4 to 14% in our checks
+- A saved plot no longer opens marked as changed, so closing it doesn't ask
+  you to save it
+- A REP file opens with a margin round its tracks, and *Save As* starts in the
+  file's own folder
+- Charts missing from a plot are listed in one message, not one each, and
+  saving the plot no longer adds "(Not found)" to their names
+- *Unit Centric View* shows the tracks as soon as it opens, and when you assign
+  a primary. It no longer opens a message box for each plot without one
+- *Frequency Residuals* still shows the measured values when the secondary
+  isn't a TMA track. Only the prediction needs one
+- The map catches up after several quick changes. The last one could stay off
+  the screen until the next redraw
+- Creating a plot closes the Welcome page that hid it. Choosing an existing
+  project unticks *Add Debrief Samples*, so they aren't copied in again
 - Dragging tracks and other items on the map works while Grid Editor is
   open. It used to do nothing, as Grid Editor moved the focus to Outline
 - A plot whose narrative holds text pasted from Word or other tools (line

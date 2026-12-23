@@ -43,7 +43,7 @@ public class ExternallyManagedLayerHandler extends MWCXMLReader {
 		// do the visibility
 		etopo.setAttribute(VISIBLE, writeThis(csp.getVisible()));
 		etopo.setAttribute(DATA_TYPE, csp.getDataType());
-		etopo.setAttribute(LAYER_NAME, csp.getName());
+		etopo.setAttribute(LAYER_NAME, csp.getStoredName());
 		etopo.setAttribute(LAYER_PATH, csp.getFilename());
 
 		parent.appendChild(etopo);

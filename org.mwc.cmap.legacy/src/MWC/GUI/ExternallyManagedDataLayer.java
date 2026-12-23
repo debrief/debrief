@@ -87,6 +87,13 @@ public class ExternallyManagedDataLayer extends BaseLayer {
 		return _dataType;
 	}
 
+	/**
+	 * the name to save. A subclass can add to getName() for display
+	 */
+	public final String getStoredName() {
+		return super.getName();
+	}
+
 	public final String getFilename() {
 		return _fileName;
 	}

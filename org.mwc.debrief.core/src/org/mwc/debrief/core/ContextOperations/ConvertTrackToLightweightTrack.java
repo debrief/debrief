@@ -39,6 +39,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
+import org.eclipse.ui.PlatformUI;
 import org.mwc.cmap.core.CorePlugin;
 import org.mwc.cmap.core.operations.CMAPOperation;
 import org.mwc.cmap.core.property_support.RightClickSupport.RightClickContextItemGenerator;
@@ -295,7 +296,8 @@ public class ConvertTrackToLightweightTrack implements RightClickContextItemGene
 			@Override
 			public void run() {
 				// get the name
-				final NameDialog dialog = new NameDialog(new Shell());
+				final NameDialog dialog = new NameDialog(
+						PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell());
 				dialog.open();
 				final String name = dialog.getName();
 				if (name != null) {
