@@ -1,6 +1,6 @@
 # Updating the user documentation
 
-How and when to update the Reference Guide and the tutorials, for people and for Claude. Keep this file current: if a step here turns out to be wrong, fix it in the same pull request.
+How and when to update the Reference Guide and the tutorials, for people and for Claude. Keep this file current: if a step here turns out to be wrong, fix it in the same pull request. The documents for developers and testers, such as the UI map and the specs, have their own rules, in [updating-system-docs.md](updating-system-docs.md).
 
 ## What there is
 

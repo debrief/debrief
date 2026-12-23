@@ -32,6 +32,10 @@ Check too that the tutorial PDFs in
 `org.mwc.cmap.combined.feature/root_installs/` are up to date, because they ship
 with the product.
 
+Check that the spec of each feature in the release says it is built, and that
+the UI map's opening line names the pull requests that changed the interface.
+See [docs/updating-system-docs.md](docs/updating-system-docs.md).
+
 ### 1. Preview what will change
 
 From a clean `develop` that is up to date with `origin`:
