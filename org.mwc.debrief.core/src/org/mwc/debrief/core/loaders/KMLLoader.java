@@ -15,6 +15,7 @@
 
 package org.mwc.debrief.core.loaders;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
@@ -23,6 +24,9 @@ import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 
+import org.mwc.cmap.core.CorePlugin;
+
+import Debrief.ReaderWriter.ImportedLayersAction;
 import Debrief.ReaderWriter.XML.KML.ImportKML;
 import MWC.GUI.Layers;
 
@@ -41,17 +45,25 @@ public class KMLLoader extends CoreLoader {
 		return new IRunnableWithProgress() {
 			@Override
 			public void run(final IProgressMonitor pm) throws InvocationTargetException {
+				// read it into a scratch set of layers, so the import can be undone
+				final Layers imported = new Layers();
 				// quick check, is this a KMZ
 				if (fileName.toLowerCase().endsWith(".kmz")) {
 					// ok - get loading going
-					if (!ImportKML.doZipImport(layers, inputStream, fileName)) {
+					if (!ImportKML.doZipImport(imported, inputStream, fileName)) {
 						// the user has been told, make sure it isn't logged as loaded
 						throw new InvocationTargetException(new IOException("No KML found"));
 					}
 
 				} else if (fileName.toLowerCase().endsWith(".kml")) {
 					// ok - get loading going
-					ImportKML.doImport(layers, inputStream, fileName);
+					ImportKML.doImport(imported, inputStream, fileName);
+				}
+
+				final ImportedLayersAction action = new ImportedLayersAction(imported, layers,
+						"Import " + new File(fileName).getName());
+				if (!action.isEmpty()) {
+					CorePlugin.run(new WrapDebriefAction(action, layers));
 				}
 			}
 		};

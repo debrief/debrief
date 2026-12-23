@@ -286,6 +286,14 @@ public class BRTImporterTest {
 	}
 
 	@Test
+	public void testBearingsInCircle() {
+		assertEquals(251d, inCircle(-109d), 1e-9);
+		assertEquals(0d, inCircle(360d), 1e-9);
+		assertEquals(10d, inCircle(730d), 1e-9);
+		assertEquals(359.5d, inCircle(-0.5d), 1e-9);
+	}
+
+	@Test
 	public void testDamagedLineIsNamed() {
 		final Exception e = assertThrows(Exception.class, () -> readBRT(
 				new ByteArrayInputStream("1263297600.0, 69.0\ntime,bearing\n".getBytes(StandardCharsets.UTF_8))));

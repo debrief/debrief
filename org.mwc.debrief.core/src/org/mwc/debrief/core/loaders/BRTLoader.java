@@ -109,7 +109,7 @@ public class BRTLoader extends CoreLoader {
 						if (action.getNumLoaded() == 0) {
 							throw new IllegalStateException("No cuts to load");
 						}
-						final IUndoableOperation operation = new WrapDebriefAction(action);
+						final IUndoableOperation operation = new WrapDebriefAction(action, theLayers);
 						CorePlugin.run(operation);
 					} else {
 						throw new InterruptedException();
