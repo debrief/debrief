@@ -85,15 +85,16 @@ public class TimeStepTest {
 		assertEquals("95/12/12 11:45", end, "the end of sample.dpf");
 	}
 
-	/** switching between plots used to give each plot the other's time period */
+	/** switching between plots used to give each plot the other's time period. (show()
+	 * activates a plot, setFocus() doesn't) */
 	@Test
 	void eachPlotKeepsItsPeriod() throws Exception {
 		DebriefBot.showView(VIEW_ID);
 		final SWTBotEditor sample = DebriefBot.openSample("sample.dpf");
 		final SWTBotEditor boat = DebriefBot.openSample("boat1t.dpf");
-		sample.setFocus();
-		boat.setFocus();
-		sample.setFocus();
+		sample.show();
+		boat.show();
+		sample.show();
 
 		checkSelectedPeriod(sample);
 		checkSelectedPeriod(boat);
@@ -105,13 +106,13 @@ public class TimeStepTest {
 		final SWTBotView view = DebriefBot.showView(VIEW_ID);
 		final SWTBotEditor sample = DebriefBot.openSample("sample.dpf");
 		final SWTBotEditor boat = DebriefBot.openSample("boat1t.dpf");
-		sample.setFocus();
+		sample.show();
 		assertTrue(filterButton(view).isChecked(), "on for a new plot");
 		filterButton(view).click();
 
-		boat.setFocus();
+		boat.show();
 		assertTrue(filterButton(view).isChecked(), "still on for the other plot");
-		sample.setFocus();
+		sample.show();
 		assertFalse(filterButton(view).isChecked(), "still off for the first");
 	}
 
