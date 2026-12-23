@@ -25,6 +25,7 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.PlatformUI;
 import org.mwc.cmap.core.CorePlugin;
 
 import Debrief.ReaderWriter.FlatFile.OTH_Helper_Headless;
@@ -52,7 +53,8 @@ public class OTH_Gold_Loader extends CoreLoader {
 		Display.getDefault().syncExec(new Runnable() {
 			@Override
 			public void run() {
-				answer.set(MessageDialog.open(MessageDialog.QUESTION, Display.getCurrent().getActiveShell(),
+				answer.set(MessageDialog.open(MessageDialog.QUESTION,
+						PlatformUI.getWorkbench().getModalDialogShellProvider().getShell(),
 						"Import OTH-Gold", "Do you wish to generate ellipse shapes for TUAs?", SWT.NONE,
 						IDialogConstants.YES_LABEL, IDialogConstants.NO_LABEL, IDialogConstants.CANCEL_LABEL));
 			}

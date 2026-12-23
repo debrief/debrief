@@ -18,7 +18,7 @@ import java.awt.Color;
 
 import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
-import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.PlatformUI;
 import org.mwc.cmap.core.ui_support.wizards.SimplePageListWizard;
 import org.mwc.cmap.core.wizards.EnterBooleanPage;
 import org.mwc.cmap.core.wizards.EnterRangePage;
@@ -131,7 +131,8 @@ public interface SensorImportHelper {
 			}
 			wizard.addWizard(getVis);
 			wizard.addWizard(applyRainbowInRainbowColors);
-			dialog = new WizardDialog(Display.getCurrent().getActiveShell(), wizard);
+			dialog = new WizardDialog(
+					PlatformUI.getWorkbench().getModalDialogShellProvider().getShell(), wizard);
 			dialog.create();
 			dialog.setBlockOnOpen(true);
 			dialog.open();

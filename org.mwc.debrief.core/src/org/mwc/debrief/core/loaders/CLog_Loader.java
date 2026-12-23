@@ -28,6 +28,7 @@ import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.ui.PlatformUI;
 import org.mwc.cmap.core.CorePlugin;
 import org.osgi.service.prefs.BackingStoreException;
 
@@ -83,7 +84,7 @@ public class CLog_Loader extends CoreLoader {
 						Display.getDefault().syncExec(new Runnable() {
 							@Override
 							public void run() {
-								final Shell sw = Display.getCurrent().getActiveShell();
+								final Shell sw = PlatformUI.getWorkbench().getModalDialogShellProvider().getShell();
 								final InputDialog id = new InputDialog(sw, "Load new CLog track",
 										"Please enter the name for this new track.", defaultName,
 										new IInputValidator() {
