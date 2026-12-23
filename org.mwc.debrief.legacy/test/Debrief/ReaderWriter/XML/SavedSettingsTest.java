@@ -133,6 +133,7 @@ public class SavedSettingsTest {
 		track.setSymbolFrequency(new HiResDate(0, TimeFrequencyPropertyEditor._10_MINS));
 		track.setLabelFrequency(new HiResDate(0, TimeFrequencyPropertyEditor.SHOW_ALL_FREQUENCY));
 		track.setArrowFrequency(new HiResDate(0, TimeFrequencyPropertyEditor._30_MINS));
+		((FixWrapper) leg.first()).setSymbolScale(SymbolScalePropertyEditor.HUGE);
 
 		final CompositeTrackWrapper res = (CompositeTrackWrapper) saveAndReopen(track).findLayer("Plan");
 
@@ -142,6 +143,8 @@ public class SavedSettingsTest {
 		final PlanningSegment resLeg = (PlanningSegment) res.getSegments().first();
 		assertEquals(40, resLeg.getDepth().getValueIn(WorldDistance.METRES), 0.001);
 		assertEquals(40, ((FixWrapper) resLeg.first()).getLocation().getDepth(), 0.001);
+		assertEquals(SymbolScalePropertyEditor.HUGE, ((FixWrapper) resLeg.first()).getSymbolScale());
+		assertEquals(SymbolScalePropertyEditor.SMALL, ((FixWrapper) resLeg.last()).getSymbolScale());
 	}
 
 	@Test

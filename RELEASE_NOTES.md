@@ -71,6 +71,13 @@ also needs Java 25, and says so if started on an older Java.
   left alone
 - *Export Shape* says so when an item has no REP format (range rings and
   furthest-on circles, for example). It used to do nothing
+- Undoing a drag of a TMA leg puts it back exactly. After a *Shear* or a drag of
+  the middle in *Stretch* mode, its course, speed or position was left slightly
+  different
+- An AIS ship that gives its name after its first positions now has one track.
+  The early positions were left in a second track, named after its MMSI
+- *Filter to period* is remembered for each open plot. Turning it off was
+  forgotten on switching to another plot and back
 - A copied position keeps its label, so *Paste* says which position it will
   paste
 - Slicing target legs over the whole period no longer depends on where the
@@ -84,7 +91,8 @@ also needs Java 25, and says so if started on an older Java.
   - arcs' *Filled* and *Semi transparent*, and fonts that are both bold and italic
   - hidden narrative entries, a hidden *Dynamic Shapes* folder, and TMA
     solutions' *Vector visible*
-  - the names of a track's legs, and the depth of planning legs
+  - the names of a track's legs, the depth of planning legs, and the symbol size
+    of a single position on one
   - a position's symbol size, a track's snail symbol size, and the line thickness
     of the *Sensors*, *Solutions* and *Dynamic Shapes* folders
   - the label, symbol and arrow frequency of planning tracks, a layer's

@@ -245,6 +245,7 @@ public class PlanningSegment extends TrackSegment
 				fix.setArrowShowing(matched.getArrowShowing());
 				fix.setLabel(matched.getLabel());
 				fix.setSymbolShowing(matched.getSymbolShowing());
+				fix.setSymbolScale(matched.getSymbolScale());
 				fix.setFont(matched.getFont());
 				fix.setVisible(matched.getVisible());
 

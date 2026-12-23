@@ -18,8 +18,10 @@ package Debrief.Wrappers.Track;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 
 import Debrief.Wrappers.FixWrapper;
 import MWC.GUI.CanvasType;
@@ -206,6 +208,46 @@ abstract public class CoreTMASegment extends TrackSegment implements CanBePlotte
 		if (_dragMsg != null) {
 			writeMessage(dest, firstEnd);
 		}
+	}
+
+	/**
+	 * record where this leg is, before it's dragged. Dragging it back again isn't
+	 * exact, since most drags change its course and speed
+	 *
+	 * @return puts the leg back as it is now
+	 */
+	public Runnable recordSolution() {
+		final double course = _courseDegs;
+		final WorldSpeed speed = _speed;
+		final String dragMsg = _dragMsg;
+		final List<Runnable> positions = new ArrayList<Runnable>();
+		for (final Editable item : getData()) {
+			final FixWrapper fix = (FixWrapper) item;
+			final double fixCourse = fix.getFix().getCourse();
+			final double fixSpeed = fix.getFix().getSpeed();
+			final WorldLocation location = fix.getFixLocation();
+			final WorldLocation fixLocation = location == null ? null : new WorldLocation(location);
+			positions.add(() -> {
+				fix.getFix().setCourse(fixCourse);
+				fix.getFix().setSpeed(fixSpeed);
+				if (fixLocation != null) {
+					fix.setFixLocationSilent(new WorldLocation(fixLocation));
+				}
+			});
+		}
+		return () -> {
+			_courseDegs = course;
+			_speed = speed;
+			_dragMsg = dragMsg;
+			for (final Runnable position : positions) {
+				position.run();
+			}
+
+			// ditch our temp vector, we've got to recalc it
+			_vecTempLastDTG = -2;
+
+			fireAdjusted();
+		};
 	}
 
 	@Override

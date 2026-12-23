@@ -15,6 +15,7 @@
 package org.mwc.debrief.ui.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.swt.SWT;
@@ -26,6 +27,7 @@ import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotView;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.junit5.SWTBotJunit5Extension;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotButton;
+import org.eclipse.swtbot.swt.finder.widgets.SWTBotToolbarToggleButton;
 import org.eclipse.ui.IEditorPart;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -83,18 +85,40 @@ public class TimeStepTest {
 		assertEquals("95/12/12 11:45", end, "the end of sample.dpf");
 	}
 
-	/** switching between plots used to give each plot the other's time period */
+	/** switching between plots used to give each plot the other's time period. (show()
+	 * activates a plot, setFocus() doesn't) */
 	@Test
 	void eachPlotKeepsItsPeriod() throws Exception {
 		DebriefBot.showView(VIEW_ID);
 		final SWTBotEditor sample = DebriefBot.openSample("sample.dpf");
 		final SWTBotEditor boat = DebriefBot.openSample("boat1t.dpf");
-		sample.setFocus();
-		boat.setFocus();
-		sample.setFocus();
+		sample.show();
+		boat.show();
+		sample.show();
 
 		checkSelectedPeriod(sample);
 		checkSelectedPeriod(boat);
+	}
+
+	/** turning the filter off used to be forgotten on switching plots */
+	@Test
+	void eachPlotKeepsItsFilter() throws Exception {
+		final SWTBotView view = DebriefBot.showView(VIEW_ID);
+		final SWTBotEditor sample = DebriefBot.openSample("sample.dpf");
+		final SWTBotEditor boat = DebriefBot.openSample("boat1t.dpf");
+		sample.show();
+		assertTrue(filterButton(view).isChecked(), "on for a new plot");
+		filterButton(view).click();
+
+		boat.show();
+		assertTrue(filterButton(view).isChecked(), "still on for the other plot");
+		sample.show();
+		assertFalse(filterButton(view).isChecked(), "still off for the first");
+	}
+
+	/** (the toolbar is rebuilt for each plot, so find it each time) */
+	private static SWTBotToolbarToggleButton filterButton(final SWTBotView view) {
+		return view.toolbarToggleButton("Filter plot data to selected time period");
 	}
 
 	/** the period selected for a plot must be within that of its data */
