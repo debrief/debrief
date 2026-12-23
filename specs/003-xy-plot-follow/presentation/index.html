@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debrief: XY plots follow the open plot (#4516)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+/* Same look as the AEUK release deck: admiralty-chart colours, Overpass,
+   one idea per slide, the finding as the title, evidence below */
+:root{--sea:#bfe3ee;--land:#fbfbf2;--brown:#a8551b;--ink:#13242e;--mag:#d6127e;--night:#0d1c24}
+.reveal-viewport{background:var(--land)}
+.reveal{font-family:Overpass,system-ui,sans-serif;color:var(--ink);font-size:30px}
+.reveal h1,.reveal h2{font-family:Overpass,sans-serif;font-weight:800;color:var(--ink);text-transform:none;letter-spacing:0;line-height:1.05;text-wrap:balance}
+.reveal h1{font-size:2.1em}.reveal h2{font-size:1.45em;margin-bottom:.5em}
+.reveal p,.reveal li{line-height:1.4}
+.reveal .tag{display:inline-block;font-size:.55em;font-weight:600;color:var(--brown);border:2px solid var(--brown);border-radius:4px;padding:0 .4em;margin-left:.3em;vertical-align:middle}
+.reveal section{text-align:left}
+.title-band{background:var(--night);color:var(--land)}
+.reveal .title-band h1{color:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.pair figure{margin:0}.pair img{width:100%;max-height:430px;object-fit:contain;background:#fff;border-radius:6px;margin:0;box-shadow:0 2px 0 var(--brown)}
+figcaption{font-size:.6em;font-weight:600;margin-top:.3em}
+.bad-t{color:#b3261e}.good-t{color:#1d6b3a}
+.ch{width:100%;background:#fff;border-radius:6px;border:1px solid #d9d2bf}
+.ch text{font:13px Overpass,sans-serif;fill:#4a5a63}.ch .grid{stroke:#e8e2d0}
+.ch .bad{fill:none;stroke:#b3261e;stroke-width:3}.ch circle.bad{fill:#b3261e}
+.ch .good{fill:none;stroke:#1d6b3a;stroke-width:3}.ch circle.good{fill:#1d6b3a;stroke:none}
+.reveal pre{width:100%;box-shadow:none;font-size:.5em;margin:0 0 .6em;white-space:pre}
+.reveal pre code{display:block;white-space:pre;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--night);color:#e6f2f5;padding:16px;border-radius:6px;max-height:none;line-height:1.5}
+.reveal table{font-size:.6em;width:100%}.reveal table th{color:var(--brown)}
+.reveal table td,.reveal table th{border-bottom:1px solid #d9d2bf;padding:.3em .5em}
+.small{font-size:.62em;color:#4a5a63}
+.problem{font-size:.62em;background:#fff;border-left:6px solid var(--mag);padding:.45em .8em;margin:-.2em 0 .7em;border-radius:0 4px 4px 0}
+.problem b{color:var(--mag);margin-right:.4em}
+.sym img{width:300px;max-width:100%}
+.shot{width:100%;max-height:520px;object-fit:contain;border-radius:6px;box-shadow:0 2px 0 var(--brown);background:#fff}
+.one{display:grid;grid-template-columns:1fr;gap:8px}
+.rep{white-space:pre}.rep .st{color:#ffd27a;font-weight:600}.rep .cm{color:#8fb3c4}
+.stack img.shot{max-height:265px}
+.tb img.shot{max-height:170px}
+.side{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}
+.illus{font-size:.5em;font-weight:600;color:var(--mag);letter-spacing:.04em;text-transform:uppercase}
+.reveal pre.rep code{font-size:1.15em}
+.k{color:#ffd479}.v{color:#9be7a7}.u{color:#8fd3ff}
+</style></head><body>
+<div class="reveal"><div class="slides">
+<section class="title-band" data-background-color="#0d1c24">
+<h1>Switch runs, keep the graph</h1>
+<p>XY plots that follow the open plot, for Debrief 3.3.0 <span class="tag" style="color:#f0b27a;border-color:#f0b27a">#4516</span></p>
+<p class="small" style="color:#bfe3ee">The runs in this deck are made up: fictional platforms and invented data, made only to show the feature.</p>
+</section>
+
+<section>
+<h2>One graph for every run, instead of one per run</h2>
+<p class="problem"><b>The ask</b>&ldquo;When I swap between REP file tabs it would be useful if the XY plot updated to show the new data.&rdquo;</p>
+<ul>
+<li>Each simulation run is open in its own tab, and each holds the same named tracks.</li>
+<li>Until now an XY plot belonged to the plot it was made from. Comparing ten runs meant making ten graphs.</li>
+<li>Now one graph can follow whichever plot is in front, and keep the same time axis if asked.</li>
+<li>XY plots also come back after a restart. Until now Debrief threw them all away when it closed.</li>
+</ul>
+</section>
+
+<section>
+<h2>Two new buttons on the XY plot toolbar</h2>
+<div class="one tb">
+<figure><img class="shot" src="img/toolbar.png" alt="Follow open plot button and its tooltip"></figure>
+<figure><img class="shot" src="img/toolbar_lock.png" alt="Lock time period button and its tooltip"></figure>
+</div>
+<table>
+<tr><th>Button</th><th>When it&rsquo;s on</th></tr>
+<tr><td><b>Follow open plot</b></td><td>Switch plot tab and the graph redraws the same calculation, for tracks with the same names, from that plot</td></tr>
+<tr><td><b>Lock time period</b></td><td>The time axis keeps its start and end on every redraw</td></tr>
+</table>
+<p class="small">Both are off by default. With both off, an XY plot behaves as before.</p>
+</section>
+
+<section>
+<h2>Three runs of the same engagement</h2>
+<p class="illus">Illustrative only: fictional platforms and data</p>
+<div class="pair" style="grid-template-columns:1fr 1fr 1fr">
+<figure><img src="img/plot_run01.png" alt="run_01 tracks"><figcaption>run_01.rep</figcaption></figure>
+<figure><img src="img/plot_run02.png" alt="run_02 tracks"><figcaption>run_02.rep: HARRIER starts further south-west</figcaption></figure>
+<figure><img src="img/plot_run03.png" alt="run_03 tracks"><figcaption>run_03.rep: only HARRIER</figcaption></figure>
+</div>
+<p class="small">KESTREL, a diesel sub, and HARRIER, the nuclear sub hunting it. The graph: range from HARRIER to KESTREL.</p>
+</section>
+
+<section>
+<h2>Click a tab: the graph redraws from that run</h2>
+<div class="one stack">
+<figure><img class="shot" src="img/xy_run01.png" alt="Range graph from run_01"><figcaption>run_01.rep in front. The title names the plot the data came from</figcaption></figure>
+<figure><img class="shot" src="img/xy_run02.png" alt="Range graph from run_02"><figcaption>Click the run_02.rep tab: same graph, new data, new title</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>A missing track is named, never hidden</h2>
+<figure><img class="shot" src="img/xy_run03.png" alt="Empty range graph with the subtitle No KESTREL in run_03.rep"><figcaption>run_03.rep has no KESTREL, so there is no range to draw, and the subtitle says why</figcaption></figure>
+<table>
+<tr><th>Missing</th><th>Result</th></tr>
+<tr><td>A secondary track</td><td>Its line is left out, and the subtitle names it</td></tr>
+<tr><td>The primary of a relative measure, such as range</td><td>The graph is cleared, and the subtitle names it</td></tr>
+<tr><td>Both back in the next run</td><td>The full graph returns</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Lock the time axis to compare like with like</h2>
+<div class="one stack">
+<figure><img class="shot" src="img/xy_lock_run02.png" alt="Locked period, run_02"><figcaption>Zoomed to 06:38&ndash;08:17 and locked, then run_02.rep</figcaption></figure>
+<figure><img class="shot" src="img/xy_lock_run01.png" alt="Locked period, run_01"><figcaption>Back to run_01.rep: the same period. The range axis still fits the data</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>After a restart, the graphs come back</h2>
+<div class="one stack">
+<figure><img class="shot" src="img/xy_restart_follow.png" alt="Restored following graph, rebuilt from run_01"><figcaption>A graph that was following: both buttons still on, rebuilt from the plot you click</figcaption></figure>
+<figure><img class="shot" src="img/xy_restart_copy.png" alt="Restored graph marked as a saved copy"><figcaption>A graph that wasn&rsquo;t: the same lines and formatting, marked as a saved copy</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>The rules</h2>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>Track names</td><td>Must match exactly, including case</td></tr>
+<tr><td>Closing a plot</td><td>Doesn&rsquo;t close a following graph; its last lines stay until you click another plot</td></tr>
+<tr><td>A title you typed</td><td>Kept; the plot name goes in the subtitle</td></tr>
+<tr><td>Formatting, Grow times, fixed duration</td><td>Kept on every redraw</td></tr>
+<tr><td>Doppler</td><td>Reuses the frequency and speed of sound you entered</td></tr>
+<tr><td>Sensor range plots</td><td>Can&rsquo;t follow (button disabled); they reopen as saved copies</td></tr>
+<tr><td>Follow turned off</td><td>The graph stays tied to the plot it shows now</td></tr>
+</table>
+<p class="small">Not in scope: several runs on one graph, lining up runs that start at different times, cross-sections, Debrief Lite.</p>
+</section>
+
+<section>
+<h2>Checked</h2>
+<ul>
+<li>36 unit tests, 24 of them new, and a UI test (<code>XYPlotFollowTest</code>) in CI.</li>
+<li>In the running app: all 13 measures give the same values as before the change, and a followed graph matches one made afresh from that plot.</li>
+<li>Also driven: missing tracks, closing plots, locking, a typed title, a floated graph, a sensor range plot, and restarts, including a damaged saved graph.</li>
+<li>Known limit: after a restart, a floated graph can open behind the main window.</li>
+</ul>
+<p class="small">Spec and design: <code>specs/003-xy-plot-follow</code>. Pull request #5476. Screenshots from a Linux build of develop.</p>
+</section>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>{Reveal.initialize({hash:false,width:1280,height:800,margin:0.05,transition:'fade'});}</script>
+</body></html>
