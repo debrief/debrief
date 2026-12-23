@@ -137,7 +137,9 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 | Unchanged file reloaded 20 times; missing, empty and unreadable files | Unit test comparing DPF output | FR-013, SC-002, SC-003, SC-005 |
 | DPF saved after loading a REP file holds no source details; Reload isn't offered once it is reopened | Unit test, and SWTBot | FR-012 |
 | Stable-file check with a fake clock | Unit test | FR-017, SC-004 |
-| Reload from the menu with the tote and an XY plot open | SWTBot, `org.mwc.debrief.ui.test` | FR-001, FR-009, FR-010, FR-014, FR-015 |
+| Reload from the menu with the tote and an XY plot open | SWTBot, `org.mwc.debrief.ui.test`, or a driven check | FR-001, FR-009, FR-010, FR-014, FR-015 |
 | Watch file on Windows, local disk and network share | GUI check script, `docs/testing/gui-checks/` | FR-017 to FR-019 |
+
+A driven check is explained in [003](../003-xy-plot-follow/spec.md#verification).
 
 **Size**: M to L for Phase 1 (the issue said M, before the sensor, import-answer and multi-file cases were found), S to M for Phase 2

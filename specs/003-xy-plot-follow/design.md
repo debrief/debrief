@@ -185,8 +185,8 @@ The memento gains plain values: `FollowOpenPlot`, `LockTimePeriod`, `LockedStart
 |---|---|---|
 | 1 | Recipe, catalogue and binder. New plots use them | Unit test: the same dataset as the present code for each calculation |
 | 2 | `PlotFollower` takes over the time, data and close listeners. Follow still off | SWTBot: close behaviour as before. Unit test: no listeners after detach |
-| 3 | Follow toggle, titles, missing-track text | SWTBot: two plots |
-| 4 | Lock toggle | SWTBot: axis limits |
+| 3 | Follow toggle, titles, missing-track text | SWTBot: two plots. Driven check: copied graph values |
+| 4 | Lock toggle | SWTBot, or a driven check: axis limits |
 | 5 | Memento, manual, GUI check | Unit test: round trip, and an old memento |
 
 Steps 1 and 2 can be one pull request, and steps 3 to 5 a second.

@@ -154,7 +154,9 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 | DPF round trip for a track and a track in a layer; sample files unchanged; no new element for a track with no readings, or whose readings were all deleted | Unit test, and existing round-trip tests | FR-007, FR-009, SC-002, SC-004 |
 | Lite loads the REP file, and saves the DPF with the values | Lite headless test | FR-010 |
 | XY data points against the readings | Unit test, `org.mwc.cmap.xyplot/test` | FR-004, FR-006 |
-| Tote rows while stepping | SWTBot, extend `ToteTest` | FR-003 |
+| Tote rows while stepping | SWTBot, extend `ToteTest`, or a driven check | FR-003 |
 | The import is run in the `zone-locale-tests` job | CI | FR-001 |
+
+A driven check is explained in [003](../003-xy-plot-follow/spec.md#verification).
 
 **Size**: L (the issue said M to L, on the basis that tracks could already hold measured data)

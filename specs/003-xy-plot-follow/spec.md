@@ -135,7 +135,10 @@ Checked against `develop` at 58cd1b4c. **VERIFIED** means read in the code; **PR
 | Recipe rebuilt against a second `Layers`: all names, one missing, primary missing, wrong case, ambiguous name | Unit test, `org.mwc.cmap.xyplot/test` | FR-002, FR-003, SC-002 |
 | Recipe and toggles through the memento, and a memento from an earlier version | Unit test beside `XYPlotStateXmlTest` | FR-012, FR-013 |
 | Two plots, switch tabs, check title; close the first plot; toggle off | SWTBot, `org.mwc.debrief.ui.test` | FR-001, FR-004, FR-007 to FR-010 |
-| Locked axis limits before and after a switch | SWTBot | FR-005, FR-006 |
-| Formatting looks the same after a switch | GUI check script, `docs/testing/gui-checks/` | FR-011 |
+| Locked axis limits before and after a switch | SWTBot, or a driven check with screenshots | FR-005, FR-006 |
+| Graph values after a switch match the newly active plot | Driven check: copy the graph as a text matrix, and compare it with a new graph made from that plot | FR-001, FR-002 |
+| Formatting looks the same after a switch | Driven check: screenshots before and after | FR-011 |
+
+**SWTBot or driven check.** Use SWTBot where the step is easy to script, because it then runs in CI on every later change. Where it isn't, Claude checks the running Linux build with the UI driver (`contribs/ui-driver/ng`), following the [UI map](../../docs/testing/ui-map/README.md), and records the steps and results in the pull request. A driven check proves the change once but doesn't guard against later breakage, so the rules behind it still need unit tests. For this feature, start with SWTBot for switching tabs, titles and closing, and don't spend long on it for axis limits.
 
 **Size**: M
