@@ -78,6 +78,14 @@ public class NMEA_Radar_FileImporter {
 		private final Layers _layers;
 		private final WorldLocation _origin;
 
+		/**
+		 * the tracks we created, and the positions we added to tracks that were
+		 * already there, so that we can undo
+		 */
+		private final List<TrackWrapper> _addedTracks = new ArrayList<TrackWrapper>();
+		private final List<FixWrapper> _addedFixes = new ArrayList<FixWrapper>();
+		private final List<TrackWrapper> _fixOwners = new ArrayList<TrackWrapper>();
+
 		public ImportNmeaRadarFileAction(final List<RadarEntry> track, final WorldLocation origin, final Layers layers) {
 			super();
 			_origin = origin;
@@ -88,6 +96,9 @@ public class NMEA_Radar_FileImporter {
 		@Override
 		public void execute() {
 			final List<TrackWrapper> newTracks = new ArrayList<TrackWrapper>();
+			_addedTracks.clear();
+			_addedFixes.clear();
+			_fixOwners.clear();
 			for (RadarEntry entry: _entries) {
 				// get the parent track
 				final Layer layer = _layers.findLayer("" + entry.trackId);
@@ -98,6 +109,7 @@ public class NMEA_Radar_FileImporter {
 					track.setColor(DebriefColors.RandomColorProvider.getRandomColor(entry.trackId));
 					_layers.addThisLayer(track);
 					newTracks.add(track);
+					_addedTracks.add(track);
 				} else {
 					track = (TrackWrapper) layer;
 				}
@@ -107,6 +119,10 @@ public class NMEA_Radar_FileImporter {
 
 				// add to the track
 				track.addFix(fix);
+				if (!newTracks.contains(track)) {
+					_addedFixes.add(fix);
+					_fixOwners.add(track);
+				}
 			}
 			
 			// split the tracks
@@ -136,11 +152,23 @@ public class NMEA_Radar_FileImporter {
 
 		@Override
 		public boolean isUndoable() {
-			return false;
+			return true;
+		}
+
+		@Override
+		public String toString() {
+			return "Import NMEA radar";
 		}
 
 		@Override
 		public void undo() {
+			for (int i = 0; i < _addedFixes.size(); i++) {
+				_fixOwners.get(i).removeFix(_addedFixes.get(i));
+			}
+			for (final TrackWrapper track : _addedTracks) {
+				_layers.removeThisLayer(track);
+			}
+			_layers.fireExtended();
 		}
 	}
 

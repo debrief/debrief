@@ -88,6 +88,7 @@ Claude can't use the native folder chooser behind *Browse* in the *Create a proj
 | [import-warnings.md](import-warnings.md) | #5426 | passed on `e635b98`, 22 Dec 2026 |
 | [filtered-period.md](filtered-period.md) | #5427 | passed on `e635b98`, 22 Dec 2026 |
 | [paste-tracks.md](paste-tracks.md) | #5440 | not yet run on a `develop` build |
+| [oddities-78-86.md](oddities-78-86.md) | #5479 | not yet run on a `develop` build |
 
 ## Template
 

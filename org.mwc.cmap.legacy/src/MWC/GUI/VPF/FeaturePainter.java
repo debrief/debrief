@@ -76,6 +76,49 @@ public class FeaturePainter implements Plottable, Serializable, ExcludeFromRight
 		_description = description;
 	}
 
+	/**
+	 * @param color the colour to start with
+	 */
+	public FeaturePainter(final String name, final String description, final Color color) {
+		this(name, description);
+		_myColor = color;
+	}
+
+	/**
+	 * a colour that can be seen on a light or a dark background, for a feature in
+	 * this coverage
+	 */
+	public static Color defaultColorFor(final String coverageType) {
+		switch (coverageType == null ? "" : coverageType.toLowerCase()) {
+		case "hydro":
+		case "ofr":
+		case "dn":
+		case "ecr":
+			return DebriefColors.MEDIUM_BLUE;
+		case "trans":
+		case "rr":
+		case "rd":
+			return DebriefColors.RED;
+		case "elev":
+		case "phys":
+		case "co":
+		case "hyp":
+			return DebriefColors.BROWN;
+		case "veg":
+			return DebriefColors.GREEN;
+		case "bnd":
+		case "po":
+		case "pp":
+			return DebriefColors.MAGENTA;
+		case "pop":
+		case "ind":
+		case "util":
+			return DebriefColors.ORANGE;
+		default:
+			return DebriefColors.GRAY;
+		}
+	}
+
 	@Override
 	public int compareTo(final Plottable arg0) {
 		final Plottable other = arg0;

@@ -2887,7 +2887,7 @@ and so on....</programlisting></para>
             <primary>Time variable plots</primary>
           </indexterm>Time-variable plots can be opened via the Outline View. When one or more items that are candidate subjects <footnote>
             <para>Items are suitable for inclusion in a time-variable plot when they have both temporal and spatial attributes, so this includes tracks, individual locations and annotations, but does not include grids, scales, or background datasets.</para>
-          </footnote> for a time-variable plot are selected in the Outline View, it adds the <guibutton>Show XY Plot</guibutton> operation <indexterm>
+          </footnote> for a time-variable plot are selected in the Outline View, it adds the <guimenuitem>View XY plot</guimenuitem> operation <indexterm>
             <primary>Toolbox</primary>
             <secondary>Show time variables</secondary>
           </indexterm>to its right-click menu. After requesting the plot, the user is invited to indicate which calculation is to be plotted, and which track is to be used as the primary <glossterm linkend="g_track">track</glossterm> (where relevant).The example below shows the results of a <guilabel>Range</guilabel> calculation between two tracks. Note that dragging the mouse downwards in a rectangle inside the plot zooms in on the data, dragging the mouse upwards into a rectangle zooms out on the data, and that the <guibutton>Fit to Window</guibutton> button zooms out to show all of the current data. Where data is not present, a gap is inserted into the data-line. <figure xml:id="time_var_plot_demo">
@@ -3033,63 +3033,56 @@ and so on....</programlisting></para>
 
               <tbody>
                 <row>
-                  <entry colname="col1">DataLineWidth</entry>
-
-                  <entry colname="col2">The width to plot the data-lines on the graph</entry>
+                  <entry colname="col1">Data line width</entry>
+                  <entry colname="col2">The width of the data lines</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">DateTickUnits</entry>
-
-                  <entry colname="col2">The interval (and format) to use on the date axis</entry>
+                  <entry colname="col1">Title text</entry>
+                  <entry colname="col2">The title of the graph</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">RelativeTimes</entry>
-
-                  <entry colname="col2">Whether to plot absolute or relative times (used when analysing time-zero data). See <xref linkend="show_time_vars"/> .</entry>
+                  <entry colname="col1">Fixed duration</entry>
+                  <entry colname="col2">How long a period the time axis shows in <emphasis>Grow Times</emphasis> mode, when <emphasis>Display fixed duration</emphasis> is on</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">ShowSymbols</entry>
-
-                  <entry colname="col2">Whether to show datum symbols (useful to indicate different data recording rates)</entry>
+                  <entry colname="col1">Display fixed duration</entry>
+                  <entry colname="col2">Whether the time axis shows only the fixed duration in <emphasis>Grow Times</emphasis> mode, or grows to show all the data</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">Title</entry>
-
-                  <entry colname="col2">The Title of the graph</entry>
+                  <entry colname="col1">Centre window</entry>
+                  <entry colname="col2">With a fixed duration, whether the current time is in the middle of the period shown, rather than at its end</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">X_AxisTitle</entry>
-
-                  <entry colname="col2">The x-axis label on the graph</entry>
+                  <entry colname="col1">X axis title, Y axis title</entry>
+                  <entry colname="col2">The labels on the two axes</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">Y_AxisTitle</entry>
-
-                  <entry colname="col2">The y-axis label on the graph</entry>
+                  <entry colname="col1">Relative times</entry>
+                  <entry colname="col2">Whether to show times relative to a time zero. Only shown when the plot has one (used when analysing time-zero data)</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1"><emphasis>xxx</emphasis> Font</entry>
-
-                  <entry colname="col2">The font to use for the respective label</entry>
+                  <entry colname="col1">Window size</entry>
+                  <entry colname="col2">The period over which a rate (such as bearing rate) is calculated. Only shown for rate calculations</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">DisplayFixedDuration</entry>
-
-                  <entry colname="col2">When data is being displayed in <emphasis>Grow Times</emphasis>mode, this checkbox specifies whether time-axis should grow to continuously show all data, or whether it should just show data for a fixed time period.</entry>
+                  <entry colname="col1">Show symbols</entry>
+                  <entry colname="col2">Whether to show a symbol at each data point (useful to show different data recording rates)</entry>
                 </row>
-
                 <row>
-                  <entry colname="col1">FixedDuration</entry>
-
-                  <entry colname="col2">The period of time (duration) that the time-axis should display when in <emphasis>Grow Times</emphasis> mode with <emphasis>DisplayFixedDuration</emphasis> set to True.</entry>
+                  <entry colname="col1">Symbol size</entry>
+                  <entry colname="col2">Small, medium or large symbols</entry>
+                </row>
+                <row>
+                  <entry colname="col1">Title font, Axis font, Tick font, Legend font</entry>
+                  <entry colname="col2">The font for each part of the graph</entry>
+                </row>
+                <row>
+                  <entry colname="col1">Show legend</entry>
+                  <entry colname="col2">Whether to show the legend</entry>
+                </row>
+                <row>
+                  <entry colname="col1">Label format</entry>
+                  <entry colname="col2">The time format of the axis labels, or N/A to leave it as it is</entry>
                 </row>
               </tbody>
             </tgroup>
@@ -3154,8 +3147,37 @@ and so on....</programlisting></para>
           <para>By default the <indexterm>
               <primary>Time Zero</primary>
               <secondary>in time-variable plots</secondary>
-            </indexterm>time-variable plot shows absolute times (e.g. <computeroutput>12:34.00</computeroutput>). Some forms of analysis conducted with Debrief rely on the use of relative times. To show these relative times on the lower axis of the time-variable plot, select <guilabel>RelativeTimes</guilabel> from the time-variable plot property window. Once this mode is selected, times will be shown relative to the last time-zero value set. By default, the times are shown in a normal <computeroutput>HH:mm:ss</computeroutput> format, but the <guilabel>DateTickUnits</guilabel> drop-down list contains a number of display formats which specifically support presentation of elapsed times.</para>
+            </indexterm>time-variable plot shows absolute times (e.g. <computeroutput>12:34.00</computeroutput>). Some forms of analysis conducted with Debrief rely on the use of relative times. To show these relative times on the lower axis of the time-variable plot, set <guilabel>Relative times</guilabel> in the time-variable plot property window. The property is only listed once a time-zero value has been set. Once this mode is selected, times will be shown relative to the last time-zero value set. The <guilabel>Label format</guilabel> list offers other formats for the times, such as <computeroutput>mm:ss.SSS</computeroutput>.</para>
         </sect2>
+      </sect1>
+
+      <sect1 xml:id="cross_section">
+        <title>Cross Section view</title>
+
+        <para>The <indexterm>
+            <primary>Cross Section view</primary>
+          </indexterm><indexterm>
+            <primary>Depth</primary>
+            <secondary>along a line</secondary>
+          </indexterm>Cross Section view shows the depth of each visible track against the distance along a line drawn on the plot, at the current time. Use it to see how deep the participants are relative to each other along a chosen direction.</para>
+
+        <orderedlist>
+          <listitem>
+            <para>Open the view from <guimenu>Window</guimenu> &gt; <guimenuitem>Show View</guimenuitem> &gt; <guimenuitem>Other...</guimenuitem> &gt; <guimenuitem>CMAP</guimenuitem> &gt; <guimenuitem>Cross Section</guimenuitem>.</para>
+          </listitem>
+
+          <listitem>
+            <para>Draw a line on the plot (<guimenu>Drawing</guimenu> &gt; <guimenuitem>Line</guimenuitem>), or use one already in the plot, and select it in the Outline View. Until a line is selected the view says <emphasis>Waiting for line</emphasis>.</para>
+          </listitem>
+
+          <listitem>
+            <para>Set a time with the Time Controller (see <xref linkend="time_controller"/>). Each track is shown as a point: its distance in kilometres from the start of the line, and its height in metres, so depths are negative. A track beyond either end of the line isn&apos;t shown.</para>
+          </listitem>
+        </orderedlist>
+
+        <para>To see a trail, choose a period (up to 2 hours) in the list at the top of the view. <guilabel>Fade</guilabel> draws older points paler. The view follows the Time Controller as the time changes, and redraws when the line is moved or resized.</para>
+
+        <para>The view remembers the line chosen in each plot, so it shows it again when you return to that plot, and again after Debrief is restarted. Right-click the graph to save it as an image, print it or zoom.</para>
       </sect1>
     </chapter>
 
@@ -3694,7 +3716,7 @@ and so on....</programlisting></para>
             </screenshot>
           </figure>
 
-          <para>Right-click on the <guilabel>Coastlines</guilabel> entry, and from the <guilabel>Coastlines</guilabel> drop-down list, select <guilabel>Color</guilabel>, and then <guilabel>Light Grey</guilabel>. Note that <guilabel>White</guilabel> is the default colour for all VPF features.</para>
+          <para>Right-click on the <guilabel>Coastlines</guilabel> entry, and from the <guilabel>Coastlines</guilabel> drop-down list, select <guilabel>Color</guilabel>, and then <guilabel>Light Grey</guilabel>. Each feature type starts in a colour for its theme, such as blue for hydrography, brown for elevation and red for transportation, so the colour only needs changing when you want a different one. Point features, such as spot heights and wells, are drawn as dots.</para>
 
           <para>Next, right-click on the coastlines entry again, and make the <guilabel>coastline</guilabel> Visible.</para>
 

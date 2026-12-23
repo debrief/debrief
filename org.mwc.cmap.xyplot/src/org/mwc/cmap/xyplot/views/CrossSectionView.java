@@ -17,6 +17,9 @@ package org.mwc.cmap.xyplot.views;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Enumeration;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IToolBarManager;
@@ -71,6 +74,8 @@ public class CrossSectionView extends ViewPart implements ISnailPeriodChangedLis
 					public void run() {
 						if (event.getSource().equals(_line)) {
 							_viewer.fillPlot(_myLayers, _line, _datasetProvider);
+							// the line may be longer or shorter now
+							_viewer.resetBothAxes(_line);
 						}
 					}
 				};
@@ -123,7 +128,20 @@ public class CrossSectionView extends ViewPart implements ISnailPeriodChangedLis
 
 	private TimeProvider _timeProvider;
 
-	private PropertyChangeListener _lineListener = new LineChangeListener();
+	private final PropertyChangeListener _lineListener = new LineChangeListener();
+
+	/**
+	 * the line chosen in each plot, so it's still chosen when we come back to the
+	 * plot
+	 */
+	private final Map<Layers, LineShape> _linePerPlot = new WeakHashMap<Layers, LineShape>();
+
+	/**
+	 * the name of the line in use when Debrief was last closed
+	 */
+	private String _restoredLineName;
+
+	private static final String LINE_NAME = "CROSS_SECTION_LINE";
 
 	/**
 	 * current line annotation being selected
@@ -176,7 +194,6 @@ public class CrossSectionView extends ViewPart implements ISnailPeriodChangedLis
 	void clearLineListener() {
 		if (_line != null) {
 			_line.removePropertyListener(_lineListener);
-			_lineListener = null;
 			_line = null;
 		}
 	}
@@ -217,13 +234,7 @@ public class CrossSectionView extends ViewPart implements ISnailPeriodChangedLis
 					if (eb instanceof ShapeWrapper) {
 						final PlainShape shape = ((ShapeWrapper) eb).getShape();
 						if (shape instanceof LineShape && !shape.equals(_line)) {
-							clearLineListener();
-							_line = (LineShape) shape;
-							_line.addPropertyListener(_lineListener);
-							_viewer.fillPlot(_myLayers, _line, _datasetProvider);
-
-							// and resize the axes
-							_viewer.resetBothAxes(_line);
+							useLine((LineShape) shape);
 						}
 					}
 				}
@@ -290,6 +301,8 @@ public class CrossSectionView extends ViewPart implements ISnailPeriodChangedLis
 		super.init(site, memento);
 		if (memento != null) {
 			_memento = memento;
+			// read now: the current plot is picked up before our controls exist
+			_restoredLineName = memento.getString(LINE_NAME);
 		}
 	}
 
@@ -430,6 +443,18 @@ public class CrossSectionView extends ViewPart implements ISnailPeriodChangedLis
 		// and listen for items being reformatted
 		_myLayers.addDataModifiedListener(_myLayersListener);
 
+		// go back to the line last used with this plot, if it's still there
+		LineShape line = _linePerPlot.get(_myLayers);
+		if (line == null && _restoredLineName != null) {
+			line = findLine(_myLayers, _restoredLineName);
+			if (line != null) {
+				_restoredLineName = null;
+			}
+		}
+		if (line != null && findLine(_myLayers, line) != null) {
+			useLine(line);
+		}
+
 		// do an initial population.
 		processNewData(_myLayers, null, null);
 	}
@@ -443,6 +468,88 @@ public class CrossSectionView extends ViewPart implements ISnailPeriodChangedLis
 		// let our parent go for it first
 		super.saveState(memento);
 		_viewer.saveState(memento);
+		final String lineName = nameOf(_myLayers, _line);
+		if (lineName != null) {
+			memento.putString(LINE_NAME, lineName);
+		} else if (_restoredLineName != null) {
+			memento.putString(LINE_NAME, _restoredLineName);
+		}
+	}
+
+	/**
+	 * show the cross section along this line
+	 */
+	void useLine(final LineShape line) {
+		clearLineListener();
+		_line = line;
+		_line.addPropertyListener(_lineListener);
+		if (_myLayers != null) {
+			_linePerPlot.put(_myLayers, line);
+		}
+		_viewer.fillPlot(_myLayers, _line, _datasetProvider);
+
+		// and resize the axes
+		_viewer.resetBothAxes(_line);
+	}
+
+	/**
+	 * @return the line in these layers with this name, or null
+	 */
+	static LineShape findLine(final Layers layers, final String name) {
+		final LineShape[] res = new LineShape[1];
+		forEachLine(layers, wrapper -> {
+			if (res[0] == null && name.equals(wrapper.getName())) {
+				res[0] = (LineShape) wrapper.getShape();
+			}
+		});
+		return res[0];
+	}
+
+	/**
+	 * @return the line, if it's still in these layers, or null
+	 */
+	static LineShape findLine(final Layers layers, final LineShape target) {
+		final LineShape[] res = new LineShape[1];
+		forEachLine(layers, wrapper -> {
+			if (wrapper.getShape() == target) {
+				res[0] = target;
+			}
+		});
+		return res[0];
+	}
+
+	/**
+	 * @return the name shown for this line, or null if it isn't in these layers
+	 */
+	static String nameOf(final Layers layers, final LineShape target) {
+		final String[] res = new String[1];
+		if (target != null) {
+			forEachLine(layers, wrapper -> {
+				if (wrapper.getShape() == target) {
+					res[0] = wrapper.getName();
+				}
+			});
+		}
+		return res[0];
+	}
+
+	private static void forEachLine(final Layers layers, final java.util.function.Consumer<ShapeWrapper> consumer) {
+		if (layers == null) {
+			return;
+		}
+		final Enumeration<Editable> layerIter = layers.elements();
+		while (layerIter.hasMoreElements()) {
+			final Editable next = layerIter.nextElement();
+			if (next instanceof Layer) {
+				final Enumeration<Editable> items = ((Layer) next).elements();
+				while (items.hasMoreElements()) {
+					final Editable item = items.nextElement();
+					if (item instanceof ShapeWrapper && ((ShapeWrapper) item).getShape() instanceof LineShape) {
+						consumer.accept((ShapeWrapper) item);
+					}
+				}
+			}
+		}
 	}
 
 	@Override

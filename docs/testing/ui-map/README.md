@@ -2,7 +2,7 @@
 
 How to reach each part of the interface, what it should do, and **what evidence shows that it did**. Use it to choose a check for a change without having to rediscover the application.
 
-Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. [XY plots](#xy-plots), the remaining importers, *Drag Component*, *Zoom In*, [Cross Section](#cross-section) and [chart backdrops](#chart-backdrops) were mapped on 23 December. Not yet compared with macOS or Windows, except where it says so.
+Mapped on the Linux build of `develop` commit 516e107 (22 December 2026), on a virtual screen, and updated for the fixes merged since, up to #5465. [XY plots](#xy-plots), the remaining importers, *Drag Component*, *Zoom In*, [Cross Section](#cross-section) and [chart backdrops](#chart-backdrops) were mapped on 23 December, and the fixes to the oddities found then are included. Not yet compared with macOS or Windows, except where it says so.
 
 | Section | What it covers |
 |---|---|
@@ -88,7 +88,7 @@ Sample files are in the product's `sample_data` folder.
 | Cross Section | tracks with depths, and a line | [Select the line](#cross-section), step the time | A screenshot, against distances worked out from the positions |
 | Chart library | [a folio](#chart-backdrops) | *Chart Features > Chart Library*, then *Load Chart* | The chart's corners against the grid, and its layer after reopening |
 | ETOPO | a file with known depths | *Chart Features > ETOPO*, show contours | Each contour on the longitude or latitude worked out from the file |
-| VPF | [the sample](#chart-backdrops) | Reveal *Roads* and *Lakes*, set a colour | They fill 97.75 to 97.5W, 31 to 31.25N, and are there after reopening |
+| VPF | [the sample](#chart-backdrops) | Reveal *Roads*, *Lakes* and *Spot Elevations*, set a colour | They fill 97.75 to 97.5W, 31 to 31.25N (40 spot heights), and are there after reopening |
 | Measuring | any | *View > Measure range bearing*, drag | Range and bearing drawn by the line, only while the button is down |
 | Cut, copy, paste | `boat1.rep` | See [the paste check](../gui-checks/paste-tracks.md) | *Copy of...* in *Outline* |
 
@@ -157,7 +157,7 @@ Three routes: double-click in *Project Explorer* (new editor), drag onto the map
 
 **NMEA radar** (`$RATTM` lines in a `.txt`) needs the radar's position first, in *Preferences > Debrief-specific settings*. If it's blank, nothing loads and a message says where to set it.
 
-None of these can be undone.
+All three can be undone and redone from the Edit menu, as *Import <file>*, *Import BRT <sensor>* and *Import NMEA radar*. A saved plot after undo matches the one before exactly.
 
 ## Tracks
 
@@ -198,7 +198,7 @@ An XY plot (the manual says "time-variable plot") is a graph of one measure agai
 1. Set the period in the *Time Controller*. The graph uses the period as it is now, and doesn't change when the period does.
 2. In *Outline*, select one or more tracks (Ctrl+click for more). Labels and shapes count too: they have no times, so their absolute measures are two points, at the start and end of the period.
 3. Right-click > *View XY plot*.
-4. Choose the measure from the list and press *OK*. *Cancel* is the default button, so Enter closes the dialog with no graph.
+4. Choose the measure from the list and press *OK* (or Enter: *OK* is the default button, here and on the primary page).
 5. For a relative measure, choose the primary track. For *Doppler*, two more pages ask for the transmitted frequency (f-nought) and the speed of sound.
 
 If the graph has a primary track, its period is also cut to that track's own period.
@@ -239,7 +239,7 @@ All 13 are always listed. With one track selected, a relative measure ends in "Y
 - The marker is hidden, except when the time is centred.
 - With *Display fixed duration* and *Centre Window* on, it shows that length of time around the current time. *Centre Window* does nothing by itself, because there is no length to centre.
 
-**Listen for data changes** (tooltip *Auto-sync with calculated track data*) is on for a new graph. A resample, a new colour or a hidden position shows at once, and so does its undo. With it off the graph keeps its old data until it is turned on again. Hiding a whole track does not remove its line.
+**Listen for data changes** (tooltip *Auto-sync with calculated track data*) is on for a new graph. A resample, a new colour or a hidden position shows at once, and so does its undo. With it off the graph keeps its old data until it is turned on again. Hiding a whole track removes its line, and revealing it brings the line back. If nothing is left to draw, the graph is empty.
 
 ### Two plots open
 
@@ -277,7 +277,7 @@ Graphs reopen with their lines, formatting and toggles. One that wasn't followin
 
 **Colours** come from the data: each part of a line has the colour of its positions, and the legend has the colour of the first. Change them on the track. There is no colour property.
 
-The manual's *RelativeTimes* and *DateTickUnits* are not offered.
+*Relative times* is listed only once a time zero has been set.
 
 ### What is kept
 
@@ -406,14 +406,14 @@ Three *Chart Features* need data that Debrief doesn't include. Set each folder i
 | ETOPO | *ETOPO* | `ETOPO2.raw`: 10800 by 5400 big-endian 16-bit heights in metres, by row from 90N 180W | Made by script. The real file is NOAA's ETOPO2, not tried here |
 | VPF | *VPF* | A VMap or DCW library: the folder with `lat.` and `dht.` in it | VMap level 2 for part of Texas, 4 MB, in the [OGDI test suite](https://sourceforge.net/projects/ogdi/files/OGDI_Test_Suite/3.1/). Remove the stray last byte (a newline) of `texash/tileref/tileref.aft`, or Debrief draws none of it |
 
-**Chart Library:** choose a folio, and a layer of red outlines appears, one for each chart. Right-click an outline > *Load Chart* to add that chart as its own layer and zoom to it. Both come back when the plot is reopened. If the chart's file is missing, a *(Not found)* layer appears and only the log explains.
+**Chart Library:** choose a folio, and a layer of red outlines appears, one for each chart. Right-click an outline > *Load Chart* to add that chart as its own layer and zoom to it. Both come back when the plot is reopened. If the chart's file is missing, a message names the file it looked for, and no layer is added.
 
-**ETOPO:** depth shading, a key, and contours at the interval in *Properties*. It is opaque unless its transparency is set, so it can hide the chart outlines. *Line thickness* and *Bathy resolution* go back to their defaults on reopening.
+**ETOPO:** depth shading, a key, and contours at the interval in *Properties*. It is opaque unless its transparency is set, so it can hide the chart outlines. Its settings, including *Line thickness*, *Bathy resolution*, *Contour grid interval* and *Optimise grid interval*, come back on reopening. Its preferences page shows 255 (solid) when no transparency is set.
 
 **VPF:** adds *VPF* > library > coverage (*Hydrography*, *Transportation*...) > feature type (*Roads*, *Lakes and Reservoirs*...). All are hidden at first, so reveal each level. Types that aren't in the data draw nothing, and the log says so once. Then:
 
-- **Set a colour.** Every type starts white, which can't be seen on the default background. White lakes also blank out the tracks under them.
-- Point features (wells, landmarks, spot heights) are never drawn. Lines, areas and text are.
+- Each type starts in a colour for its theme: blue for hydrography, brown for elevation and physiography, red for transportation, green for vegetation, magenta for boundaries, orange for population, industry and utilities, grey otherwise.
+- Point features (wells, landmarks, spot heights) are drawn as dots in the feature's colour, as are lines, areas and text.
 
 Colours and visibility come back on reopening. Adding any of the three can be undone.
 
@@ -441,7 +441,7 @@ Colours and visibility come back on reopening. Adding any of the three can be un
 2. Set a time. Each track is a point: kilometres from the start of the line, and height in metres, so depths are negative. A track beyond either end isn't shown.
 3. For a trail, choose a period (up to 2 hours) in the view's list. *Fade* makes older points paler.
 
-It follows the Time Controller. After changing the line, or coming back from another plot, select something else and then the line again: until then the distance axis keeps the old length, or the view is empty. A restart keeps the period but not the line. Right-click gives *Save as...*, *Print...* and zoom. There is no text copy.
+It follows the Time Controller, and the distance axis follows the line when it is moved or resized. It remembers the line chosen in each plot, so coming back to a plot shows it again, and a restart keeps both the period and the line (by its name). After a restart the plot has no time until the Time Controller is moved, so the view says *Waiting for time change*. Right-click gives *Save as...*, *Print...* and zoom. There is no text copy.
 
 ### The rest
 

@@ -539,6 +539,11 @@ public final class ShowTimeVariablePlot3 implements FilterOperation {
 			// ////////////////////////////////////////////////////
 			// step through the track
 			//
+			// a hidden track is left out, as its hidden positions are
+			if (!thisSecondaryTrack.getVisible()) {
+				continue;
+			}
+
 			final Collection<Editable> secondaryItems = thisSecondaryTrack.getItemsBetween(start_time, end_time);
 
 			// indicator for whether we join this data point to the previous one

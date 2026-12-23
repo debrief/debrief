@@ -87,6 +87,11 @@ public class BRTImporter {
 		}
 
 		@Override
+		public String toString() {
+			return "Import BRT " + sensorAdded.getName();
+		}
+
+		@Override
 		public void undo() {
 			track.removeElement(sensorAdded);
 		}
@@ -203,17 +208,11 @@ public class BRTImporter {
 				final double relBearingDegs = data.getBearings()[i];
 
 				// convert from rel brg to bearing by adding to course
-				double bearingDegs = course + relBearingDegs;
-				if (bearingDegs >= 360d) {
-					bearingDegs -= 360d;
-				}
+				final double bearingDegs = inCircle(course + relBearingDegs);
 
 				// if it's towed (ambiguous) we need to generate the
 				// mirror (ambiguous) bearing
-				Double ambigDegs = isAmbiguous ? course - relBearingDegs : null;
-				if (ambigDegs != null && ambigDegs >= 360d) {
-					ambigDegs -= 360d;
-				}
+				final Double ambigDegs = isAmbiguous ? inCircle(course - relBearingDegs) : null;
 
 				final SensorContactWrapper newS = new SensorContactWrapper(track.getName(), dtg, null, bearingDegs,
 						ambigDegs, null, null, null, "pt:" + i, LineStylePropertyEditor.SOLID, sensor.getName());
@@ -231,6 +230,14 @@ public class BRTImporter {
 
 		}
 		return skipped;
+	}
+
+	/**
+	 * @return the bearing, between 0 (inclusive) and 360 degrees
+	 */
+	static double inCircle(final double degs) {
+		final double res = degs % 360d;
+		return res < 0 ? res + 360d : res;
 	}
 
 	static BRTData readBRT(final InputStream is) throws NumberFormatException, IOException, Exception {

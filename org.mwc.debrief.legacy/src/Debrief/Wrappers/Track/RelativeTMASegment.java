@@ -713,6 +713,13 @@ public class RelativeTMASegment extends CoreTMASegment implements NeedsToKnowAbo
 						wrapper.firePropertyChange(EXTENDED, null, this);
 						_myParent.logError(ToolParent.WARNING,
 								"Deleting leg " + this.getName() + ",  host data not available", null);
+						// the analyst loses work here, so tell them
+						MWC.GUI.Dialogs.DialogFactory.showMessage("TMA leg removed",
+								"TMA leg " + this.getName() + " was removed from " + wrapper.getName() + ", because "
+										+ _referenceTrackName + " doesn't have positions for the whole of the leg.\n\n"
+										+ "Close the plot without saving to keep the leg in the file. "
+										+ "To use it again, load positions for " + _referenceTrackName
+										+ " that cover the leg.");
 					}
 				} else {
 					// ok, store it (including clearing any previous one)

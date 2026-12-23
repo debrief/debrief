@@ -646,19 +646,24 @@ public class Import_CSV_GZ {
 		}
 	}
 
-	public void doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
+	/**
+	 * @return false if the file couldn't be read (the user has been told)
+	 */
+	public boolean doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
 			final ErrorLogger logger) {
-		doZipImport(theLayers, inputStream, fileName, logger, MAX_CSV_GZ_BYTES);
+		return doZipImport(theLayers, inputStream, fileName, logger, MAX_CSV_GZ_BYTES);
 	}
 
-	void doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
+	boolean doZipImport(final Layers theLayers, final InputStream inputStream, final String fileName,
 			final ErrorLogger logger, final long maxBytes) {
 		// stream the uncompressed data straight into the (line by line) importer,
 		// with a cap on how much we'll inflate (gzip bomb)
 		try (GZIPInputStream in = new GZIPInputStream(new BufferedInputStream(inputStream, 65536))) {
 			doImport(theLayers, SafeArchive.limit(in, maxBytes, fileName), fileName, logger);
+			return true;
 		} catch (final IOException e) {
 			reportZipFailure(fileName, logger, e);
+			return false;
 		} catch (final RuntimeException re) {
 			// the CSV parser wraps read errors in runtime exceptions
 			Throwable cause = re;
@@ -669,6 +674,7 @@ public class Import_CSV_GZ {
 				throw re;
 			}
 			reportZipFailure(fileName, logger, (SafeArchive.ArchiveException) cause);
+			return false;
 		}
 	}
 
