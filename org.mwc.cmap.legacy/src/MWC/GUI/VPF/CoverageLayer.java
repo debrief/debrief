@@ -24,9 +24,11 @@ import java.beans.PropertyDescriptor;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.bbn.openmap.layer.vpf.CoverageAttributeTable;
@@ -212,6 +214,11 @@ public class CoverageLayer extends MWC.GUI.BaseLayer {
 	 */
 	private final Set<String> _notDrawn = new HashSet<String>();
 
+	/**
+	 * the positions of point features, read when first shown
+	 */
+	private transient Map<String, List<WorldLocation>> _points;
+
 	public CoverageLayer(final LibrarySelectionTable LST, final VPFGraphicWarehouse warehouse,
 			final String coverageType) {
 		_myType = coverageType;
@@ -249,7 +256,8 @@ public class CoverageLayer extends MWC.GUI.BaseLayer {
 				final String thisFeature = (String) enumer.nextElement();
 
 				final String description = _myLST.getDescription(thisFeature);
-				final FeaturePainter fp = new FeaturePainter(thisFeature, description);
+				final FeaturePainter fp = new FeaturePainter(thisFeature, description,
+						FeaturePainter.defaultColorFor(_myType));
 				this.add(fp);
 			}
 		} catch (final Exception e) {
@@ -384,6 +392,7 @@ public class CoverageLayer extends MWC.GUI.BaseLayer {
 			try {
 				// and start the repaint
 				doDraw(_myLST, data_wid, dim.width, dim.height, _myType, _myWarehouse, tlp, brp);
+				drawPoints(g, area);
 			} catch (final java.lang.NullPointerException ne) {
 				MWC.Utilities.Errors.Trace.trace("Error painting VPF for first time", false);
 			}
@@ -391,6 +400,77 @@ public class CoverageLayer extends MWC.GUI.BaseLayer {
 			g.setLineWidth(oldWid);
 		}
 
+	}
+
+	/**
+	 * draw the visible point features, which OpenMap doesn't draw for us
+	 */
+	private void drawPoints(final CanvasType g, final MWC.GenericData.WorldArea area) {
+		final Enumeration<Editable> features = elements();
+		while (features.hasMoreElements()) {
+			final Editable next = features.nextElement();
+			if (!(next instanceof FeaturePainter) || !((FeaturePainter) next).getVisible()) {
+				continue;
+			}
+			final FeaturePainter painter = (FeaturePainter) next;
+			final List<WorldLocation> points = getPoints(painter.getFeatureType());
+			if (points.isEmpty()) {
+				continue;
+			}
+			g.setColor(painter.getColor());
+			for (final WorldLocation point : points) {
+				if (area.contains(point)) {
+					final Point pt = g.toScreen(point);
+					if (pt != null) {
+						g.fillOval(pt.x - POINT_RADIUS, pt.y - POINT_RADIUS, 2 * POINT_RADIUS, 2 * POINT_RADIUS);
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * how big to draw a point feature, in pixels
+	 */
+	private static final int POINT_RADIUS = 3;
+
+	/**
+	 * @return the positions of this point feature. Empty if it isn't one
+	 */
+	List<WorldLocation> getPoints(final String featureType) {
+		if (_points == null) {
+			_points = new HashMap<String, List<WorldLocation>>();
+		}
+		List<WorldLocation> res = _points.get(featureType);
+		if (res == null) {
+			res = new ArrayList<WorldLocation>();
+			try {
+				final CoverageAttributeTable cat = findCAT();
+				if (cat != null && cat.getCoverageTable(_myType) != null) {
+					res = PointFeatureReader.read(cat.getCoverageTable(_myType).getDataPath(), cat, featureType);
+				}
+			} catch (final com.bbn.openmap.io.FormatException | RuntimeException e) {
+				MWC.Utilities.Errors.Trace.trace(e, "VPF: unable to read points for " + featureType);
+			}
+			_points.put(featureType, res);
+		}
+		return res;
+	}
+
+	/**
+	 * @return the coverage table of the library that holds our coverage
+	 */
+	private CoverageAttributeTable findCAT() throws com.bbn.openmap.io.FormatException {
+		if (_myLST == null) {
+			return null;
+		}
+		for (final String library : _myLST.getLibraryNames()) {
+			final CoverageAttributeTable cat = _myLST.getCAT(library);
+			if (cat != null && cat.getCoverageTable(_myType) != null) {
+				return cat;
+			}
+		}
+		return null;
 	}
 
 	/**
