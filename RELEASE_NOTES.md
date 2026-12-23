@@ -161,6 +161,13 @@ also needs Java 25, and says so if started on an older Java.
 - ASSET Monte Carlo `LocationOffset` variances now read decimal offset
   distances, such as those Debrief writes itself ("2.5000000"). They used to
   fail with a number-format error unless the value was a whole number
+- If a save fails part-way, such as on a full disk, the earlier version of the
+  plot is put back. It used to be left cut short and impossible to open
+- The Grid Editor's table, chart and export follow changes made outside it,
+  such as dragging a track or undoing the drag. They used to keep showing the
+  old positions
+- Redoing *Keep port bearing*, *Keep starboard bearing* and similar menu
+  actions marks the plot as changed, so the redo gets saved
 - Export WMF saves to your home folder if no folder is set in Preferences. It
   used to write to the root of the disk, or fail. The files are now named by
   date and time, such as `d3_20261222_140312.wmf`, so an export can't
