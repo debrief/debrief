@@ -39,6 +39,9 @@ import Debrief.Tools.Tote.Calculations.rangeCalc;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.LabelWrapper;
 import Debrief.Wrappers.TrackWrapper;
+import Debrief.Wrappers.Extensions.PlatformStates;
+import Debrief.Wrappers.Extensions.PlatformStates.Reading;
+import Debrief.Wrappers.Extensions.PlatformStates.StateKey;
 import MWC.GUI.BaseLayer;
 import MWC.GUI.Layers;
 import MWC.GenericData.HiResDate;
@@ -132,6 +135,36 @@ public final class RecipeBinderTest {
 			assertSameLines(expected, result.dataset(), key);
 			assertEquals("", result.describeGaps("run_02.rep"), key);
 		}
+	}
+
+	/** a state value is drawn at its readings' times, from a saved recipe (#1415) */
+	@Test
+	public void testStateValue() {
+		final StateKey pitch = new StateKey("pitch", "degs");
+		final TrackWrapper nelson = track("NELSON", 1, 6, 0, 60);
+		// a reading between positions, and one after the last position
+		PlatformStates.of(nelson).merge(pitch,
+				List.of(new Reading(T0 + 10 * MINUTE + 30_000, -2.5), new Reading(T0 + 70 * MINUTE, 1.5)));
+		final TrackWrapper other = track("COLLINGWOOD", 2, 9, 0, 60);
+		final Layers plot = plot(nelson, other);
+
+		final List<String> offered = CalculationCatalogue.stateKeys(List.of(nelson, other));
+		assertEquals(List.of(pitch.toId()), offered);
+		final XYPlotRecipe recipe = new XYPlotRecipe(offered.get(0), Map.of(), null, List.of("NELSON", "COLLINGWOOD"));
+		final RecipeBinder binder = new RecipeBinder(recipe);
+		assertEquals("pitch (degs)", binder.getCalculation().toString());
+		assertFalse(binder.getCalculation().isARelativeCalculation());
+
+		final PlotResult result = draw(recipe, plot, WHOLE, false);
+		final TimeSeries line = ((TimeSeriesCollection) result.dataset()).getSeries(0);
+		assertEquals("NELSON", line.getKey());
+		assertEquals(2, line.getItemCount(), "both readings, the second after the last position");
+		assertEquals(T0 + 10 * MINUTE + 30_000, line.getTimePeriod(0).getFirstMillisecond());
+		assertEquals(-2.5, line.getValue(0).doubleValue());
+		assertEquals(List.of("COLLINGWOOD"), result.noData(), "no pitch for COLLINGWOOD");
+
+		final PlotResult locked = draw(recipe, plot, period(0, 60), true);
+		assertEquals(1, ((TimeSeriesCollection) locked.dataset()).getItemCount(0), "just the locked period");
 	}
 
 	@Test

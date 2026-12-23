@@ -30,6 +30,7 @@ import org.mwc.debrief.lite.util.PlotFiles;
 import Debrief.Testing.GoldenFile;
 import Debrief.Wrappers.FixWrapper;
 import Debrief.Wrappers.TrackWrapper;
+import Debrief.Wrappers.Extensions.PlatformStates;
 import MWC.Utilities.ReaderWriter.ImportManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -228,5 +229,41 @@ public class FileRoundTripTest {
 		final LiteSession reloaded = saveAndReload(session);
 		assertSavedMatchesGolden("lite/boat1_rep_saved.dpf");
 		assertSameTracks(before, summarise(reloaded));
+	}
+
+	/** Lite loads state values from a REP file, and keeps them when it saves (#1415) */
+	@Test
+	public void testStateValuesRoundTrip() throws IOException {
+		final File rep = new File(HeadlessFixture.SAMPLE_DATA, "state_values_demo.rep");
+		final LiteSession session = HeadlessFixture.newSession(_app);
+		ImportManager.importThese(new File[] { rep }, session.getData(), null);
+		final List<TrackWrapper> tracks = HeadlessFixture.tracks(session.getData());
+		assertEquals(2, tracks.size(), "both tracks");
+
+		final List<String> before = new ArrayList<>();
+		for (final TrackWrapper track : tracks) {
+			before.add(stateSummary(track));
+		}
+		assertTrue(before.get(0).contains("battery (%)"), before.get(0));
+
+		final LiteSession reloaded = saveAndReload(session);
+		final List<String> after = new ArrayList<>();
+		for (final TrackWrapper track : HeadlessFixture.tracks(reloaded.getData())) {
+			after.add(stateSummary(track));
+		}
+		assertEquals(before, after);
+	}
+
+	/** every state reading of a track, as text */
+	private static String stateSummary(final TrackWrapper track) {
+		final StringBuilder res = new StringBuilder(track.getName());
+		final PlatformStates states = PlatformStates.of(track);
+		for (final PlatformStates.StateKey key : states.keys()) {
+			res.append('\n').append(key.title()).append(':');
+			for (final PlatformStates.Reading reading : states.readings(key)) {
+				res.append(' ').append(reading.getTime()).append('=').append(reading.getValue());
+			}
+		}
+		return res.toString();
 	}
 }

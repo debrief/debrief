@@ -24,7 +24,9 @@ import java.util.Iterator;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+import Debrief.ReaderWriter.XML.extensions.StateDataHandler;
 import Debrief.Wrappers.FixWrapper;
+import Debrief.Wrappers.Extensions.Measurements.DataFolder;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.GUI.Plottable;
 import MWC.Utilities.ReaderWriter.XML.PlottableExporter;
@@ -44,6 +46,9 @@ public abstract class LightweightTrackHandler extends MWC.Utilities.ReaderWriter
 
 	private final ArrayList<FixWrapper> _fixes = new ArrayList<FixWrapper>();
 
+	/** state values, such as pitch (#1415) */
+	private final ArrayList<DataFolder> _states = new ArrayList<DataFolder>();
+
 	protected Color _color;
 	protected boolean _visible;
 	protected String _name;
@@ -60,6 +65,12 @@ public abstract class LightweightTrackHandler extends MWC.Utilities.ReaderWriter
 			@Override
 			public void addPlottable(final Plottable plottable) {
 				_fixes.add((FixWrapper) plottable);
+			}
+		});
+		addHandler(new StateDataHandler() {
+			@Override
+			public void storeFolder(final DataFolder folder) {
+				_states.add(folder);
 			}
 		});
 		addAttributeHandler(new HandleIntegerAttribute(LINE_THICKNESS) {
@@ -129,7 +140,10 @@ public abstract class LightweightTrackHandler extends MWC.Utilities.ReaderWriter
 			track.setLineThickness(_lineWidth);
 		}
 
+		track.getAdditionalData().addAll(_states);
+
 		_fixes.clear();
+		_states.clear();
 		_color = null;
 		_font = null;
 		_lineWidth = null;
@@ -159,7 +173,11 @@ public abstract class LightweightTrackHandler extends MWC.Utilities.ReaderWriter
 			FontHandler.exportFont(font, trk, doc);
 		}
 
+		// state values, such as pitch, only if there are any (#1415)
+		StateDataHandler.exportStates(track, trk, doc);
+
 		final Iterator<FixWrapper> allItems = track.iterator();
+
 		while (allItems.hasNext()) {
 			final FixWrapper next = allItems.next();
 			FixHandler.exportFix(next, trk, doc);

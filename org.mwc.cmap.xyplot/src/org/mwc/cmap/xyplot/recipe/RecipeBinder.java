@@ -25,6 +25,8 @@ import org.jfree.data.general.AbstractSeriesDataset;
 
 import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3;
 import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3.CalculationHolder;
+import Debrief.Tools.FilterOperations.StateDataset;
+import Debrief.Tools.Tote.Calculations.StateCalc;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import MWC.GUI.Layers;
 import MWC.GenericData.HiResDate;
@@ -73,11 +75,29 @@ public final class RecipeBinder {
 
 		AbstractSeriesDataset dataset = null;
 		if (period != null && !tracks.tracks().isEmpty() && (primaryName == null || primary != null)) {
-			final TimePeriod toUse = locked ? period : periodFor(primary, tracks.tracks(), period);
+			TimePeriod toUse = locked ? period : periodFor(primary, tracks.tracks(), period);
 			if (toUse.getStartDTG() != null && toUse.getEndDTG() != null) {
-				dataset = ShowTimeVariablePlot3.getDataSeries(primary, _holder, new Vector<>(tracks.tracks()),
-						toUse.getStartDTG(), toUse.getEndDTG(), null);
+				if (_holder._theCalc instanceof StateCalc) {
+					// state values are drawn at the times of their readings (#1415)
+					final StateCalc state = (StateCalc) _holder._theCalc;
+					if (!locked) {
+						// and readings after the last position are shown too
+						final HiResDate last = StateDataset.lastReading(state.getKey(), tracks.tracks());
+						if (last != null && last.greaterThan(toUse.getEndDTG())) {
+							toUse = new TimePeriod.BaseTimePeriod(toUse.getStartDTG(), last);
+						}
+					}
+					final AbstractSeriesDataset lines = StateDataset.build(state.getKey(), tracks.tracks(),
+							toUse.getStartDTG(), toUse.getEndDTG());
+					// as for the other calculations, no lines is no dataset
+					dataset = lines.getSeriesCount() > 0 ? lines : null;
+
+				} else {
+					dataset = ShowTimeVariablePlot3.getDataSeries(primary, _holder, new Vector<>(tracks.tracks()),
+							toUse.getStartDTG(), toUse.getEndDTG(), null);
+				}
 			}
+
 		}
 
 		// which ones didn't get a line?

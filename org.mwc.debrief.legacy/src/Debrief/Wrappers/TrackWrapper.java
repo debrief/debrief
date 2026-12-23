@@ -43,6 +43,8 @@ import Debrief.ReaderWriter.Replay.FormatTracks;
 import Debrief.Tools.Properties.TrackColorModePropertyEditor;
 import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper;
 import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper;
+import Debrief.Wrappers.Extensions.PlatformStates;
+
 import Debrief.Wrappers.Track.AbsoluteTMASegment;
 import Debrief.Wrappers.Track.CoreTMASegment;
 import Debrief.Wrappers.Track.DynamicInfillSegment;
@@ -638,6 +640,9 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 					copyStyling(newTrack, track);
 				}
 
+				// and its state values, such as pitch (#1415)
+				PlatformStates.of((TrackWrapper) thisL).copyInto(PlatformStates.of(newTrack));
+
 				// pass down through the positions/segments
 				final Enumeration<Editable> pts = thisL.elements();
 
@@ -756,6 +761,14 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 			if (thisL != target) {
 				// is it a plain segment?
 				if (thisL instanceof TrackWrapper) {
+					// keep its state values, such as pitch (#1415)
+					final TrackWrapper targetTrack = receiver instanceof TrackSegment
+							? ((TrackSegment) receiver).getWrapper()
+							: receiver instanceof TrackWrapper ? (TrackWrapper) receiver : null;
+					if (targetTrack != null) {
+						PlatformStates.of((TrackWrapper) thisL).copyInto(PlatformStates.of(targetTrack));
+					}
+
 					// pass down through the positions/segments
 					final Enumeration<Editable> pts = thisL.elements();
 
@@ -764,6 +777,7 @@ public class TrackWrapper extends LightweightTrackWrapper implements WatchableLi
 						if (obj instanceof SegmentList) {
 							final SegmentList sl = (SegmentList) obj;
 							final Enumeration<Editable> segs = sl.elements();
+
 							while (segs.hasMoreElements()) {
 								final TrackSegment ts = (TrackSegment) segs.nextElement();
 								receiver.add(ts);

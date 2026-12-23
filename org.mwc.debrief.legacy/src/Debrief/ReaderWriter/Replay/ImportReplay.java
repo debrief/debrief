@@ -55,6 +55,9 @@ import Debrief.Wrappers.TMAWrapper;
 import Debrief.Wrappers.TrackWrapper;
 import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeSetWrapper;
 import Debrief.Wrappers.DynamicTrackShapes.DynamicTrackShapeWrapper;
+import Debrief.Wrappers.Extensions.PlatformStates;
+import Debrief.Wrappers.Extensions.PlatformStates.Reading;
+import Debrief.Wrappers.Extensions.PlatformStates.StateKey;
 import Debrief.Wrappers.Track.LightweightTrackWrapper;
 import Debrief.Wrappers.Track.PlanningSegment;
 import Debrief.Wrappers.Track.TrackSegment;
@@ -300,6 +303,9 @@ public class ImportReplay extends PlainImporterBase {
 			_coreImporters.addElement(new ImportSensorArc());
 
 			_coreImporters.addElement(new ImportCreateNewTrackSegment());
+
+			// state values for a platform, such as pitch (#1415)
+			_coreImporters.addElement(new ImportState());
 		}
 	}
 
@@ -683,6 +689,28 @@ public class ImportReplay extends PlainImporterBase {
 	 */
 	private final Map<String, Integer> _missingHosts = new LinkedHashMap<String, Integer>();
 
+	/**
+	 * the readings of one state value for one track, waiting for the end of the
+	 * file (#1415)
+	 */
+	private static final class PendingSeries {
+		final String units;
+		final List<Reading> readings = new ArrayList<Reading>();
+
+		PendingSeries(final String units) {
+			this.units = units;
+		}
+	}
+
+	/**
+	 * state values read so far, by track name and then value name. They're stored
+	 * once the whole file is read, since the track may come later (#1415)
+	 */
+	private final Map<String, Map<String, PendingSeries>> _pendingStates = new LinkedHashMap<String, Map<String, PendingSeries>>();
+
+	/** how many STATE lines there were for each track, to report a missing track */
+	private final Map<String, Integer> _pendingStateLines = new LinkedHashMap<String, Integer>();
+
 	/** tracks that received positions in this import, to check for gaps (#1362) */
 	private final Set<TrackWrapper> _tracksWithNewFixes = new LinkedHashSet<TrackWrapper>();
 
@@ -1021,6 +1049,8 @@ public class ImportReplay extends PlainImporterBase {
 				_importProblems = new ImportProblems();
 				_missingHosts.clear();
 				_tracksWithNewFixes.clear();
+				_pendingStates.clear();
+				_pendingStateLines.clear();
 
 				thisLine = br.readLine();
 
@@ -1056,6 +1086,9 @@ public class ImportReplay extends PlainImporterBase {
 
 				// see if any importers need to finalise
 				finaliseImporters();
+
+				// now that every track is loaded, store the state values
+				storePendingStates();
 
 				// lastly have a go at formatting these tracks
 				for (int k = 0; k < _myFormatters.length; k++) {
@@ -1763,6 +1796,10 @@ public class ImportReplay extends PlainImporterBase {
 			res = processDynamicShapeWrapper((DynamicTrackShapeWrapper) thisObject);
 		} else if (thisObject instanceof TMAContactWrapper) {
 			res = processContactWrapper((TMAContactWrapper) thisObject);
+		} else if (thisObject instanceof ImportState.StateLine) {
+			final ImportState.StateLine state = (ImportState.StateLine) thisObject;
+			res = state.getTime();
+			keepState(state, line);
 		} else if (thisObject instanceof NarrativeEntry) {
 			final NarrativeEntry entry = (NarrativeEntry) thisObject;
 
@@ -1949,10 +1986,74 @@ public class ImportReplay extends PlainImporterBase {
 		return res;
 	}
 
-	/** count a line we dropped because its track isn't loaded */
-	private void noteMissingHost(final String what, final String trackName) {
-		_missingHosts.merge(what + "\u0000" + trackName, 1, Integer::sum);
+	/** hold the values on a STATE line until the whole file is read (#1415) */
+	private void keepState(final ImportState.StateLine state, final String line) {
+		for (final String fault : state.getFaults()) {
+			_importProblems.add(_currentLine, "State value not loaded, " + fault, line);
+		}
+		final String trackName = state.getTrackName();
+		_pendingStateLines.merge(trackName, 1, Integer::sum);
+		final Map<String, PendingSeries> track = _pendingStates.computeIfAbsent(trackName,
+				k -> new LinkedHashMap<String, PendingSeries>());
+		final long time = state.getTime().getDate().getTime();
+		for (final ImportState.StateValue value : state.getValues()) {
+			final PendingSeries series = track.computeIfAbsent(value.getName(), k -> new PendingSeries(value.getUnits()));
+			if (series.units.equals(value.getUnits())) {
+				series.readings.add(new Reading(time, value.getValue()));
+			} else {
+				_importProblems.add(_currentLine, "State value not loaded, " + value.getName() + " is in \""
+						+ value.getUnits() + "\", but earlier lines for " + trackName + " use \"" + series.units + "\"",
+						line);
+			}
+		}
 	}
+
+	/**
+	 * store the state values that have been read, now that the tracks are loaded.
+	 * An import of a whole file does this itself. Call it after giving lines to
+	 * {@link #readLine(String)} one at a time (#1415)
+	 */
+	public void storePendingStates() {
+		for (final Map.Entry<String, Map<String, PendingSeries>> entry : _pendingStates.entrySet()) {
+			final String trackName = entry.getKey();
+			Layer layer = getLayerFor(trackName);
+			// a name may have been shortened, as for sensor lines
+			if (layer == null && trackName.length() > 6) {
+				layer = getLayerFor(trackName.substring(0, 6));
+			}
+			if (!(layer instanceof LightweightTrackWrapper)) {
+				noteMissingHost("state", trackName, _pendingStateLines.getOrDefault(trackName, 1));
+				continue;
+			}
+			final LightweightTrackWrapper track = (LightweightTrackWrapper) layer;
+			final PlatformStates states = PlatformStates.of(track);
+			for (final Map.Entry<String, PendingSeries> series : entry.getValue().entrySet()) {
+				final PendingSeries pending = series.getValue();
+				final StateKey key = new StateKey(series.getKey(), pending.units);
+				if (!states.merge(key, pending.readings)) {
+					final int n = pending.readings.size();
+					_importProblems.add(n + " " + key.getName() + " reading" + (n == 1 ? "" : "s") + " for "
+							+ track.getName() + " not loaded: they're in \"" + pending.units
+							+ "\", but the plot already holds " + key.getName() + " in \""
+							+ states.unitsOf(key.getName()) + "\"");
+				}
+			}
+		}
+		_pendingStates.clear();
+		_pendingStateLines.clear();
+	}
+
+	/** count a line we dropped because its track isn't loaded */
+
+	private void noteMissingHost(final String what, final String trackName) {
+		noteMissingHost(what, trackName, 1);
+	}
+
+	/** count lines we dropped because their track isn't loaded */
+	private void noteMissingHost(final String what, final String trackName, final int lines) {
+		_missingHosts.merge(what + "\u0000" + trackName, lines, Integer::sum);
+	}
+
 
 	/** one problem per missing track, saying how many lines it cost */
 	private void reportMissingHosts() {

@@ -112,6 +112,8 @@ import com.thoughtworks.xstream.XStream;
 
 import Debrief.GUI.Tote.StepControl;
 import Debrief.Tools.FilterOperations.ShowTimeVariablePlot3.CalculationHolder;
+import Debrief.Tools.Tote.Calculations.StateCalc;
+
 import MWC.Algorithms.Projections.FlatProjection;
 import MWC.GUI.Defaults;
 import MWC.GUI.ToolParent;
@@ -1785,7 +1787,11 @@ public class XYPlotView extends ViewPart {
 	public void showPlot(final String title, final RecipeBinder binder, final TrackBinding tracks,
 			final TimePeriod period, final PlotSource source) {
 		final CalculationHolder calc = binder.getCalculation();
-		startPlot(title, calc._theCalc.toString() + " (" + calc._theCalc.getUnits() + ")", calc._theFormatter, source);
+		// a state value's title already has its units (#1415)
+		final String axisTitle = calc._theCalc instanceof StateCalc ? calc._theCalc.getTitle()
+				: calc._theCalc.toString() + " (" + calc._theCalc.getUnits() + ")";
+		startPlot(title, axisTitle, calc._theFormatter, source);
+
 		_binder = binder;
 		_tracks = tracks;
 		_period = period;

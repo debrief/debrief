@@ -16,6 +16,8 @@
 package org.mwc.cmap.xyplot;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -255,7 +257,7 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 
 							// ok, sort out what we're plotting
 							// find out what the user wants to view
-							final String calcKey = getChoice();
+							final String calcKey = getChoice(subjects);
 
 							// did user cancel?
 							if (calcKey == null)
@@ -403,8 +405,11 @@ public class XYPlotGeneratorButtons implements RightClickContextItemGenerator {
 	 *
 	 * @return its key, or null if the user cancels
 	 */
-	String getChoice() {
-		final List<String> keys = CalculationCatalogue.keys();
+	String getChoice(final Editable[] subjects) {
+		final List<String> keys = new ArrayList<>(CalculationCatalogue.keys());
+		// and the state values of these tracks, such as pitch (#1415)
+		keys.addAll(CalculationCatalogue.stateKeys(Arrays.asList(subjects)));
+
 
 		// and create the title
 		final String[] choices = new String[keys.size()];
